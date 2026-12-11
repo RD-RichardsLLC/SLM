@@ -246,6 +246,14 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <div id="multiList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
   <button class="btn red" id="multiDel">Delete</button>
 </div></div>
+<div class="ov" id="ovPast"><div class="box" style="text-align:center">
+  <h2 id="pastTitle" style="margin:4px 0 8px">Past date</h2>
+  <div class="note" id="pastNote" style="font-size:16px;margin:0 0 8px"></div>
+  <div id="pastHint" style="display:none;color:var(--bad);font-weight:700;font-size:15px;margin:0 0 12px"></div>
+  <button class="btn" id="pastKeep">Yes, save it on that date</button>
+  <button class="btn alt" id="pastToday" style="margin-top:8px">No, make it today</button>
+  <button class="btn alt" id="pastCancel" style="margin-top:8px;border-color:var(--line);color:var(--mut)">Cancel, let me fix it</button>
+</div></div>
 <div class="ov" id="ovJump"><div class="box" style="text-align:center">
   <h2 id="jumpTitle" style="margin:4px 0 8px">Saved</h2>
   <div class="note" id="jumpNote" style="font-size:16px;margin:0 0 12px"></div>
@@ -267,9 +275,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.15';
+var VERSION='0.2.16';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.16',d:'2026-12-11',items:[
+    '<b>A date that isn\u2019t today gets a check.</b> When you save a line with another date, a pop-up asks: save it on that date, make it today, or cancel and fix it.',
+    '<b>It warns when the date looks wrong</b>: if the odometer is higher than lines you already saved after that date, it says so in red.'
+  ]},
   {v:'0.2.15',d:'2026-12-11',items:[
     '<b>New month and quarter picker</b> under the year picker. The log opens on this month; pick the 1st, 2nd, 3rd or 4th quarter, or All months for the whole year.',
     '<b>Saving a line from another month jumps there</b> so you can see it, and a pop-up has a button to take you back to the month you were on.'
@@ -567,9 +579,30 @@ $('qSave').onclick=function(){ var r=quick(); if(!r){ $('qSay').focus(); return;
   if(!r.items.length){ toast('Say the state you’re leaving and the odometer'); return; }
   if(r.bad&&!$('qSave').dataset.ok){ $('qSave').dataset.ok='1'; $('qSave').textContent='Save anyway?'; setTimeout(function(){ delete $('qSave').dataset.ok; $('qSave').textContent='Save'; },5000); return; }
   delete $('qSave').dataset.ok; $('qSave').textContent='Save';
+  /* v0.2.16: a date that isn't today gets a check first, in case it was said wrong */
+  var past=r.items.filter(function(it){ var d=it.date||r.date; return d&&d!==today(); });
+  if(past.length){ askPast(r,past); return; }
+  quickSave(r); };
+function quickSave(r){
   r.items.forEach(function(it){ var date=it.date||r.date||today(), time=date!==today()?'12:00':nowT();
     DB.entries.push({id:uid(),type:'line',by:DB.set.driver||'',state:it.st,odo:it.odo,date:date,time:time}); });
-  if(save()){ $('qSay').value=''; $('qPrev').innerHTML=''; render(); toast('Saved: '+r.items.map(function(i){ return NAME[i.st]; }).join(', ')); } };
+  if(save()){ $('qSay').value=''; $('qPrev').innerHTML=''; render(); toast('Saved: '+r.items.map(function(i){ return NAME[i.st]; }).join(', ')); } }
+var PENDING=null;
+function longDate(d){ return new Date(d+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}); }
+function askPast(r,past){ PENDING=r;
+  var ds={}; past.forEach(function(it){ ds[it.date||r.date]=1; }); var dl=Object.keys(ds).sort();
+  $('pastTitle').textContent=dl.length===1?'This is dated '+longDate(dl[0]):'These are dated '+dl.map(longDate).join(' and ');
+  var msg='Today is '+longDate(today())+'. Is this a past entry, or did you mean today?';
+  /* odometer higher than lines already saved after that date: the date is probably wrong */
+  var hint=''; past.forEach(function(it){ if(hint||it.odo==null) return; var d=it.date||r.date;
+    var later=lines().filter(function(e){ return e.date>d&&e.odo!=null&&e.odo<it.odo; });
+    if(later.length) hint=fmtN(it.odo)+' is higher than '+later.length+(later.length===1?' line':' lines')+' you saved after '+longDate(d).replace(/, \d{4}$/,'')+', so the date may be wrong.'; });
+  $('pastNote').textContent=msg; $('pastHint').textContent=hint; $('pastHint').style.display=hint?'':'none';
+  $('pastKeep').textContent=dl.length===1?'Yes, save it on '+longDate(dl[0]).replace(/, \d{4}$/,''):'Yes, keep those dates';
+  $('ovPast').classList.add('on'); }
+$('pastKeep').onclick=function(){ $('ovPast').classList.remove('on'); if(PENDING) quickSave(PENDING); PENDING=null; };
+$('pastToday').onclick=function(){ $('ovPast').classList.remove('on'); if(PENDING){ PENDING.date=today(); PENDING.items.forEach(function(it){ it.date=today(); }); quickSave(PENDING); } PENDING=null; };
+$('pastCancel').onclick=function(){ $('ovPast').classList.remove('on'); PENDING=null; };
 
 /* ---- state call by hand ---- */
 var EDIT=null;
