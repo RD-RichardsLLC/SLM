@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>State Line Miles</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1471b3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SLM">
+<style>
+#splash{position:fixed;inset:0;z-index:9999;background:#1471b3;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:12vh 20px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;transition:opacity .35s;font-family:inherit}
+#splash.off{opacity:0;pointer-events:none}
+#splash img{width:min(56vw,240px);height:auto;border-radius:22%;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+#splash .t{font-size:22px;font-weight:700;margin-top:22px}
+#splash .c{font-size:13px;line-height:1.6;color:#d6e8f6}
+#splash .k{margin-top:8px;color:#b5d4f4;font-size:12px}
+</style>
 <style>
 :root{--blue:#1471b3;--blue2:#0f5d94;--edge:#1991e6;--panel:#f8f8f8;--line:#d2d2d2;--text:#111;--mut:#4c4c4c;--ok:#2fa85a;--bad:#d62828;--field:#f5f5f5}
 *{box-sizing:border-box}
@@ -71,6 +88,10 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 </style>
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="State Line Miles"><div style="display:flex;flex-direction:column;align-items:center"><img src="icons/icon-512.png" alt="SLM"><div class="t">State Line Miles</div></div><div class="c">Created and designed by Bob Richards<br>Powered by Claude and Anthropic<div class="k">Tap to skip</div></div></div>
+<script>(function(){ var sp=document.getElementById('splash'), seen=false; try{ seen=sessionStorage.getItem('slm_splash')==='1'; sessionStorage.setItem('slm_splash','1'); }catch(e){}
+  function off(){ if(!sp||sp.classList.contains('off')) return; sp.classList.add('off'); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },400); }
+  if(seen){ sp.parentNode.removeChild(sp); return; } sp.addEventListener('click',off); setTimeout(off,2000); })();</script>
 <div class="bar"><div class="in"><h1>State Line Miles <small id="trucklbl"></small></h1></div>
   <div class="tabs"><button data-t="log" class="on">Log</button><button data-t="rep">Reports</button><button data-t="set">Settings</button></div></div>
 
@@ -224,8 +245,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.0';
+var VERSION='0.2.1';
 var HISTORY=[
+  {v:'0.2.1',d:'2026-12-10',items:[
+    '<b>SLM has its own icon</b>: the road ahead with a state line across it. Add it to your home screen and it opens full screen like an app, with no browser bar.',
+    '<b>New splash page</b> for about two seconds when SLM opens, with the credit line. Tap it to skip straight in.'
+  ]},
   {v:'0.2.0',d:'2026-12-10',items:[
     '<b>Tax rates now come straight from IFTA, Inc.</b> (iftach.org) for each quarter, checked every morning, so you no longer type them in.',
     '<b>Mid-quarter rate changes are handled</b>, like Ohio\u2019s fuel tax holiday from October 4, 2026: miles and fuel before the change use the old rate, after it the new one.',
