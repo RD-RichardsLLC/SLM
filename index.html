@@ -250,8 +250,11 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.5';
+var VERSION='0.2.6';
 var HISTORY=[
+  {v:'0.2.6',d:'2026-12-10',items:[
+    '<b>SLM updates itself.</b> Each time you open it, it checks for a newer version and loads it, so you never get stuck on an old copy.'
+  ]},
   {v:'0.2.5',d:'2026-12-10',items:[
     '<b>Turn your phone sideways</b> and SLM turns with it and uses the whole width of the screen, so the IFTA report is easier to read.'
   ]},
@@ -666,6 +669,18 @@ function dl(name,text,type){ var a=document.createElement('a'); a.href=URL.creat
 
 /* ---- settings ---- */
 fetchRates(qKey(today()));
+/* v0.2.6: self-update. version.json on the site says the newest version; if it is newer than this copy, reload a fresh copy once. */
+function vNum(v){ return String(v||'').split('.').reduce(function(a,x){ return a*1000+(+x||0); },0); }
+function checkUpdate(){ if(location.protocol==='file:') return;
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+    if(!j||!j.version||vNum(j.version)<=vNum(VERSION)) return;
+    var tried=''; try{ tried=sessionStorage.getItem('slm_upd')||''; }catch(e){}
+    if(tried===j.version) return;   /* already tried this one: never loop */
+    try{ sessionStorage.setItem('slm_upd',j.version); }catch(e){}
+    location.replace(location.pathname+'?v='+j.version.replace(/\./g,''));
+  }).catch(function(){}); }
+checkUpdate();
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkUpdate(); });
 function settings(){ $('sTruck').value=DB.set.truck||''; $('sDriver').value=DB.set.driver||''; $('sOdo').value=DB.set.startOdo?fmtN(DB.set.startOdo):'';
   $('hist').innerHTML=HISTORY.map(function(h){ return '<li><span class="pill">Version '+h.v+'</span> '+h.d+'<ul>'+h.items.map(function(i){ return '<li>'+i+'</li>'; }).join('')+'</ul></li>'; }).join(''); }
 $('setX').onclick=function(){ showTab('log'); };
