@@ -64,6 +64,10 @@ textarea{min-height:64px;resize:vertical}
 .ent .t span{color:var(--mut);font-size:13px}
 .ent .r{text-align:right;font-size:13px;color:var(--mut);white-space:nowrap}
 .ent .r b{display:block;color:var(--text);font-size:15px}
+.ent.fu .t b,.ent.fu .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ent.fu .t span{margin-top:2px}
+.ent.fu .r b.mp{color:var(--blue2);font-size:18px}
+.ent.fu .r .first{color:var(--bad);font-weight:700;font-size:12px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:15px}
 table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
 th,td{padding:7px 6px;border-bottom:1px solid #e4e4e4;text-align:right}
@@ -245,8 +249,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.1';
+var VERSION='0.2.2';
 var HISTORY=[
+  {v:'0.2.2',d:'2026-12-10',items:[
+    '<b>Fuel lines are tidier</b>: gallons and total on top, the truck stop and odometer in small print, and the MPG in blue on the right.',
+    '<b>"Partial" and "First fill-up" show on the right</b> in place of the MPG, so fuel lines stay two lines tall and nothing wraps.'
+  ]},
   {v:'0.2.1',d:'2026-12-10',items:[
     '<b>SLM has its own icon</b>: the road ahead with a state line across it. Add it to your home screen and it opens full screen like an app, with no browser bar.',
     '<b>New splash page</b> for about two seconds when SLM opens, with the credit line. Tap it to skip straight in.'
@@ -404,7 +412,14 @@ function render(){
   s.forEach(function(e){
     if(e.date!==day){ day=e.date; var dp=e.date.split('-'), ds=(+dp[1])+'/'+(+dp[2])+'/'+dp[0]; h+='<div class="day">'+(e.date===today()?'Today, ':'')+ds+'</div>'; }
     if(e.type==='line'){ var mi=M[e.id]; h+='<button class="ent" data-id="'+e.id+'"><div class="ic">'+esc(e.state||'?')+'</div><div class="t"><b>'+esc(NAME[e.state]||e.state||'?')+' · '+(mi!=null?fmtN(mi)+' mi':'? mi')+'</b>'+(e.by?'<span>'+esc(e.by)+'</span>':'')+'</div><div class="r"><b>'+(e.odo?fmtN(e.odo):'<span style="color:var(--bad)">No odometer</span>')+'</b>'+esc(e.time||'')+'</div></button>'; }
-    else h+='<button class="ent" data-id="'+e.id+'"><div class="ic f '+chain(e.city)+'">'+esc(e.state||'?')+'</div><div class="t"><b>'+esc(NAME[e.state]||e.state||'?')+' · Fuel '+Number(e.gal).toLocaleString('en-US',{maximumFractionDigits:3})+' gal'+(e.tot!=null?' · '+money(e.tot):'')+'</b>'+fuelSub(e)+'</div><div class="r"><b>'+(e.odo?fmtN(e.odo):'<span style="color:var(--bad)">No odometer</span>')+'</b>'+esc(e.time||'')+'</div></button>';
+    else { var fq=FM[e.id], rt='';   /* v0.2.2: fuel line, layout B */
+      if(fq&&fq.mpg) rt='<b class="mp">'+fq.mpg.toFixed(2)+'</b>MPG';
+      else if(fq&&fq.first) rt='<span class="first">First<br>fill-up</span>';
+      else if(fq&&fq.partial) rt='Partial';
+      else if(e.fill) rt='Fill-up';
+      var top=(e.gal!=null?Number(e.gal).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3})+' gal':'Fuel')+(e.tot!=null?' · '+money(e.tot):'');
+      var sub=[]; if(e.city) sub.push(esc(e.city)); sub.push(e.odo?fmtN(e.odo):'<span style="display:inline;color:var(--bad)">No odometer</span>'); if(e.time) sub.push(esc(e.time));
+      h+='<button class="ent fu" data-id="'+e.id+'"><div class="ic f '+chain(e.city)+'">'+esc(e.state||'?')+'</div><div class="t"><b>'+top+'</b><span>'+sub.join(' \u00b7 ')+'</span></div><div class="r">'+rt+'</div></button>'; }
   });
   $('list').innerHTML=h;
   $('list').querySelectorAll('.ent').forEach(function(b){ b.onclick=function(){ var e=DB.entries.find(function(x){ return x.id===b.dataset.id; }); if(e) (e.type==='line'?openLine:openFuel)(e); }; });
