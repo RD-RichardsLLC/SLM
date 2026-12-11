@@ -102,7 +102,7 @@ th{color:#555;font-size:12px}
 <div class="ov" id="ovHist"><div class="pg">
   <button class="x" data-close="ovHist" aria-label="Close">&times;</button>
   <h2>History</h2>
-  <div class="note" style="margin-top:0">Every APU fill-up, newest first. Hours per gallon is the hours it ran since the fill-up before, divided by the gallons it took.</div>
+  <div class="note" style="margin-top:0">Every APU fill-up, newest first. Hours per gallon is the hours it ran since the fill-up before, divided by the gallons it took. A partial\u2019s hours and gallons are added into the next fill-up.</div>
   <div id="histList"></div>
 </div></div>
 
@@ -115,10 +115,11 @@ th{color:#555;font-size:12px}
 
 <!-- Fill-up hour meter -->
 <div class="ov" id="ovFill"><div class="pg" style="text-align:center">
-  <h2 style="margin-right:0">New APU fill-up</h2>
+  <h2 style="margin-right:0">New APU fuel</h2>
   <div class="note" id="fillNote" style="font-size:16px"></div>
-  <div class="set"><label for="fillMeter" style="text-align:left">Hour meter at that fill-up</label><input id="fillMeter" inputmode="decimal"></div>
-  <button class="pbtn" id="fillOk">Save</button>
+  <div class="set"><label for="fillMeter" style="text-align:left">Hour meter at that fuel-up</label><input id="fillMeter" inputmode="decimal"></div>
+  <div id="fillQ"><h2 style="margin:16px 0 6px;font-size:22px">Was this a fill-up?</h2>
+  <div style="display:flex;gap:10px"><button class="pbtn" id="fillOk" style="background:var(--ok)">Yes</button><button class="pbtn" id="fillPart" style="background:var(--bad)">No</button></div></div>
   <button class="pbtn alt" id="fillSkip">Not now</button>
 </div></div>
 
@@ -148,8 +149,12 @@ th{color:#555;font-size:12px}
 
 <script>
 (function(){
-var VERSION='1.0.0';
+var VERSION='1.0.1';
 var HISTORY=[
+  {v:'1.0.1',d:'2026-12-11',items:[
+    '<b>"Was this a fill-up?"</b> When a new APU fuel-up shows up from State Line Miles, the pop-up asks for the hour meter, then Yes or No. No saves it as a partial, using the gallons already on the ticket.',
+    '<b>Partials are added back in.</b> A partial\u2019s gallons go on top of what was left in the tank for the gauge, and its hours and gallons roll into the next fill-up, so that fill-up\u2019s hours per gallon comes out right.'
+  ]},
   {v:'1.0.0',d:'2026-12-11',items:[
     '<b>APUG is here.</b> A big rolling hour meter shows about how many hours your APU can run before it needs fuel.',
     '<b>Type the hour meter</b> and the tank bar shows about how many gallons are left. The rate is the average hours per gallon of your last 2 fill-ups.',
@@ -160,8 +165,8 @@ var HISTORY=[
 ];
 var $=function(id){ return document.getElementById(id); };
 var AKEY='apug_v1', SLMKEY='slm_v1';
-var A={set:{tank:52,keep:2,rate:2.0,lastMeter:null,lastId:null,now:''},meters:{},old:[]};
-try{ var x=JSON.parse(localStorage.getItem(AKEY)||'null'); if(x&&x.set){ A=x; A.meters=A.meters||{}; A.old=A.old||[]; } }catch(e){}
+var A={set:{tank:52,keep:2,rate:2.0,lastMeter:null,lastId:null,now:''},meters:{},fills:{},gals:{},old:[]};
+try{ var x=JSON.parse(localStorage.getItem(AKEY)||'null'); if(x&&x.set){ A=x; A.meters=A.meters||{}; A.fills=A.fills||{}; A.gals=A.gals||{}; A.old=A.old||[]; } }catch(e){}
 function save(){ try{ localStorage.setItem(AKEY,JSON.stringify(A)); }catch(e){ toast('Couldn’t save on this phone'); } }
 function toast(m){ var t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(function(){ t.style.display='none'; },3000); }
 function num(v){ var n=parseFloat(String(v==null?'':v).replace(/[$,\s]/g,'')); return isFinite(n)?n:null; }
@@ -173,16 +178,19 @@ function md(d){ var p=String(d||'').split('-'); return p.length===3?(+p[1])+'/'+
 function slmFills(){ var db=null; try{ db=JSON.parse(localStorage.getItem(SLMKEY)||'null'); }catch(e){}
   if(!db||!db.entries) return [];
   return db.entries.filter(function(e){ return e.type==='fuel'&&e.refGal>0; }).map(function(e){
-    return {id:e.id,date:e.date,time:e.time||'',gal:e.refGal,cost:e.refTot,hrs:e.refHrs>0?e.refHrs:null,meter:A.meters[e.id]!=null?A.meters[e.id]:null,espar:null,src:'SLM',where:e.city||e.state||''}; }); }
+    return {id:e.id,date:e.date,time:e.time||'',gal:A.gals[e.id]!=null?A.gals[e.id]:e.refGal,cost:e.refTot,hrs:e.refHrs>0?e.refHrs:null,meter:A.meters[e.id]!=null?A.meters[e.id]:null,espar:null,src:'SLM',fill:A.fills[e.id]!==false,where:e.city||e.state||''}; }); }
 function allFills(){ var L=A.old.map(function(o,i){ return {id:'old'+i,date:o.date,time:'',gal:o.gal,cost:o.cost,hrs:null,meter:o.meter,espar:o.espar,src:'old',fill:o.fill!==false}; }).concat(slmFills());
   L.sort(function(a,b){ var k=(a.date+' '+a.time).localeCompare(b.date+' '+b.time); return k||((a.meter||0)-(b.meter||0)); });
   /* hours ran: what State Line Miles saved, or the hour meter since the fill-up before. Partials roll into the next fill-up. */
-  var lastM=null, galSince=0;
+  /* v1.0.1: a partial's gallons and hours are added back in, so the next fill-up works out the true hours per gallon */
+  var lastM=null, galSince=0, hrsSince=0, okSince=true;
   L.forEach(function(r){ galSince+=r.gal||0;
     if(r.hrs==null&&r.meter!=null&&lastM!=null&&r.meter>lastM) r.hrs=r.meter-lastM;
+    if(r.hrs>0) hrsSince+=r.hrs; else okSince=false;
     if(r.fill===false){ r.partial=true; }
-    else { if(r.hrs>0&&galSince>0) r.hpg=r.hrs/galSince; galSince=0; }
-    if(r.meter!=null) lastM=r.meter; else if(lastM!=null&&r.hrs>0) lastM+=r.hrs; });
+    else { if(okSince&&hrsSince>0&&galSince>0){ r.hpg=hrsSince/galSince; r.segHrs=hrsSince; r.segGal=galSince; } galSince=0; hrsSince=0; okSince=true; }
+    r.meterAt=r.meter!=null?r.meter:(lastM!=null&&r.hrs>0?lastM+r.hrs:null);
+    if(r.meterAt!=null) lastM=r.meterAt; });
   return L; }
 function rate(L){ var g=L.filter(function(r){ return r.hpg>0; }).slice(-2); if(!g.length) return {r:A.set.rate,n:0};
   return {r:g.reduce(function(s,r){ return s+r.hpg; },0)/g.length,n:g.length}; }
@@ -194,14 +202,19 @@ function drawMeter(n){ var s=n==null?'----':String(Math.max(0,Math.min(9999,Math
   [].forEach.call(m.children,function(d,i){ var c=s[i], k=c==='-'?10:+c; d.firstChild.style.transform='translateY(-'+(k*100/11)+'%)'; }); }
 
 function calc(){ var L=allFills(), R=rate(L), last=L.length?L[L.length-1]:null, now=num($('now').value), set=A.set;
-  var lastMeter=set.lastMeter, usable=(set.tank||52)-(set.keep||0);
-  if(last&&last.meter!=null&&(lastMeter==null||last.meter>lastMeter)) lastMeter=last.meter;
+  var usable=(set.tank||52)-(set.keep||0), lastMeter=null, level=null, lastPart=false;
+  /* v1.0.1: walk the fuel-ups: a fill-up tops the tank, a partial adds its gallons to what was left */
+  L.forEach(function(r){ if(level!=null&&r.hrs>0) level=Math.max(0,level-r.hrs/R.r);
+    if(r.fill!==false) level=usable; else if(level!=null) level=Math.min(usable,level+(r.gal||0));
+    if(r.meterAt!=null) lastMeter=r.meterAt; lastPart=r.fill===false; });
+  if(set.lastMeter!=null&&(lastMeter==null||set.lastMeter>lastMeter)){ lastMeter=set.lastMeter; level=usable; lastPart=false; }
+  if(level==null) level=usable;
   var note=[], hl=null, gl=null;
   if(lastMeter==null){ note.push('<span class="warn">Type your hour meter at the last fill-up in Settings,</span> so APUG knows where the tank started.'); }
   else if(now==null){ note.push('Last fill-up at <b>'+f(lastMeter,1)+'</b> hours. Type what the meter reads now.'); }
   else if(now<lastMeter){ note.push('<span class="warn">That’s less than the '+f(lastMeter,1)+' at your last fill-up.</span> Check the reading.'); }
-  else { var ran=now-lastMeter, used=ran/R.r; gl=Math.max(0,usable-used); hl=gl*R.r;
-    note.push('Ran <b>'+f(ran,1)+'</b> hours since the fill-up at '+f(lastMeter,1)+', about <b>'+f(used,1)+'</b> gallons.'); }
+  else { var ran=now-lastMeter, used=ran/R.r; gl=Math.max(0,level-used); hl=gl*R.r;
+    note.push('Ran <b>'+f(ran,1)+'</b> hours since the '+(lastPart?'partial':'fill-up')+' at '+f(lastMeter,1)+', about <b>'+f(used,1)+'</b> gallons.'+(lastPart?' That partial left about '+f(level,1)+' gallons in the tank.':'')); }
   note.push(R.n?'Using <b>'+f(R.r,2)+'</b> hours per gallon, the average of your last '+(R.n===2?'2 fill-ups':'fill-up')+'.':'Using <b>'+f(R.r,2)+'</b> hours per gallon from Settings until there are fill-ups to go by.');
   note.push('Empty means '+f(usable,0)+' gallons used, with '+f(set.keep,0)+' left in the '+f(set.tank,0)+'-gallon tank.');
   drawMeter(hl);
@@ -218,11 +231,15 @@ $('now').addEventListener('input',function(){ A.set.now=this.value; save(); calc
 var PEND=null;
 function checkNew(){ var s=slmFills(); if(!s.length) return; s.sort(function(a,b){ return (a.date+' '+a.time).localeCompare(b.date+' '+b.time); });
   var n=s[s.length-1]; if(A.set.lastId===n.id||A.meters[n.id]!=null) return;
-  PEND=n; var guess=A.set.lastMeter!=null&&n.hrs?A.set.lastMeter+n.hrs:(num(A.set.now)||'');
-  $('fillNote').innerHTML='State Line Miles has APU fuel on <b>'+md(n.date)+'</b>: '+f(n.gal,1)+' gallons'+(n.hrs?' after '+f(n.hrs,1)+' hours':'')+'.<br>What did the hour meter read then?';
+  PEND=n; var prev=null; allFills().forEach(function(r){ if(r.id!==n.id&&r.meterAt!=null) prev=r.meterAt; });
+  var guess=prev!=null&&n.hrs?prev+n.hrs:(num(A.set.now)||'');
+  $('fillNote').innerHTML='State Line Miles has APU fuel on <b>'+md(n.date)+'</b>: '+f(n.gal,1)+' gallons'+(n.hrs?' after '+f(n.hrs,1)+' hours':'')+'.<br>What did the hour meter read?';
   $('fillMeter').value=guess?Number(guess).toFixed(1):''; $('ovFill').classList.add('on'); }
-$('fillOk').onclick=function(){ var v=num($('fillMeter').value); if(v==null){ toast('Type the hour meter, or tap Not now'); return; }
-  A.meters[PEND.id]=v; A.set.lastMeter=v; A.set.lastId=PEND.id; save(); $('ovFill').classList.remove('on'); calc(); toast('Fill-up saved at '+f(v,1)+' hours'); };
+function saveFill(full){ var v=num($('fillMeter').value); if(v==null){ toast('Type the hour meter first'); $('fillMeter').focus(); return; }
+  A.meters[PEND.id]=v; A.fills[PEND.id]=full; if(full) A.set.lastMeter=v; A.set.lastId=PEND.id; save(); $('ovFill').classList.remove('on'); calc(); toast((full?'Fill-up':'Partial')+' saved at '+f(v,1)+' hours'); }
+$('fillOk').onclick=function(){ saveFill(true); };
+/* v1.0.1: No saves it as a partial; the gallons already came from the ticket */
+$('fillPart').onclick=function(){ saveFill(false); };
 $('fillSkip').onclick=function(){ A.set.lastId=PEND.id; save(); $('ovFill').classList.remove('on'); };
 
 /* ---- History ---- */
@@ -236,7 +253,7 @@ $('bHist').onclick=function(){ var L=allFills().slice().reverse(), h='';
 /* ---- Reports ---- */
 function avg(a){ var g=0,h=0; a.forEach(function(r){ g+=r.gal4||0; h+=r.hrs4||0; }); return g>0?h/g:null; }
 $('bRep').onclick=function(){ var L=allFills(), H=L.filter(function(r){ return r.hpg>0; });
-  H.forEach(function(r){ r.hrs4=r.hrs; r.gal4=r.hrs/r.hpg; });
+  H.forEach(function(r){ r.hrs4=r.segHrs; r.gal4=r.segGal; });
   var y={}; L.forEach(function(r){ var k=String(r.date).slice(0,4); var o=y[k]||(y[k]={g:0,c:0,n:0,h:[]}); o.g+=r.gal||0; o.c+=r.cost||0; o.n++; if(r.hpg) o.h.push(r); });
   var es=H.filter(function(r){ return r.espar===true; }), no=H.filter(function(r){ return r.espar===false; });
   var h='<div class="big">'+(H.length?f(avg(H.slice(-10)),2):'—')+'</div><div class="note" style="margin-top:0">hours per gallon, last '+Math.min(10,H.length)+' fill-ups</div>';
