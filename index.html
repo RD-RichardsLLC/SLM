@@ -95,11 +95,11 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 </style>
 </head>
 <body>
-<div id="splash" role="dialog" aria-label="State Line Miles"><div style="display:flex;flex-direction:column;align-items:center"><img src="icons/icon-512.png" alt="SLM"><div class="t">State Line Miles</div></div><div class="c">Created and designed by Bob Richards<br>Powered by Claude and Anthropic<div class="k">Tap to skip</div></div></div>
+<div id="splash" role="dialog" aria-label="State Line Miles"><div style="display:flex;flex-direction:column;align-items:center"><img src="icons/icon-512.png" alt="SLM"><div class="t">State Line Miles</div><div id="spVer" style="font-size:16px;color:#d6e8f6;margin-top:6px"></div></div><div class="c">Created and designed by Bob Richards<br>Powered by Claude and Anthropic<div class="k">Tap to skip</div></div></div>
 <script>(function(){ var sp=document.getElementById('splash'), seen=false; try{ seen=sessionStorage.getItem('slm_splash')==='1'; sessionStorage.setItem('slm_splash','1'); }catch(e){}
   function off(){ if(!sp||sp.classList.contains('off')) return; sp.classList.add('off'); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },400); }
   if(seen){ sp.parentNode.removeChild(sp); return; } sp.addEventListener('click',off); setTimeout(off,4000); })();</script>
-<div class="bar"><div class="in"><h1>State Line Miles <small id="trucklbl"></small></h1></div>
+<div class="bar"><div class="in"><h1>State Line Miles <small id="trucklbl"></small><span id="verTop" style="float:right;font-size:13px;font-weight:600;color:#d6e8f6;margin-top:8px"></span></h1></div>
   <div class="tabs"><button data-t="log" class="on">Log</button><button data-t="rep">Reports</button><button data-t="set">Settings</button></div></div>
 
 <div class="wrap">
@@ -112,7 +112,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
       <div class="note">The first state you call gets its miles from this number. You can change it later in Settings.</div>
     </div>
     <div class="card" style="border-color:var(--edge)">
-      <div style="font-weight:800;color:var(--blue2);margin-bottom:4px">Say the state you’re leaving and the odometer</div>
+      <div style="font-weight:700;color:#b9bec4;margin-bottom:4px">Say the state you’re leaving and the odometer</div>
       <textarea id="qSay" placeholder="Like: Indiana, 512,345" style="min-height:76px;font-size:18px"></textarea>
       <div id="qPrev" class="note" style="font-size:15px;min-height:20px"></div>
       <button class="btn" id="qSave" style="margin-top:8px">Save</button>
@@ -252,8 +252,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.8';
+var VERSION='0.2.9';
+(function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.9',d:'2026-12-11',items:[
+    '<b>The version number shows</b> at the top right of the main screen and on the splash page.',
+    '<b>"Say the state you\u2019re leaving and the odometer" is now light gray</b> so it doesn\u2019t stand out over the box.'
+  ]},
   {v:'0.2.8',d:'2026-12-10',items:[
     '<b>Year picker on the log.</b> Next to "Your log", pick the year to show. It starts on this year each time you open SLM, and "All years" shows everything. Save a line for another year and the log jumps to that year so you can see it.'
   ]},
