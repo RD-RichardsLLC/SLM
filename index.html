@@ -27,8 +27,11 @@
 html,body{margin:0;background:#fefefe;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
 button{font-family:inherit;cursor:pointer}
 .bar{background:var(--blue);color:#fff;position:sticky;top:0;z-index:50;padding-top:env(safe-area-inset-top)}
-.bar .in{max-width:560px;margin:0 auto;padding:12px 14px 0}
-.bar h1{margin:0;font-size:21px;font-weight:800;display:flex;align-items:center;gap:8px}
+.bar .in{max-width:560px;margin:0 auto;padding:12px 14px 0;position:relative}
+#gear{position:absolute;top:6px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;color:#fff}
+#gear.on{background:rgba(255,255,255,.2)}
+#verTop{text-align:center;font-size:13px;font-weight:600;color:#d6e8f6;margin-top:2px}
+.bar h1{margin:0;font-size:21px;font-weight:800;display:flex;align-items:center;gap:8px;padding-right:46px;min-height:32px}
 .bar h1 small{font-size:12px;font-weight:600;opacity:.8;margin-left:auto}
 .tabs{display:flex;max-width:560px;margin:6px auto 0}
 .tabs button{flex:1;min-height:48px;border:0;border-bottom:4px solid transparent;background:transparent;color:rgba(255,255,255,.7);font-size:16px;font-weight:800}
@@ -91,7 +94,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 .hist li{margin-bottom:6px;font-size:14px;line-height:1.4}
 .ratetbl input{font-size:15px;padding:6px;text-align:right}
 @media(min-width:900px){.wrap,.bar .in,.tabs{max-width:720px}}
-@media(orientation:landscape) and (max-height:600px){.wrap,.bar .in,.tabs{max-width:none}.bar .in{padding-top:0}.bar h1{display:none}.tabs{margin-top:0}.tabs button{min-height:40px}}
+@media(orientation:landscape) and (max-height:600px){.wrap,.bar .in,.tabs{max-width:none}.bar .in{padding-top:0}.bar h1,#verTop{display:none}.tabs{margin-top:0;padding-right:52px}#gear{top:0}.tabs button{min-height:40px}}
 </style>
 </head>
 <body>
@@ -99,8 +102,8 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>(function(){ var sp=document.getElementById('splash'), seen=false; try{ seen=sessionStorage.getItem('slm_splash')==='1'; sessionStorage.setItem('slm_splash','1'); }catch(e){}
   function off(){ if(!sp||sp.classList.contains('off')) return; sp.classList.add('off'); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },400); }
   if(seen){ sp.parentNode.removeChild(sp); return; } sp.addEventListener('click',off); setTimeout(off,4000); })();</script>
-<div class="bar"><div class="in"><h1>State Line Miles <small id="trucklbl"></small><span id="verTop" style="float:right;font-size:13px;font-weight:600;color:#d6e8f6;margin-top:8px"></span></h1></div>
-  <div class="tabs"><button data-t="log" class="on">Log</button><button data-t="rep">Reports</button><button data-t="set">Settings</button></div></div>
+<div class="bar"><div class="in"><h1>State Line Miles <small id="trucklbl"></small></h1><div id="verTop"></div><button id="gear" aria-label="Settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+  <div class="tabs"><button data-t="log" class="on">Log</button><button data-t="rep">Reports</button></div></div>
 
 <div class="wrap">
   <!-- LOG -->
@@ -275,9 +278,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.16';
+var VERSION='0.2.17';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.17',d:'2026-12-11',items:[
+    '<b>Settings is now a gear</b> at the top right corner. Tap it to open Settings; tap it again or the orange \u00d7 to go back to your log. The tabs are now just Log and Reports.',
+    '<b>The version number is centered</b> under the title.'
+  ]},
   {v:'0.2.16',d:'2026-12-11',items:[
     '<b>A date that isn\u2019t today gets a check.</b> When you save a line with another date, a pop-up asks: save it on that date, make it today, or cancel and fix it.',
     '<b>It warns when the date looks wrong</b>: if the odometer is higher than lines you already saved after that date, it says so in red.'
@@ -470,7 +477,10 @@ function milesByState(from,to){
 document.querySelectorAll('.tabs button').forEach(function(b){ b.onclick=function(){ showTab(b.dataset.t); }; });
 function showTab(t){ document.querySelectorAll('.tabs button').forEach(function(b){ b.classList.toggle('on',b.dataset.t===t); });
   ['log','rep','set'].forEach(function(k){ $('t-'+k).style.display=(k===t)?'':'none'; });
+  $('gear').classList.toggle('on',t==='set');
   if(t==='rep') report(); if(t==='set') settings(); window.scrollTo(0,0); }
+/* v0.2.17: Settings opens from the gear at the top right; tapping it again goes back to the log */
+$('gear').onclick=function(){ showTab($('t-set').style.display==='none'?'set':'log'); };
 document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=function(){ $(b.dataset.close).classList.remove('on'); }; });
 
 /* ---- the log list ---- */
