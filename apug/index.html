@@ -28,6 +28,7 @@ button{font-family:inherit;cursor:pointer}
 .dg .s{position:absolute;left:0;right:0;top:0;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .dg .s div{height:clamp(78px,27vw,118px);display:flex;align-items:center;justify-content:center;font:700 clamp(54px,19vw,86px)/1 Consolas,"DejaVu Sans Mono",Menlo,monospace;color:#111}
 .dg.o .s div{color:#fff}
+.pt{align-self:flex-end;color:#fff;font:900 clamp(30px,10vw,46px)/1 Arial,sans-serif;margin:0 -2px 6px}
 .lab{text-align:center;font-size:20px;font-weight:800;margin-top:6px}
 .lab small{display:block;font-size:14px;font-weight:600;color:var(--pale);margin-top:3px}
 .box{background:#fff;color:#111;border-radius:14px;padding:14px;margin-top:18px}
@@ -149,8 +150,12 @@ th{color:#555;font-size:12px}
 
 <script>
 (function(){
-var VERSION='1.0.1';
+var VERSION='1.0.2';
 var HISTORY=[
+  {v:'1.0.2',d:'2026-12-11',items:[
+    '<b>The orange wheel is tenths now</b>, like a real hour meter. The white wheels are whole hours, so 72.4 hours left reads 072.4 instead of 0072.',
+    '<b>The hours left are also spelled out</b> under the meter, like "72.4 hours left".'
+  ]},
   {v:'1.0.1',d:'2026-12-11',items:[
     '<b>"Was this a fill-up?"</b> When a new APU fuel-up shows up from State Line Miles, the pop-up asks for the hour meter, then Yes or No. No saves it as a partial, using the gallons already on the ticket.',
     '<b>Partials are added back in.</b> A partial\u2019s gallons go on top of what was left in the tank for the gauge, and its hours and gallons roll into the next fill-up, so that fill-up\u2019s hours per gallon comes out right.'
@@ -196,10 +201,12 @@ function rate(L){ var g=L.filter(function(r){ return r.hpg>0; }).slice(-2); if(!
   return {r:g.reduce(function(s,r){ return s+r.hpg; },0)/g.length,n:g.length}; }
 
 /* ---- the rolling meter ---- */
-function drawMeter(n){ var s=n==null?'----':String(Math.max(0,Math.min(9999,Math.round(n)))).padStart(4,'0'), m=$('meter');
-  if(!m.children.length){ for(var i=0;i<4;i++){ var d=document.createElement('div'); d.className='dg'+(i===3?' o':''); var st=document.createElement('div'); st.className='s';
+/* v1.0.2: like a real hour meter: white wheels are whole hours, the orange wheel is tenths (72.4 hours reads 072.4) */
+function drawMeter(n){ var s=n==null?'----':String(Math.max(0,Math.min(9999,Math.round(n*10)))).padStart(4,'0'), m=$('meter');
+  if(!m.children.length){ for(var i=0;i<4;i++){ if(i===3){ var pt=document.createElement('div'); pt.className='pt'; pt.textContent='.'; m.appendChild(pt); }
+      var d=document.createElement('div'); d.className='dg'+(i===3?' o':''); var st=document.createElement('div'); st.className='s';
       st.innerHTML=['0','1','2','3','4','5','6','7','8','9','-'].map(function(c){ return '<div>'+c+'</div>'; }).join(''); d.appendChild(st); m.appendChild(d); } }
-  [].forEach.call(m.children,function(d,i){ var c=s[i], k=c==='-'?10:+c; d.firstChild.style.transform='translateY(-'+(k*100/11)+'%)'; }); }
+  [].forEach.call(m.querySelectorAll('.dg'),function(d,i){ var c=s[i], k=c==='-'?10:+c; d.firstChild.style.transform='translateY(-'+(k*100/11)+'%)'; }); }
 
 function calc(){ var L=allFills(), R=rate(L), last=L.length?L[L.length-1]:null, now=num($('now').value), set=A.set;
   var usable=(set.tank||52)-(set.keep||0), lastMeter=null, level=null, lastPart=false;
@@ -218,6 +225,7 @@ function calc(){ var L=allFills(), R=rate(L), last=L.length?L[L.length-1]:null, 
   note.push(R.n?'Using <b>'+f(R.r,2)+'</b> hours per gallon, the average of your last '+(R.n===2?'2 fill-ups':'fill-up')+'.':'Using <b>'+f(R.r,2)+'</b> hours per gallon from Settings until there are fill-ups to go by.');
   note.push('Empty means '+f(usable,0)+' gallons used, with '+f(set.keep,0)+' left in the '+f(set.tank,0)+'-gallon tank.');
   drawMeter(hl);
+  $('lab').firstChild.textContent=hl==null?'hours left':f(hl,1)+' hours left';
   $('labSub').textContent=hl==null?'type the hour meter below':'about '+f(gl,1)+' gallons left';
   var pct=gl==null?0:Math.max(0,Math.min(100,gl/usable*100));
   $('bar').style.width=pct+'%'; $('bar').style.background=pct>35?'var(--ok)':pct>15?'var(--warn)':'var(--bad)';
