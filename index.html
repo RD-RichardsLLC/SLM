@@ -120,7 +120,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
     </div>
     <button class="btn green" id="btnFuel" style="margin:0 0 10px">Fuel ticket · snap or upload it</button>
     <div id="nowState" class="note" style="margin:0 2px 10px"></div>
-    <div style="margin:14px 2px 0;display:flex;align-items:flex-end;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:800;color:var(--blue2)">Your log</div><div class="note" style="margin-top:2px">Tap a line to fix or delete it.</div></div><select id="logYear" aria-label="Year to show" style="width:auto;min-width:104px;font-weight:800;color:var(--blue2)"></select></div>
+    <div style="margin:14px 2px 0;display:flex;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:800;color:var(--blue2)">Your log</div><div class="note" style="margin-top:2px">Tap a line to fix or delete it.</div></div><div style="display:flex;flex-direction:column;gap:6px;width:150px;flex:none"><select id="logYear" aria-label="Year to show" style="width:100%;margin:0;font-weight:800;color:var(--blue2)"></select><select id="logPer" aria-label="Month or quarter to show" style="width:100%;margin:0;font-weight:800;color:var(--blue2)"></select></div></div>
     <div id="list"></div>
   </section>
 
@@ -246,6 +246,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <div id="multiList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
   <button class="btn red" id="multiDel">Delete</button>
 </div></div>
+<div class="ov" id="ovJump"><div class="box" style="text-align:center">
+  <h2 id="jumpTitle" style="margin:4px 0 8px">Saved</h2>
+  <div class="note" id="jumpNote" style="font-size:16px;margin:0 0 12px"></div>
+  <button class="btn" id="jumpBack">Back</button>
+  <button class="btn alt" id="jumpStay" style="margin-top:8px">Stay here</button>
+</div></div>
 <div class="ov" id="ovComp"><div class="box">
   <button class="x" aria-label="Close" data-close="ovComp"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
   <h2>Companion apps</h2>
@@ -261,9 +267,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.14';
+var VERSION='0.2.15';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.15',d:'2026-12-11',items:[
+    '<b>New month and quarter picker</b> under the year picker. The log opens on this month; pick the 1st, 2nd, 3rd or 4th quarter, or All months for the whole year.',
+    '<b>Saving a line from another month jumps there</b> so you can see it, and a pop-up has a button to take you back to the month you were on.'
+  ]},
   {v:'0.2.14',d:'2026-12-11',items:[
     '<b>Delete more than one entry at a time.</b> Tap a line, then "Delete more than one entry". You get every entry from that day with a box to tick, and one Delete button for all the ones you ticked.'
   ]},
@@ -452,7 +462,12 @@ function showTab(t){ document.querySelectorAll('.tabs button').forEach(function(
 document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=function(){ $(b.dataset.close).classList.remove('on'); }; });
 
 /* ---- the log list ---- */
-var LOGYEAR=String(new Date().getFullYear()), SEEN=null;
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var LOGYEAR=String(new Date().getFullYear()), LOGPER='m'+(new Date().getMonth()+1), SEEN=null, JUMPBACK=null;
+/* v0.2.15: is this entry inside the year and month/quarter being shown? */
+function inView(e,Y,P){ var d=e.date||''; if(Y==='all') return true; if(d.slice(0,4)!==Y) return false;
+  var mo=+d.slice(5,7); if(P==='all') return true; if(P[0]==='m') return mo===+P.slice(1); return Math.ceil(mo/3)===+P.slice(1); }
+function perName(P){ return P==='all'?'all of the year':P[0]==='m'?MONTHS[+P.slice(1)-1]:['','1st','2nd','3rd','4th'][+P.slice(1)]+' quarter'; }
 function render(){
   $('trucklbl').textContent=DB.set.truck?'Truck '+DB.set.truck:'';
   var lc=lastCall(), M=lineMiles(); FM=fillMpg();
@@ -467,13 +482,22 @@ function render(){
   var thisY=String(new Date().getFullYear()), ys={}; ys[thisY]=1; s.forEach(function(e){ if(e.date) ys[e.date.slice(0,4)]=1; });
   /* just saved something in another year? jump there so you can see it */
   var fresh=s.filter(function(e){ return SEEN&&!SEEN[e.id]; });
-  if(fresh.length&&fresh.length<=5&&LOGYEAR!=='all'){ var fy=(fresh[0].date||'').slice(0,4); if(fy&&fy!==LOGYEAR) LOGYEAR=fy; }
+  if(fresh.length&&fresh.length<=5&&!fresh.some(function(e){ return inView(e,LOGYEAR,LOGPER); })&&fresh[0].date){
+    var fd=fresh[0].date, was={y:LOGYEAR,p:LOGPER}; LOGYEAR=fd.slice(0,4); LOGPER='m'+(+fd.slice(5,7));
+    JUMPBACK=was; setTimeout(function(){ var dt=new Date(fd+'T12:00');
+      $('jumpTitle').textContent='Saved to '+dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+      $('jumpNote').textContent='You\u2019re looking at '+MONTHS[dt.getMonth()]+' '+dt.getFullYear()+' now so you can see it.';
+      $('jumpBack').textContent='Back to '+(was.y==='all'?'all years':(was.p[0]==='m'?MONTHS[+was.p.slice(1)-1]+' ':perName(was.p)+' of ')+was.y);
+      $('ovJump').classList.add('on'); },50); }
   SEEN={}; s.forEach(function(e){ SEEN[e.id]=1; });
   if(LOGYEAR!=='all') ys[LOGYEAR]=1;
   $('logYear').innerHTML=Object.keys(ys).sort().reverse().map(function(y){ return '<option value="'+y+'">'+y+'</option>'; }).join('')+'<option value="all">All years</option>';
   $('logYear').value=LOGYEAR;
-  var all=s.length; if(LOGYEAR!=='all') s=s.filter(function(e){ return (e.date||'').slice(0,4)===LOGYEAR; });
-  if(all&&!s.length){ $('list').innerHTML='<div class="empty">Nothing logged in '+LOGYEAR+'.<br>Pick another year above.</div>'; return; }
+  var nowM='m'+(new Date().getMonth()+1), opts=[nowM]; if(LOGPER[0]==='m'&&LOGPER!==nowM) opts.push(LOGPER); opts=opts.concat(['all','q1','q2','q3','q4']);
+  $('logPer').innerHTML=opts.map(function(o){ return '<option value="'+o+'">'+(o==='all'?'All months':o[0]==='m'?MONTHS[+o.slice(1)-1]:['','1st','2nd','3rd','4th'][+o.slice(1)]+' quarter')+'</option>'; }).join('');
+  $('logPer').value=LOGPER; $('logPer').style.display=LOGYEAR==='all'?'none':'';
+  var all=s.length; s=s.filter(function(e){ return inView(e,LOGYEAR,LOGPER); });
+  if(all&&!s.length){ $('list').innerHTML='<div class="empty">Nothing logged in '+(LOGYEAR==='all'?'any year':(LOGPER==='all'?'':perName(LOGPER)+' ')+LOGYEAR)+'.<br>Pick another month, quarter or year above.</div>'; return; }
   if(!s.length){ $('list').innerHTML='<div class="empty">No entries yet.<br>As you leave a state, say its name and your odometer in the box above.</div>'; return; }
   s.forEach(function(e){
     if(e.date!==day){ day=e.date; var dp=e.date.split('-'), ds=(+dp[1])+'/'+(+dp[2])+'/'+dp[0]; h+='<div class="day">'+(e.date===today()?'Today, ':'')+ds+'</div>'; }
@@ -518,11 +542,13 @@ function chain(c){ c=String(c||'').toLowerCase();
 /* ---- state calls ---- */
 stOpts($('lFrom'),'Pick a state'); stOpts($('fState'),'Pick a state');
 /* v0.1.1/0.1.2: the main screen is just a box you talk into. It shows what it heard; nothing saves until you tap Save */
+/* v0.2.15: last odometer on or before a date, so a back-dated line is compared with the right reading */
+function prevOdoAt(date){ var o=null; sorted().forEach(function(e){ if(e.type==='line'&&e.odo!=null&&e.date<=date) o=e.odo; }); return o!=null?o:startOdo(); }
 function quick(){ var t=$('qSay').value.trim(); if(!t){ $('qPrev').innerHTML=''; return null; }
   var p=parseSay(t), prev=lastLineOdo(), rows=[], bad=false, items=[];
   var multiDay=p.items.some(function(it){ return it.date!==p.items[0].date; });
   if(!p.items.length){ $('qPrev').innerHTML='<div style="color:var(--bad);font-weight:700">Say the state you’re leaving and the odometer, like "Indiana, 512,345".</div>'; return {items:[]}; }
-  p.items.forEach(function(it){ var odo=it.odo!=null?fullOdo(it.odo,prev):null, mi=(odo!=null&&prev!=null)?odo-prev:null, line='<b>'+esc(NAME[it.st])+'</b>';
+  var prevD=null; p.items.forEach(function(it){ if(it.date&&it.date<today()&&!(prevD&&prevD<=it.date)) prev=prevOdoAt(it.date); prevD=it.date||today(); var odo=it.odo!=null?fullOdo(it.odo,prev):null, mi=(odo!=null&&prev!=null)?odo-prev:null, line='<b>'+esc(NAME[it.st])+'</b>';
     if(odo==null){ line+=' <span style="color:var(--bad);font-weight:700">· didn’t hear the odometer</span>'; bad=true; }
     else { line+=' · '+(mi!=null?'<b>'+fmtN(mi)+' miles</b>, ':'')+'ended at '+fmtN(odo);
       if(mi!=null&&mi<0){ line+=' <span style="color:var(--bad);font-weight:700">· lower than your last reading ('+fmtN(prev)+')</span>'; bad=true; }
@@ -763,6 +789,9 @@ function checkUpdate(){ if(location.protocol==='file:') return;
     location.replace(location.pathname+'?v='+j.version.replace(/\./g,''));
   }).catch(function(){}); }
 $('logYear').onchange=function(){ LOGYEAR=this.value; render(); window.scrollTo(0,0); };
+$('logPer').onchange=function(){ LOGPER=this.value; render(); };
+$('jumpBack').onclick=function(){ if(JUMPBACK){ LOGYEAR=JUMPBACK.y; LOGPER=JUMPBACK.p; JUMPBACK=null; } $('ovJump').classList.remove('on'); render(); };
+$('jumpStay').onclick=function(){ JUMPBACK=null; $('ovJump').classList.remove('on'); };
 checkUpdate();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkUpdate(); });
 function settings(){ $('sTruck').value=DB.set.truck||''; $('sDriver').value=DB.set.driver||''; $('sOdo').value=DB.set.startOdo?fmtN(DB.set.startOdo):'';
