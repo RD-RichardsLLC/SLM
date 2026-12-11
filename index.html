@@ -95,7 +95,9 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 .fbh{font-weight:800;color:#1e7a40;margin-bottom:8px}
 .fbrow{display:flex;gap:8px}
 .fbrow button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:0;border-radius:10px;background:var(--ok);color:#fff;font-size:15px;font-weight:800}
-input.guess{background:#fff6cc!important;border-color:#e0b400!important}
+#gList .grow{display:flex;gap:8px;margin-top:8px}#gList .grow select{flex:1.1;margin:0}#gList .grow input{flex:1;margin:0}
+#gList select:disabled{opacity:1;color:var(--text);background:var(--panel);border-color:var(--panel);font-weight:700;-webkit-appearance:none;appearance:none}
+#gList input[readonly]{background:var(--panel);border-color:var(--panel);font-weight:800}
 .busy{display:none;margin-top:8px;font-weight:700;color:var(--blue2);font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#10233f;color:#fff;padding:11px 18px;border-radius:24px;font-weight:700;font-size:15px;z-index:200;display:none;max-width:90%;text-align:center}
 .hist li{margin-bottom:6px;font-size:14px;line-height:1.4}
@@ -233,7 +235,6 @@ input.guess{background:#fff6cc!important;border-color:#e0b400!important}
   <input type="file" id="fFile" accept="image/*" style="display:none">
   <div id="fTalkBox" style="display:none;margin-top:4px">
     <style>#fSay::placeholder{color:#b9bec3;opacity:1}</style><textarea id="fSay" placeholder="Tap Wispr Flow. Say the word, then the number: December 11, Missouri, odometer 315,911, invoice 146750, Love's, gallons 165.39, cost 741.89" style="min-height:84px;font-size:17px"></textarea>
-    <div id="fGuess" class="note" style="display:none;margin-top:4px;color:#8a6d00;font-weight:700">Some words were left out, so the yellow boxes are a best guess. Check them.</div>
     <div class="note" style="margin-top:4px">Say <b>odometer</b>, <b>invoice</b>, <b>gallons</b> and <b>cost</b> before each number, in any order. Then check the boxes below.</div>
   </div>
   <div class="busy" id="fBusy">Reading the ticket…</div>
@@ -269,6 +270,14 @@ input.guess{background:#fff6cc!important;border-color:#e0b400!important}
   <div class="note" style="margin-top:0">Tick the ones you want to delete.</div>
   <div id="multiList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
   <button class="btn red" id="multiDel">Delete</button>
+</div></div>
+<div class="ov" id="ovGuess"><div class="box">
+  <h2 style="margin:6px 0 4px;font-size:22px;text-align:center">Is this right?</h2>
+  <div class="note" style="font-size:16px;margin:0 0 6px;text-align:center">You didn’t say what these numbers were, so here’s a best guess.</div>
+  <div id="gList"></div>
+  <button class="btn green" id="gYes">Yes, that’s right</button>
+  <button class="btn" id="gEdit" style="margin-top:8px">Edit</button>
+  <button class="btn no" id="gNo" style="margin-top:8px">No, I’ll type them in</button>
 </div></div>
 <div class="ov" id="ovDup"><div class="box" style="text-align:center">
   <h2 style="margin:6px 0 6px;font-size:22px;color:var(--bad)">Already saved?</h2>
@@ -321,9 +330,13 @@ input.guess{background:#fff6cc!important;border-color:#e0b400!important}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.25';
+var VERSION='0.2.26';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.26',d:'2026-12-11',items:[
+    '<b>A pop-up asks before using a guess.</b> If you leave out two or more words, the guessed numbers don\u2019t go in on their own. "Is this right?" shows them, with a green Yes, a blue Edit to fix them right there (each number has a drop-down to pick what it is), and a red No to type them in yourself.',
+    '<b>No more yellow boxes.</b> One left-out word still fills in by itself, since that one is a sure thing.'
+  ]},
   {v:'0.2.25',d:'2026-12-11',items:[
     '<b>Left out a word? It still figures it out.</b> A number said without its word goes where it fits: the big number closest to your last odometer is the odometer, another big number is the invoice, and of the numbers with decimals the smaller is gallons and the bigger is cost.',
     '<b>Yellow boxes mean "check me".</b> If two or more words were left out, the boxes it had to guess turn yellow so you look them over before you save.'
@@ -759,7 +772,7 @@ $('fbCam').onclick=function(){ $('fCam').click(); };
 $('fbPic').onclick=function(){ $('fFile').click(); };
 $('fbTalk').onclick=function(){ openFuel(null,'talk'); };
 $('fCam').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return; if(!$('ovFuel').classList.contains('on')) openFuel(null); takePic(f); };
-function openFuel(e,mode){ EDIT=e; ['fOdo','fInv','fGal','fPpg','fTot'].forEach(function(k){ $(k).classList.remove('guess'); }); $('fGuess').style.display='none';
+function openFuel(e,mode){ EDIT=e; GASKED='';
   $('fTalkBox').style.display=mode==='talk'?'':'none'; $('fSay').value=''; $('fSnap').style.display=$('fRead').style.display=mode==='talk'?'none':''; IMG=e?e.img||null:null;
   $('fuelTitle').textContent=e?'Change fuel ticket':'Fuel ticket';
   $('fOdo').value=e&&e.odo?fmtN(e.odo):''; $('fState').value=e?e.state||'':''; $('fCity').value=e?e.city||'':''; $('fInv').value=e?e.inv||'':'';
@@ -844,7 +857,7 @@ function parseFuelSay(t){ var T=' '+String(t||'').replace(/[\u2013\u2014]/g,' ')
   if(r.gal==null&&r.tot==null&&decs.length>=2){ r.gal=decs[0].v; r.tot=decs[decs.length-1].v; r.guess.push('fGal','fTot'); }
   else if(r.gal==null&&decs.length){ var g=decs.filter(function(x){ return r.tot==null||x.v<r.tot; })[0]; if(g){ r.gal=g.v; r.guess.push('fGal'); } }
   else if(r.tot==null&&decs.length){ var t=decs.filter(function(x){ return r.gal==null||x.v>r.gal; }).pop(); if(t){ r.tot=t.v; r.guess.push('fTot'); } }
-  if(r.guess.length<2) r.guess=[];   /* one missing word is a sure thing; two or more get the yellow check */
+  if(r.guess.length<2) r.guess=[];   /* one missing word is a sure thing; two or more are asked about in a pop-up */
   var names=STATES.map(function(s){ return s[1].replace(/ /g,'\\s+'); }).sort(function(a,b){ return b.length-a.length; });
   var sre=new RegExp('\\b('+names.join('|')+')\\b','i'), sm=sre.exec(T), at=-1;
   if(sm){ STATES.forEach(function(s){ if(s[1].toLowerCase()===sm[1].replace(/\s+/g,' ').toLowerCase()) r.state=s[0]; }); at=sm.index; }
@@ -856,13 +869,27 @@ function parseFuelSay(t){ var T=' '+String(t||'').replace(/[\u2013\u2014]/g,' ')
     if(city&&!/^(odometer|gallons?|for|with|total)$/i.test(city)) city=city.replace(/\b\w/g,function(x){ return x.toUpperCase(); }); else city='';
     r.city=b+(city?', '+city:''); }
   return r; }
-['fOdo','fInv','fGal','fPpg','fTot'].forEach(function(k){ $(k).addEventListener('input',function(){ this.classList.remove('guess'); }); });
+var GTIMER=null, GASKED='', GLAB={fOdo:'Odometer',fInv:'Invoice #',fGal:'Gallons',fPpg:'Price / gal',fTot:'Total $'};
+function askGuess(r,G){ var val={fOdo:r.odo!=null?fmtN(r.odo):'',fInv:r.inv||'',fGal:r.gal!=null?r.gal:'',fPpg:r.ppg!=null?r.ppg:'',fTot:r.tot!=null?r.tot.toFixed(2):''};
+  /* each guessed number gets a label drop-down; Edit unlocks both the label and the number */
+  $('gList').innerHTML=G.map(function(k){ return '<div class="grow"><select disabled aria-label="What this number is">'+Object.keys(GLAB).map(function(o){ return '<option value="'+o+'"'+(o===k?' selected':'')+'>'+GLAB[o]+'</option>'; }).join('')+'</select><input id="g_'+k+'" readonly inputmode="decimal" value="'+esc(String(val[k]))+'"></div>'; }).join('');
+  $('gYes').textContent='Yes, that\u2019s right'; $('gEdit').style.display=''; $('ovGuess').classList.add('on'); }
+$('gYes').onclick=function(){ var seen={}, dup=false; document.querySelectorAll('#gList .grow').forEach(function(r){ var k=r.querySelector('select').value; if(seen[k]) dup=true; seen[k]=1; });
+  if(dup){ toast('Two numbers have the same label. Pick a different one for each.'); return; }
+  document.querySelectorAll('#gList .grow').forEach(function(r){ var k=r.querySelector('select').value, x=r.querySelector('input'), el=$(k), v=x.value;
+    if(k==='fOdo'&&v) v=fmtN(odoNum(v)); else if(k!=='fOdo') v=v.replace(/,/g,''); el.value=v; el.classList.toggle('hit',!!v); el.classList.remove('miss'); });
+  $('ovGuess').classList.remove('on'); third(); };
+$('gEdit').onclick=function(){ var ins=document.querySelectorAll('#gList input'); ins.forEach(function(x){ x.removeAttribute('readonly'); }); document.querySelectorAll('#gList select').forEach(function(x){ x.disabled=false; }); $('gYes').textContent='Use these'; this.style.display='none'; if(ins[0]){ ins[0].focus(); ins[0].select(); } };
+$('gNo').onclick=function(){ var first=null; document.querySelectorAll('#gList select').forEach(function(x){ var el=$(x.value); el.classList.add('miss'); if(!first) first=el; });
+  $('ovGuess').classList.remove('on'); if(first) first.focus(); };
 $('fSay').addEventListener('input',function(){ var r=parseFuelSay(this.value);
   var set=function(id,v,show){ if(v!=null&&v!==''&&!(typeof v==='number'&&isNaN(v))){ $(id).value=show!=null?show:v; $(id).classList.add('hit'); $(id).classList.remove('miss'); } };
-  set('fOdo',r.odo,r.odo?fmtN(r.odo):null); set('fGal',r.gal); set('fPpg',r.ppg); set('fTot',r.tot!=null?r.tot.toFixed(2):null); set('fCity',r.city); set('fInv',r.inv); set('fDate',r.date);
+  /* v0.2.26: guessed numbers (two or more words left out) wait for a yes in a pop-up instead of going straight in */
+  var G=r.guess||[], skip=function(k){ return G.indexOf(k)>=0; };
+  if(!skip('fOdo')) set('fOdo',r.odo,r.odo?fmtN(r.odo):null); if(!skip('fGal')) set('fGal',r.gal); if(!skip('fPpg')) set('fPpg',r.ppg); if(!skip('fTot')) set('fTot',r.tot!=null?r.tot.toFixed(2):null); set('fCity',r.city); if(!skip('fInv')) set('fInv',r.inv); set('fDate',r.date);
+  clearTimeout(GTIMER); var txt=this.value;
+  if(G.length&&txt!==GASKED) GTIMER=setTimeout(function(){ if($('fSay').value!==txt) return; GASKED=txt; askGuess(r,G); },700);
   if(r.state){ $('fState').value=r.state; $('fState').classList.add('hit'); }
-  ['fOdo','fInv','fGal','fPpg','fTot'].forEach(function(k){ $(k).classList.toggle('guess',r.guess.indexOf(k)>=0); });
-  $('fGuess').style.display=r.guess.length?'':'none';
   third(); });
 function fillTicket(r){
   var set=function(id,v,show){ var el=$(id); if(v!=null&&v!==''){ el.value=show!=null?show:v; el.classList.add('hit'); el.classList.remove('miss'); } else { el.classList.add('miss'); el.classList.remove('hit'); } };
