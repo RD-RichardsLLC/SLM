@@ -71,6 +71,7 @@ textarea{min-height:64px;resize:vertical}
 .ent .r b{display:block;color:var(--text);font-size:15px}
 .ent.fu .t b,.ent.fu .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ent.fu .t span{margin-top:2px}
+.ent.fu .t span.cpm{color:var(--blue2);font-weight:700;white-space:normal}
 .ent.fu .r b.mp{color:var(--blue2);font-size:18px}
 .ent.fu .r .first{color:var(--bad);font-weight:700;font-size:12px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:15px}
@@ -244,14 +245,21 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <input id="fOdo" inputmode="numeric" placeholder="Odometer miles">
   <div class="row">
     <div><label for="fState">State</label><select id="fState"></select></div>
-    <div><label for="fCity">Truck stop and city</label><input id="fCity" placeholder="Love's, Effingham"></div>
+    <div><label for="fVend">Truck stop</label><select id="fVend"></select></div>
   </div>
+  <input id="fVendNew" placeholder="Type the truck stop name" style="display:none">
+  <label for="fCity">City</label><input id="fCity" placeholder="Effingham">
   <div class="row">
     <div><label for="fGal">Gallons</label><input id="fGal" inputmode="decimal"></div>
     <div><label for="fPpg">Price / gal</label><input id="fPpg" inputmode="decimal"></div>
     <div><label for="fTot">Total $</label><input id="fTot" inputmode="decimal"></div>
   </div>
   <div class="note">Fill in any two of gallons, price and total, and the third works itself out.</div>
+  <div class="row">
+    <div><label for="fDefGal">DEF gallons</label><input id="fDefGal" inputmode="decimal" placeholder="If you got DEF"></div>
+    <div><label for="fDefTot">DEF $</label><input id="fDefTot" inputmode="decimal"></div>
+  </div>
+  <div class="note">DEF is kept apart from diesel, so it never counts toward MPG, cost per mile or IFTA.</div>
   <label for="fInv">Invoice #</label><input id="fInv" placeholder="From the ticket (helps catch doubles)" autocapitalize="characters">
   <div class="row">
     <div><label for="fDate">Date</label><input type="date" id="fDate"></div>
@@ -285,6 +293,14 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <div id="dupOld" style="background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:15px;line-height:1.45"></div>
   <button class="btn" id="dupNo">Don&rsquo;t save it</button>
   <button class="btn alt" id="dupYes" style="margin-top:8px">Save it anyway</button>
+</div></div>
+<div class="ov" id="ovVend"><div class="box" style="text-align:center">
+  <h2 style="margin:6px 0 6px;font-size:22px">Which truck stop?</h2>
+  <div class="note" style="font-size:16px;margin:0 0 6px">The truck stop wasn’t caught. Pick it, and the fuel ticket saves.</div>
+  <div id="vList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
+  <input id="vNew" placeholder="Not listed? Type it here">
+  <button class="btn" id="vOk" style="margin-top:8px">Use the one I typed</button>
+  <button class="btn no" id="vBack" style="margin-top:8px">Go back</button>
 </div></div>
 <div class="ov" id="ovFill"><div class="box" style="text-align:center">
   <h2 style="margin:6px 0 6px;font-size:24px">Was this a fill-up?</h2>
@@ -330,9 +346,15 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.26';
+var VERSION='0.2.27';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.27',d:'2026-12-11',items:[
+    '<b>Truck stop is now a drop-down</b>, with the ones you use most at the top. Pick "Other" to type a new one, and it joins the list. City has its own box under it.',
+    '<b>No truck stop, no save.</b> If the truck stop wasn\u2019t caught, Save opens a "Which truck stop?" pop-up. Tap one, or type a new one, and the ticket saves.',
+    '<b>New DEF boxes</b> for DEF gallons and DEF dollars. DEF is kept apart from diesel, so it never counts toward MPG, cost per mile or IFTA. Say it like "DEF 5.2 gallons, DEF cost 21.40". The ticket reader picks up a DEF line too, and the CSV file has DEF columns.',
+    '<b>Fuel cost per mile on every fill-up</b>, in blue under the line: this trip (diesel dollars since your last fill-up, divided by the miles) and your average for the year so far. DEF shows on its own line.'
+  ]},
   {v:'0.2.26',d:'2026-12-11',items:[
     '<b>A pop-up asks before using a guess.</b> If you leave out two or more words, the guessed numbers don\u2019t go in on their own. "Is this right?" shows them, with a green Yes, a blue Edit to fix them right there (each number has a drop-down to pick what it is), and a red No to type them in yourself.',
     '<b>No more yellow boxes.</b> One left-out word still fills in by itself, since that one is a sure thing.'
@@ -622,7 +644,10 @@ function render(){
       else if(e.fill) rt='Fill-up';
       var top=(e.gal!=null?Number(e.gal).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3})+' gal':'Fuel')+(e.tot!=null?' · '+money(e.tot):'');
       var sub=[]; if(e.city) sub.push(esc(e.city)); sub.push(e.odo?fmtN(e.odo):'<span style="display:inline;color:var(--bad)">No odometer</span>'); if(e.time) sub.push(esc(e.time));
-      h+='<button class="ent fu" data-id="'+e.id+'"><div class="ic f '+chain(e.city)+'">'+esc(e.state||'?')+'</div><div class="t"><b>'+top+'</b><span>'+sub.join(' \u00b7 ')+'</span></div><div class="r">'+rt+'</div></button>'; }
+      var dfl=(e.defGal||e.defTot)?'<span>DEF'+(e.defGal?' '+Number(e.defGal).toLocaleString('en-US',{maximumFractionDigits:3})+' gal':'')+(e.defGal&&e.defTot?' \u00b7':'')+(e.defTot?' '+money(e.defTot):'')+'</span>':'';
+      /* v0.2.27: fuel cost per mile on each fill-up, this trip and the year so far */
+      var cp=fq&&fq.cpm?'<span class="cpm">'+money(fq.cpm)+'/mi this trip \u00b7 '+money(fq.ycpm)+'/mi year</span>':'';
+      h+='<button class="ent fu" data-id="'+e.id+'"><div class="ic f '+chain(e.vend||e.city)+'">'+esc(e.state||'?')+'</div><div class="t"><b>'+top+'</b><span>'+sub.join(' \u00b7 ')+'</span>'+dfl+cp+'</div><div class="r">'+rt+'</div></button>'; }
   });
   $('list').innerHTML=h;
   $('list').querySelectorAll('.ent').forEach(function(b){ b.onclick=function(){ var e=DB.entries.find(function(x){ return x.id===b.dataset.id; }); if(e) (e.type==='line'?openLine:openFuel)(e); }; });
@@ -636,11 +661,14 @@ function fuelSub(e){ var bits=[], f=FM[e.id];
   else if(f&&f.partial) bits.push('Partial');
   return bits.length?'<span>'+bits.join(' \u00b7 ')+'</span>':''; }
 /* v0.1.8: MPG from fill-up to fill-up: miles since the last fill-up / all gallons bought after it, this one included */
-function fillMpg(){ var out={}, last=null, gal=0;
+function fillMpg(){ var out={}, last=null, gal=0, cost=0, yr={};
   sorted().filter(function(e){ return e.type==='fuel'; }).forEach(function(e){
-    gal+=e.gal||0;
-    if(e.fill===true&&e.odo){ if(last){ var mi=e.odo-last.odo; out[e.id]=(mi>0&&gal>0)?{mpg:mi/gal,mi:mi,gal:gal}:{bad:true}; } else out[e.id]={first:true};
-      last=e; gal=0; }
+    gal+=e.gal||0; cost+=e.tot||0;
+    if(e.fill===true&&e.odo){ if(last){ var mi=e.odo-last.odo; out[e.id]=(mi>0&&gal>0)?{mpg:mi/gal,mi:mi,gal:gal}:{bad:true};
+        /* v0.2.27: diesel dollars since the last fill-up / miles; the year figure adds up every trip ending this year */
+        if(mi>0&&gal>0&&cost>0){ var y=String(e.date||'').slice(0,4), Y=yr[y]||(yr[y]={c:0,m:0}); Y.c+=cost; Y.m+=mi; out[e.id].cpm=cost/mi; out[e.id].ycpm=Y.c/Y.m; } }
+      else out[e.id]={first:true};
+      last=e; gal=0; cost=0; }
     else out[e.id]={partial:true};
   });
   /* v0.1.10: the "starts with your next fill-up" note goes away once a later fill-up exists */
@@ -652,6 +680,36 @@ function chain(c){ c=String(c||'').toLowerCase();
   if(/petro/.test(c)) return 'petro';
   if(/\bta\b|ta express|travel ?cent(er|re)s? of america/.test(c)) return 'ta';
   return ''; }
+/* v0.2.27: truck stop picker. The truck stops you use most go to the top. */
+var BASEV=["Love's",'Pilot','Flying J','TA','Petro'];
+var BRRE=/^(love'?s|pilot|flying j|pilot flying j|petro|ta express|ta|speedway|sapp bros|kwik trip|buc-?ee'?s|road ranger|ambest|bosselman|circle k|casey'?s|sheetz|wawa|quiktrip|qt)$/i;
+function niceV(a){ var k=a.toLowerCase().replace(/\s+/g,' '), m={"loves":"Love's","love's":"Love's",'pilot':'Pilot','flying j':'Flying J','pilot flying j':'Pilot Flying J','petro':'Petro','ta':'TA','ta express':'TA Express','qt':'QT'};
+  if(m[k]) return m[k]; var hit=null; DB.entries.forEach(function(e){ if(e.vend&&e.vend.toLowerCase()===k) hit=e.vend; }); return hit||a; }
+function splitVC(s){ s=String(s||'').trim(); if(!s) return {vend:'',city:''};
+  var i=s.indexOf(','), a=(i<0?s:s.slice(0,i)).trim(), b=i<0?'':s.slice(i+1).trim(), k=a.toLowerCase();
+  var past=DB.entries.some(function(e){ return e.vend&&e.vend.toLowerCase()===k; });
+  if(BRRE.test(a)||past) return {vend:niceV(a),city:b};
+  return {vend:'',city:s}; }
+function vendOf(e){ return e.vend||splitVC(e.city).vend; }
+function vendors(){ var n={};
+  DB.entries.forEach(function(e){ if(e.type!=='fuel') return; var v=vendOf(e); if(v) n[v]=(n[v]||0)+1; });
+  BASEV.forEach(function(v){ if(!n[v]) n[v]=0; });
+  return Object.keys(n).sort(function(a,b){ return n[b]-n[a]||((BASEV.indexOf(a)+1||99)-(BASEV.indexOf(b)+1||99))||a.localeCompare(b); }); }
+function vOpts(sel){ var L=vendors(); if(sel&&L.indexOf(sel)<0) L.unshift(sel);
+  $('fVend').innerHTML='<option value="">Pick a truck stop</option>'+L.map(function(v){ return '<option value="'+esc(v)+'">'+esc(v)+'</option>'; }).join('')+'<option value="__new">Other (type it in)</option>';
+  $('fVend').value=sel||''; $('fVendNew').style.display='none'; $('fVendNew').value=''; }
+function getVend(){ var v=$('fVend').value; return v==='__new'?$('fVendNew').value.trim():v; }
+$('fVend').onchange=function(){ var n=this.value==='__new'; $('fVendNew').style.display=n?'':'none'; this.classList.remove('miss'); if(n) $('fVendNew').focus(); };
+/* a "Love's, Effingham" from the reader or the talk box goes into the truck stop and the city */
+function setVC(str,mark){ var p=splitVC(str);
+  if(p.vend){ vOpts(p.vend); $('fVend').classList.add('hit'); $('fVend').classList.remove('miss'); } else if(mark&&!getVend()) $('fVend').classList.add('miss');
+  if(p.city){ $('fCity').value=p.city; $('fCity').classList.add('hit'); $('fCity').classList.remove('miss'); } }
+function openVend(){ $('vList').innerHTML=vendors().slice(0,8).map(function(v){ return '<button type="button" class="btn alt" data-v="'+esc(v)+'" style="margin:0">'+esc(v)+'</button>'; }).join('');
+  [].forEach.call($('vList').querySelectorAll('button'),function(b){ b.onclick=function(){ pickVend(b.dataset.v); }; });
+  $('vNew').value=''; $('ovVend').classList.add('on'); }
+function pickVend(v){ vOpts(v); $('fVend').classList.add('hit'); $('fVend').classList.remove('miss'); $('ovVend').classList.remove('on'); $('fSave').click(); }
+$('vOk').onclick=function(){ var v=$('vNew').value.trim(); if(!v){ toast('Type the truck stop name, or tap one above'); $('vNew').focus(); return; } if(v===v.toLowerCase()) v=v.replace(/(^|\s)\S/g,function(x){ return x.toUpperCase(); }); pickVend(niceV(v)); };
+$('vBack').onclick=function(){ $('ovVend').classList.remove('on'); $('fVend').classList.add('miss'); };
 /* ---- state calls ---- */
 stOpts($('lFrom'),'Pick a state'); stOpts($('fState'),'Pick a state');
 /* v0.1.1/0.1.2: the main screen is just a box you talk into. It shows what it heard; nothing saves until you tap Save */
@@ -775,10 +833,11 @@ $('fCam').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; i
 function openFuel(e,mode){ EDIT=e; GASKED='';
   $('fTalkBox').style.display=mode==='talk'?'':'none'; $('fSay').value=''; $('fSnap').style.display=$('fRead').style.display=mode==='talk'?'none':''; IMG=e?e.img||null:null;
   $('fuelTitle').textContent=e?'Change fuel ticket':'Fuel ticket';
-  $('fOdo').value=e&&e.odo?fmtN(e.odo):''; $('fState').value=e?e.state||'':''; $('fCity').value=e?e.city||'':''; $('fInv').value=e?e.inv||'':'';
+  $('fOdo').value=e&&e.odo?fmtN(e.odo):''; $('fState').value=e?e.state||'':''; var vc=e?splitVC(e.city):{vend:'',city:''}; if(e&&e.vend&&!vc.vend) vc.vend=e.vend; vOpts(vc.vend); $('fCity').value=vc.city; $('fInv').value=e?e.inv||'':'';
+  $('fDefGal').value=e&&e.defGal!=null?e.defGal:''; $('fDefTot').value=e&&e.defTot!=null?e.defTot:'';
   $('fGal').value=e&&e.gal!=null?e.gal:''; $('fPpg').value=e&&e.ppg!=null?e.ppg:''; $('fTot').value=e&&e.tot!=null?e.tot:'';
   $('fDate').value=e?e.date:today(); $('fTime').value=e?e.time||'':nowT(); $('fWarn').innerHTML='';
-  ['fOdo','fState','fCity','fGal','fPpg','fTot','fDate','fInv'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
+  ['fOdo','fState','fVend','fCity','fGal','fPpg','fTot','fDate','fInv','fDefGal','fDefTot'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
   $('fImg').style.display=IMG?'block':'none'; if(IMG) $('fImg').src=IMG;
   $('fDel').style.display=e?'':'none'; $('fMulti').style.display=e?'':'none'; $('ovFuel').classList.add('on'); if(mode==='talk') $('fSay').focus(); }
 $('fSnap').onclick=function(){ $('fFile').click(); };
@@ -798,15 +857,21 @@ function readTicket(src){ $('fBusy').style.display='block'; $('fBusy').textConte
   .catch(function(){ $('fBusy').style.display='none'; $('fWarn').innerHTML='<div class="warn">Couldn’t read the ticket (the reader needs the internet the first time). Type the numbers in.</div>'; }); }
 function parseTicket(t){
   var T=t.replace(/\r/g,''), U=T.toUpperCase(), r={};
-  var pick=function(res){ for(var i=0;i<res.length;i++){ var m=res[i].exec(T); if(m) return m[m.length-1]; } return null; };
+  var pick=function(res,src){ src=src||T; for(var i=0;i<res.length;i++){ var m=res[i].exec(src); if(m) return m[m.length-1]; } return null; };
+  /* v0.2.27: DEF lines are read on their own and kept out of the diesel gallons */
+  var isDef=function(x){ return /\bDEF\b|EXHAUST\s*FLUID/i.test(x); }, dl=T.split('\n').filter(isDef), TD=dl.length?T.split('\n').filter(function(x){ return !isDef(x); }).join('\n'):T;
+  if(dl.length){ var dj=dl.join(' '), dg=/(\d{1,3}\.\d{1,3})\s*(?:gallons|gals?|gl)\b/i.exec(dj), dd=dj.match(/\d{1,4}\.\d{2}\b/g);
+    if(dg) r.defGal=+dg[1]; if(dd&&dd.length){ var dl2=+dd[dd.length-1]; if(dl2!==r.defGal) r.defTot=dl2; } }
   /* odometer: the label can be odometer, odo, hub, hubometer or mileage, with the number on the same line or the next */
   var od=pick([/(?:odometer|odom|odo|hubometer|hub\s*miles|hub|mileage|truck\s*miles)[^\d\n]{0,20}(\d{1,3}[,. ]?\d{3,4})\b/i,/(?:odometer|odom|odo|hub|mileage)[^\n]*\n[^\d\n]{0,12}(\d{1,3}[,. ]?\d{3,4})\b/i]);
   if(od) r.odo=odoNum(od);
   /* gallons: a number with GAL after it first; a label like Gallons or Qty second, never the "Gal" in "Price/Gal" */
-  var g=pick([/(\d{1,3}\.\d{2,3})\s*(?:gallons|gals?|gl)\b/i,/(?:^|[^\/\w])(?:gallons|gals?|qty|quantity|volume)\b[^\d\n$]{0,15}(\d{1,3}\.\d{1,3})/im]); if(g) r.gal=+g;
+  var g=pick([/(\d{1,3}\.\d{2,3})\s*(?:gallons|gals?|gl)\b/i,/(?:^|[^\/\w])(?:gallons|gals?|qty|quantity|volume)\b[^\d\n$]{0,15}(\d{1,3}\.\d{1,3})/im],TD); if(g) r.gal=+g;
   var p=pick([/(?:ppg|price\s*\/?\s*gal|price|unit\s*price|\$\s*\/\s*gal|per\s*gal)[^\d\n]{0,15}\$?\s*(\d\.\d{2,4})/i,/(\d\.\d{3,4})\s*\/\s*gal/i]); if(p) r.ppg=+p;
   var tots=[], re=/(?:total|amount|amt|sale|fuel\s*total)[^\d\n]{0,15}\$?\s*(\d{1,4}(?:,\d{3})*\.\d{2})/ig, m; while((m=re.exec(T))) tots.push(num(m[1]));
   if(tots.length) r.tot=Math.max.apply(null,tots);
+  /* v0.2.27: the ticket total takes in the DEF, so the DEF dollars come off the diesel total */
+  if(r.tot!=null&&r.defTot&&r.tot>r.defTot) r.tot=Math.round((r.tot-r.defTot)*100)/100;
   /* state: a two-letter code with a zip after it is the surest; else a code after a comma */
   var sm=/\b([A-Z]{2})\s+\d{5}\b/.exec(U), st=sm&&NAME[sm[1]]?sm[1]:null;
   if(!st){ var re2=/,\s*([A-Z]{2})\b/g; while((m=re2.exec(U))){ if(NAME[m[1]]){ st=m[1]; break; } } }
@@ -829,6 +894,10 @@ function parseFuelSay(t){ var T=' '+String(t||'').replace(/[\u2013\u2014]/g,' ')
   else if((m=/\b(today|yesterday)\b/i.exec(T))){ var d=new Date(now); if(m[1].toLowerCase()==='yesterday') d.setDate(d.getDate()-1); r.date=iso(d); cut(m); }
   /* v0.2.24: a label said BEFORE a number wins, so the pieces can come in any order:
      "invoice 146750, odometer 315,911, gallons 165.39, cost 741.89" */
+  /* v0.2.27: DEF said out loud: "DEF 5.2 gallons", "DEF gallons 5.2", "DEF cost 21.40" */
+  if((m=/\b(?:def|diesel exhaust fluid)\s*(?:cost|costs|total|paid|\$|dollars?)[\s:#.,-]*\$?\s*(\d+(?:\.\d{1,2})?)(?:\s*dollars?)?/i.exec(T))){ r.defTot=num(m[1]); cut(m); }
+  if((m=/\b(?:def|diesel exhaust fluid)\s*(?:gallons?|gals?)?[\s:#.,-]*(\d{1,3}(?:\.\d{1,3})?)(?:\s*(?:gallons?|gals?))?/i.exec(T))){ r.defGal=num(m[1]); cut(m); }
+  if(r.defGal==null&&(m=/(\d{1,3}(?:\.\d{1,3})?)\s*(?:gallons?|gals?)\s+(?:of\s+)?def\b/i.exec(T))){ r.defGal=+m[1]; cut(m); }
   var NUM='(\\d[\\d,]*(?:\\.\\d+)?)', SEP='[\\s:#.,-]*', L=[
     ['inv',new RegExp('\\b(?:invoice|ticket|receipt|transaction)(?:\\s*(?:number|num|no\\.?|#))?'+SEP+'([A-Z0-9][A-Z0-9,-]*\\d[A-Z0-9-]*|\\d[\\d,]*)','i')],
     ['odo',new RegExp('\\b(?:odometer|odom|odo|hub|mileage|miles)'+SEP+NUM,'i')],
@@ -886,14 +955,14 @@ $('fSay').addEventListener('input',function(){ var r=parseFuelSay(this.value);
   var set=function(id,v,show){ if(v!=null&&v!==''&&!(typeof v==='number'&&isNaN(v))){ $(id).value=show!=null?show:v; $(id).classList.add('hit'); $(id).classList.remove('miss'); } };
   /* v0.2.26: guessed numbers (two or more words left out) wait for a yes in a pop-up instead of going straight in */
   var G=r.guess||[], skip=function(k){ return G.indexOf(k)>=0; };
-  if(!skip('fOdo')) set('fOdo',r.odo,r.odo?fmtN(r.odo):null); if(!skip('fGal')) set('fGal',r.gal); if(!skip('fPpg')) set('fPpg',r.ppg); if(!skip('fTot')) set('fTot',r.tot!=null?r.tot.toFixed(2):null); set('fCity',r.city); if(!skip('fInv')) set('fInv',r.inv); set('fDate',r.date);
+  if(!skip('fOdo')) set('fOdo',r.odo,r.odo?fmtN(r.odo):null); if(!skip('fGal')) set('fGal',r.gal); if(!skip('fPpg')) set('fPpg',r.ppg); if(!skip('fTot')) set('fTot',r.tot!=null?r.tot.toFixed(2):null); setVC(r.city,false); set('fDefGal',r.defGal); set('fDefTot',r.defTot); if(!skip('fInv')) set('fInv',r.inv); set('fDate',r.date);
   clearTimeout(GTIMER); var txt=this.value;
   if(G.length&&txt!==GASKED) GTIMER=setTimeout(function(){ if($('fSay').value!==txt) return; GASKED=txt; askGuess(r,G); },700);
   if(r.state){ $('fState').value=r.state; $('fState').classList.add('hit'); }
   third(); });
 function fillTicket(r){
   var set=function(id,v,show){ var el=$(id); if(v!=null&&v!==''){ el.value=show!=null?show:v; el.classList.add('hit'); el.classList.remove('miss'); } else { el.classList.add('miss'); el.classList.remove('hit'); } };
-  set('fOdo',r.odo,r.odo?fmtN(r.odo):null); set('fGal',r.gal); set('fPpg',r.ppg); set('fTot',r.tot); set('fCity',r.city); if(r.inv){ $('fInv').value=r.inv; $('fInv').classList.add('hit'); }
+  set('fOdo',r.odo,r.odo?fmtN(r.odo):null); set('fGal',r.gal); set('fPpg',r.ppg); set('fTot',r.tot); setVC(r.city,true); if(r.defGal!=null) set('fDefGal',r.defGal); if(r.defTot!=null) set('fDefTot',r.defTot); if(r.inv){ $('fInv').value=r.inv; $('fInv').classList.add('hit'); }
   if(r.state){ $('fState').value=r.state; $('fState').classList.add('hit'); } else $('fState').classList.add('miss');
   if(r.date){ $('fDate').value=r.date; $('fDate').classList.add('hit'); }
   third();
@@ -912,6 +981,8 @@ $('fSave').onclick=function(){
   var odo=odoNum($('fOdo').value), g=num($('fGal').value);
   if(!g){ $('fWarn').innerHTML='<div class="warn">Type in the gallons.</div>'; $('fGal').classList.add('miss'); return; }
   if(!$('fState').value){ $('fWarn').innerHTML='<div class="warn">Pick the state you bought the fuel in. IFTA needs it.</div>'; $('fState').classList.add('miss'); return; }
+  /* v0.2.27: no truck stop, no save: a pop-up asks for it */
+  if(!getVend()){ openVend(); return; }
   if(!odo&&!$('fWarn').dataset.ok){ $('fWarn').innerHTML='<div class="warn">No odometer. Without it, miles and MPG can’t be worked out. Type it in, or tap Save again to save without it.</div>'; $('fWarn').dataset.ok='1'; $('fOdo').classList.add('miss'); return; }
   delete $('fWarn').dataset.ok;
   /* v0.2.19: look for the same ticket already saved before going on */
@@ -938,7 +1009,8 @@ $('fillNo').onclick=function(){ $('ovFill').classList.remove('on'); saveFuel(fal
 function saveFuel(fill){
   var odo=odoNum($('fOdo').value), g=num($('fGal').value);
   var e=EDIT||{id:uid(),type:'fuel',by:DB.set.driver||''};
-  e.odo=odo; e.state=$('fState').value; e.city=$('fCity').value.trim(); e.gal=g; e.ppg=num($('fPpg').value); e.tot=num($('fTot').value); e.inv=$('fInv').value.trim().toUpperCase();
+  e.odo=odo; e.state=$('fState').value; var vv=getVend(), cc=$('fCity').value.trim(); e.vend=vv; e.city=vv+(vv&&cc?', ':'')+cc; e.gal=g;
+  e.defGal=num($('fDefGal').value); e.defTot=num($('fDefTot').value); e.ppg=num($('fPpg').value); e.tot=num($('fTot').value); e.inv=$('fInv').value.trim().toUpperCase();
   e.fill=fill;
   e.date=$('fDate').value||today(); e.time=$('fTime').value||''; e.img=IMG||null;
   if(!EDIT) DB.entries.push(e);
@@ -1007,8 +1079,8 @@ function report(){
     (rows?'<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Date</th><th>Where</th><th>Miles</th><th>Gal</th><th>MPG</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="note">Each fill-up\u2019s MPG is the miles since your last fill-up, divided by all the gallons bought since then, partials included.</div>':'');
 }
 $('csvBtn').onclick=function(){ var from=$('rfrom').value, to=$('rto').value;
-  var M=lineMiles(), rows=[['Type','Date','Time','Odometer','State','Miles in state','Truck stop','Gallons','Price/gal','Total','Invoice','Entered by']];
-  sorted().forEach(function(e){ if(e.date<from||e.date>to) return; rows.push(e.type==='line'?['State',e.date,e.time,e.odo||'',e.state||'',M[e.id]!=null?M[e.id]:'','','','','','',e.by||'']:['Fuel',e.date,e.time,e.odo||'',e.state||'','',e.city||'',e.gal||'',e.ppg||'',e.tot||'',e.inv||'',e.by||'']); });
+  var M=lineMiles(), rows=[['Type','Date','Time','Odometer','State','Miles in state','Truck stop','Gallons','Price/gal','Total','Invoice','DEF gallons','DEF $','Entered by']];
+  sorted().forEach(function(e){ if(e.date<from||e.date>to) return; rows.push(e.type==='line'?['State',e.date,e.time,e.odo||'',e.state||'',M[e.id]!=null?M[e.id]:'','','','','','','','',e.by||'']:['Fuel',e.date,e.time,e.odo||'',e.state||'','',e.city||'',e.gal||'',e.ppg||'',e.tot||'',e.inv||'',e.defGal||'',e.defTot||'',e.by||'']); });
   var csv=rows.map(function(r){ return r.map(function(c){ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(','); }).join('\n');
   dl('SLM '+from+' to '+to+'.csv',csv,'text/csv'); };
 function dl(name,text,type){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500); }
