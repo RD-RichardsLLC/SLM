@@ -51,6 +51,8 @@ textarea{min-height:64px;resize:vertical}
 .btn.alt{background:#fff;color:var(--blue2);border:2px solid var(--blue)}
 .btn.red{background:#fff;color:var(--bad);border:2px solid var(--bad)}
 .btn.green{background:var(--ok)}
+.btn.no{background:var(--bad)}
+#ovFill .btn{padding:18px;font-size:20px}
 .warn{background:#fdecec;border:1.5px solid var(--bad);color:#8a1414;border-radius:9px;padding:9px 10px;font-size:14px;font-weight:700;margin-top:8px}
 .note{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.4}
 .hit{border-color:var(--ok)!important;background:#f1fbf4!important}
@@ -230,7 +232,6 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
     <div><label for="fTot">Total $</label><input id="fTot" inputmode="decimal"></div>
   </div>
   <div class="note">Fill in any two of gallons, price and total, and the third works itself out.</div>
-  <label style="display:flex;align-items:center;gap:10px;font-size:16px;color:var(--text);margin:12px 0 2px"><input type="checkbox" id="fFill" style="width:24px;height:24px;margin:0"> Filled the tank (tick it for a fill-up)</label>
   <div class="row">
     <div><label for="fDate">Date</label><input type="date" id="fDate"></div>
     <div><label for="fTime">Time</label><input type="time" id="fTime"></div>
@@ -248,6 +249,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <div class="note" style="margin-top:0">Tick the ones you want to delete.</div>
   <div id="multiList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
   <button class="btn red" id="multiDel">Delete</button>
+</div></div>
+<div class="ov" id="ovFill"><div class="box" style="text-align:center">
+  <h2 style="margin:6px 0 6px;font-size:24px">Was this a fill-up?</h2>
+  <div class="note" style="font-size:16px;margin:0 0 6px">Did you fill the tank all the way?</div>
+  <button class="btn green" id="fillYes">Yes</button>
+  <button class="btn no" id="fillNo">No</button>
 </div></div>
 <div class="ov" id="ovPast"><div class="box" style="text-align:center">
   <h2 id="pastTitle" style="margin:4px 0 8px">Past date</h2>
@@ -278,9 +285,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.17';
+var VERSION='0.2.18';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.18',d:'2026-12-11',items:[
+    '<b>Save asks "Was this a fill-up?"</b> When you save a fuel ticket, a pop-up asks it with a green Yes and a red No. The fill-up checkbox is gone, so it can\u2019t be forgotten.'
+  ]},
   {v:'0.2.17',d:'2026-12-11',items:[
     '<b>Settings is now a gear</b> at the top right corner. Tap it to open Settings; tap it again or the orange \u00d7 to go back to your log. The tabs are now just Log and Reports.',
     '<b>The version number is centered</b> under the title.'
@@ -681,7 +691,6 @@ function openFuel(e){ EDIT=e; IMG=e?e.img||null:null;
   $('fuelTitle').textContent=e?'Change fuel ticket':'Fuel ticket';
   $('fOdo').value=e&&e.odo?fmtN(e.odo):''; $('fState').value=e?e.state||'':''; $('fCity').value=e?e.city||'':'';
   $('fGal').value=e&&e.gal!=null?e.gal:''; $('fPpg').value=e&&e.ppg!=null?e.ppg:''; $('fTot').value=e&&e.tot!=null?e.tot:'';
-  $('fFill').checked=e?e.fill===true:false;   /* v0.1.9: starts unticked */
   $('fDate').value=e?e.date:today(); $('fTime').value=e?e.time||'':nowT(); $('fWarn').innerHTML='';
   ['fOdo','fState','fCity','fGal','fPpg','fTot','fDate'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
   $('fImg').style.display=IMG?'block':'none'; if(IMG) $('fImg').src=IMG;
@@ -743,13 +752,19 @@ $('fSave').onclick=function(){
   if(!$('fState').value){ $('fWarn').innerHTML='<div class="warn">Pick the state you bought the fuel in. IFTA needs it.</div>'; $('fState').classList.add('miss'); return; }
   if(!odo&&!$('fWarn').dataset.ok){ $('fWarn').innerHTML='<div class="warn">No odometer. Without it, miles and MPG can’t be worked out. Type it in, or tap Save again to save without it.</div>'; $('fWarn').dataset.ok='1'; $('fOdo').classList.add('miss'); return; }
   delete $('fWarn').dataset.ok;
+  /* v0.2.18: no checkbox to forget; Save always asks if it was a fill-up */
+  $('ovFill').classList.add('on'); };
+$('fillYes').onclick=function(){ $('ovFill').classList.remove('on'); saveFuel(true); };
+$('fillNo').onclick=function(){ $('ovFill').classList.remove('on'); saveFuel(false); };
+function saveFuel(fill){
+  var odo=odoNum($('fOdo').value), g=num($('fGal').value);
   var e=EDIT||{id:uid(),type:'fuel',by:DB.set.driver||''};
   e.odo=odo; e.state=$('fState').value; e.city=$('fCity').value.trim(); e.gal=g; e.ppg=num($('fPpg').value); e.tot=num($('fTot').value);
-  e.fill=$('fFill').checked;
+  e.fill=fill;
   e.date=$('fDate').value||today(); e.time=$('fTime').value||''; e.img=IMG||null;
   if(!EDIT) DB.entries.push(e);
   if(!save()&&e.img){ e.img=null; if(save()) toast('Saved without the ticket picture: storage is full'); }
-  $('ovFuel').classList.remove('on'); render(); toast('Saved: '+Number(g).toLocaleString('en-US',{maximumFractionDigits:3})+' gal in '+e.state); };
+  $('ovFuel').classList.remove('on'); render(); toast('Saved: '+Number(g).toLocaleString('en-US',{maximumFractionDigits:3})+' gal in '+e.state+(fill?', fill-up':'')); }
 $('fDel').onclick=function(){ delAsk('fDel','ovFuel'); };
 /* v0.2.14: delete several entries from the same day */
 var MULTI=null;
