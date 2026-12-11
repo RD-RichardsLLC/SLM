@@ -131,13 +131,14 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
       <div class="fbh">Fuel ticket</div>
       <div class="fbrow">
         <button type="button" id="fbCam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Camera</span></button>
-        <button type="button" id="fbPic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Picture</span></button>
+        <button type="button" id="fbPic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Screenshot</span></button>
         <button type="button" id="fbTalk"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4M8 23h8"/></svg><span>Talk</span></button>
       </div>
       <input type="file" id="fCam" accept="image/*" capture="environment" style="display:none">
     </div>
     <div id="nowState" class="note" style="margin:0 2px 10px"></div>
-    <div style="margin:14px 2px 0;display:flex;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:800;color:var(--blue2)">Your log</div><div class="note" style="margin-top:2px">Tap a line to fix or delete it.</div></div><div style="display:flex;flex-direction:column;gap:6px;width:150px;flex:none"><select id="logYear" aria-label="Year to show" style="width:100%;margin:0;font-weight:800;color:var(--blue2)"></select><select id="logPer" aria-label="Month or quarter to show" style="width:100%;margin:0;font-weight:800;color:var(--blue2)"></select></div></div>
+    <div style="margin:14px 2px 0;display:flex;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:800;color:var(--blue2)">Your log</div><div class="note" style="margin-top:2px">Tap a line to fix or delete it.</div></div><button type="button" class="btn alt" id="btnHist" style="width:auto;flex:none;margin:0;padding:9px 16px;font-size:16px">History</button></div>
+    <div id="logView" style="display:none;margin:8px 2px 0;padding:8px 10px;border-radius:9px;background:#eaf3fb;color:var(--blue2);font-weight:700;font-size:15px;align-items:center;gap:8px"><span id="logViewTxt" style="flex:1"></span><a href="#" id="logNow" style="color:var(--blue2)">Back to this month</a></div>
     <div id="list"></div>
   </section>
 
@@ -288,6 +289,15 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <button class="btn alt" id="pastToday" style="margin-top:8px">No, make it today</button>
   <button class="btn alt" id="pastCancel" style="margin-top:8px;border-color:var(--line);color:var(--mut)">Cancel, let me fix it</button>
 </div></div>
+<div class="ov" id="ovHist"><div class="box">
+  <button class="x" aria-label="Close" data-close="ovHist"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+  <h2>History</h2>
+  <div class="note" style="margin-top:0">Pick what to look at in your log.</div>
+  <label for="logYear">Year</label><select id="logYear" style="font-weight:800;color:var(--blue2)"></select>
+  <div id="logPerWrap"><label for="logPer">Month or quarter</label><select id="logPer" style="font-weight:800;color:var(--blue2)"></select></div>
+  <button class="btn" id="histDone">Show it</button>
+  <button class="btn alt" id="histNow" style="margin-top:8px">Back to this month</button>
+</div></div>
 <div class="ov" id="ovJump"><div class="box" style="text-align:center">
   <h2 id="jumpTitle" style="margin:4px 0 8px">Saved</h2>
   <div class="note" id="jumpNote" style="font-size:16px;margin:0 0 12px"></div>
@@ -309,9 +319,14 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.20';
+var VERSION='0.2.21';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.21',d:'2026-12-11',items:[
+    '<b>The log shows the month you\u2019re in.</b> The year and month boxes are gone from the main screen to save room. Tap <b>History</b>, next to "Your log", to look at another month, a quarter or a whole year.',
+    '<b>A blue bar shows when you\u2019re looking back</b>, with a "Back to this month" link.',
+    '<b>Picture is now Screenshot</b> in the Fuel ticket box, for a ticket picture already on your phone.'
+  ]},
   {v:'0.2.20',d:'2026-12-11',items:[
     '<b>One Fuel ticket box with three ways in:</b> Camera to snap the ticket, Picture to pick one you already have, and Talk to say it.',
     '<b>Talk opens the ticket with the cursor ready</b>, so just tap your Wispr Flow button and say it, like "December 11, odometer 315,678, TA Effingham Illinois, 165.3 gallons, $786". The boxes fill in as you talk. Check them and tap Save.'
@@ -559,9 +574,13 @@ function render(){
   $('logYear').value=LOGYEAR;
   var nowM='m'+(new Date().getMonth()+1), opts=[nowM]; if(LOGPER[0]==='m'&&LOGPER!==nowM) opts.push(LOGPER); opts=opts.concat(['all','q1','q2','q3','q4']);
   $('logPer').innerHTML=opts.map(function(o){ return '<option value="'+o+'">'+(o==='all'?'All months':o[0]==='m'?MONTHS[+o.slice(1)-1]:['','1st','2nd','3rd','4th'][+o.slice(1)]+' quarter')+'</option>'; }).join('');
-  $('logPer').value=LOGPER; $('logPer').style.display=LOGYEAR==='all'?'none':'';
+  $('logPer').value=LOGPER; $('logPerWrap').style.display=LOGYEAR==='all'?'none':'';
+  /* v0.2.21: the log shows this month; History picks another. A bar shows when you're looking back. */
+  var atNow=LOGYEAR===thisY&&LOGPER===nowM;
+  $('logView').style.display=atNow?'none':'flex';
+  $('logViewTxt').textContent='Looking at '+(LOGYEAR==='all'?'all years':(LOGPER==='all'?'all of ':LOGPER[0]==='q'?'the '+perName(LOGPER)+' of ':perName(LOGPER)+' ')+LOGYEAR);
   var all=s.length; s=s.filter(function(e){ return inView(e,LOGYEAR,LOGPER); });
-  if(all&&!s.length){ $('list').innerHTML='<div class="empty">Nothing logged in '+(LOGYEAR==='all'?'any year':(LOGPER==='all'?'':perName(LOGPER)+' ')+LOGYEAR)+'.<br>Pick another month, quarter or year above.</div>'; return; }
+  if(all&&!s.length){ $('list').innerHTML='<div class="empty">Nothing logged in '+(LOGYEAR==='all'?'any year':(LOGPER==='all'?'':perName(LOGPER)+' ')+LOGYEAR)+'.<br>Tap History to pick another month, quarter or year.</div>'; return; }
   if(!s.length){ $('list').innerHTML='<div class="empty">No entries yet.<br>As you leave a state, say its name and your odometer in the box above.</div>'; return; }
   s.forEach(function(e){
     if(e.date!==day){ day=e.date; var dp=e.date.split('-'), ds=(+dp[1])+'/'+(+dp[2])+'/'+dp[0]; h+='<div class="day">'+(e.date===today()?'Today, ':'')+ds+'</div>'; }
@@ -933,7 +952,12 @@ function checkUpdate(){ if(location.protocol==='file:') return;
     try{ sessionStorage.setItem('slm_upd',j.version); }catch(e){}
     location.replace(location.pathname+'?v='+j.version.replace(/\./g,''));
   }).catch(function(){}); }
-$('logYear').onchange=function(){ LOGYEAR=this.value; render(); window.scrollTo(0,0); };
+$('logYear').onchange=function(){ LOGYEAR=this.value; render(); };
+$('btnHist').onclick=function(){ render(); $('ovHist').classList.add('on'); };
+$('histDone').onclick=function(){ $('ovHist').classList.remove('on'); render(); };
+function toNow(){ LOGYEAR=String(new Date().getFullYear()); LOGPER='m'+(new Date().getMonth()+1); JUMPBACK=null; render(); }
+$('histNow').onclick=function(){ $('ovHist').classList.remove('on'); toNow(); };
+$('logNow').onclick=function(ev){ ev.preventDefault(); toNow(); };
 $('logPer').onchange=function(){ LOGPER=this.value; render(); };
 $('jumpBack').onclick=function(){ if(JUMPBACK){ LOGYEAR=JUMPBACK.y; LOGPER=JUMPBACK.p; JUMPBACK=null; } $('ovJump').classList.remove('on'); render(); };
 $('jumpStay').onclick=function(){ JUMPBACK=null; $('ovJump').classList.remove('on'); };
