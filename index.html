@@ -115,7 +115,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
       <div style="font-weight:800;color:var(--blue2);margin-bottom:4px">Say the state you’re leaving and the odometer</div>
       <style>#qSay::placeholder{color:#d3d7db;opacity:1}</style><textarea id="qSay" placeholder="Like: Indiana, 512,345" style="min-height:76px;font-size:18px"></textarea>
       <div id="qPrev" class="note" style="font-size:15px;min-height:20px"></div>
-      <button class="btn" id="qSave" style="margin-top:8px">Save</button>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="qSave" style="flex:3;margin:0">Save</button><button class="btn alt" id="qClear" type="button" style="flex:1;margin:0">Clear</button></div>
       <div class="note" style="text-align:center"><a href="#" id="btnLine" style="color:var(--blue2);font-weight:700">Or fill it in by hand</a></div>
     </div>
     <button class="btn green" id="btnFuel" style="margin:0 0 10px">Fuel ticket · snap or upload it</button>
@@ -252,9 +252,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.10';
+var VERSION='0.2.11';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.11',d:'2026-12-11',items:[
+    '<b>New Clear button</b> next to Save empties the talk box in one tap, so you can start over without saving anything.'
+  ]},
   {v:'0.2.10',d:'2026-12-11',items:[
     '<b>The example inside the talk box is now a very light gray</b> (Like: Indiana, 512,345), so it\u2019s easy to tell from what you say.',
     '<b>"Say the state you\u2019re leaving and the odometer" is back to its bold heading</b>, the way it was before 0.2.9.'
@@ -509,6 +512,7 @@ function quick(){ var t=$('qSay').value.trim(); if(!t){ $('qPrev').innerHTML='';
   $('qPrev').innerHTML=rows.join('<br>')+'<div style="margin-top:2px">'+when+(lastLineOdo()==null?' <span style="color:var(--bad);font-weight:700">· put your starting odometer in the orange box so the first state gets its miles</span>':'')+'</div>';
   return {items:items,date:p.date,bad:bad}; }
 $('qSay').addEventListener('input',quick);
+$('qClear').onclick=function(){ $('qSay').value=''; quick(); $('qSay').focus(); };
 $('startSave').onclick=function(){ var v=odoNum($('startOdo').value); if(!v){ toast('Type your odometer first'); return; }
   var L=lines(); if(L.length&&L[0].odo!=null&&v>L[0].odo){ toast('That\u2019s higher than your first state call ('+fmtN(L[0].odo)+'). Check it.'); return; }
   DB.set.startOdo=v; if(save()){ $('startOdo').value=''; render(); quick(); toast('Starting odometer saved: '+fmtN(v)); } };
