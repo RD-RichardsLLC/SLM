@@ -95,6 +95,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 .fbh{font-weight:800;color:#1e7a40;margin-bottom:8px}
 .fbrow{display:flex;gap:8px}
 .fbrow button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:0;border-radius:10px;background:var(--ok);color:#fff;font-size:15px;font-weight:800}
+input.guess{background:#fff6cc!important;border-color:#e0b400!important}
 .busy{display:none;margin-top:8px;font-weight:700;color:var(--blue2);font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#10233f;color:#fff;padding:11px 18px;border-radius:24px;font-weight:700;font-size:15px;z-index:200;display:none;max-width:90%;text-align:center}
 .hist li{margin-bottom:6px;font-size:14px;line-height:1.4}
@@ -232,6 +233,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <input type="file" id="fFile" accept="image/*" style="display:none">
   <div id="fTalkBox" style="display:none;margin-top:4px">
     <style>#fSay::placeholder{color:#b9bec3;opacity:1}</style><textarea id="fSay" placeholder="Tap Wispr Flow. Say the word, then the number: December 11, Missouri, odometer 315,911, invoice 146750, Love's, gallons 165.39, cost 741.89" style="min-height:84px;font-size:17px"></textarea>
+    <div id="fGuess" class="note" style="display:none;margin-top:4px;color:#8a6d00;font-weight:700">Some words were left out, so the yellow boxes are a best guess. Check them.</div>
     <div class="note" style="margin-top:4px">Say <b>odometer</b>, <b>invoice</b>, <b>gallons</b> and <b>cost</b> before each number, in any order. Then check the boxes below.</div>
   </div>
   <div class="busy" id="fBusy">Reading the ticket…</div>
@@ -319,9 +321,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.24';
+var VERSION='0.2.25';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.25',d:'2026-12-11',items:[
+    '<b>Left out a word? It still figures it out.</b> A number said without its word goes where it fits: the big number closest to your last odometer is the odometer, another big number is the invoice, and of the numbers with decimals the smaller is gallons and the bigger is cost.',
+    '<b>Yellow boxes mean "check me".</b> If two or more words were left out, the boxes it had to guess turn yellow so you look them over before you save.'
+  ]},
   {v:'0.2.24',d:'2026-12-11',items:[
     '<b>Talking in a fuel ticket no longer mixes up the numbers.</b> Say the word first, then the number: "odometer 315,911", "invoice 146750", "gallons 165.39", "cost 741.89". Each number goes in its own box, in any order you say them.',
     '<b>Invoice numbers with a comma</b>, like 146,750, are read in full.'
@@ -529,6 +535,7 @@ function startOdo(){ return DB.set.startOdo?+DB.set.startOdo:null; }
 function lineMiles(){ var prev=startOdo(), out={};
   lines().forEach(function(e){ out[e.id]=(e.odo!=null&&prev!=null)?e.odo-prev:null; if(e.odo!=null) prev=e.odo; }); return out; }
 function lastCall(){ var L=lines(); return L.length?L[L.length-1]:null; }
+function lastOdo(){ var hi=null; DB.entries.forEach(function(e){ if(e.odo!=null&&(hi==null||e.odo>hi)) hi=e.odo; }); return hi!=null?hi:startOdo(); }
 function lastLineOdo(){ var L=lines(); for(var i=L.length-1;i>=0;i--) if(L[i].odo!=null) return L[i].odo; return startOdo(); }
 function lastOdo(){ var best=startOdo(); sorted().forEach(function(e){ if(e.odo!=null&&(best==null||e.odo>best)) best=e.odo; }); return best; }
 function milesByState(from,to){
@@ -752,7 +759,7 @@ $('fbCam').onclick=function(){ $('fCam').click(); };
 $('fbPic').onclick=function(){ $('fFile').click(); };
 $('fbTalk').onclick=function(){ openFuel(null,'talk'); };
 $('fCam').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return; if(!$('ovFuel').classList.contains('on')) openFuel(null); takePic(f); };
-function openFuel(e,mode){ EDIT=e;
+function openFuel(e,mode){ EDIT=e; ['fOdo','fInv','fGal','fPpg','fTot'].forEach(function(k){ $(k).classList.remove('guess'); }); $('fGuess').style.display='none';
   $('fTalkBox').style.display=mode==='talk'?'':'none'; $('fSay').value=''; $('fSnap').style.display=$('fRead').style.display=mode==='talk'?'none':''; IMG=e?e.img||null:null;
   $('fuelTitle').textContent=e?'Change fuel ticket':'Fuel ticket';
   $('fOdo').value=e&&e.odo?fmtN(e.odo):''; $('fState').value=e?e.state||'':''; $('fCity').value=e?e.city||'':''; $('fInv').value=e?e.inv||'':'';
@@ -822,7 +829,22 @@ function parseFuelSay(t){ var T=' '+String(t||'').replace(/[\u2013\u2014]/g,' ')
   if(r.ppg==null&&((m=/\$?\s*(\d\.\d{2,4})\s*(?:a|per|\/)\s*gal(?:lon)?s?/i.exec(T))||(m=/(?:price|ppg)[^\d\n]{0,10}\$?\s*(\d\.\d{2,4})/i.exec(T)))){ r.ppg=+m[1]; cut(m); }
   if(r.tot==null&&((m=/\$\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?!\s*(?:a|per|\/)\s*gal)/i.exec(T))||(m=/(?:total|cost|costs|came to|paid|spent)[^\d\n]{0,12}(\d{1,4}(?:,\d{3})*(?:\.\d{1,2})?)(?:\s*dollars?)?/i.exec(T))||(m=/(\d{1,4}(?:,\d{3})*(?:\.\d{1,2})?)\s*dollars?\b(?!\s*(?:a|per)\s*gal)/i.exec(T)))){ r.tot=num(m[1]); cut(m); }
   if(r.gal==null&&((m=/(\d{1,3}(?:\.\d{1,3})?)\s*(?:gallons?|gals?|gl)\b/i.exec(T))||(m=/gallons?[^\d\n]{0,6}(\d{1,3}(?:\.\d{1,3})?)/i.exec(T)))){ r.gal=+m[1]; cut(m); }
-  if(r.odo==null&&((m=/(?:odometer|odom|odo|hub|mileage)[^\d\n]{0,10}(\d[\d,]{2,8}\d)/i.exec(T))||(m=/\b(\d{1,3},\d{3}|\d{4,7})\b/.exec(T)))){ r.odo=odoNum(m[1]); cut(m); }
+  if(r.odo==null&&((m=/(?:odometer|odom|odo|hub|mileage)[^\d\n]{0,10}(\d[\d,]{2,8}\d)/i.exec(T)))){ r.odo=odoNum(m[1]); cut(m); }
+  /* v0.2.25: numbers said without their word go where they fit; boxes filled by a guess turn yellow */
+  var left=[], lr=/(?:^|[^\w.])\$?(\d[\d,]*(?:\.\d+)?)(?![\w])/g, lm; r.guess=[];
+  while((lm=lr.exec(T))){ var raw=lm[1].replace(/,+$/,''); left.push({raw:raw,v:num(raw),dec:/\./.test(raw),big:/^\d{1,3}(,\d{3})+$|^\d{4,}$/.test(raw)}); }
+  var bigs=left.filter(function(x){ return x.big&&!x.dec; }), decs=left.filter(function(x){ return x.dec; });
+  if(r.odo==null&&bigs.length){ var lo=lastOdo(), pick=bigs[0];
+    if(lo!=null) bigs.forEach(function(x){ if(Math.abs(odoNum(x.raw)-lo)<Math.abs(odoNum(pick.raw)-lo)) pick=x; });
+    r.odo=odoNum(pick.raw); bigs=bigs.filter(function(x){ return x!==pick; }); r.guess.push('fOdo'); }
+  if(r.inv==null&&bigs.length){ r.inv=bigs[0].raw.replace(/,/g,''); r.guess.push('fInv'); }
+  var small=decs.filter(function(x){ return x.v<10&&/\.\d{2,4}$/.test(x.raw); });
+  if(r.ppg==null&&small.length&&decs.length>1){ r.ppg=small[0].v; decs=decs.filter(function(x){ return x!==small[0]; }); r.guess.push('fPpg'); }
+  decs.sort(function(a,b){ return a.v-b.v; });
+  if(r.gal==null&&r.tot==null&&decs.length>=2){ r.gal=decs[0].v; r.tot=decs[decs.length-1].v; r.guess.push('fGal','fTot'); }
+  else if(r.gal==null&&decs.length){ var g=decs.filter(function(x){ return r.tot==null||x.v<r.tot; })[0]; if(g){ r.gal=g.v; r.guess.push('fGal'); } }
+  else if(r.tot==null&&decs.length){ var t=decs.filter(function(x){ return r.gal==null||x.v>r.gal; }).pop(); if(t){ r.tot=t.v; r.guess.push('fTot'); } }
+  if(r.guess.length<2) r.guess=[];   /* one missing word is a sure thing; two or more get the yellow check */
   var names=STATES.map(function(s){ return s[1].replace(/ /g,'\\s+'); }).sort(function(a,b){ return b.length-a.length; });
   var sre=new RegExp('\\b('+names.join('|')+')\\b','i'), sm=sre.exec(T), at=-1;
   if(sm){ STATES.forEach(function(s){ if(s[1].toLowerCase()===sm[1].replace(/\s+/g,' ').toLowerCase()) r.state=s[0]; }); at=sm.index; }
@@ -834,10 +856,13 @@ function parseFuelSay(t){ var T=' '+String(t||'').replace(/[\u2013\u2014]/g,' ')
     if(city&&!/^(odometer|gallons?|for|with|total)$/i.test(city)) city=city.replace(/\b\w/g,function(x){ return x.toUpperCase(); }); else city='';
     r.city=b+(city?', '+city:''); }
   return r; }
+['fOdo','fInv','fGal','fPpg','fTot'].forEach(function(k){ $(k).addEventListener('input',function(){ this.classList.remove('guess'); }); });
 $('fSay').addEventListener('input',function(){ var r=parseFuelSay(this.value);
   var set=function(id,v,show){ if(v!=null&&v!==''&&!(typeof v==='number'&&isNaN(v))){ $(id).value=show!=null?show:v; $(id).classList.add('hit'); $(id).classList.remove('miss'); } };
   set('fOdo',r.odo,r.odo?fmtN(r.odo):null); set('fGal',r.gal); set('fPpg',r.ppg); set('fTot',r.tot!=null?r.tot.toFixed(2):null); set('fCity',r.city); set('fInv',r.inv); set('fDate',r.date);
   if(r.state){ $('fState').value=r.state; $('fState').classList.add('hit'); }
+  ['fOdo','fInv','fGal','fPpg','fTot'].forEach(function(k){ $(k).classList.toggle('guess',r.guess.indexOf(k)>=0); });
+  $('fGuess').style.display=r.guess.length?'':'none';
   third(); });
 function fillTicket(r){
   var set=function(id,v,show){ var el=$(id); if(v!=null&&v!==''){ el.value=show!=null?show:v; el.classList.add('hit'); el.classList.remove('miss'); } else { el.classList.add('miss'); el.classList.remove('hit'); } };
