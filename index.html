@@ -89,6 +89,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 .hist li{margin-bottom:6px;font-size:14px;line-height:1.4}
 .ratetbl input{font-size:15px;padding:6px;text-align:right}
 @media(min-width:900px){.wrap,.bar .in,.tabs{max-width:720px}}
+@media(orientation:landscape) and (max-height:600px){.wrap,.bar .in,.tabs{max-width:none}.bar .in{padding-top:0}.bar h1{display:none}.tabs{margin-top:0}.tabs button{min-height:40px}}
 </style>
 </head>
 <body>
@@ -249,8 +250,11 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.4';
+var VERSION='0.2.5';
 var HISTORY=[
+  {v:'0.2.5',d:'2026-12-10',items:[
+    '<b>Turn your phone sideways</b> and SLM turns with it and uses the whole width of the screen, so the IFTA report is easier to read.'
+  ]},
   {v:'0.2.4',d:'2026-12-10',items:[
     '<b>The splash page stays up for four seconds</b> instead of two. Tap it to skip straight in.'
   ]},
