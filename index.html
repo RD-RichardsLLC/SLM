@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State Line Miles</title>
+<style>
+:root{--blue:#1471b3;--blue2:#0f5d94;--edge:#1991e6;--panel:#f8f8f8;--line:#d2d2d2;--text:#111;--mut:#4c4c4c;--ok:#2fa85a;--bad:#d62828;--field:#f5f5f5}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fefefe;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+button{font-family:inherit;cursor:pointer}
+.bar{background:var(--blue);color:#fff;position:sticky;top:0;z-index:50;padding-top:env(safe-area-inset-top)}
+.bar .in{max-width:560px;margin:0 auto;padding:12px 14px 0}
+.bar h1{margin:0;font-size:21px;font-weight:800;display:flex;align-items:center;gap:8px}
+.bar h1 small{font-size:12px;font-weight:600;opacity:.8;margin-left:auto}
+.tabs{display:flex;max-width:560px;margin:6px auto 0}
+.tabs button{flex:1;min-height:48px;border:0;border-bottom:4px solid transparent;background:transparent;color:rgba(255,255,255,.7);font-size:16px;font-weight:800}
+.tabs button.on{color:#fff;border-bottom-color:#fff}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.big2 button{min-height:70px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:17px;font-weight:800;line-height:1.2;padding:8px}
+.big2 button small{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:3px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:18px;color:var(--blue2)}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--edge)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:17px;font-weight:800;margin-top:10px}
+.btn.alt{background:#fff;color:var(--blue2);border:2px solid var(--blue)}
+.btn.red{background:#fff;color:var(--bad);border:2px solid var(--bad)}
+.btn.green{background:var(--ok)}
+.warn{background:#fdecec;border:1.5px solid var(--bad);color:#8a1414;border-radius:9px;padding:9px 10px;font-size:14px;font-weight:700;margin-top:8px}
+.note{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.4}
+.hit{border-color:var(--ok)!important;background:#f1fbf4!important}
+.miss{border-color:var(--bad)!important;background:#fff5f5!important}
+.day{font-size:13px;font-weight:800;color:var(--mut);margin:14px 2px 6px}
+.ent{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px;width:100%;text-align:left;color:var(--text);font-size:15px}
+.ent .ic{flex:0 0 34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;background:var(--blue)}
+.ent .ic.f{background:#8a8f96}
+.ent .ic.loves{background:#ffd200;color:#111;border:1.5px solid #111}
+.ent .ic.petro{background:#2fa85a;border:1.5px solid #111}
+.ent .ic.ta{background:#8fd0f5;color:#0b2f4a;border:1.5px solid #d62828}
+.ent .t{flex:1;min-width:0}
+.ent .t b{display:block;font-size:16px}
+.ent .t span{color:var(--mut);font-size:13px}
+.ent .r{text-align:right;font-size:13px;color:var(--mut);white-space:nowrap}
+.ent .r b{display:block;color:var(--text);font-size:15px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th,td{padding:7px 6px;border-bottom:1px solid #e4e4e4;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#eef5fb;color:var(--blue2);font-size:12.5px}
+tfoot td{font-weight:800;border-top:2px solid var(--line)}
+.owe{color:var(--bad);font-weight:700}.cred{color:var(--ok);font-weight:700}
+.scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#eef5fb;color:var(--blue2);font-size:12px;font-weight:800}
+.ov{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:none;overflow-y:auto;padding:16px 12px calc(30px + env(safe-area-inset-bottom))}
+.ov.on{display:block}
+.ov .box{max-width:520px;margin:0 auto;background:#fff;border:2px solid var(--blue);border-radius:16px;padding:16px;position:relative}
+.ov .x,#setX{display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:#f26a21}
+.ov .x{position:absolute;top:10px;right:10px;width:36px;height:36px}
+.ov h2{margin:0 40px 6px 0;font-size:20px;color:var(--blue2)}
+.thumb{max-width:100%;max-height:220px;border-radius:9px;border:1.5px solid var(--line);margin-top:8px;display:block}
+.busy{display:none;margin-top:8px;font-weight:700;color:var(--blue2);font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#10233f;color:#fff;padding:11px 18px;border-radius:24px;font-weight:700;font-size:15px;z-index:200;display:none;max-width:90%;text-align:center}
+.hist li{margin-bottom:6px;font-size:14px;line-height:1.4}
+.ratetbl input{font-size:15px;padding:6px;text-align:right}
+@media(min-width:900px){.wrap,.bar .in,.tabs{max-width:720px}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in"><h1>State Line Miles <small id="trucklbl"></small></h1></div>
+  <div class="tabs"><button data-t="log" class="on">Log</button><button data-t="rep">Reports</button><button data-t="set">Settings</button></div></div>
+
+<div class="wrap">
+  <!-- LOG -->
+  <section id="t-log">
+    <div class="card" id="startCard" style="display:none;border-color:#f26a21;background:#fff7f1">
+      <div style="font-weight:800;color:#b44a0f;margin-bottom:4px" id="startHead">Brand-new log: what’s your odometer right now?</div>
+      <input id="startOdo" inputmode="numeric" placeholder="Odometer">
+      <button class="btn" id="startSave" style="background:#f26a21">Save starting odometer</button>
+      <div class="note">The first state you call gets its miles from this number. You can change it later in Settings.</div>
+    </div>
+    <div class="card" style="border-color:var(--edge)">
+      <div style="font-weight:800;color:var(--blue2);margin-bottom:4px">Say the state you’re leaving and the odometer</div>
+      <textarea id="qSay" placeholder="Like: Indiana, 512,345" style="min-height:76px;font-size:18px"></textarea>
+      <div id="qPrev" class="note" style="font-size:15px;min-height:20px"></div>
+      <button class="btn" id="qSave" style="margin-top:8px">Save</button>
+      <div class="note" style="text-align:center"><a href="#" id="btnLine" style="color:var(--blue2);font-weight:700">Or fill it in by hand</a></div>
+    </div>
+    <button class="btn green" id="btnFuel" style="margin:0 0 10px">Fuel ticket · snap or upload it</button>
+    <div id="nowState" class="note" style="margin:0 2px 10px"></div>
+    <div style="margin:14px 2px 0"><div style="font-size:19px;font-weight:800;color:var(--blue2)">Your log</div><div class="note" style="margin-top:2px">Tap a line to fix or delete it.</div></div>
+    <div id="list"></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="t-rep" style="display:none">
+    <div class="card">
+      <h2>Pick the dates</h2>
+      <div class="row">
+        <div><label for="rq">Quarter</label><select id="rq"></select></div>
+      </div>
+      <div class="row">
+        <div><label for="rfrom">From</label><input type="date" id="rfrom"></div>
+        <div><label for="rto">To</label><input type="date" id="rto"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>IFTA report</h2>
+      <div id="ifta"></div>
+    </div>
+    <div class="card">
+      <h2>Fuel mileage (MPG)</h2>
+      <div id="mpg"></div>
+    </div>
+    <button class="btn alt" id="csvBtn">Download this period as a spreadsheet (CSV)</button>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="t-set" style="display:none">
+    <div style="display:flex;justify-content:flex-end;margin:-4px 0 6px"><button id="setX" aria-label="Close Settings" style="width:40px;height:40px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
+    <div class="card">
+      <h2>Your truck</h2>
+      <div class="row">
+        <div><label for="sTruck">Truck number</label><input id="sTruck" placeholder="e.g. 1042"></div>
+        <div><label for="sDriver">Driver name</label><input id="sDriver" placeholder="Your name"></div>
+      </div>
+      <label for="sOdo">Starting odometer</label>
+      <input id="sOdo" inputmode="numeric" placeholder="Odometer when you started this log">
+      <div class="note">Your odometer when you started this log. The first state you call gets the miles from here.</div>
+      <button class="btn" id="saveSet">Save</button>
+    </div>
+    <div class="card">
+      <h2>Companion apps</h2>
+      <div class="note" style="margin-top:0">Apps that make State Line Miles easier to use.</div>
+      <button class="btn alt" id="openComp">Open Companion apps</button>
+    </div>
+    <div class="card">
+      <h2>IFTA tax rates</h2>
+      <div class="note" style="margin-top:0" id="rateNote">Diesel tax per gallon comes from IFTA, Inc. (iftach.org) and is checked every morning.</div>
+      <button class="btn alt" id="offBtn">Show this quarter’s official rates</button>
+      <div id="offRates" style="display:none;margin-top:10px"></div>
+      <button class="btn alt" id="rateBtn">My own rates (used only if the official ones can’t load)</button>
+      <div id="rates" style="display:none;margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>Back up your log</h2>
+      <div class="note" style="margin-top:0">Your entries are saved in this browser on this device. Save a backup file now and then, so nothing is lost.</div>
+      <button class="btn alt" id="bkSave">Save a backup file</button>
+      <button class="btn alt" id="bkLoad">Load a backup file</button>
+      <input type="file" id="bkFile" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="card">
+      <h2>History of changes</h2>
+      <ul class="hist" id="hist"></ul>
+    </div>
+  </section>
+</div>
+
+<!-- State line form -->
+<div class="ov" id="ovLine"><div class="box">
+  <button class="x" aria-label="Close" data-close="ovLine"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+  <h2 id="lineTitle">State line</h2>
+  <label for="lFrom">State you just finished</label>
+  <select id="lFrom"></select>
+  <label for="lOdo">Odometer</label>
+  <input id="lOdo" inputmode="numeric" placeholder="Odometer miles">
+  <div class="row">
+    <div><label for="lDate">Date</label><input type="date" id="lDate"></div>
+    <div><label for="lTime">Time</label><input type="time" id="lTime"></div>
+  </div>
+  <div id="lWarn"></div>
+  <button class="btn" id="lSave">Save</button>
+  <button class="btn red" id="lDel" style="display:none">Delete this entry</button>
+</div></div>
+
+<!-- Fuel form -->
+<div class="ov" id="ovFuel"><div class="box">
+  <button class="x" aria-label="Close" data-close="ovFuel"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+  <h2 id="fuelTitle">Fuel ticket</h2>
+  <button class="btn green" id="fSnap" style="margin-top:4px">Snap or pick the ticket picture</button>
+  <input type="file" id="fFile" accept="image/*" style="display:none">
+  <div class="busy" id="fBusy">Reading the ticket…</div>
+  <img id="fImg" class="thumb" alt="Fuel ticket" style="display:none">
+  <div class="note" id="fRead">Green boxes were read from the ticket. Red ones weren't found, so type them in. Check everything, then tap Save.</div>
+  <label for="fOdo">Odometer</label>
+  <input id="fOdo" inputmode="numeric" placeholder="Odometer miles">
+  <div class="row">
+    <div><label for="fState">State</label><select id="fState"></select></div>
+    <div><label for="fCity">Truck stop and city</label><input id="fCity" placeholder="Love's, Effingham"></div>
+  </div>
+  <div class="row">
+    <div><label for="fGal">Gallons</label><input id="fGal" inputmode="decimal"></div>
+    <div><label for="fPpg">Price / gal</label><input id="fPpg" inputmode="decimal"></div>
+    <div><label for="fTot">Total $</label><input id="fTot" inputmode="decimal"></div>
+  </div>
+  <div class="note">Fill in any two of gallons, price and total, and the third works itself out.</div>
+  <label style="display:flex;align-items:center;gap:10px;font-size:16px;color:var(--text);margin:12px 0 2px"><input type="checkbox" id="fFill" style="width:24px;height:24px;margin:0"> Filled the tank (tick it for a fill-up)</label>
+  <div class="row">
+    <div><label for="fDate">Date</label><input type="date" id="fDate"></div>
+    <div><label for="fTime">Time</label><input type="time" id="fTime"></div>
+  </div>
+  <div id="fWarn"></div>
+  <button class="btn" id="fSave">Save</button>
+  <button class="btn red" id="fDel" style="display:none">Delete this entry</button>
+</div></div>
+
+<!-- Companion apps -->
+<div class="ov" id="ovComp"><div class="box">
+  <button class="x" aria-label="Close" data-close="ovComp"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+  <h2>Companion apps</h2>
+  <div class="card" style="margin-top:10px">
+    <h2>Wispr Flow</h2>
+    <div class="note" style="margin-top:0">Talk instead of type. Tap the box in State Line Miles, tap the Flow bubble, and say "Indiana, 512,345". Flow types it in for you.</div>
+    <button class="btn" id="wfGo">Get Wispr Flow</button>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var VERSION='0.2.0';
+var HISTORY=[
+  {v:'0.2.0',d:'2026-12-10',items:[
+    '<b>Tax rates now come straight from IFTA, Inc.</b> (iftach.org) for each quarter, checked every morning, so you no longer type them in.',
+    '<b>Mid-quarter rate changes are handled</b>, like Ohio\u2019s fuel tax holiday from October 4, 2026: miles and fuel before the change use the old rate, after it the new one.',
+    '<b>Surcharges for Kentucky, Virginia and Indiana</b> are now added to the IFTA report.',
+    '<b>Settings shows the official rates</b> for this quarter. Your own rates are only used if the official ones can\u2019t be loaded.',
+    '<b>SLM now runs online</b> from its own web address, so it works on your phone.'
+  ]},
+  {v:'0.1.11',d:'2026-12-10',items:[
+    '<b>The \u00d7 sits in the middle of the orange circle</b> on every close button.'
+  ]},
+  {v:'0.1.10',d:'2026-12-10',items:[
+    '<b>"MPG starts with your next fill-up" is in red</b>, and it goes away once you have your next fill-up.'
+  ]},
+  {v:'0.1.9',d:'2026-12-10',items:[
+    '<b>"Filled the tank" starts unticked.</b> Tick it when you fill up. Tickets that aren\u2019t ticked count as partials.'
+  ]},
+  {v:'0.1.8',d:'2026-12-10',items:[
+    '<b>MPG on every fill-up.</b> Each fill-up shows its MPG in the small print, like "6.12 MPG since last fill-up". It counts the miles since your last fill-up and every gallon bought in between, partials included.',
+    '<b>"Filled the tank" check box</b> on the fuel ticket. It starts ticked; untick it for a partial.',
+    '<b>The MPG report</b> in Reports works fill-up to fill-up too.'
+  ]},
+  {v:'0.1.7',d:'2026-12-10',items:[
+    '<b>Fuel squares in the truck stop\u2019s color.</b> Love\u2019s is yellow with a black border, Petro is green with a black border, TA is light blue with a red border, and any other stop is gray.'
+  ]},
+  {v:'0.1.6',d:'2026-12-10',items:[
+    '<b>"Your log" heading</b> over the list, with "Tap a line to fix or delete it."',
+    '<b>Number dates.</b> Day headers read like "Today, 12/10/2026" and "12/9/2026".',
+    '<b>Fuel lines show their state.</b> The green square shows the state, like OH, and the line reads "Ohio \u00b7 Fuel 150 gal \u00b7 $603.30", with the truck stop under it.'
+  ]},
+  {v:'0.1.5',d:'2026-12-10',items:[
+    '<b>Say the date with the month name.</b> "December 11th, Illinois, 315,750" or "Dec 9, Indiana, 315,600" goes under that date.',
+    '<b>Orange \u00d7 to close Settings</b>, at the top right. It takes you back to your log.'
+  ]},
+  {v:'0.1.4',d:'2026-12-10',items:[
+    '<b>Cleaner log.</b> Each state shows just its name and miles, like "Indiana \u00b7 281 mi", with the odometer and time on the right.',
+    '<b>Dates without the weekday.</b> Day headers read like "December 10, 2026".',
+    '<b>Get Wispr Flow</b> in Companion apps opens the referral link.'
+  ]},
+  {v:'0.1.3',d:'2026-12-10',items:[
+    '<b>Brand-new log asks for your odometer right away.</b> When there\u2019s no starting point, an orange box at the top asks for it, so your first state gets its miles.',
+    '<b>Short codes work in small letters.</b> "in 315,381" or "oh 315,100" works when the odometer comes right after the code.'
+  ]},
+  {v:'0.1.2',d:'2026-12-10',items:[
+    '<b>Say the state you\u2019re leaving.</b> At the end of Indiana, say "Indiana, 512,345". Indiana gets the miles since the last state you called.',
+    '<b>The line under the box shows what will be saved</b>, like "Indiana \u00b7 100 miles, ended at 512,345". Nothing saves until you tap Save.',
+    '<b>Say several states at once</b>, like "Kentucky 314,679, Ohio 314,999", or say the day first, like "Tuesday, Indiana, 512,345".',
+    '<b>Short odometers work.</b> Say just "Indiana, 345" and it fills in the front digits from your last reading.',
+    '<b>Starting odometer</b> in Settings for a brand-new log.'
+  ]},
+  {v:'0.1.1',d:'2026-12-10',items:[
+    '<b>Just a box you talk into.</b> The main screen is one box: tap it, say "Leaving Ohio entering Indiana, 512,345", check the line under it that shows what it heard, and tap Save.',
+    '<b>Filling it in by hand</b> is still there, under the box.'
+  ]},
+  {v:'0.1.0',d:'2026-12-10',items:[
+    '<b>First version.</b> One log for state lines and fuel tickets, in date order.',
+    '<b>Say your state line.</b> Talk or type "Leaving Ohio entering Indiana, 512,345" and the boxes fill in. Nothing saves until you tap Save.',
+    '<b>Fuel ticket reader.</b> Snap or pick the ticket picture and it reads the gallons, price, total, state and odometer. Anything it can’t find shows in red for you to type.',
+    '<b>Tap any entry to change or delete it.</b>',
+    '<b>IFTA report</b> by quarter: miles and gallons by state, and the tax owed or credited.',
+    '<b>MPG report</b> for any dates.',
+    '<b>Companion apps</b> in Settings, with Wispr Flow.'
+  ]}
+];
+var STATES=[['AL','Alabama'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],['DC','District of Columbia'],['FL','Florida'],['GA','Georgia'],['ID','Idaho'],['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],['KS','Kansas'],['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],['MO','Missouri'],['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],['NH','New Hampshire'],['NJ','New Jersey'],['NM','New Mexico'],['NY','New York'],['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],['OK','Oklahoma'],['OR','Oregon'],['PA','Pennsylvania'],['RI','Rhode Island'],['SC','South Carolina'],['SD','South Dakota'],['TN','Tennessee'],['TX','Texas'],['UT','Utah'],['VT','Vermont'],['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],['WI','Wisconsin'],['WY','Wyoming']];
+var NAME={}; STATES.forEach(function(s){ NAME[s[0]]=s[1]; });
+var RATES0={"AL":0.31,"AR":0.285,"AZ":0.26,"CA":0.979,"CO":0.335,"CT":0.499,"FL":0.4097,"GA":0.373,"IA":0.325,"ID":0.32,"IL":0.738,"IN":0.63,"KS":0.26,"KY":0.22,"LA":0.2,"MD":0.4745,"MI":0.524,"MN":0.326,"MO":0.295,"MS":0.24,"MT":0.2975,"NC":0.41,"ND":0.23,"NE":0.318,"NH":0.222,"NJ":0.561,"NM":0.21,"NV":0.27,"NY":0.3805,"OH":0.47,"OK":0.19,"OR":0,"PA":0.741,"RI":0.4,"SC":0.28,"SD":0.28,"TN":0.27,"TX":0.2,"UT":0.379,"VA":0.336,"WA":0.595,"WI":0.329,"WV":0.357,"WY":0.24};
+
+var $=function(id){ return document.getElementById(id); };
+var KEY='slm_v1';
+var DB={entries:[],set:{truck:'',driver:'',start:'',rates:{},wf:''}};
+function load(){ try{ var x=JSON.parse(localStorage.getItem(KEY)||'null'); if(x&&x.entries){ DB=x; DB.set=DB.set||{}; DB.set.rates=DB.set.rates||{}; } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(DB)); return true; }catch(e){ toast('Couldn’t save: this browser’s storage is full. Save a backup file and remove old ticket pictures.'); return false; } }
+function rate(st){ var r=DB.set.rates[st]; return (r!=null&&r!=='')?+r:(RATES0[st]!=null?RATES0[st]:0); }
+/* v0.2.0: official IFTA rates from the shared database */
+var SB_URL='https://hxaulplnagqzbgdxamww.supabase.co', SB_KEY='sb_publishable_D8V4KYgzPV-syy_ePVLCaQ_IL8nIDFd', RKEY='slm_rates';
+var RQ={}; try{ RQ=JSON.parse(localStorage.getItem(RKEY)||'{}')||{}; }catch(e){ RQ={}; }
+var RQ_ASKED={};
+function qKey(dateStr){ var y=+dateStr.slice(0,4), m=+dateStr.slice(5,7); return Math.floor((m-1)/3)+1+'Q'+y; }
+function qName(k){ return ['','1st','2nd','3rd','4th'][+k[0]]+' Quarter '+k.slice(2); }
+function isoEff(t){ var m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m?m[3]+'-'+pad(+m[1])+'-'+pad(+m[2]):''; }
+function fetchRates(k,cb){ if(RQ_ASKED[k]) return; RQ_ASKED[k]=1;
+  fetch(SB_URL+'/rest/v1/ifta_rates?quarter=eq.'+k+'&select=jur,kind,eff,diesel_us',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}})
+  .then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(rows){
+    if(!rows||!rows.length) return;
+    var o={base:{},sur:{},chg:{},at:Date.now()};
+    rows.forEach(function(x){ var v=x.diesel_us==null?0:+x.diesel_us;
+      if(x.kind==='surcharge'){ if(v) o.sur[x.jur]=v; }
+      else if(x.eff){ var d=isoEff(x.eff); if(d) o.chg[x.jur]={from:d,rate:v}; }
+      else o.base[x.jur]=v; });
+    RQ[k]=o; try{ localStorage.setItem(RKEY,JSON.stringify(RQ)); }catch(e){}
+    if(cb) cb(); }).catch(function(){});
+}
+/* rates for a quarter: official if we have them, else newest official we have, else your own */
+function qRates(k){ if(RQ[k]) return {k:k,o:RQ[k]};
+  var ks=Object.keys(RQ).filter(function(x){ return x.slice(2)+x[0] < k.slice(2)+k[0]; }).sort(function(a,b){ return (a.slice(2)+a[0])<(b.slice(2)+b[0])?1:-1; });
+  return ks.length?{k:ks[0],o:RQ[ks[0]],stale:true}:null; }
+function offRate(R,st){ return (R&&R.o.base[st]!=null)?R.o.base[st]:rate(st); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function num(v){ var n=parseFloat(String(v==null?'':v).replace(/[$,\s]/g,'')); return isFinite(n)?n:null; }
+function odoNum(v){ var s=String(v==null?'':v).replace(/[^\d]/g,''); return s?parseInt(s,10):null; }
+function fmtN(n,d){ return n==null?'':Number(n).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
+function money(n){ return (n<0?'-':'')+'$'+fmtN(Math.abs(n),2); }
+function pad(n){ return (n<10?'0':'')+n; }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function nowT(){ var d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function toast(m){ var t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(function(){ t.style.display='none'; },3200); }
+function stOpts(sel,blank){ sel.innerHTML=(blank?'<option value="">'+blank+'</option>':'')+STATES.map(function(s){ return '<option value="'+s[0]+'">'+s[1]+' ('+s[0]+')</option>'; }).join(''); }
+function sorted(){ return DB.entries.slice().sort(function(a,b){ var k=(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||'')); if(k) return k; var ao=a.odo||0, bo=b.odo||0; return ao-bo; }); }
+
+/* ---- v0.1.2: you call the state you're LEAVING. Its miles = this odometer minus the last state call (or the starting odometer).
+   Fuel tickets don't split the miles; they count for MPG. ---- */
+function migrate(){ DB.entries.forEach(function(e){ if(e.type==='line'&&!e.state){ e.state=e.from||e.to||''; delete e.from; delete e.to; } }); }
+function fullOdo(v,ref){ if(v==null) return null; if(ref==null||v>=ref) return v; var dg=String(Math.round(v)).length; if(dg>=String(Math.round(ref)).length) return v;
+  var m=Math.pow(10,dg), x=Math.floor(ref/m)*m+v; if(x<ref) x+=m; return x; }
+function lines(){ return sorted().filter(function(e){ return e.type==='line'; }); }
+function startOdo(){ return DB.set.startOdo?+DB.set.startOdo:null; }
+function lineMiles(){ var prev=startOdo(), out={};
+  lines().forEach(function(e){ out[e.id]=(e.odo!=null&&prev!=null)?e.odo-prev:null; if(e.odo!=null) prev=e.odo; }); return out; }
+function lastCall(){ var L=lines(); return L.length?L[L.length-1]:null; }
+function lastLineOdo(){ var L=lines(); for(var i=L.length-1;i>=0;i--) if(L[i].odo!=null) return L[i].odo; return startOdo(); }
+function lastOdo(){ var best=startOdo(); sorted().forEach(function(e){ if(e.odo!=null&&(best==null||e.odo>best)) best=e.odo; }); return best; }
+function milesByState(from,to){
+  var M=lineMiles(), res={}, warn=[];
+  lines().forEach(function(e){ if(e.date<from||e.date>to) return; var mi=M[e.id], nm=NAME[e.state]||e.state;
+    if(mi==null){ warn.push(e.date+' '+nm+': no earlier reading to count from'+(startOdo()==null?'. Put your starting odometer in Settings.':'.')); return; }
+    if(mi<0){ warn.push(e.date+' '+nm+': the odometer went backward ('+fmtN(e.odo)+'). Those miles were left out.'); return; }
+    if(mi>1500) warn.push(e.date+' '+nm+': '+fmtN(mi)+' miles in one state. Check for a missed state call.');
+    res[e.state]=(res[e.state]||0)+mi; });
+  return {miles:res,warn:warn};
+}
+/* ---- tabs ---- */
+document.querySelectorAll('.tabs button').forEach(function(b){ b.onclick=function(){ showTab(b.dataset.t); }; });
+function showTab(t){ document.querySelectorAll('.tabs button').forEach(function(b){ b.classList.toggle('on',b.dataset.t===t); });
+  ['log','rep','set'].forEach(function(k){ $('t-'+k).style.display=(k===t)?'':'none'; });
+  if(t==='rep') report(); if(t==='set') settings(); window.scrollTo(0,0); }
+document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=function(){ $(b.dataset.close).classList.remove('on'); }; });
+
+/* ---- the log list ---- */
+function render(){
+  $('trucklbl').textContent=DB.set.truck?'Truck '+DB.set.truck:'';
+  var lc=lastCall(), M=lineMiles(); FM=fillMpg();
+  /* v0.1.3: no starting point yet? ask for it right here instead of sending you to Settings */
+  var needStart=startOdo()==null;
+  $('startCard').style.display=needStart?'':'none';
+  $('startHead').textContent=lines().length?'Your first state call needs a starting odometer. What was it when you started?':'Brand-new log: what\u2019s your odometer right now?';
+  $('nowState').innerHTML=lc?'Last call: <b>'+esc(NAME[lc.state]||lc.state)+'</b>'+(lc.odo!=null?', ended at <b>'+fmtN(lc.odo)+'</b>':'')+'. Next, say the state you’re in when you leave it.':
+    (startOdo()!=null?'Starting odometer <b>'+fmtN(startOdo())+'</b>. When you leave this state, say its name and the odometer.':'New log? Put your starting odometer in Settings, then say each state as you leave it.');
+  var s=sorted().reverse(), h='', day='';
+  if(!s.length){ $('list').innerHTML='<div class="empty">No entries yet.<br>As you leave a state, say its name and your odometer in the box above.</div>'; return; }
+  s.forEach(function(e){
+    if(e.date!==day){ day=e.date; var dp=e.date.split('-'), ds=(+dp[1])+'/'+(+dp[2])+'/'+dp[0]; h+='<div class="day">'+(e.date===today()?'Today, ':'')+ds+'</div>'; }
+    if(e.type==='line'){ var mi=M[e.id]; h+='<button class="ent" data-id="'+e.id+'"><div class="ic">'+esc(e.state||'?')+'</div><div class="t"><b>'+esc(NAME[e.state]||e.state||'?')+' · '+(mi!=null?fmtN(mi)+' mi':'? mi')+'</b>'+(e.by?'<span>'+esc(e.by)+'</span>':'')+'</div><div class="r"><b>'+(e.odo?fmtN(e.odo):'<span style="color:var(--bad)">No odometer</span>')+'</b>'+esc(e.time||'')+'</div></button>'; }
+    else h+='<button class="ent" data-id="'+e.id+'"><div class="ic f '+chain(e.city)+'">'+esc(e.state||'?')+'</div><div class="t"><b>'+esc(NAME[e.state]||e.state||'?')+' · Fuel '+Number(e.gal).toLocaleString('en-US',{maximumFractionDigits:3})+' gal'+(e.tot!=null?' · '+money(e.tot):'')+'</b>'+fuelSub(e)+'</div><div class="r"><b>'+(e.odo?fmtN(e.odo):'<span style="color:var(--bad)">No odometer</span>')+'</b>'+esc(e.time||'')+'</div></button>';
+  });
+  $('list').innerHTML=h;
+  $('list').querySelectorAll('.ent').forEach(function(b){ b.onclick=function(){ var e=DB.entries.find(function(x){ return x.id===b.dataset.id; }); if(e) (e.type==='line'?openLine:openFuel)(e); }; });
+}
+
+var FM={};
+function fuelSub(e){ var bits=[], f=FM[e.id];
+  if(e.city) bits.push(esc(e.city));
+  if(f&&f.mpg) bits.push('<b style="color:var(--blue2)">'+f.mpg.toFixed(2)+' MPG</b> since last fill-up');
+  else if(f&&f.first) bits.push('<b style="color:var(--bad)">MPG starts with your next fill-up</b>');
+  else if(f&&f.partial) bits.push('Partial');
+  return bits.length?'<span>'+bits.join(' \u00b7 ')+'</span>':''; }
+/* v0.1.8: MPG from fill-up to fill-up: miles since the last fill-up / all gallons bought after it, this one included */
+function fillMpg(){ var out={}, last=null, gal=0;
+  sorted().filter(function(e){ return e.type==='fuel'; }).forEach(function(e){
+    gal+=e.gal||0;
+    if(e.fill===true&&e.odo){ if(last){ var mi=e.odo-last.odo; out[e.id]=(mi>0&&gal>0)?{mpg:mi/gal,mi:mi,gal:gal}:{bad:true}; } else out[e.id]={first:true};
+      last=e; gal=0; }
+    else out[e.id]={partial:true};
+  });
+  /* v0.1.10: the "starts with your next fill-up" note goes away once a later fill-up exists */
+  if(last) Object.keys(out).forEach(function(k){ if(out[k].first&&k!==last.id) out[k]={firstDone:true}; });
+  return out; }
+/* v0.1.7: fuel square in the truck stop's own color */
+function chain(c){ c=String(c||'').toLowerCase();
+  if(/love'?s/.test(c)) return 'loves';
+  if(/petro/.test(c)) return 'petro';
+  if(/\bta\b|ta express|travel ?cent(er|re)s? of america/.test(c)) return 'ta';
+  return ''; }
+/* ---- state calls ---- */
+stOpts($('lFrom'),'Pick a state'); stOpts($('fState'),'Pick a state');
+/* v0.1.1/0.1.2: the main screen is just a box you talk into. It shows what it heard; nothing saves until you tap Save */
+function quick(){ var t=$('qSay').value.trim(); if(!t){ $('qPrev').innerHTML=''; return null; }
+  var p=parseSay(t), prev=lastLineOdo(), rows=[], bad=false, items=[];
+  if(!p.items.length){ $('qPrev').innerHTML='<div style="color:var(--bad);font-weight:700">Say the state you’re leaving and the odometer, like "Indiana, 512,345".</div>'; return {items:[]}; }
+  p.items.forEach(function(it){ var odo=it.odo!=null?fullOdo(it.odo,prev):null, mi=(odo!=null&&prev!=null)?odo-prev:null, line='<b>'+esc(NAME[it.st])+'</b>';
+    if(odo==null){ line+=' <span style="color:var(--bad);font-weight:700">· didn’t hear the odometer</span>'; bad=true; }
+    else { line+=' · '+(mi!=null?'<b>'+fmtN(mi)+' miles</b>, ':'')+'ended at '+fmtN(odo);
+      if(mi!=null&&mi<0){ line+=' <span style="color:var(--bad);font-weight:700">· lower than your last reading ('+fmtN(prev)+')</span>'; bad=true; }
+      else if(mi!=null&&mi>1500) line+=' <span style="color:var(--bad);font-weight:700">· that’s a lot of miles, check it</span>'; }
+    rows.push(line); items.push({st:it.st,odo:odo}); if(odo!=null) prev=odo; });
+  var when=p.date&&p.date!==today()?new Date(p.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'today '+nowT();
+  $('qPrev').innerHTML=rows.join('<br>')+'<div style="margin-top:2px">'+when+(lastLineOdo()==null?' <span style="color:var(--bad);font-weight:700">· put your starting odometer in the orange box so the first state gets its miles</span>':'')+'</div>';
+  return {items:items,date:p.date,bad:bad}; }
+$('qSay').addEventListener('input',quick);
+$('startSave').onclick=function(){ var v=odoNum($('startOdo').value); if(!v){ toast('Type your odometer first'); return; }
+  var L=lines(); if(L.length&&L[0].odo!=null&&v>L[0].odo){ toast('That\u2019s higher than your first state call ('+fmtN(L[0].odo)+'). Check it.'); return; }
+  DB.set.startOdo=v; if(save()){ $('startOdo').value=''; render(); quick(); toast('Starting odometer saved: '+fmtN(v)); } };
+$('qSave').onclick=function(){ var r=quick(); if(!r){ $('qSay').focus(); return; }
+  if(!r.items.length){ toast('Say the state you’re leaving and the odometer'); return; }
+  if(r.bad&&!$('qSave').dataset.ok){ $('qSave').dataset.ok='1'; $('qSave').textContent='Save anyway?'; setTimeout(function(){ delete $('qSave').dataset.ok; $('qSave').textContent='Save'; },5000); return; }
+  delete $('qSave').dataset.ok; $('qSave').textContent='Save';
+  var date=r.date||today(), time=r.date&&r.date!==today()?'12:00':nowT();
+  r.items.forEach(function(it){ DB.entries.push({id:uid(),type:'line',by:DB.set.driver||'',state:it.st,odo:it.odo,date:date,time:time}); });
+  if(save()){ $('qSay').value=''; $('qPrev').innerHTML=''; render(); toast('Saved: '+r.items.map(function(i){ return NAME[i.st]; }).join(', ')); } };
+
+/* ---- state call by hand ---- */
+var EDIT=null;
+$('btnLine').onclick=function(ev){ ev.preventDefault(); openLine(null); };
+function openLine(e){ EDIT=e;
+  $('lineTitle').textContent=e?'Change state call':'State call by hand';
+  $('lWarn').innerHTML=''; delete $('lWarn').dataset.ok;
+  $('lFrom').value=e?e.state||'':'';
+  $('lOdo').value=e&&e.odo?fmtN(e.odo):''; $('lDate').value=e?e.date:today(); $('lTime').value=e?e.time||'':nowT();
+  ['lFrom','lOdo'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
+  $('lDel').style.display=e?'':'none'; $('ovLine').classList.add('on'); }
+var DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+function parseSay(t){
+  t=' '+String(t||'').replace(/[–—]/g,' ')+' '; var low=t.toLowerCase(), date=null, now=new Date(), m;
+  m=low.match(/\b(today|yesterday|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
+  if(m){ var d=new Date(now); if(m[1]==='yesterday') d.setDate(d.getDate()-1); else if(m[1]!=='today'){ d.setDate(d.getDate()-((d.getDay()-DAYS.indexOf(m[1])+7)%7)); }
+    date=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); t=t.replace(new RegExp(m[1],'i'),' '); }
+  m=t.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if(m){ var y=m[3]?+m[3]:now.getFullYear(); if(y<100) y+=2000; date=y+'-'+pad(+m[1])+'-'+pad(+m[2]); t=t.replace(m[0],' '); }
+  else { /* v0.1.5: month names, like "December 11th" or "Dec 9" */
+    var MN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+    var mm=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b,?(?:\s*(\d{4})\b)?/i);
+    if(mm&&+mm[2]>=1&&+mm[2]<=31){ var yy=mm[3]?+mm[3]:now.getFullYear(), dd=new Date(yy,MN.indexOf(mm[1].toLowerCase()),+mm[2]);
+      if(!mm[3]&&dd-now>30*864e5) dd.setFullYear(dd.getFullYear()-1);
+      date=dd.getFullYear()+'-'+pad(dd.getMonth()+1)+'-'+pad(dd.getDate()); t=t.replace(mm[0],' '); } }
+  var names=STATES.map(function(s){ return s[1].replace(/ /g,'\\s+'); }).sort(function(a,b){ return b.length-a.length; });
+  var re=new RegExp('\\b('+names.join('|')+'|[A-Z]{2})\\b','gi'), tk=[], x;
+  while((x=re.exec(t))){ var raw=x[1].replace(/\s+/g,' '), code=null;
+    if(raw.length===2){ var up=raw.toUpperCase();
+      /* v0.1.3: capital code always; lowercase code only when a number comes right after it, so the word "in" isn't Indiana */
+      if(NAME[up]&&(raw===up||/^[\s,.:-]*\d/.test(t.slice(x.index+x[0].length)))) code=up; }
+    else STATES.forEach(function(s){ if(s[1].toLowerCase()===raw.toLowerCase()) code=s[0]; });
+    if(code) tk.push({st:code,at:x.index,end:x.index+x[0].length}); }
+  var items=[]; tk.forEach(function(k,i){ var seg=t.slice(k.end,i+1<tk.length?tk[i+1].at:t.length), nm=seg.match(/\d[\d,\s]*\d|\d/);
+    items.push({st:k.st,odo:nm?+nm[0].replace(/[,\s]/g,''):null}); });
+  return {date:date,items:items}; }
+$('lSave').onclick=function(){
+  var st=$('lFrom').value, odo=odoNum($('lOdo').value);
+  if(!st){ $('lWarn').innerHTML='<div class="warn">Pick the state you just finished.</div>'; $('lFrom').classList.add('miss'); return; }
+  if(!odo&&!$('lWarn').dataset.ok){ $('lWarn').innerHTML='<div class="warn">No odometer. Without it, the miles in this state can’t be worked out. Type it in, or tap Save again to save without it.</div>'; $('lWarn').dataset.ok='1'; $('lOdo').classList.add('miss'); return; }
+  delete $('lWarn').dataset.ok;
+  var e=EDIT||{id:uid(),type:'line',by:DB.set.driver||''};
+  e.state=st; e.odo=odo; e.date=$('lDate').value||today(); e.time=$('lTime').value||'';
+  if(!EDIT) DB.entries.push(e);
+  if(save()){ $('ovLine').classList.remove('on'); render(); toast('Saved: '+NAME[st]+(odo?' ended at '+fmtN(odo):'')); } };
+$('lDel').onclick=function(){ delAsk('lDel','ovLine'); };
+function delAsk(btn,ov){ var b=$(btn); if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Tap again to delete'; setTimeout(function(){ delete b.dataset.sure; b.textContent='Delete this entry'; },4000); return; }
+  delete b.dataset.sure; b.textContent='Delete this entry';
+  DB.entries=DB.entries.filter(function(x){ return x!==EDIT; }); save(); $(ov).classList.remove('on'); render(); toast('Deleted'); }
+
+/* ---- fuel ticket form ---- */
+var IMG=null;
+$('btnFuel').onclick=function(){ openFuel(null); };
+function openFuel(e){ EDIT=e; IMG=e?e.img||null:null;
+  $('fuelTitle').textContent=e?'Change fuel ticket':'Fuel ticket';
+  $('fOdo').value=e&&e.odo?fmtN(e.odo):''; $('fState').value=e?e.state||'':''; $('fCity').value=e?e.city||'':'';
+  $('fGal').value=e&&e.gal!=null?e.gal:''; $('fPpg').value=e&&e.ppg!=null?e.ppg:''; $('fTot').value=e&&e.tot!=null?e.tot:'';
+  $('fFill').checked=e?e.fill===true:false;   /* v0.1.9: starts unticked */
+  $('fDate').value=e?e.date:today(); $('fTime').value=e?e.time||'':nowT(); $('fWarn').innerHTML='';
+  ['fOdo','fState','fCity','fGal','fPpg','fTot','fDate'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
+  $('fImg').style.display=IMG?'block':'none'; if(IMG) $('fImg').src=IMG;
+  $('fDel').style.display=e?'':'none'; $('ovFuel').classList.add('on'); }
+$('fSnap').onclick=function(){ $('fFile').click(); };
+$('fFile').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return;
+  var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){
+      /* keep a smaller copy to save space, and a bigger one to read */
+      IMG=shrink(im,900,0.6); $('fImg').src=IMG; $('fImg').style.display='block';
+      readTicket(shrink(im,1800,0.9)); }; im.src=rd.result; }; rd.readAsDataURL(f); };
+function shrink(im,max,q){ var w=im.naturalWidth, h=im.naturalHeight, k=Math.min(1,max/Math.max(w,h)), c=document.createElement('canvas');
+  c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); return c.toDataURL('image/jpeg',q); }
+var TESS=null;
+function tess(){ if(TESS) return TESS; TESS=new Promise(function(ok,no){ var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js';
+  s.onload=function(){ ok(window.Tesseract); }; s.onerror=function(){ TESS=null; no(new Error('no reader')); }; document.head.appendChild(s); }); return TESS; }
+function readTicket(src){ $('fBusy').style.display='block'; $('fBusy').textContent='Reading the ticket…';
+  tess().then(function(T){ return T.recognize(src,'eng'); }).then(function(r){ $('fBusy').style.display='none'; fillTicket(parseTicket(r.data.text||'')); })
+  .catch(function(){ $('fBusy').style.display='none'; $('fWarn').innerHTML='<div class="warn">Couldn’t read the ticket (the reader needs the internet the first time). Type the numbers in.</div>'; }); }
+function parseTicket(t){
+  var T=t.replace(/\r/g,''), U=T.toUpperCase(), r={};
+  var pick=function(res){ for(var i=0;i<res.length;i++){ var m=res[i].exec(T); if(m) return m[m.length-1]; } return null; };
+  /* odometer: the label can be odometer, odo, hub, hubometer or mileage, with the number on the same line or the next */
+  var od=pick([/(?:odometer|odom|odo|hubometer|hub\s*miles|hub|mileage|truck\s*miles)[^\d\n]{0,20}(\d{1,3}[,. ]?\d{3,4})\b/i,/(?:odometer|odom|odo|hub|mileage)[^\n]*\n[^\d\n]{0,12}(\d{1,3}[,. ]?\d{3,4})\b/i]);
+  if(od) r.odo=odoNum(od);
+  /* gallons: a number with GAL after it first; a label like Gallons or Qty second, never the "Gal" in "Price/Gal" */
+  var g=pick([/(\d{1,3}\.\d{2,3})\s*(?:gallons|gals?|gl)\b/i,/(?:^|[^\/\w])(?:gallons|gals?|qty|quantity|volume)\b[^\d\n$]{0,15}(\d{1,3}\.\d{1,3})/im]); if(g) r.gal=+g;
+  var p=pick([/(?:ppg|price\s*\/?\s*gal|price|unit\s*price|\$\s*\/\s*gal|per\s*gal)[^\d\n]{0,15}\$?\s*(\d\.\d{2,4})/i,/(\d\.\d{3,4})\s*\/\s*gal/i]); if(p) r.ppg=+p;
+  var tots=[], re=/(?:total|amount|amt|sale|fuel\s*total)[^\d\n]{0,15}\$?\s*(\d{1,4}(?:,\d{3})*\.\d{2})/ig, m; while((m=re.exec(T))) tots.push(num(m[1]));
+  if(tots.length) r.tot=Math.max.apply(null,tots);
+  /* state: a two-letter code with a zip after it is the surest; else a code after a comma */
+  var sm=/\b([A-Z]{2})\s+\d{5}\b/.exec(U), st=sm&&NAME[sm[1]]?sm[1]:null;
+  if(!st){ var re2=/,\s*([A-Z]{2})\b/g; while((m=re2.exec(U))){ if(NAME[m[1]]){ st=m[1]; break; } } }
+  if(st){ r.state=st;
+    var cm=new RegExp('([A-Z][A-Z .\'-]{2,24}?)[, ]+'+st+'\\b').exec(U); if(cm) r.city=cm[1].trim().replace(/\b\w+/g,function(w){ return w.charAt(0)+w.slice(1).toLowerCase(); }); }
+  var br=/(LOVE'?S|PILOT|FLYING J|PETRO|TA EXPRESS|\bTA\b|SPEEDWAY|SAPP BROS|KWIK TRIP|BUC-?EE'?S|ROAD RANGER|AMBEST|BOSSELMAN|CIRCLE K|CASEY'?S|SHEETZ|WAWA|QT|QUIKTRIP)/.exec(U);
+  if(br){ var b=br[1]; var nice={"LOVES":"Love's","LOVE'S":"Love's","PILOT":'Pilot',"FLYING J":'Flying J',"PETRO":'Petro',"TA":'TA',"TA EXPRESS":'TA Express'}; b=nice[b]||b.charAt(0)+b.slice(1).toLowerCase(); r.city=b+(r.city?', '+r.city:''); }
+  var dm=/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/.exec(T); if(dm){ var y=+dm[3]; if(y<100) y+=2000; if(y>2000&&+dm[1]<=12&&+dm[2]<=31) r.date=y+'-'+pad(+dm[1])+'-'+pad(+dm[2]); }
+  return r; }
+function fillTicket(r){
+  var set=function(id,v,show){ var el=$(id); if(v!=null&&v!==''){ el.value=show!=null?show:v; el.classList.add('hit'); el.classList.remove('miss'); } else { el.classList.add('miss'); el.classList.remove('hit'); } };
+  set('fOdo',r.odo,r.odo?fmtN(r.odo):null); set('fGal',r.gal); set('fPpg',r.ppg); set('fTot',r.tot); set('fCity',r.city);
+  if(r.state){ $('fState').value=r.state; $('fState').classList.add('hit'); } else $('fState').classList.add('miss');
+  if(r.date){ $('fDate').value=r.date; $('fDate').classList.add('hit'); }
+  third();
+  if(!r.odo) $('fWarn').innerHTML='<div class="warn">No odometer found on the ticket. Type it in: without it, miles and MPG can’t be worked out.</div>'; else $('fWarn').innerHTML=''; }
+/* any two of gallons, price and total give the third: the box just changed wins, a box left empty gets filled */
+function third(src){ var g=num($('fGal').value), p=num($('fPpg').value), t=num($('fTot').value);
+  if(!src){ if(g!=null&&p!=null&&t==null) $('fTot').value=(g*p).toFixed(2);
+    else if(g!=null&&t!=null&&p==null&&g>0) $('fPpg').value=(t/g).toFixed(3);
+    else if(p!=null&&t!=null&&g==null&&p>0) $('fGal').value=(t/p).toFixed(3); return; }
+  if(src==='fTot'){ if(g!=null&&g>0) $('fPpg').value=(t/g).toFixed(3); else if(p!=null&&p>0) $('fGal').value=(t/p).toFixed(3); }
+  else if(g!=null&&p!=null) $('fTot').value=(g*p).toFixed(2);
+  else if(t!=null&&src==='fGal'&&g>0) $('fPpg').value=(t/g).toFixed(3);
+  else if(t!=null&&src==='fPpg'&&p>0) $('fGal').value=(t/p).toFixed(3); }
+['fGal','fPpg','fTot'].forEach(function(k){ $(k).addEventListener('change',function(){ third(k); }); });
+$('fSave').onclick=function(){
+  var odo=odoNum($('fOdo').value), g=num($('fGal').value);
+  if(!g){ $('fWarn').innerHTML='<div class="warn">Type in the gallons.</div>'; $('fGal').classList.add('miss'); return; }
+  if(!$('fState').value){ $('fWarn').innerHTML='<div class="warn">Pick the state you bought the fuel in. IFTA needs it.</div>'; $('fState').classList.add('miss'); return; }
+  if(!odo&&!$('fWarn').dataset.ok){ $('fWarn').innerHTML='<div class="warn">No odometer. Without it, miles and MPG can’t be worked out. Type it in, or tap Save again to save without it.</div>'; $('fWarn').dataset.ok='1'; $('fOdo').classList.add('miss'); return; }
+  delete $('fWarn').dataset.ok;
+  var e=EDIT||{id:uid(),type:'fuel',by:DB.set.driver||''};
+  e.odo=odo; e.state=$('fState').value; e.city=$('fCity').value.trim(); e.gal=g; e.ppg=num($('fPpg').value); e.tot=num($('fTot').value);
+  e.fill=$('fFill').checked;
+  e.date=$('fDate').value||today(); e.time=$('fTime').value||''; e.img=IMG||null;
+  if(!EDIT) DB.entries.push(e);
+  if(!save()&&e.img){ e.img=null; if(save()) toast('Saved without the ticket picture: storage is full'); }
+  $('ovFuel').classList.remove('on'); render(); toast('Saved: '+Number(g).toLocaleString('en-US',{maximumFractionDigits:3})+' gal in '+e.state); };
+$('fDel').onclick=function(){ delAsk('fDel','ovFuel'); };
+
+/* ---- reports ---- */
+function quarters(){ var d=new Date(), y=d.getFullYear(), q=Math.floor(d.getMonth()/3)+1, out=[];
+  for(var i=0;i<8;i++){ out.push({y:y,q:q}); q--; if(!q){ q=4; y--; } } return out; }
+function qRange(y,q){ var m=(q-1)*3; var last=new Date(y,m+3,0).getDate(); return [y+'-'+pad(m+1)+'-01', y+'-'+pad(m+3)+'-'+pad(last)]; }
+(function(){ var sel=$('rq'); sel.innerHTML=quarters().map(function(x,i){ return '<option value="'+x.y+'-'+x.q+'">Quarter '+x.q+', '+x.y+(i===0?' (this quarter)':'')+'</option>'; }).join('')+'<option value="c">My own dates</option>';
+  var setQ=function(){ if(sel.value==='c') return; var p=sel.value.split('-'), r=qRange(+p[0],+p[1]); $('rfrom').value=r[0]; $('rto').value=r[1]; };
+  sel.onchange=function(){ setQ(); report(); }; setQ();
+  ['rfrom','rto'].forEach(function(k){ $(k).onchange=function(){ sel.value='c'; report(); }; }); })();
+function report(){
+  var from=$('rfrom').value, to=$('rto').value; if(!from||!to) return;
+  var M=milesByState(from,to), gal={}, cost={}, totG=0, totC=0;
+  DB.entries.forEach(function(e){ if(e.type==='fuel'&&e.date>=from&&e.date<=to&&e.state){ gal[e.state]=(gal[e.state]||0)+(e.gal||0); totG+=e.gal||0; totC+=e.tot||0; } });
+  var sts={}; Object.keys(M.miles).forEach(function(k){ sts[k]=1; }); Object.keys(gal).forEach(function(k){ sts[k]=1; });
+  var totM=0; Object.keys(M.miles).forEach(function(k){ totM+=M.miles[k]; });
+  var mpg=totG>0?totM/totG:null, h='';
+  if(!Object.keys(sts).length){ $('ifta').innerHTML='<div class="empty">Nothing logged for these dates.</div>'; $('mpg').innerHTML=''; return; }
+  h+='<div class="note" style="margin-top:0">Miles count up to your last state call in these dates. Fleet MPG: <b>'+(mpg?mpg.toFixed(2):'—')+'</b> ('+fmtN(totM)+' miles ÷ '+fmtN(totG,1)+' gallons). Taxable gallons in each state = miles there ÷ that MPG.</div>';
+  h+='<div class="scroll" style="margin-top:8px"><table><thead><tr><th>State</th><th>Miles</th><th>Taxable gal</th><th>Gal bought</th><th>Net gal</th><th>Rate</th><th>Owed / (credit)</th></tr></thead><tbody>';
+  var tTax=0, tNet=0, tTaxG=0;
+  var qk=qKey(from), R=qRates(qk); if(!RQ[qk]) fetchRates(qk,report);
+  function galIn(st,a,b){ var g=0; DB.entries.forEach(function(e){ if(e.type==='fuel'&&e.state===st&&e.date>=a&&e.date<=b) g+=e.gal||0; }); return g; }
+  function dayBefore(d){ var x=new Date(d+'T12:00:00'); x.setDate(x.getDate()-1); return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()); }
+  Object.keys(sts).sort().forEach(function(k){ var mi=M.miles[k]||0, tg=mpg?mi/mpg:0, pg=gal[k]||0, net=tg-pg, r=offRate(R,k), tax=net*r, rt=r.toFixed(4);
+    var ch=R&&R.o.chg[k];
+    if(ch&&ch.from>from&&ch.from<=to){   /* rate changed partway through: split by date */
+      var mA=milesByState(from,dayBefore(ch.from)).miles[k]||0, mB=mi-mA, gA=galIn(k,from,dayBefore(ch.from)), gB=pg-gA;
+      tax=(mpg?mA/mpg:0)-gA; tax=tax*r+((mpg?mB/mpg:0)-gB)*ch.rate;
+      rt=r.toFixed(4)+'<br><small>'+ch.rate.toFixed(4)+' from '+(+ch.from.slice(5,7))+'/'+(+ch.from.slice(8))+'</small>';
+    } else if(ch&&ch.from<=from){ r=ch.rate; tax=net*r; rt=r.toFixed(4); }
+    var sc=R&&R.o.sur[k]; if(sc){ tax+=tg*sc; rt+='<br><small>+'+sc.toFixed(4)+' surcharge</small>'; }
+    tTax+=tax; tNet+=net; tTaxG+=tg;
+    h+='<tr><td><b>'+k+'</b></td><td>'+fmtN(mi)+'</td><td>'+fmtN(tg,1)+'</td><td>'+fmtN(pg,1)+'</td><td>'+fmtN(net,1)+'</td><td>'+rt+'</td><td class="'+(tax>=0?'owe':'cred')+'">'+(tax>=0?money(tax):'('+money(-tax)+')')+'</td></tr>'; });
+  h+='</tbody><tfoot><tr><td>Total</td><td>'+fmtN(totM)+'</td><td>'+fmtN(tTaxG,1)+'</td><td>'+fmtN(totG,1)+'</td><td>'+fmtN(tNet,1)+'</td><td></td><td class="'+(tTax>=0?'owe':'cred')+'">'+(tTax>=0?money(tTax):'('+money(-tTax)+')')+'</td></tr></tfoot></table></div>';
+  h+='<div class="note">'+(tTax>=0?'You owe about <b>'+money(tTax)+'</b> for this period.':'You’re due a credit of about <b>'+money(-tTax)+'</b> for this period.')+(R?(R.stale?' The '+qName(qk)+' rates aren\u2019t posted yet, so this uses the '+qName(R.k)+' rates from IFTA, Inc.':' Rates are the official '+qName(qk)+' rates from IFTA, Inc.'):' The official rates couldn\u2019t be loaded, so this uses your own rates from Settings.')+' Surcharges are charged on taxable gallons, with no credit for fuel bought.</div>';
+  if(M.warn.length) h+='<div class="warn">'+M.warn.map(esc).join('<br>')+'</div>';
+  $('ifta').innerHTML=h;
+  /* v0.1.8: MPG fill-up to fill-up */
+  var FMr=fillMpg(), rows='', fMi=0, fGal=0;
+  sorted().forEach(function(e){ var f=FMr[e.id]; if(e.type!=='fuel'||!f||!f.mpg||e.date<from||e.date>to) return; fMi+=f.mi; fGal+=f.gal;
+    rows+='<tr><td>'+e.date+'</td><td>'+esc(e.city||e.state)+'</td><td>'+fmtN(f.mi)+'</td><td>'+fmtN(f.gal,1)+'</td><td><b>'+f.mpg.toFixed(2)+'</b></td></tr>'; });
+  var hm=fGal>0?fMi/fGal:mpg;   /* fill-up to fill-up when there is any, else state miles / gallons */
+  $('mpg').innerHTML='<div style="font-size:30px;font-weight:800;color:var(--blue2)">'+(hm?hm.toFixed(2)+' MPG':'—')+'</div>'+(fGal>0?'<div class="note" style="margin-top:0">Fill-up to fill-up: '+fmtN(fMi)+' miles on '+fmtN(fGal,1)+' gallons.</div>':'')+'<div class="note" style="margin-top:0">'+fmtN(totM)+' miles, '+fmtN(totG,1)+' gallons, '+money(totC)+' spent'+(totM?', '+money(totC/totM)+' fuel cost per mile':'')+'.</div>'+
+    (rows?'<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Date</th><th>Where</th><th>Miles</th><th>Gal</th><th>MPG</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="note">Each fill-up\u2019s MPG is the miles since your last fill-up, divided by all the gallons bought since then, partials included.</div>':'');
+}
+$('csvBtn').onclick=function(){ var from=$('rfrom').value, to=$('rto').value;
+  var M=lineMiles(), rows=[['Type','Date','Time','Odometer','State','Miles in state','Truck stop','Gallons','Price/gal','Total','Entered by']];
+  sorted().forEach(function(e){ if(e.date<from||e.date>to) return; rows.push(e.type==='line'?['State',e.date,e.time,e.odo||'',e.state||'',M[e.id]!=null?M[e.id]:'','','','','',e.by||'']:['Fuel',e.date,e.time,e.odo||'',e.state||'','',e.city||'',e.gal||'',e.ppg||'',e.tot||'',e.by||'']); });
+  var csv=rows.map(function(r){ return r.map(function(c){ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(','); }).join('\n');
+  dl('SLM '+from+' to '+to+'.csv',csv,'text/csv'); };
+function dl(name,text,type){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500); }
+
+/* ---- settings ---- */
+fetchRates(qKey(today()));
+function settings(){ $('sTruck').value=DB.set.truck||''; $('sDriver').value=DB.set.driver||''; $('sOdo').value=DB.set.startOdo?fmtN(DB.set.startOdo):'';
+  $('hist').innerHTML=HISTORY.map(function(h){ return '<li><span class="pill">Version '+h.v+'</span> '+h.d+'<ul>'+h.items.map(function(i){ return '<li>'+i+'</li>'; }).join('')+'</ul></li>'; }).join(''); }
+$('setX').onclick=function(){ showTab('log'); };
+$('saveSet').onclick=function(){ DB.set.truck=$('sTruck').value.trim(); DB.set.driver=$('sDriver').value.trim(); DB.set.startOdo=odoNum($('sOdo').value); if(save()){ render(); toast('Settings saved'); } };
+$('offBtn').onclick=function(){ var box=$('offRates'); if(box.style.display!=='none'){ box.style.display='none'; return; }
+  var k=qKey(today()), R=qRates(k);
+  if(!RQ[k]) fetchRates(k,function(){ box.style.display='none'; $('offBtn').onclick(); });
+  if(!R){ box.innerHTML='<div class="note">Loading the official rates\u2026 (you need to be online the first time).</div>'; box.style.display=''; return; }
+  box.innerHTML='<div class="note" style="margin-top:0"><b>'+qName(R.k)+'</b> rates from IFTA, Inc.'+(R.stale?' The '+qName(k)+' rates aren\u2019t posted yet.':'')+'</div><div class="scroll"><table class="ratetbl"><thead><tr><th>State</th><th>Rate per gallon</th></tr></thead><tbody>'+STATES.filter(function(s){ return R.o.base[s[0]]!=null; }).map(function(s){ var c=R.o.chg[s[0]], sc=R.o.sur[s[0]];
+    return '<tr><td>'+s[1]+'</td><td>'+R.o.base[s[0]].toFixed(4)+(c?'<br><small>'+c.rate.toFixed(4)+' from '+(+c.from.slice(5,7))+'/'+(+c.from.slice(8))+'</small>':'')+(sc?'<br><small>+'+sc.toFixed(4)+' surcharge</small>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  box.style.display=''; };
+$('rateBtn').onclick=function(){ var box=$('rates'); if(box.style.display!=='none'){ box.style.display='none'; return; }
+  box.innerHTML='<div class="scroll"><table class="ratetbl"><thead><tr><th>State</th><th>Rate per gallon</th></tr></thead><tbody>'+STATES.map(function(s){ return '<tr><td>'+s[1]+'</td><td><input data-st="'+s[0]+'" inputmode="decimal" value="'+rate(s[0])+'"></td></tr>'; }).join('')+'</tbody></table></div><button class="btn" id="rateSave">Save rates</button><button class="btn alt" id="rateReset">Put back the 3rd Quarter 2026 rates</button>';
+  box.style.display='block';
+  $('rateSave').onclick=function(){ box.querySelectorAll('input[data-st]').forEach(function(i){ var v=num(i.value); DB.set.rates[i.dataset.st]=v==null?'':v; }); if(save()) toast('Rates saved'); };
+  $('rateReset').onclick=function(){ DB.set.rates={}; save(); box.style.display='none'; $('rateBtn').onclick(); toast('Rates put back'); }; };
+$('bkSave').onclick=function(){ dl('SLM backup '+today()+'.json',JSON.stringify(DB),'application/json'); };
+$('bkLoad').onclick=function(){ $('bkFile').click(); };
+$('bkFile').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return; var rd=new FileReader();
+  rd.onload=function(){ try{ var x=JSON.parse(rd.result); if(!x||!Array.isArray(x.entries)) throw 0; DB=x; DB.set=DB.set||{}; DB.set.rates=DB.set.rates||{}; migrate(); save(); render(); settings(); toast('Backup loaded: '+x.entries.length+' entries'); }catch(e){ toast('That isn’t an SLM backup file'); } }; rd.readAsText(f); };
+$('openComp').onclick=function(){ $('ovComp').classList.add('on'); };
+var WISPR='https://wisprflow.ai/r?ROBERT889958';   /* v0.1.4: Bob's referral link */
+$('wfGo').onclick=function(){ window.open(WISPR,'_blank','noopener'); };
+
+window.SLM_TEST={parseSay:parseSay,parseTicket:parseTicket,milesByState:milesByState};
+load(); migrate(); render();
+})();
+</script>
+</body>
+</html>
