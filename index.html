@@ -203,6 +203,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <div id="lWarn"></div>
   <button class="btn" id="lSave">Save</button>
   <button class="btn red" id="lDel" style="display:none">Delete this entry</button>
+  <button class="btn alt" id="lMulti" style="display:none;margin-top:8px">Delete more than one entry</button>
 </div></div>
 
 <!-- Fuel form -->
@@ -234,9 +235,17 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <div id="fWarn"></div>
   <button class="btn" id="fSave">Save</button>
   <button class="btn red" id="fDel" style="display:none">Delete this entry</button>
+  <button class="btn alt" id="fMulti" style="display:none;margin-top:8px">Delete more than one entry</button>
 </div></div>
 
 <!-- Companion apps -->
+<div class="ov" id="ovMulti"><div class="box">
+  <button class="x" aria-label="Close" data-close="ovMulti"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+  <h2 id="multiTitle">Delete entries</h2>
+  <div class="note" style="margin-top:0">Tick the ones you want to delete.</div>
+  <div id="multiList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
+  <button class="btn red" id="multiDel">Delete</button>
+</div></div>
 <div class="ov" id="ovComp"><div class="box">
   <button class="x" aria-label="Close" data-close="ovComp"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
   <h2>Companion apps</h2>
@@ -252,9 +261,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.13';
+var VERSION='0.2.14';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.14',d:'2026-12-11',items:[
+    '<b>Delete more than one entry at a time.</b> Tap a line, then "Delete more than one entry". You get every entry from that day with a box to tick, and one Delete button for all the ones you ticked.'
+  ]},
   {v:'0.2.13',d:'2026-12-11',items:[
     '<b>Each line keeps its own date.</b> Say several states at once, each with its own date, and each one goes under the right day. The preview shows each date next to its line.',
     '<b>A date\u2019s day number is never read as the odometer</b> anymore (before, "December 11th" could turn into an odometer ending in 11).'
@@ -542,7 +554,7 @@ function openLine(e){ EDIT=e;
   $('lFrom').value=e?e.state||'':'';
   $('lOdo').value=e&&e.odo?fmtN(e.odo):''; $('lDate').value=e?e.date:today(); $('lTime').value=e?e.time||'':nowT();
   ['lFrom','lOdo'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
-  $('lDel').style.display=e?'':'none'; $('ovLine').classList.add('on'); }
+  $('lDel').style.display=e?'':'none'; $('lMulti').style.display=e?'':'none'; $('ovLine').classList.add('on'); }
 var DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 function parseSay(t){
   /* v0.2.13: each line can have its own date. Dates are found first and blanked out (same length, so positions hold),
@@ -604,7 +616,7 @@ function openFuel(e){ EDIT=e; IMG=e?e.img||null:null;
   $('fDate').value=e?e.date:today(); $('fTime').value=e?e.time||'':nowT(); $('fWarn').innerHTML='';
   ['fOdo','fState','fCity','fGal','fPpg','fTot','fDate'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
   $('fImg').style.display=IMG?'block':'none'; if(IMG) $('fImg').src=IMG;
-  $('fDel').style.display=e?'':'none'; $('ovFuel').classList.add('on'); }
+  $('fDel').style.display=e?'':'none'; $('fMulti').style.display=e?'':'none'; $('ovFuel').classList.add('on'); }
 $('fSnap').onclick=function(){ $('fFile').click(); };
 $('fFile').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return;
   var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){
@@ -670,6 +682,22 @@ $('fSave').onclick=function(){
   if(!save()&&e.img){ e.img=null; if(save()) toast('Saved without the ticket picture: storage is full'); }
   $('ovFuel').classList.remove('on'); render(); toast('Saved: '+Number(g).toLocaleString('en-US',{maximumFractionDigits:3})+' gal in '+e.state); };
 $('fDel').onclick=function(){ delAsk('fDel','ovFuel'); };
+/* v0.2.14: delete several entries from the same day */
+var MULTI=null;
+function openMulti(from){ if(!EDIT) return; MULTI={day:EDIT.date,pick:{}}; MULTI.pick[EDIT.id]=1; $(from).classList.remove('on');
+  var ds=EDIT.date?(+EDIT.date.slice(5,7))+'/'+(+EDIT.date.slice(8))+'/'+EDIT.date.slice(0,4):'';
+  $('multiTitle').textContent='Delete entries on '+ds;
+  var list=sorted().filter(function(e){ return e.date===MULTI.day; }).reverse();
+  $('multiList').innerHTML=list.map(function(e){ var txt=e.type==='line'?esc(NAME[e.state]||e.state||'?')+(e.odo?' \u00b7 ended at '+fmtN(e.odo):''):'Fuel \u00b7 '+esc(e.state||'?')+(e.gal!=null?' \u00b7 '+e.gal+' gal':'')+(e.odo?' \u00b7 '+fmtN(e.odo):'');
+    return '<label style="display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:17px;font-weight:700;cursor:pointer"><input type="checkbox" data-id="'+e.id+'" style="width:24px;height:24px;flex:none"'+(MULTI.pick[e.id]?' checked':'')+'><span>'+txt+'</span></label>'; }).join('');
+  [].forEach.call($('multiList').querySelectorAll('input'),function(c){ c.onchange=function(){ if(c.checked) MULTI.pick[c.dataset.id]=1; else delete MULTI.pick[c.dataset.id]; multiBtn(); }; });
+  multiBtn(); $('ovMulti').classList.add('on'); }
+function multiBtn(){ var n=Object.keys(MULTI.pick).length, b=$('multiDel'); delete b.dataset.sure; b.textContent=n?'Delete '+n+(n===1?' entry':' entries'):'Tick at least one'; b.disabled=!n; }
+$('lMulti').onclick=function(){ openMulti('ovLine'); };
+$('fMulti').onclick=function(){ openMulti('ovFuel'); };
+$('multiDel').onclick=function(){ var b=this, n=Object.keys(MULTI.pick).length; if(!n) return;
+  if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Tap again to delete '+n; setTimeout(function(){ if(b.dataset.sure) multiBtn(); },4000); return; }
+  DB.entries=DB.entries.filter(function(x){ return !MULTI.pick[x.id]; }); save(); $('ovMulti').classList.remove('on'); MULTI=null; EDIT=null; render(); toast('Deleted '+n+(n===1?' entry':' entries')); };
 
 /* ---- reports ---- */
 function quarters(){ var d=new Date(), y=d.getFullYear(), q=Math.floor(d.getMonth()/3)+1, out=[];
