@@ -95,7 +95,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <div id="splash" role="dialog" aria-label="State Line Miles"><div style="display:flex;flex-direction:column;align-items:center"><img src="icons/icon-512.png" alt="SLM"><div class="t">State Line Miles</div></div><div class="c">Created and designed by Bob Richards<br>Powered by Claude and Anthropic<div class="k">Tap to skip</div></div></div>
 <script>(function(){ var sp=document.getElementById('splash'), seen=false; try{ seen=sessionStorage.getItem('slm_splash')==='1'; sessionStorage.setItem('slm_splash','1'); }catch(e){}
   function off(){ if(!sp||sp.classList.contains('off')) return; sp.classList.add('off'); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },400); }
-  if(seen){ sp.parentNode.removeChild(sp); return; } sp.addEventListener('click',off); setTimeout(off,2000); })();</script>
+  if(seen){ sp.parentNode.removeChild(sp); return; } sp.addEventListener('click',off); setTimeout(off,4000); })();</script>
 <div class="bar"><div class="in"><h1>State Line Miles <small id="trucklbl"></small></h1></div>
   <div class="tabs"><button data-t="log" class="on">Log</button><button data-t="rep">Reports</button><button data-t="set">Settings</button></div></div>
 
@@ -249,8 +249,11 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.3';
+var VERSION='0.2.4';
 var HISTORY=[
+  {v:'0.2.4',d:'2026-12-10',items:[
+    '<b>The splash page stays up for four seconds</b> instead of two. Tap it to skip straight in.'
+  ]},
   {v:'0.2.3',d:'2026-12-10',items:[
     '<b>The credit line on the splash page is bigger</b> and bolder, so it\u2019s easy to read.'
   ]},
