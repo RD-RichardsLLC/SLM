@@ -231,7 +231,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <button class="btn green" id="fSnap" style="margin-top:4px">Snap or pick the ticket picture</button>
   <input type="file" id="fFile" accept="image/*" style="display:none">
   <div id="fTalkBox" style="display:none;margin-top:4px">
-    <style>#fSay::placeholder{color:#b9bec3;opacity:1}</style><textarea id="fSay" placeholder="Tap Wispr Flow and say: date, odometer, truck stop, gallons, total" style="min-height:84px;font-size:17px"></textarea>
+    <style>#fSay::placeholder{color:#b9bec3;opacity:1}</style><textarea id="fSay" placeholder="Tap Wispr Flow and say: date, odometer, invoice number, truck stop, city and state, gallons, total" style="min-height:84px;font-size:17px"></textarea>
     <div class="note" style="margin-top:4px">Say it any way you like. The boxes below fill in as you talk.</div>
   </div>
   <div class="busy" id="fBusy">Reading the ticket…</div>
@@ -319,9 +319,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.22';
+var VERSION='0.2.23';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.23',d:'2026-12-11',items:[
+    '<b>The talk box hint now includes the invoice number and the state.</b> It reads: date, odometer, invoice number, truck stop, city and state, gallons, total. The invoice number helps catch double tickets, and IFTA needs the state.'
+  ]},
   {v:'0.2.22',d:'2026-12-11',items:[
     '<b>The fuel ticket talk box reminds you</b>: its gray hint says "Tap Wispr Flow and say: date, odometer, truck stop, gallons, total". It goes away as soon as you start talking.'
   ]},
