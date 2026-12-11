@@ -232,6 +232,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
     <div><label for="fTot">Total $</label><input id="fTot" inputmode="decimal"></div>
   </div>
   <div class="note">Fill in any two of gallons, price and total, and the third works itself out.</div>
+  <label for="fInv">Invoice #</label><input id="fInv" placeholder="From the ticket (helps catch doubles)" autocapitalize="characters">
   <div class="row">
     <div><label for="fDate">Date</label><input type="date" id="fDate"></div>
     <div><label for="fTime">Time</label><input type="time" id="fTime"></div>
@@ -249,6 +250,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <div class="note" style="margin-top:0">Tick the ones you want to delete.</div>
   <div id="multiList" style="display:flex;flex-direction:column;gap:8px;margin:10px 0"></div>
   <button class="btn red" id="multiDel">Delete</button>
+</div></div>
+<div class="ov" id="ovDup"><div class="box" style="text-align:center">
+  <h2 style="margin:6px 0 6px;font-size:22px;color:var(--bad)">Already saved?</h2>
+  <div class="note" id="dupNote" style="font-size:16px;margin:0 0 8px"></div>
+  <div id="dupOld" style="background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:15px;line-height:1.45"></div>
+  <button class="btn" id="dupNo">Don&rsquo;t save it</button>
+  <button class="btn alt" id="dupYes" style="margin-top:8px">Save it anyway</button>
 </div></div>
 <div class="ov" id="ovFill"><div class="box" style="text-align:center">
   <h2 style="margin:6px 0 6px;font-size:24px">Was this a fill-up?</h2>
@@ -285,9 +293,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.18';
+var VERSION='0.2.19';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.19',d:'2026-12-11',items:[
+    '<b>Catches a fuel ticket saved twice.</b> Before saving, it checks your log for the same invoice number, the same date, gallons and total, or the same odometer and gallons. If it finds one, it shows you the ticket already saved, with "Don\u2019t save it" and "Save it anyway".',
+    '<b>New Invoice # box</b> on the fuel ticket. The ticket reader fills it in when it can find it. It\u2019s also in the CSV file.'
+  ]},
   {v:'0.2.18',d:'2026-12-11',items:[
     '<b>Save asks "Was this a fill-up?"</b> When you save a fuel ticket, a pop-up asks it with a green Yes and a red No. The fill-up checkbox is gone, so it can\u2019t be forgotten.'
   ]},
@@ -689,10 +701,10 @@ var IMG=null;
 $('btnFuel').onclick=function(){ openFuel(null); };
 function openFuel(e){ EDIT=e; IMG=e?e.img||null:null;
   $('fuelTitle').textContent=e?'Change fuel ticket':'Fuel ticket';
-  $('fOdo').value=e&&e.odo?fmtN(e.odo):''; $('fState').value=e?e.state||'':''; $('fCity').value=e?e.city||'':'';
+  $('fOdo').value=e&&e.odo?fmtN(e.odo):''; $('fState').value=e?e.state||'':''; $('fCity').value=e?e.city||'':''; $('fInv').value=e?e.inv||'':'';
   $('fGal').value=e&&e.gal!=null?e.gal:''; $('fPpg').value=e&&e.ppg!=null?e.ppg:''; $('fTot').value=e&&e.tot!=null?e.tot:'';
   $('fDate').value=e?e.date:today(); $('fTime').value=e?e.time||'':nowT(); $('fWarn').innerHTML='';
-  ['fOdo','fState','fCity','fGal','fPpg','fTot','fDate'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
+  ['fOdo','fState','fCity','fGal','fPpg','fTot','fDate','fInv'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
   $('fImg').style.display=IMG?'block':'none'; if(IMG) $('fImg').src=IMG;
   $('fDel').style.display=e?'':'none'; $('fMulti').style.display=e?'':'none'; $('ovFuel').classList.add('on'); }
 $('fSnap').onclick=function(){ $('fFile').click(); };
@@ -727,11 +739,14 @@ function parseTicket(t){
     var cm=new RegExp('([A-Z][A-Z .\'-]{2,24}?)[, ]+'+st+'\\b').exec(U); if(cm) r.city=cm[1].trim().replace(/\b\w+/g,function(w){ return w.charAt(0)+w.slice(1).toLowerCase(); }); }
   var br=/(LOVE'?S|PILOT|FLYING J|PETRO|TA EXPRESS|\bTA\b|SPEEDWAY|SAPP BROS|KWIK TRIP|BUC-?EE'?S|ROAD RANGER|AMBEST|BOSSELMAN|CIRCLE K|CASEY'?S|SHEETZ|WAWA|QT|QUIKTRIP)/.exec(U);
   if(br){ var b=br[1]; var nice={"LOVES":"Love's","LOVE'S":"Love's","PILOT":'Pilot',"FLYING J":'Flying J',"PETRO":'Petro',"TA":'TA',"TA EXPRESS":'TA Express'}; b=nice[b]||b.charAt(0)+b.slice(1).toLowerCase(); r.city=b+(r.city?', '+r.city:''); }
+  /* v0.2.19: invoice / ticket / transaction number, used to catch a ticket saved twice */
+  var ivre=/(?:invoice|inv|ticket|tkt|trans(?:action)?|receipt|rcpt|auth)\s*(?:#|no\.?|num(?:ber)?)?[\s:#.]*([A-Z0-9][A-Z0-9-]{3,})/ig, iv;
+  while((iv=ivre.exec(T))){ if(/\d/.test(iv[1])){ r.inv=iv[1].toUpperCase(); break; } }
   var dm=/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/.exec(T); if(dm){ var y=+dm[3]; if(y<100) y+=2000; if(y>2000&&+dm[1]<=12&&+dm[2]<=31) r.date=y+'-'+pad(+dm[1])+'-'+pad(+dm[2]); }
   return r; }
 function fillTicket(r){
   var set=function(id,v,show){ var el=$(id); if(v!=null&&v!==''){ el.value=show!=null?show:v; el.classList.add('hit'); el.classList.remove('miss'); } else { el.classList.add('miss'); el.classList.remove('hit'); } };
-  set('fOdo',r.odo,r.odo?fmtN(r.odo):null); set('fGal',r.gal); set('fPpg',r.ppg); set('fTot',r.tot); set('fCity',r.city);
+  set('fOdo',r.odo,r.odo?fmtN(r.odo):null); set('fGal',r.gal); set('fPpg',r.ppg); set('fTot',r.tot); set('fCity',r.city); if(r.inv){ $('fInv').value=r.inv; $('fInv').classList.add('hit'); }
   if(r.state){ $('fState').value=r.state; $('fState').classList.add('hit'); } else $('fState').classList.add('miss');
   if(r.date){ $('fDate').value=r.date; $('fDate').classList.add('hit'); }
   third();
@@ -752,14 +767,31 @@ $('fSave').onclick=function(){
   if(!$('fState').value){ $('fWarn').innerHTML='<div class="warn">Pick the state you bought the fuel in. IFTA needs it.</div>'; $('fState').classList.add('miss'); return; }
   if(!odo&&!$('fWarn').dataset.ok){ $('fWarn').innerHTML='<div class="warn">No odometer. Without it, miles and MPG can’t be worked out. Type it in, or tap Save again to save without it.</div>'; $('fWarn').dataset.ok='1'; $('fOdo').classList.add('miss'); return; }
   delete $('fWarn').dataset.ok;
+  /* v0.2.19: look for the same ticket already saved before going on */
+  var d=findDup({inv:invKey($('fInv').value),date:$('fDate').value||today(),gal:g,tot:num($('fTot').value),odo:odo});
+  if(d){ showDup(d); return; }
   /* v0.2.18: no checkbox to forget; Save always asks if it was a fill-up */
   $('ovFill').classList.add('on'); };
+function invKey(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function same(a,b){ return a!=null&&b!=null&&Math.abs(a-b)<0.006; }
+function findDup(x){ var hit=null;
+  DB.entries.forEach(function(e){ if(hit||e.type!=='fuel'||e===EDIT) return;
+    if(x.inv&&invKey(e.inv)===x.inv){ hit={e:e,why:'the same invoice number'}; return; }
+    if(e.date===x.date&&same(e.gal,x.gal)&&same(e.tot,x.tot)){ hit={e:e,why:'the same date, gallons and total'}; return; }
+    if(x.odo&&e.odo===x.odo&&same(e.gal,x.gal)){ hit={e:e,why:'the same odometer and gallons'}; return; } });
+  return hit; }
+function showDup(d){ var e=d.e, ds=e.date?(+e.date.slice(5,7))+'/'+(+e.date.slice(8))+'/'+e.date.slice(0,4):'';
+  $('dupNote').innerHTML='It has '+d.why+' as a ticket already in your log:';
+  $('dupOld').innerHTML='<b>'+esc(ds)+(e.time?' '+esc(e.time):'')+'</b><br>'+esc(e.city||NAME[e.state]||e.state||'')+(e.city&&e.state?', '+esc(e.state):'')+'<br>'+(e.gal!=null?Number(e.gal).toLocaleString('en-US',{maximumFractionDigits:3})+' gal':'')+(e.tot!=null?' \u00b7 '+money(e.tot):'')+(e.odo?' \u00b7 odometer '+fmtN(e.odo):'')+(e.inv?'<br>Invoice '+esc(e.inv):'');
+  $('ovDup').classList.add('on'); }
+$('dupNo').onclick=function(){ $('ovDup').classList.remove('on'); $('ovFuel').classList.remove('on'); toast('Not saved: that ticket is already in your log'); };
+$('dupYes').onclick=function(){ $('ovDup').classList.remove('on'); $('ovFill').classList.add('on'); };
 $('fillYes').onclick=function(){ $('ovFill').classList.remove('on'); saveFuel(true); };
 $('fillNo').onclick=function(){ $('ovFill').classList.remove('on'); saveFuel(false); };
 function saveFuel(fill){
   var odo=odoNum($('fOdo').value), g=num($('fGal').value);
   var e=EDIT||{id:uid(),type:'fuel',by:DB.set.driver||''};
-  e.odo=odo; e.state=$('fState').value; e.city=$('fCity').value.trim(); e.gal=g; e.ppg=num($('fPpg').value); e.tot=num($('fTot').value);
+  e.odo=odo; e.state=$('fState').value; e.city=$('fCity').value.trim(); e.gal=g; e.ppg=num($('fPpg').value); e.tot=num($('fTot').value); e.inv=$('fInv').value.trim().toUpperCase();
   e.fill=fill;
   e.date=$('fDate').value||today(); e.time=$('fTime').value||''; e.img=IMG||null;
   if(!EDIT) DB.entries.push(e);
@@ -828,8 +860,8 @@ function report(){
     (rows?'<div class="scroll" style="margin-top:8px"><table><thead><tr><th>Date</th><th>Where</th><th>Miles</th><th>Gal</th><th>MPG</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="note">Each fill-up\u2019s MPG is the miles since your last fill-up, divided by all the gallons bought since then, partials included.</div>':'');
 }
 $('csvBtn').onclick=function(){ var from=$('rfrom').value, to=$('rto').value;
-  var M=lineMiles(), rows=[['Type','Date','Time','Odometer','State','Miles in state','Truck stop','Gallons','Price/gal','Total','Entered by']];
-  sorted().forEach(function(e){ if(e.date<from||e.date>to) return; rows.push(e.type==='line'?['State',e.date,e.time,e.odo||'',e.state||'',M[e.id]!=null?M[e.id]:'','','','','',e.by||'']:['Fuel',e.date,e.time,e.odo||'',e.state||'','',e.city||'',e.gal||'',e.ppg||'',e.tot||'',e.by||'']); });
+  var M=lineMiles(), rows=[['Type','Date','Time','Odometer','State','Miles in state','Truck stop','Gallons','Price/gal','Total','Invoice','Entered by']];
+  sorted().forEach(function(e){ if(e.date<from||e.date>to) return; rows.push(e.type==='line'?['State',e.date,e.time,e.odo||'',e.state||'',M[e.id]!=null?M[e.id]:'','','','','','',e.by||'']:['Fuel',e.date,e.time,e.odo||'',e.state||'','',e.city||'',e.gal||'',e.ppg||'',e.tot||'',e.inv||'',e.by||'']); });
   var csv=rows.map(function(r){ return r.map(function(c){ c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(','); }).join('\n');
   dl('SLM '+from+' to '+to+'.csv',csv,'text/csv'); };
 function dl(name,text,type){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500); }
