@@ -120,7 +120,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
     </div>
     <button class="btn green" id="btnFuel" style="margin:0 0 10px">Fuel ticket · snap or upload it</button>
     <div id="nowState" class="note" style="margin:0 2px 10px"></div>
-    <div style="margin:14px 2px 0"><div style="font-size:19px;font-weight:800;color:var(--blue2)">Your log</div><div class="note" style="margin-top:2px">Tap a line to fix or delete it.</div></div>
+    <div style="margin:14px 2px 0;display:flex;align-items:flex-end;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:800;color:var(--blue2)">Your log</div><div class="note" style="margin-top:2px">Tap a line to fix or delete it.</div></div><select id="logYear" aria-label="Year to show" style="width:auto;min-width:104px;font-weight:800;color:var(--blue2)"></select></div>
     <div id="list"></div>
   </section>
 
@@ -252,8 +252,11 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.7';
+var VERSION='0.2.8';
 var HISTORY=[
+  {v:'0.2.8',d:'2026-12-10',items:[
+    '<b>Year picker on the log.</b> Next to "Your log", pick the year to show. It starts on this year each time you open SLM, and "All years" shows everything. Save a line for another year and the log jumps to that year so you can see it.'
+  ]},
   {v:'0.2.7',d:'2026-12-10',items:[
     '<b>The IFTA report fits with the phone upright</b>: the column headings sit on two lines and the columns are closer together, so Owed / (credit) shows without sliding the table.',
     '<b>Rates show 2 decimals on the report</b> (like 0.47). The tax is still figured with the full official rate, so the totals don\u2019t change. Settings still shows the full rates.',
@@ -418,6 +421,7 @@ function showTab(t){ document.querySelectorAll('.tabs button').forEach(function(
 document.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=function(){ $(b.dataset.close).classList.remove('on'); }; });
 
 /* ---- the log list ---- */
+var LOGYEAR=String(new Date().getFullYear()), SEEN=null;
 function render(){
   $('trucklbl').textContent=DB.set.truck?'Truck '+DB.set.truck:'';
   var lc=lastCall(), M=lineMiles(); FM=fillMpg();
@@ -428,6 +432,17 @@ function render(){
   $('nowState').innerHTML=lc?'Last call: <b>'+esc(NAME[lc.state]||lc.state)+'</b>'+(lc.odo!=null?', ended at <b>'+fmtN(lc.odo)+'</b>':'')+'. Next, say the state you’re in when you leave it.':
     (startOdo()!=null?'Starting odometer <b>'+fmtN(startOdo())+'</b>. When you leave this state, say its name and the odometer.':'New log? Put your starting odometer in Settings, then say each state as you leave it.');
   var s=sorted().reverse(), h='', day='';
+  /* v0.2.8: year picker - shows this year unless you pick another */
+  var thisY=String(new Date().getFullYear()), ys={}; ys[thisY]=1; s.forEach(function(e){ if(e.date) ys[e.date.slice(0,4)]=1; });
+  /* just saved something in another year? jump there so you can see it */
+  var fresh=s.filter(function(e){ return SEEN&&!SEEN[e.id]; });
+  if(fresh.length&&fresh.length<=5&&LOGYEAR!=='all'){ var fy=(fresh[0].date||'').slice(0,4); if(fy&&fy!==LOGYEAR) LOGYEAR=fy; }
+  SEEN={}; s.forEach(function(e){ SEEN[e.id]=1; });
+  if(LOGYEAR!=='all') ys[LOGYEAR]=1;
+  $('logYear').innerHTML=Object.keys(ys).sort().reverse().map(function(y){ return '<option value="'+y+'">'+y+'</option>'; }).join('')+'<option value="all">All years</option>';
+  $('logYear').value=LOGYEAR;
+  var all=s.length; if(LOGYEAR!=='all') s=s.filter(function(e){ return (e.date||'').slice(0,4)===LOGYEAR; });
+  if(all&&!s.length){ $('list').innerHTML='<div class="empty">Nothing logged in '+LOGYEAR+'.<br>Pick another year above.</div>'; return; }
   if(!s.length){ $('list').innerHTML='<div class="empty">No entries yet.<br>As you leave a state, say its name and your odometer in the box above.</div>'; return; }
   s.forEach(function(e){
     if(e.date!==day){ day=e.date; var dp=e.date.split('-'), ds=(+dp[1])+'/'+(+dp[2])+'/'+dp[0]; h+='<div class="day">'+(e.date===today()?'Today, ':'')+ds+'</div>'; }
@@ -686,6 +701,7 @@ function checkUpdate(){ if(location.protocol==='file:') return;
     try{ sessionStorage.setItem('slm_upd',j.version); }catch(e){}
     location.replace(location.pathname+'?v='+j.version.replace(/\./g,''));
   }).catch(function(){}); }
+$('logYear').onchange=function(){ LOGYEAR=this.value; render(); window.scrollTo(0,0); };
 checkUpdate();
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') checkUpdate(); });
 function settings(){ $('sTruck').value=DB.set.truck||''; $('sDriver').value=DB.set.driver||''; $('sOdo').value=DB.set.startOdo?fmtN(DB.set.startOdo):'';
