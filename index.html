@@ -91,6 +91,10 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 .ov .x{position:absolute;top:10px;right:10px;width:36px;height:36px}
 .ov h2{margin:0 40px 6px 0;font-size:20px;color:var(--blue2)}
 .thumb{max-width:100%;max-height:220px;border-radius:9px;border:1.5px solid var(--line);margin-top:8px;display:block}
+.fbox{border:2px solid var(--ok);border-radius:12px;background:#f1faf4;padding:10px 12px 12px;margin:0 0 10px}
+.fbh{font-weight:800;color:#1e7a40;margin-bottom:8px}
+.fbrow{display:flex;gap:8px}
+.fbrow button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:0;border-radius:10px;background:var(--ok);color:#fff;font-size:15px;font-weight:800}
 .busy{display:none;margin-top:8px;font-weight:700;color:var(--blue2);font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#10233f;color:#fff;padding:11px 18px;border-radius:24px;font-weight:700;font-size:15px;z-index:200;display:none;max-width:90%;text-align:center}
 .hist li{margin-bottom:6px;font-size:14px;line-height:1.4}
@@ -123,7 +127,15 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
       <div style="display:flex;gap:8px;margin-top:8px"><button class="btn alt" id="qClear" type="button" style="flex:1;margin:0">Clear</button><button class="btn" id="qSave" style="flex:3;margin:0">Save</button></div>
       <div class="note" style="text-align:center"><a href="#" id="btnLine" style="color:var(--blue2);font-weight:700">Or fill it in by hand</a></div>
     </div>
-    <button class="btn green" id="btnFuel" style="margin:0 0 10px">Fuel ticket · snap or upload it</button>
+    <div class="fbox" id="btnFuel">
+      <div class="fbh">Fuel ticket</div>
+      <div class="fbrow">
+        <button type="button" id="fbCam"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Camera</span></button>
+        <button type="button" id="fbPic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>Picture</span></button>
+        <button type="button" id="fbTalk"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4M8 23h8"/></svg><span>Talk</span></button>
+      </div>
+      <input type="file" id="fCam" accept="image/*" capture="environment" style="display:none">
+    </div>
     <div id="nowState" class="note" style="margin:0 2px 10px"></div>
     <div style="margin:14px 2px 0;display:flex;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:19px;font-weight:800;color:var(--blue2)">Your log</div><div class="note" style="margin-top:2px">Tap a line to fix or delete it.</div></div><div style="display:flex;flex-direction:column;gap:6px;width:150px;flex:none"><select id="logYear" aria-label="Year to show" style="width:100%;margin:0;font-weight:800;color:var(--blue2)"></select><select id="logPer" aria-label="Month or quarter to show" style="width:100%;margin:0;font-weight:800;color:var(--blue2)"></select></div></div>
     <div id="list"></div>
@@ -217,6 +229,10 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <h2 id="fuelTitle">Fuel ticket</h2>
   <button class="btn green" id="fSnap" style="margin-top:4px">Snap or pick the ticket picture</button>
   <input type="file" id="fFile" accept="image/*" style="display:none">
+  <div id="fTalkBox" style="display:none;margin-top:4px">
+    <style>#fSay::placeholder{color:#b9bec3;opacity:1}</style><textarea id="fSay" placeholder="Like: December 11, odometer 315,678, TA Effingham Illinois, 165.3 gallons, $786" style="min-height:84px;font-size:17px"></textarea>
+    <div class="note" style="margin-top:4px">Say it any way you like. The boxes below fill in as you talk.</div>
+  </div>
   <div class="busy" id="fBusy">Reading the ticket…</div>
   <img id="fImg" class="thumb" alt="Fuel ticket" style="display:none">
   <div class="note" id="fRead">Green boxes were read from the ticket. Red ones weren't found, so type them in. Check everything, then tap Save.</div>
@@ -293,9 +309,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.19';
+var VERSION='0.2.20';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.20',d:'2026-12-11',items:[
+    '<b>One Fuel ticket box with three ways in:</b> Camera to snap the ticket, Picture to pick one you already have, and Talk to say it.',
+    '<b>Talk opens the ticket with the cursor ready</b>, so just tap your Wispr Flow button and say it, like "December 11, odometer 315,678, TA Effingham Illinois, 165.3 gallons, $786". The boxes fill in as you talk. Check them and tap Save.'
+  ]},
   {v:'0.2.19',d:'2026-12-11',items:[
     '<b>Catches a fuel ticket saved twice.</b> Before saving, it checks your log for the same invoice number, the same date, gallons and total, or the same odometer and gallons. If it finds one, it shows you the ticket already saved, with "Don\u2019t save it" and "Save it anyway".',
     '<b>New Invoice # box</b> on the fuel ticket. The ticket reader fills it in when it can find it. It\u2019s also in the CSV file.'
@@ -698,21 +718,27 @@ function delAsk(btn,ov){ var b=$(btn); if(!b.dataset.sure){ b.dataset.sure='1'; 
 
 /* ---- fuel ticket form ---- */
 var IMG=null;
-$('btnFuel').onclick=function(){ openFuel(null); };
-function openFuel(e){ EDIT=e; IMG=e?e.img||null:null;
+/* v0.2.20: one fuel ticket box, three ways in: camera, picture, talk */
+$('fbCam').onclick=function(){ $('fCam').click(); };
+$('fbPic').onclick=function(){ $('fFile').click(); };
+$('fbTalk').onclick=function(){ openFuel(null,'talk'); };
+$('fCam').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return; if(!$('ovFuel').classList.contains('on')) openFuel(null); takePic(f); };
+function openFuel(e,mode){ EDIT=e;
+  $('fTalkBox').style.display=mode==='talk'?'':'none'; $('fSay').value=''; $('fSnap').style.display=$('fRead').style.display=mode==='talk'?'none':''; IMG=e?e.img||null:null;
   $('fuelTitle').textContent=e?'Change fuel ticket':'Fuel ticket';
   $('fOdo').value=e&&e.odo?fmtN(e.odo):''; $('fState').value=e?e.state||'':''; $('fCity').value=e?e.city||'':''; $('fInv').value=e?e.inv||'':'';
   $('fGal').value=e&&e.gal!=null?e.gal:''; $('fPpg').value=e&&e.ppg!=null?e.ppg:''; $('fTot').value=e&&e.tot!=null?e.tot:'';
   $('fDate').value=e?e.date:today(); $('fTime').value=e?e.time||'':nowT(); $('fWarn').innerHTML='';
   ['fOdo','fState','fCity','fGal','fPpg','fTot','fDate','fInv'].forEach(function(k){ $(k).classList.remove('hit','miss'); });
   $('fImg').style.display=IMG?'block':'none'; if(IMG) $('fImg').src=IMG;
-  $('fDel').style.display=e?'':'none'; $('fMulti').style.display=e?'':'none'; $('ovFuel').classList.add('on'); }
+  $('fDel').style.display=e?'':'none'; $('fMulti').style.display=e?'':'none'; $('ovFuel').classList.add('on'); if(mode==='talk') $('fSay').focus(); }
 $('fSnap').onclick=function(){ $('fFile').click(); };
-$('fFile').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return;
+$('fFile').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; if(!f) return; if(!$('ovFuel').classList.contains('on')) openFuel(null); takePic(f); };
+function takePic(f){
   var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){
       /* keep a smaller copy to save space, and a bigger one to read */
       IMG=shrink(im,900,0.6); $('fImg').src=IMG; $('fImg').style.display='block';
-      readTicket(shrink(im,1800,0.9)); }; im.src=rd.result; }; rd.readAsDataURL(f); };
+      readTicket(shrink(im,1800,0.9)); }; im.src=rd.result; }; rd.readAsDataURL(f); }
 function shrink(im,max,q){ var w=im.naturalWidth, h=im.naturalHeight, k=Math.min(1,max/Math.max(w,h)), c=document.createElement('canvas');
   c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); return c.toDataURL('image/jpeg',q); }
 var TESS=null;
@@ -744,6 +770,35 @@ function parseTicket(t){
   while((iv=ivre.exec(T))){ if(/\d/.test(iv[1])){ r.inv=iv[1].toUpperCase(); break; } }
   var dm=/(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/.exec(T); if(dm){ var y=+dm[3]; if(y<100) y+=2000; if(y>2000&&+dm[1]<=12&&+dm[2]<=31) r.date=y+'-'+pad(+dm[1])+'-'+pad(+dm[2]); }
   return r; }
+/* v0.2.20: a fuel ticket said out loud */
+function parseFuelSay(t){ var T=' '+String(t||'').replace(/[\u2013\u2014]/g,' ')+' ', r={}, m, now=new Date();
+  var MN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function cut(m){ T=T.slice(0,m.index)+' '+T.slice(m.index+m[0].length); }
+  if((m=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b,?(?:\s*(\d{4})\b)?/i.exec(T))){ var yy=m[3]?+m[3]:now.getFullYear(), dd=new Date(yy,MN.indexOf(m[1].toLowerCase().slice(0,3)),+m[2]); if(!m[3]&&dd-now>30*864e5) dd.setFullYear(yy-1); r.date=iso(dd); cut(m); }
+  else if((m=/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/.exec(T))){ var y=m[3]?+m[3]:now.getFullYear(); if(y<100) y+=2000; r.date=y+'-'+pad(+m[1])+'-'+pad(+m[2]); cut(m); }
+  else if((m=/\b(today|yesterday)\b/i.exec(T))){ var d=new Date(now); if(m[1].toLowerCase()==='yesterday') d.setDate(d.getDate()-1); r.date=iso(d); cut(m); }
+  if((m=/\b(?:invoice|inv|ticket|receipt|transaction)\s*(?:number|num|no\.?|#)?[\s:#.]*([A-Z0-9][A-Z0-9-]{2,})/i.exec(T))&&/\d/.test(m[1])){ r.inv=m[1].toUpperCase(); cut(m); }
+  if((m=/\$?\s*(\d\.\d{2,4})\s*(?:a|per|\/)\s*gal(?:lon)?s?/i.exec(T))||(m=/(?:price|ppg)[^\d\n]{0,10}\$?\s*(\d\.\d{2,4})/i.exec(T))){ r.ppg=+m[1]; cut(m); }
+  if((m=/\$\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?!\s*(?:a|per|\/)\s*gal)/i.exec(T))||(m=/(?:total|cost|costs|came to|paid|spent)[^\d\n]{0,12}(\d{1,4}(?:,\d{3})*(?:\.\d{1,2})?)(?:\s*dollars?)?/i.exec(T))||(m=/(\d{1,4}(?:,\d{3})*(?:\.\d{1,2})?)\s*dollars?\b(?!\s*(?:a|per)\s*gal)/i.exec(T))){ r.tot=num(m[1]); cut(m); }
+  if((m=/(\d{1,3}(?:\.\d{1,3})?)\s*(?:gallons?|gals?|gl)\b/i.exec(T))||(m=/gallons?[^\d\n]{0,6}(\d{1,3}(?:\.\d{1,3})?)/i.exec(T))){ r.gal=+m[1]; cut(m); }
+  if((m=/(?:odometer|odom|odo|hub|mileage)[^\d\n]{0,10}(\d[\d,]{2,8}\d)/i.exec(T))||(m=/\b(\d{1,3},\d{3}|\d{4,7})\b/.exec(T))){ r.odo=odoNum(m[1]); cut(m); }
+  var names=STATES.map(function(s){ return s[1].replace(/ /g,'\\s+'); }).sort(function(a,b){ return b.length-a.length; });
+  var sre=new RegExp('\\b('+names.join('|')+')\\b','i'), sm=sre.exec(T), at=-1;
+  if(sm){ STATES.forEach(function(s){ if(s[1].toLowerCase()===sm[1].replace(/\s+/g,' ').toLowerCase()) r.state=s[0]; }); at=sm.index; }
+  else { var cre=/\b([A-Z]{2})\b/g, c; while((c=cre.exec(T))){ if(NAME[c[1]]&&c[1]!=='TA'){ r.state=c[1]; at=c.index; break; } } }
+  var br=/\b(love'?s|pilot|flying j|petro|ta express|ta|speedway|sapp bros|kwik trip|buc-?ee'?s|road ranger|ambest|bosselman|circle k|casey'?s|sheetz|wawa|quiktrip|qt)\b/i.exec(T);
+  if(br){ var nice={"loves":"Love's","love's":"Love's","ta":'TA',"ta express":'TA Express',"qt":'QT',"pilot":'Pilot',"flying j":'Flying J',"petro":'Petro'}, b=nice[br[1].toLowerCase()]||br[1].replace(/\b\w/g,function(x){ return x.toUpperCase(); });
+    var after=at>br.index?T.slice(br.index+br[0].length,at).replace(/^[\s,]+/,'').replace(/^(?:in|at|on|of)\s+/i,'')+' ':''; after=after.match(/^([A-Za-z][A-Za-z .'-]{1,30}?)(?=[,.]|\s+\d|\s*$)/);
+    var city=after?after[1].trim().replace(/\b(in|at|on|and|the)$/i,'').trim():'';
+    if(city&&!/^(odometer|gallons?|for|with|total)$/i.test(city)) city=city.replace(/\b\w/g,function(x){ return x.toUpperCase(); }); else city='';
+    r.city=b+(city?', '+city:''); }
+  return r; }
+$('fSay').addEventListener('input',function(){ var r=parseFuelSay(this.value);
+  var set=function(id,v,show){ if(v!=null&&v!==''&&!(typeof v==='number'&&isNaN(v))){ $(id).value=show!=null?show:v; $(id).classList.add('hit'); $(id).classList.remove('miss'); } };
+  set('fOdo',r.odo,r.odo?fmtN(r.odo):null); set('fGal',r.gal); set('fPpg',r.ppg); set('fTot',r.tot!=null?r.tot.toFixed(2):null); set('fCity',r.city); set('fInv',r.inv); set('fDate',r.date);
+  if(r.state){ $('fState').value=r.state; $('fState').classList.add('hit'); }
+  third(); });
 function fillTicket(r){
   var set=function(id,v,show){ var el=$(id); if(v!=null&&v!==''){ el.value=show!=null?show:v; el.classList.add('hit'); el.classList.remove('miss'); } else { el.classList.add('miss'); el.classList.remove('hit'); } };
   set('fOdo',r.odo,r.odo?fmtN(r.odo):null); set('fGal',r.gal); set('fPpg',r.ppg); set('fTot',r.tot); set('fCity',r.city); if(r.inv){ $('fInv').value=r.inv; $('fInv').classList.add('hit'); }
