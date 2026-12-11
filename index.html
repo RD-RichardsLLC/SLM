@@ -252,9 +252,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.12';
+var VERSION='0.2.13';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.13',d:'2026-12-11',items:[
+    '<b>Each line keeps its own date.</b> Say several states at once, each with its own date, and each one goes under the right day. The preview shows each date next to its line.',
+    '<b>A date\u2019s day number is never read as the odometer</b> anymore (before, "December 11th" could turn into an odometer ending in 11).'
+  ]},
   {v:'0.2.12',d:'2026-12-11',items:[
     '<b>The Clear button moved</b> to the left side of Save.'
   ]},
@@ -504,14 +508,16 @@ stOpts($('lFrom'),'Pick a state'); stOpts($('fState'),'Pick a state');
 /* v0.1.1/0.1.2: the main screen is just a box you talk into. It shows what it heard; nothing saves until you tap Save */
 function quick(){ var t=$('qSay').value.trim(); if(!t){ $('qPrev').innerHTML=''; return null; }
   var p=parseSay(t), prev=lastLineOdo(), rows=[], bad=false, items=[];
+  var multiDay=p.items.some(function(it){ return it.date!==p.items[0].date; });
   if(!p.items.length){ $('qPrev').innerHTML='<div style="color:var(--bad);font-weight:700">Say the state you’re leaving and the odometer, like "Indiana, 512,345".</div>'; return {items:[]}; }
   p.items.forEach(function(it){ var odo=it.odo!=null?fullOdo(it.odo,prev):null, mi=(odo!=null&&prev!=null)?odo-prev:null, line='<b>'+esc(NAME[it.st])+'</b>';
     if(odo==null){ line+=' <span style="color:var(--bad);font-weight:700">· didn’t hear the odometer</span>'; bad=true; }
     else { line+=' · '+(mi!=null?'<b>'+fmtN(mi)+' miles</b>, ':'')+'ended at '+fmtN(odo);
       if(mi!=null&&mi<0){ line+=' <span style="color:var(--bad);font-weight:700">· lower than your last reading ('+fmtN(prev)+')</span>'; bad=true; }
       else if(mi!=null&&mi>1500) line+=' <span style="color:var(--bad);font-weight:700">· that’s a lot of miles, check it</span>'; }
-    rows.push(line); items.push({st:it.st,odo:odo}); if(odo!=null) prev=odo; });
-  var when=p.date&&p.date!==today()?new Date(p.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'today '+nowT();
+    if(multiDay&&it.date) line+=' <span style="color:var(--blue2);font-weight:700">· '+new Date(it.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</span>';
+    rows.push(line); items.push({st:it.st,odo:odo,date:it.date}); if(odo!=null) prev=odo; });
+  var when=multiDay?'Each line goes under its own date':p.date&&p.date!==today()?new Date(p.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'today '+nowT();
   $('qPrev').innerHTML=rows.join('<br>')+'<div style="margin-top:2px">'+when+(lastLineOdo()==null?' <span style="color:var(--bad);font-weight:700">· put your starting odometer in the orange box so the first state gets its miles</span>':'')+'</div>';
   return {items:items,date:p.date,bad:bad}; }
 $('qSay').addEventListener('input',quick);
@@ -523,8 +529,8 @@ $('qSave').onclick=function(){ var r=quick(); if(!r){ $('qSay').focus(); return;
   if(!r.items.length){ toast('Say the state you’re leaving and the odometer'); return; }
   if(r.bad&&!$('qSave').dataset.ok){ $('qSave').dataset.ok='1'; $('qSave').textContent='Save anyway?'; setTimeout(function(){ delete $('qSave').dataset.ok; $('qSave').textContent='Save'; },5000); return; }
   delete $('qSave').dataset.ok; $('qSave').textContent='Save';
-  var date=r.date||today(), time=r.date&&r.date!==today()?'12:00':nowT();
-  r.items.forEach(function(it){ DB.entries.push({id:uid(),type:'line',by:DB.set.driver||'',state:it.st,odo:it.odo,date:date,time:time}); });
+  r.items.forEach(function(it){ var date=it.date||r.date||today(), time=date!==today()?'12:00':nowT();
+    DB.entries.push({id:uid(),type:'line',by:DB.set.driver||'',state:it.st,odo:it.odo,date:date,time:time}); });
   if(save()){ $('qSay').value=''; $('qPrev').innerHTML=''; render(); toast('Saved: '+r.items.map(function(i){ return NAME[i.st]; }).join(', ')); } };
 
 /* ---- state call by hand ---- */
@@ -539,29 +545,40 @@ function openLine(e){ EDIT=e;
   $('lDel').style.display=e?'':'none'; $('ovLine').classList.add('on'); }
 var DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 function parseSay(t){
-  t=' '+String(t||'').replace(/[–—]/g,' ')+' '; var low=t.toLowerCase(), date=null, now=new Date(), m;
-  m=low.match(/\b(today|yesterday|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
-  if(m){ var d=new Date(now); if(m[1]==='yesterday') d.setDate(d.getDate()-1); else if(m[1]!=='today'){ d.setDate(d.getDate()-((d.getDay()-DAYS.indexOf(m[1])+7)%7)); }
-    date=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); t=t.replace(new RegExp(m[1],'i'),' '); }
-  m=t.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
-  if(m){ var y=m[3]?+m[3]:now.getFullYear(); if(y<100) y+=2000; date=y+'-'+pad(+m[1])+'-'+pad(+m[2]); t=t.replace(m[0],' '); }
-  else { /* v0.1.5: month names, like "December 11th" or "Dec 9" */
-    var MN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-    var mm=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b,?(?:\s*(\d{4})\b)?/i);
-    if(mm&&+mm[2]>=1&&+mm[2]<=31){ var yy=mm[3]?+mm[3]:now.getFullYear(), dd=new Date(yy,MN.indexOf(mm[1].toLowerCase()),+mm[2]);
-      if(!mm[3]&&dd-now>30*864e5) dd.setFullYear(dd.getFullYear()-1);
-      date=dd.getFullYear()+'-'+pad(dd.getMonth()+1)+'-'+pad(dd.getDate()); t=t.replace(mm[0],' '); } }
+  /* v0.2.13: each line can have its own date. Dates are found first and blanked out (same length, so positions hold),
+     so a date's day number can never be read as an odometer. */
+  t=' '+String(t||'').replace(/[–—]/g,' ')+' '; var now=new Date(), D=[], m, re;
+  function blank(at,len){ t=t.slice(0,at)+Array(len+1).join(' ')+t.slice(at+len); }
+  function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  re=/\b(today|yesterday|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/gi;
+  while((m=re.exec(t))){ var w=m[1].toLowerCase(), d=new Date(now); if(w==='yesterday') d.setDate(d.getDate()-1); else if(w!=='today') d.setDate(d.getDate()-((d.getDay()-DAYS.indexOf(w)+7)%7));
+    D.push({at:m.index,date:iso(d)}); }
+  D.forEach(function(x){ var mm=t.slice(x.at).match(/^[a-z]+/i); blank(x.at,mm[0].length); });
+  re=/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g;
+  while((m=re.exec(t))){ var y=m[3]?+m[3]:now.getFullYear(); if(y<100) y+=2000; D.push({at:m.index,date:y+'-'+pad(+m[1])+'-'+pad(+m[2]),len:m[0].length}); }
+  var MN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  re=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b,?(?:\s*(\d{4})\b)?/gi;
+  while((m=re.exec(t))){ if(+m[2]<1||+m[2]>31) continue; var yy=m[3]?+m[3]:now.getFullYear(), dd=new Date(yy,MN.indexOf(m[1].toLowerCase()),+m[2]);
+    if(!m[3]&&dd-now>30*864e5) dd.setFullYear(dd.getFullYear()-1); D.push({at:m.index,date:iso(dd),len:m[0].length}); }
+  D.forEach(function(x){ if(x.len) blank(x.at,x.len); });
+  D.sort(function(a,b){ return a.at-b.at; });
   var names=STATES.map(function(s){ return s[1].replace(/ /g,'\\s+'); }).sort(function(a,b){ return b.length-a.length; });
-  var re=new RegExp('\\b('+names.join('|')+'|[A-Z]{2})\\b','gi'), tk=[], x;
-  while((x=re.exec(t))){ var raw=x[1].replace(/\s+/g,' '), code=null;
+  var sre=new RegExp('\\b('+names.join('|')+'|[A-Z]{2})\\b','gi'), tk=[], x;
+  while((x=sre.exec(t))){ var raw=x[1].replace(/\s+/g,' '), code=null;
     if(raw.length===2){ var up=raw.toUpperCase();
       /* v0.1.3: capital code always; lowercase code only when a number comes right after it, so the word "in" isn't Indiana */
       if(NAME[up]&&(raw===up||/^[\s,.:-]*\d/.test(t.slice(x.index+x[0].length)))) code=up; }
     else STATES.forEach(function(s){ if(s[1].toLowerCase()===raw.toLowerCase()) code=s[0]; });
     if(code) tk.push({st:code,at:x.index,end:x.index+x[0].length}); }
-  var items=[]; tk.forEach(function(k,i){ var seg=t.slice(k.end,i+1<tk.length?tk[i+1].at:t.length), nm=seg.match(/\d[\d,\s]*\d|\d/);
-    items.push({st:k.st,odo:nm?+nm[0].replace(/[,\s]/g,''):null}); });
-  return {date:date,items:items}; }
+  var items=[], zone=0;
+  tk.forEach(function(k,i){ var segEnd=i+1<tk.length?tk[i+1].at:t.length, seg=t.slice(k.end,segEnd), nm=seg.match(/\d[\d,\s]*\d|\d/);
+    var stop=nm?k.end+nm.index+nm[0].length:segEnd;   /* this line runs up to the end of its odometer */
+    var own=D.filter(function(d){ return d.at>=zone&&d.at<stop; });
+    items.push({st:k.st,odo:nm?+nm[0].replace(/[,\s]/g,''):null,date:own.length?own[own.length-1].date:null}); zone=stop; });
+  /* a line with no date of its own takes the date said before it; if none, the first date said anywhere */
+  var last=null, first=D.length?D[0].date:null;
+  items.forEach(function(it){ if(it.date) last=it.date; else it.date=last||first; });
+  return {date:items.length?items[0].date:first,items:items}; }
 $('lSave').onclick=function(){
   var st=$('lFrom').value, odo=odoNum($('lOdo').value);
   if(!st){ $('lWarn').innerHTML='<div class="warn">Pick the state you just finished.</div>'; $('lFrom').classList.add('miss'); return; }
