@@ -24,7 +24,7 @@ button{font-family:inherit;cursor:pointer}
 /* the rolling hour meter */
 .meter{margin:22px auto 6px;background:#11171d;border:6px solid #c9d3dc;border-radius:18px;padding:12px;display:flex;gap:8px;justify-content:center;width:fit-content;max-width:100%}
 .dg{width:clamp(48px,17vw,76px);height:clamp(78px,27vw,118px);border-radius:8px;overflow:hidden;position:relative;background:linear-gradient(#9aa3ad,#f4f6f8 22%,#fff 50%,#f4f6f8 78%,#9aa3ad)}
-.dg.o{background:linear-gradient(#b9531b,var(--orange) 22%,#ff8a45 50%,var(--orange) 78%,#b9531b)}
+.dg.o{background:linear-gradient(#8e1414,var(--bad) 22%,#f04848 50%,var(--bad) 78%,#8e1414)}
 .dg .s{position:absolute;left:0;right:0;top:0;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .dg .s div{height:clamp(78px,27vw,118px);display:flex;align-items:center;justify-content:center;font:700 clamp(54px,19vw,86px)/1 Consolas,"DejaVu Sans Mono",Menlo,monospace;color:#111}
 .dg.o .s div{color:#fff}
@@ -150,8 +150,11 @@ th{color:#555;font-size:12px}
 
 <script>
 (function(){
-var VERSION='1.0.2';
+var VERSION='1.0.3';
 var HISTORY=[
+  {v:'1.0.3',d:'2026-12-11',items:[
+    '<b>The tenths wheel is red now</b> instead of orange, so it stands out from the white hour wheels.'
+  ]},
   {v:'1.0.2',d:'2026-12-11',items:[
     '<b>The orange wheel is tenths now</b>, like a real hour meter. The white wheels are whole hours, so 72.4 hours left reads 072.4 instead of 0072.',
     '<b>The hours left are also spelled out</b> under the meter, like "72.4 hours left".'
