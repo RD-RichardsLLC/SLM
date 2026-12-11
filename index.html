@@ -115,7 +115,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
       <div style="font-weight:800;color:var(--blue2);margin-bottom:4px">Say the state you’re leaving and the odometer</div>
       <style>#qSay::placeholder{color:#d3d7db;opacity:1}</style><textarea id="qSay" placeholder="Like: Indiana, 512,345" style="min-height:76px;font-size:18px"></textarea>
       <div id="qPrev" class="note" style="font-size:15px;min-height:20px"></div>
-      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="qSave" style="flex:3;margin:0">Save</button><button class="btn alt" id="qClear" type="button" style="flex:1;margin:0">Clear</button></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn alt" id="qClear" type="button" style="flex:1;margin:0">Clear</button><button class="btn" id="qSave" style="flex:3;margin:0">Save</button></div>
       <div class="note" style="text-align:center"><a href="#" id="btnLine" style="color:var(--blue2);font-weight:700">Or fill it in by hand</a></div>
     </div>
     <button class="btn green" id="btnFuel" style="margin:0 0 10px">Fuel ticket · snap or upload it</button>
@@ -252,9 +252,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.11';
+var VERSION='0.2.12';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.12',d:'2026-12-11',items:[
+    '<b>The Clear button moved</b> to the left side of Save.'
+  ]},
   {v:'0.2.11',d:'2026-12-11',items:[
     '<b>New Clear button</b> next to Save empties the talk box in one tap, so you can start over without saving anything.'
   ]},
