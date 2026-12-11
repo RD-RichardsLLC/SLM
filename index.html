@@ -71,6 +71,8 @@ textarea{min-height:64px;resize:vertical}
 .empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:15px}
 table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
 th,td{padding:7px 6px;border-bottom:1px solid #e4e4e4;text-align:right}
+#ifta th,#ifta td{padding:7px 3px;white-space:nowrap}#ifta td small{display:inline-block;line-height:1.25}#ifta th{line-height:1.2;vertical-align:bottom}#ifta td small{font-size:11px;color:var(--mut)}
+@media(max-width:420px){#ifta table{font-size:13px}}@media(max-width:395px){#ifta table{font-size:12px}#ifta th{font-size:11.5px}#ifta th,#ifta td{padding:6px 2px}}
 th:first-child,td:first-child{text-align:left}
 th{background:#eef5fb;color:var(--blue2);font-size:12.5px}
 tfoot td{font-weight:800;border-top:2px solid var(--line)}
@@ -139,7 +141,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
       <div id="ifta"></div>
     </div>
     <div class="card">
-      <h2>Fuel mileage (MPG)</h2>
+      <h2>Fuel mileage (average MPG)</h2>
       <div id="mpg"></div>
     </div>
     <button class="btn alt" id="csvBtn">Download this period as a spreadsheet (CSV)</button>
@@ -250,8 +252,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.6';
+var VERSION='0.2.7';
 var HISTORY=[
+  {v:'0.2.7',d:'2026-12-10',items:[
+    '<b>The IFTA report fits with the phone upright</b>: the column headings sit on two lines and the columns are closer together, so Owed / (credit) shows without sliding the table.',
+    '<b>Rates show 2 decimals on the report</b> (like 0.47). The tax is still figured with the full official rate, so the totals don\u2019t change. Settings still shows the full rates.',
+    '<b>The Fuel mileage heading now says (average MPG)</b>.'
+  ]},
   {v:'0.2.6',d:'2026-12-10',items:[
     '<b>SLM updates itself.</b> Each time you open it, it checks for a newer version and loads it, so you never get stuck on an old copy.'
   ]},
@@ -633,19 +640,19 @@ function report(){
   var mpg=totG>0?totM/totG:null, h='';
   if(!Object.keys(sts).length){ $('ifta').innerHTML='<div class="empty">Nothing logged for these dates.</div>'; $('mpg').innerHTML=''; return; }
   h+='<div class="note" style="margin-top:0">Miles count up to your last state call in these dates. Fleet MPG: <b>'+(mpg?mpg.toFixed(2):'—')+'</b> ('+fmtN(totM)+' miles ÷ '+fmtN(totG,1)+' gallons). Taxable gallons in each state = miles there ÷ that MPG.</div>';
-  h+='<div class="scroll" style="margin-top:8px"><table><thead><tr><th>State</th><th>Miles</th><th>Taxable gal</th><th>Gal bought</th><th>Net gal</th><th>Rate</th><th>Owed / (credit)</th></tr></thead><tbody>';
+  h+='<div class="scroll" style="margin-top:8px"><table><thead><tr><th>State</th><th>Miles</th><th>Taxable<br>gal</th><th>Gal<br>bought</th><th>Net<br>gal</th><th>Rate</th><th>Owed /<br>(credit)</th></tr></thead><tbody>';
   var tTax=0, tNet=0, tTaxG=0;
   var qk=qKey(from), R=qRates(qk); if(!RQ[qk]) fetchRates(qk,report);
   function galIn(st,a,b){ var g=0; DB.entries.forEach(function(e){ if(e.type==='fuel'&&e.state===st&&e.date>=a&&e.date<=b) g+=e.gal||0; }); return g; }
   function dayBefore(d){ var x=new Date(d+'T12:00:00'); x.setDate(x.getDate()-1); return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate()); }
-  Object.keys(sts).sort().forEach(function(k){ var mi=M.miles[k]||0, tg=mpg?mi/mpg:0, pg=gal[k]||0, net=tg-pg, r=offRate(R,k), tax=net*r, rt=r.toFixed(4);
+  Object.keys(sts).sort().forEach(function(k){ var mi=M.miles[k]||0, tg=mpg?mi/mpg:0, pg=gal[k]||0, net=tg-pg, r=offRate(R,k), tax=net*r, rt=r.toFixed(2);
     var ch=R&&R.o.chg[k];
     if(ch&&ch.from>from&&ch.from<=to){   /* rate changed partway through: split by date */
       var mA=milesByState(from,dayBefore(ch.from)).miles[k]||0, mB=mi-mA, gA=galIn(k,from,dayBefore(ch.from)), gB=pg-gA;
       tax=(mpg?mA/mpg:0)-gA; tax=tax*r+((mpg?mB/mpg:0)-gB)*ch.rate;
-      rt=r.toFixed(4)+'<br><small>'+ch.rate.toFixed(4)+' from '+(+ch.from.slice(5,7))+'/'+(+ch.from.slice(8))+'</small>';
-    } else if(ch&&ch.from<=from){ r=ch.rate; tax=net*r; rt=r.toFixed(4); }
-    var sc=R&&R.o.sur[k]; if(sc){ tax+=tg*sc; rt+='<br><small>+'+sc.toFixed(4)+' surcharge</small>'; }
+      rt=r.toFixed(2)+'<br><small>'+ch.rate.toFixed(2)+'<br>from '+(+ch.from.slice(5,7))+'/'+(+ch.from.slice(8))+'</small>';
+    } else if(ch&&ch.from<=from){ r=ch.rate; tax=net*r; rt=r.toFixed(2); }
+    var sc=R&&R.o.sur[k]; if(sc){ tax+=tg*sc; rt+='<br><small>+'+sc.toFixed(2)+'<br>surch.</small>'; }
     tTax+=tax; tNet+=net; tTaxG+=tg;
     h+='<tr><td><b>'+k+'</b></td><td>'+fmtN(mi)+'</td><td>'+fmtN(tg,1)+'</td><td>'+fmtN(pg,1)+'</td><td>'+fmtN(net,1)+'</td><td>'+rt+'</td><td class="'+(tax>=0?'owe':'cred')+'">'+(tax>=0?money(tax):'('+money(-tax)+')')+'</td></tr>'; });
   h+='</tbody><tfoot><tr><td>Total</td><td>'+fmtN(totM)+'</td><td>'+fmtN(tTaxG,1)+'</td><td>'+fmtN(totG,1)+'</td><td>'+fmtN(tNet,1)+'</td><td></td><td class="'+(tTax>=0?'owe':'cred')+'">'+(tTax>=0?money(tTax):'('+money(-tTax)+')')+'</td></tr></tfoot></table></div>';
