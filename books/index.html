@@ -36,6 +36,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .more{background:none;border:0;color:var(--blue);font-size:13px;padding:4px 0}
 .items{margin-top:8px;border-top:1px solid var(--line);max-height:340px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#9aa7b8 #eef1f5}
 .items::-webkit-scrollbar{width:10px}.items::-webkit-scrollbar-track{background:#eef1f5;border-radius:6px}.items::-webkit-scrollbar-thumb{background:#9aa7b8;border-radius:6px}
+.items .ssplit{background:none;border:0;color:var(--blue2);font-size:13px;font-weight:600;cursor:pointer;padding:0 0 0 10px}
+.grp .ssplit1{background:none;border:0;color:var(--blue2);font-size:14px;font-weight:600;cursor:pointer;padding:8px 0 0}
 .items div{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid #f0f2f5;color:var(--sub)}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;background:none;border:0;padding:12px 0 14px;font-size:15px;color:var(--sub);font-weight:600}
@@ -190,8 +192,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.13';
+const VERSION='0.1.14';
 const HISTORY=[
+ {v:'0.1.14',d:'Dec 11, 2026',items:[
+  ['You can split a charge right from Review.','Each line in the Show list has a Split link, and a single charge has "Split this charge" on its card. It opens the split screen with the first line already filled in. Once saved, that charge is OK\'d and moves to the Register.']]},
  {v:'0.1.13',d:'Dec 11, 2026',items:[
   ['Split an entry into more than one category.','In New entry or Change entry, tap "Split into more than one category" under Category. Each line gets its own category, amount and memo, and it shows what\'s left to assign. It saves only when the lines add up to the total.'],
   ['Split entries show in the Register','as "Split:" followed by the categories.']]},
@@ -305,13 +309,16 @@ function drawReview(){
   h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1"><div class="payee">'+esc(g.payee||'(no payee)')+'</div><div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
    '<div class="meta">'+(g.n>1?g.n+' charges · '+fd(g.first)+' – '+fd(g.last):fd(g.last))+(acct?' · '+esc(acct):'')+'</div>'+
    '<div class="row2"><button class="chip'+(c?'':xfer?' xfer':' none')+'" data-cat="'+i+'">'+esc(lbl)+' ▾</button><button class="ok" data-ok="'+i+'">✓ OK'+(g.n>1?' all':'')+'</button></div>'+
+   (g.n===1?'<button class="ssplit1" data-sp="'+i+':0">⊕ Split this charge</button>':'')+
    (g.n>1?'<button class="more" data-open="'+i+'">'+(OPEN[i]?'Hide':'Show')+' the '+g.n+'</button>':'')+
-   (OPEN[i]?'<div class="items">'+g.items.map(x=>'<div><span>'+fd(x.d)+(x.m?' · '+esc(x.m):'')+'</span><span>'+money(x.a)+'</span></div>').join('')+'</div>':'')+
+   (OPEN[i]?'<div class="items">'+g.items.map((x,k)=>'<div><span>'+fd(x.d)+(x.m?' · '+esc(x.m):'')+'</span><span>'+money(x.a)+'<button class="ssplit" data-sp="'+i+':'+k+'">Split</button></span></div>').join('')+'</div>':'')+
   '</div>';
  });
  $('main').innerHTML=h;JUST=-1;
  $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
  $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)})});
+ $('main').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const [gi,k]=b.dataset.sp.split(':').map(Number),g=REVIEW[gi],x=g.items[k];
+  openEntry({id:x.id,p:g.payee||'',a:x.a,d:x.d,m:x.m,c:g.cat,acct:g.acct,s:null});$('eSplitOn').click()});
  $('main').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{OPEN[b.dataset.open]=!OPEN[b.dataset.open];drawReview()});
 }
 async function okGroup(i){
@@ -411,7 +418,7 @@ function bindAcctPills(){if(!$('regAcct'))return;
 /* ---------- entry add / edit ---------- */
 let E=null;
 function openEntry(row){
- E=row?{id:row.id,acct:REGACCT,cat:row.c,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||''})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,sign:-1,had:false,sp:null};
+ E=row?{id:row.id,acct:row.acct||REGACCT,cat:row.c,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||''})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,sign:-1,had:false,sp:null};
  $('entTitle').textContent=row?'Change entry':'New entry';
  $('eP').value=row?row.p:'';$('eA').value=row?Math.abs(row.a).toFixed(2):'';$('eD').value=row?row.d:today();$('eM').value=row?(row.m||''):'';
  $('eErr').textContent='';$('eSugg').style.display='none';$('eDel').style.display=row?'block':'none';$('eDel').textContent='Delete';$('eDel').dataset.arm='';
