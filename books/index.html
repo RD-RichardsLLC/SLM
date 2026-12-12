@@ -22,6 +22,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .sum .big{font-size:26px;font-weight:700}
 .sum .lbl{font-size:13px;color:var(--sub)}
 .grp{padding:12px 14px;margin-bottom:8px}
+.grp.just{border-color:var(--blue);box-shadow:0 0 0 3px #d6e8f7}
 .grp .row1{display:flex;align-items:baseline;gap:8px}
 .grp .payee{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .amt{font-weight:600;white-space:nowrap}
@@ -178,8 +179,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.10';
+const VERSION='0.1.11';
 const HISTORY=[
+ {v:'0.1.11',d:'Dec 11, 2026',items:[
+  ['You see the change before it\'s done.','On the Review screen, picking a category changes the group and leaves it on the screen, outlined in blue, so you can see it took. Tap ✓ OK when it looks right, and only then does it leave the list.']]},
  {v:'0.1.10',d:'Dec 11, 2026',items:[
   ['Enter picks the category.','The cursor is already in the category box. Type a few letters, like "meals", and press Enter. The first match (shaded blue) is picked. Escape closes it.']]},
  {v:'0.1.9',d:'Dec 11, 2026',items:[
@@ -251,7 +254,7 @@ $('loginBtn').onclick=async()=>{
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
 
 /* ---------- state ---------- */
-let META=null,CATS={},ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
+let JUST=-1,META=null,CATS={},ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
 try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
 const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').replace(/^PenFed\b/i,'PenFed Credit Union');
@@ -283,31 +286,31 @@ function drawReview(){
   const c=catName(g.cat),xfer=!c&&g.items.some(x=>x.m&&/^Transfer/.test(x.m));
   const lbl=c||(xfer?g.items[0].m:'Pick a category');
   const acct=ACCTS[g.acct]?ACCTS[g.acct].name:'';
-  h+='<div class="card grp"><div class="row1"><div class="payee">'+esc(g.payee||'(no payee)')+'</div><div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
+  h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1"><div class="payee">'+esc(g.payee||'(no payee)')+'</div><div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
    '<div class="meta">'+(g.n>1?g.n+' charges · '+fd(g.first)+' – '+fd(g.last):fd(g.last))+(acct?' · '+esc(acct):'')+'</div>'+
    '<div class="row2"><button class="chip'+(c?'':xfer?' xfer':' none')+'" data-cat="'+i+'">'+esc(lbl)+' ▾</button><button class="ok" data-ok="'+i+'">✓ OK'+(g.n>1?' all':'')+'</button></div>'+
    (g.n>1?'<button class="more" data-open="'+i+'">'+(OPEN[i]?'Hide':'Show')+' the '+g.n+'</button>':'')+
    (OPEN[i]?'<div class="items">'+g.items.map(x=>'<div><span>'+fd(x.d)+(x.m?' · '+esc(x.m):'')+'</span><span>'+money(x.a)+'</span></div>').join('')+'</div>':'')+
   '</div>';
  });
- $('main').innerHTML=h;
+ $('main').innerHTML=h;JUST=-1;
  $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
  $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)})});
  $('main').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{OPEN[b.dataset.open]=!OPEN[b.dataset.open];drawReview()});
 }
 async function okGroup(i){
- const g=REVIEW[i];
+ const g=REVIEW[i];JUST=-1;
  try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:null,p_set_cat:false,p_reviewed:true});REVIEW.splice(i,1);OPEN={};drawReview();toast('OK’d '+g.n+(g.n>1?' lines':' line'))}catch(e){toast(e.message)}
 }
 async function applyGroup(i,cat){
  const g=REVIEW[i];
- try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:cat,p_set_cat:true,p_reviewed:true});REVIEW.splice(i,1);OPEN={};drawReview();toast(g.n+(g.n>1?' lines':' line')+' → '+catName(cat))}catch(e){toast(e.message)}
+ try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:cat,p_set_cat:true,p_reviewed:null});g.cat=cat;JUST=i;drawReview();toast('Changed to '+catName(cat)+'. Tap ✓ OK when it looks right.')}catch(e){toast(e.message)}
 }
 
 /* ---------- category picker ---------- */
 let catCb=null;
 function pickCat(title,cb){
- catCb=cb;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';drawCats();$('ovCat').classList.add('show');setTimeout(()=>$('catQ').focus(),50);
+ catCb=cb;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';drawCats();$('ovCat').classList.add('show');$('catQ').focus();
 }
 function drawCats(){
  const q=$('catQ').value.trim().toLowerCase();let h='',side=null;
