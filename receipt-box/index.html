@@ -27,6 +27,9 @@ header h1 small{display:block;font:500 12px system-ui,sans-serif;color:#e9d7ae;l
 .snap{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:18px 0 8px;padding:22px 16px;border:0;border-radius:18px;background:var(--red);color:#fff;font-size:24px;font-weight:800;box-shadow:0 5px 0 #7d1a1e;transition:transform .08s,box-shadow .08s}
 .snap:active{transform:translateY(4px);box-shadow:0 1px 0 #7d1a1e}
 .snap svg{width:34px;height:34px}
+.addpg{display:none;width:100%;margin:2px 0 10px;padding:14px 12px;border:2px dashed var(--wood);border-radius:14px;background:#fff8ec;color:var(--wood);font-size:18px;font-weight:800}
+.addpg.show{display:block}
+.addpg small{display:block;font-size:13px;font-weight:600;opacity:.8;margin-top:2px}
 .from{display:block;width:100%;background:none;border:0;color:var(--wood);font-weight:700;text-decoration:underline;padding:8px;margin-bottom:6px}
 input[type=file]{display:none}
 .search{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);margin:8px 0 4px}
@@ -104,6 +107,7 @@ input[type=file]{display:none}
 <div class="wrap">
  <button class="snap" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="4"/></svg>Take photo</button>
  <input type="file" id="cam" accept="image/*" capture="environment">
+ <button class="addpg" id="addPg">＋ Add a page to that receipt<small id="addPgSub">Only if it has more than one page</small></button>
  <button class="from" id="fromBtn">Add a picture or PDF already on the phone</button>
  <input type="file" id="pick" accept="image/*,application/pdf" multiple>
  <input class="search" id="q" type="search" placeholder="Search store, amount, city…" autocomplete="off">
@@ -204,8 +208,14 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.3';
+const VERSION='0.1.4';
 const NEWS=[
+ {v:'0.1.4',d:'Dec 12, 2026',items:[
+  ['Receipts with more than one page.','After you snap a receipt, an "Add a page to that receipt" button shows under Take photo. Tap it and snap the next page, and it joins the receipt you just took instead of starting a new one.'],
+  ['Long receipts work the same way.','Snap the top half, tap Add a page, then snap the bottom half.'],
+  ['As many pages as you need.','Keep tapping Add a page for each one. The pages are kept together as one receipt, and you tap "Open all the pages" on the receipt to see them.'],
+  ['It reads all the pages.','After you add a page, the receipt is read again with every page, so the total comes off the last page.'],
+  ['Normal receipts don\'t change.','If you don\'t tap Add a page, just keep snapping. Every picture is its own receipt like before.']]},
  {v:'0.1.3',d:'Dec 12, 2026',items:[
   ['The cigar box shows when you save.','When you take a photo or add pictures, the cigar box comes up and the lid opens. One receipt floats in for each one you added, the lid shuts with a thump, and it tells you how many went in the box.'],
   ['Save on a receipt uses the box too.','After you fix a receipt and tap Save, one receipt floats back into the box.'],
@@ -293,11 +303,61 @@ addEventListener('popstate',()=>{
 });
 
 /* ---------- photos waiting to upload (kept on the phone until they're safely saved) ---------- */
-const DB=new Promise((ok,no)=>{const r=indexedDB.open('receiptbox',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const DB=new Promise((ok,no)=>{const r=indexedDB.open('receiptbox',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('q'))d.createObjectStore('q',{keyPath:'id'});if(!d.objectStoreNames.contains('last'))d.createObjectStore('last',{keyPath:'k'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function qdo(mode,fn){const db=await DB;return new Promise((ok,no)=>{const t=db.transaction('q',mode),s=t.objectStore('q'),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
 const qAll=()=>qdo('readonly',s=>s.getAll()).catch(()=>[]);
 const qPut=x=>qdo('readwrite',s=>s.put(x));
 const qDel=id=>qdo('readwrite',s=>s.delete(id));
+async function ldo(mode,fn){const db=await DB;return new Promise((ok,no)=>{const t=db.transaction('last',mode),s=t.objectStore('last'),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
+const lastGet=()=>ldo('readonly',s=>s.get('l')).catch(()=>null);
+const lastPut=x=>ldo('readwrite',s=>s.put({k:'l',...x})).catch(()=>{});
+const lastClear=()=>ldo('readwrite',s=>s.delete('l')).catch(()=>{});
+const LAST_MIN=30; /* the Add a page button stays up this many minutes after a snap */
+let ADDING=false;
+async function showAddPg(){
+ const L=await lastGet();
+ const ok=L&&Date.now()-L.at<LAST_MIN*60000;
+ $('addPg').classList.toggle('show',!!ok);
+ if(ok)$('addPgSub').textContent=L.pages>1?'It has '+L.pages+' pages so far. Tap again for another':'Only if it has more than one page';
+}
+/* puts the pages into one PDF, one full-size page each, so every page stays sharp enough to read */
+async function makePdf(blobs){
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+ const n=blobs.length,kids=[];for(let k=0;k<n;k++)kids.push((3+k*3)+' 0 R');
+ add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ const obj=(num,body)=>{offs[num]=len;add(num+' 0 obj\n');body();add('\nendobj\n')};
+ obj(1,()=>add('<< /Type /Catalog /Pages 2 0 R >>'));
+ obj(2,()=>add('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>'));
+ for(let k=0;k<n;k++){
+  const bm=await createImageBitmap(blobs[k]);const w=bm.width,h=bm.height;bm.close&&bm.close();
+  const pw=612,ph=Math.round(612*h/w),pg=3+k*3,im=pg+1,ct=pg+2;
+  const data=new Uint8Array(await blobs[k].arrayBuffer());
+  const cs='q '+pw+' 0 0 '+ph+' 0 0 cm /Im0 Do Q';
+  obj(pg,()=>add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>'));
+  obj(im,()=>{add('<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>\nstream\n');add(data);add('\nendstream')});
+  obj(ct,()=>add('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'));
+ }
+ const total=3+n*3,xref=len;
+ let x='xref\n0 '+total+'\n0000000000 65535 f \n';for(let k=1;k<total;k++)x+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
+ add(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function addPage(f){
+ const L=await lastGet();
+ if(!L){toast('Take a picture of the first page first');return}
+ try{
+  const page=await shrink(f,2000,.85);
+  const pages=[...(L.pageBlobs||[L.photo]),page];
+  const photo=await makePdf(pages);
+  const queued=(await qAll()).find(x=>x.id===L.id);
+  if(queued)await qPut({...queued,photo,type:'application/pdf'});
+  else await qPut({id:L.id,photo,thumb:null,type:'application/pdf',taken:L.at,again:true});
+  await lastPut({id:L.id,photo,pageBlobs:pages,pages:pages.length,at:Date.now()});
+  cigarBox(1,'Page '+pages.length+' added to that receipt');
+ }catch(e){toast(e.message)}
+ await showAddPg();await draw();sendQueue();
+}
 
 function shrink(file,max,q){
  return new Promise((ok,no)=>{
@@ -321,15 +381,18 @@ async function addFiles(files){
    const photo=pdf?f:await shrink(f,2000,.85);
    const thumb=pdf?null:await shrink(f,320,.7);
    await qPut({id,photo,thumb,type:pdf?'application/pdf':'image/jpeg',taken:Date.now()});
+   if(pdf)await lastClear();else await lastPut({id,photo,pageBlobs:[photo],pages:1,at:Date.now()});
    added++;
   }catch(e){toast(e.message)}
  }
  if(added)cigarBox(added,added+' receipt'+(added>1?'s':'')+' in the box');
- await draw();sendQueue();
+ await showAddPg();await draw();sendQueue();
 }
-$('snap').onclick=()=>{soundOn();$('cam').click()};
+$('snap').onclick=()=>{soundOn();ADDING=false;$('cam').click()};
 $('fromBtn').onclick=()=>{soundOn();$('pick').click()};
-$('cam').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addFiles(f)};
+$('cam').onchange=e=>{const f=[...e.target.files];e.target.value='';const add=ADDING;ADDING=false;if(f.length)(add?addPage(f[0]):addFiles(f))};
+$('addPg').onclick=()=>{soundOn();ADDING=true;$('cam').click()};
+showAddPg();setInterval(showAddPg,60000);
 $('pick').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addFiles(f)};
 
 let sending=false;
@@ -343,6 +406,7 @@ async function sendQueue(){
     await up(base+'.'+ext,x.photo,x.type);
     if(x.thumb)await up(base+'_t.jpg',x.thumb,'image/jpeg');
     await rpc('rb_add',{p_id:x.id,p_photo:base+'.'+ext,p_thumb:x.thumb?base+'_t.jpg':null});
+    if(x.again)await rpc('rb_save',{p_id:x.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',receipt_no:'',memo:''}});
     await qDel(x.id);
     readIt(x.id);
    }catch(e){if(e.message==='signed out')break;console.log('will try again later',e);break}
@@ -420,7 +484,7 @@ async function openRec(id,refresh){
  const opt=(arr,v)=>'<option value=""></option>'+arr.map(a=>'<option'+(a===v?' selected':'')+'>'+a+'</option>').join('')+(v&&!arr.includes(v)?'<option selected>'+esc(v)+'</option>':'');
  const fld=(k,lab,v,type,extra)=>'<div class="f"><label for="f_'+k+'">'+lab+'</label><input id="f_'+k+'" type="'+(type||'text')+'" value="'+esc(v??'')+'" '+(extra||'')+'></div>';
  $('recBody').innerHTML=
-  (pdf?'<a class="from" href="'+src+'" target="_blank" rel="noopener">Open the PDF</a>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
+  (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'')+'<a class="from" href="'+src+'" target="_blank" rel="noopener">'+(r.thumb_path?'Open all the pages':'Open the PDF')+'</a>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
   (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':'')+
   (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
   fld('store','Store',r.store)+
