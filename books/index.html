@@ -67,6 +67,22 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .regwrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
  .regside{position:sticky;top:70px}
  .regbar{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+ .iline{display:grid;grid-template-columns:116px 1.25fr 1.6fr 1fr 88px 88px;gap:6px;padding:10px 10px 8px;background:#f4f8fc;border-left:4px solid var(--blue2)}
+ .iline input{height:38px;border:1px solid #c9d2e0;border-radius:7px;padding:0 8px;font:inherit;font-size:15px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
+ .iline input:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 2px #cfe3f5}
+ .iline .iout:focus{background:#fdeeee;border-color:#c9473f;box-shadow:0 0 0 2px #f3c9c6}
+ .iline .iin:focus{background:#eaf7ec;border-color:#2e8b3e;box-shadow:0 0 0 2px #c6e8cc}
+ .iline .iout,.iline .iin{text-align:right}
+ .iline .ilab{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;padding-left:2px}
+ .iline .icat{position:relative}
+ .iline .icat .clistbox{top:40px;left:0;right:auto;width:320px;max-height:300px}
+ .iline .ibtns{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:4px}
+ .iline .ibtns .ok{height:34px;padding:0 16px;font-size:14px}
+ .iline .ibtns .lnk{background:none;border:0;color:var(--blue2);font-size:14px;font-weight:600;cursor:pointer;padding:4px}
+ .iline .ibtns .lnk.del{color:#b42318}.iline .ibtns .hint{margin-left:auto;font-size:12px;color:var(--sub)}
+ .iline .ierr{grid-column:1/-1;color:#b42318;font-size:13px}
+ .iline .clistbox button.acc{color:#1f6b2a;font-weight:600}.iline .clistbox .hd2{font-size:11px;color:var(--sub);padding:6px 10px 2px;text-transform:uppercase}
+ .line{cursor:pointer}.line:hover{background:#f7fafd}
  .regbar .yrbar{margin:0}
  .regbar .moncombo{flex:none;width:240px;margin:0}
  .regside .inout{flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:2px}
@@ -200,8 +216,14 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.20';
+const VERSION='0.1.21';
 const HISTORY=[
+ {v:'0.1.21',d:'Dec 12, 2026',items:[
+  ['Edit right on the Register line, like Quicken (laptop).','Click a line and it opens into boxes: Date, Payee, Category, Memo, Out and In. Press Tab to move through them, Enter to save and Escape to cancel. No pop-up.'],
+  ['The box you\'re in lights up.','Out turns red and In turns green, so you always know which way the money is going. No more picking money in or out.'],
+  ['New entry opens a blank line at the top of the Register.','Type a payee you\'ve used before and its category and last amount fill in. After you save, another blank line opens for the next one.'],
+  ['Category box types to find.','Your accounts show at the top for transfers. Enter or Tab takes the top match.'],
+  ['Split lines still open the pop-up.','Each open line also has Split… and Delete links. The phone keeps the pop-up for everything.']]},
  {v:'0.1.20',d:'Dec 12, 2026',items:[
   ['Transfers are linked, like Quicken.','In the category list, your accounts show at the top in brackets, like [Visa 7419]. Pick one and the entry becomes a transfer: money out of one account and money in on the other, in one entry. Change or delete either side and the other side follows.'],
   ['Your existing transfers are linked.','The payments to RD Richards LLC, Chase, the Visas, Best Buy and PenFed now point at those accounts. They\'re still on Review for you to OK. The Zelle payments and card 6037 stay as they were, since there\'s no account for them.'],
@@ -298,6 +320,8 @@ $('loginBtn').onclick=async()=>{
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
 
 /* ---------- state ---------- */
+let INL=null,INLDATE=null,INLFOCUS=null;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INL&&$('iRow')&&!document.querySelector('.ov.show')&&!$('iRow').contains(document.activeElement)){INL=null;drawReg(false)}});const WIDE=()=>matchMedia('(min-width:900px)').matches;
 let JUST=-1,META=null,CATS={},ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
 try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
@@ -316,6 +340,7 @@ async function load(){
 }
 async function render(){ setTab(TAB,true) }
 function setTab(t,force){
+ if(!force)INL=null;
  TAB=t;document.body.classList.toggle('onreg',t==='reg');saveUI();$('tReview').classList.toggle('on',t==='review');$('tReg').classList.toggle('on',t==='reg');
  if(t==='review')drawReview();else drawReg(force);
 }
@@ -423,14 +448,16 @@ async function drawReg(fetchRows){
  }
  const rows=REGROWS.filter(r=>REGMON&&r.d.startsWith(REGMON)).slice().reverse();
  let list='';
- if(!rows.length)list='<div class="empty">Nothing in this account yet.</div>';
+ if(!rows.length)list=(INL==='new'&&WIDE()?'<div class="day">New entry</div><div class="card reg">'+inlineHTML(null)+'</div>':'')+'<div class="empty">Nothing in this account yet.</div>';
  else{
   let inn=0,out=0;rows.forEach(r=>r.a>0?inn+=+r.a:out+=+r.a);
+  if(INL==='new'&&WIDE())list+='<div class="day">New entry</div><div class="card reg">'+inlineHTML(null)+'</div>';
   side+='<div class="inout"><span>In <b style="color:var(--green)">'+money(inn)+'</b></span><span>Out <b style="color:var(--txt)">'+money(out)+'</b></span></div>';
   let day=null;
   rows.forEach(r=>{
    if(r.d!==day){if(day)list+='</div>';day=r.d;list+='<div class="day">'+fd(r.d)+', '+r.d.slice(0,4)+'</div><div class="card reg">'}
    const c=r.t?'Transfer: ['+acctName(r.t)+']':r.s&&r.s.length?'Split: '+r.s.map(x=>catName(x.c)||'?').join(', '):catName(r.c);
+   if(INL===r.id&&WIDE()){list+=inlineHTML(r);return}
    list+='<div class="line" data-r="'+r.id+'"><div class="l"><div class="p">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p)+'</div><div class="c'+(c?'':' none')+'">'+esc(c||r.m||'No category')+'</div></div><div class="r"><div class="amt'+(r.a>0?' pos':'')+'">'+money(r.a,true)+'</div><div class="b">'+money(r.bal)+'</div></div></div>';
   });
   list+='</div>';
@@ -440,10 +467,104 @@ async function drawReg(fetchRows){
  if($('regMon'))combo($('regMon'),$('monDrop'),$('monArrow'),
   ()=>months.filter(m=>m.startsWith(yr)).map(m=>({m,label:MONL[+m.slice(5)-1],cur:m===REGMON})).concat([{m:yr,label:'Whole year',cur:REGMON===yr}]),
   ()=>REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1],
-  a=>{REGMON=a.m;drawReg(false)});
- $('main').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;if(!y)return;const ms=months.filter(m=>m.startsWith(y));REGMON=ms[ms.length-1]||y;drawReg(false)});
- $('main').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openEntry(REGROWS.find(r=>r.id===b.dataset.r)));
+  a=>{REGMON=a.m;INL=null;drawReg(false)});
+ $('main').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;if(!y)return;const ms=months.filter(m=>m.startsWith(y));REGMON=ms[ms.length-1]||y;INL=null;drawReg(false)});
+ $('main').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=REGROWS.find(x=>x.id===b.dataset.r);if(WIDE()&&!(r.s&&r.s.length)){INL=r.id;INLFOCUS='iP';drawReg(false)}else openEntry(r)});
+ if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
 }
+/* ---------- Quicken-style line editing (laptop) ---------- */
+function isoToUS(d){return d?d.slice(5,7)+'/'+d.slice(8,10)+'/'+d.slice(0,4):''}
+function usToISO(t,base){t=String(t||'').trim();if(!t)return null;let m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?$/);
+ if(!m){m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return null}
+ let y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):(base||today()).slice(0,4);const mo=+m[1],da=+m[2];if(mo<1||mo>12||da<1||da>31)return null;
+ const dt=new Date(+y,mo-1,da);if(dt.getMonth()!==mo-1)return null;return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0')}
+function inlCatLabel(v){if(!v)return '';if(String(v).startsWith('acct:'))return '['+acctName(v.slice(5))+']';return catName(v)||''}
+function inlineHTML(r){
+ const v=r?{d:r.d,p:r.p||'',c:r.t?'acct:'+r.t:(r.c||''),m:r.m||'',a:+r.a}:{d:INLDATE||today(),p:'',c:'',m:'',a:0};
+ const amt=x=>x?Math.abs(x).toFixed(2):'';
+ return '<div class="iline" id="iRow" data-c="'+esc(v.c)+'">'+
+  '<div class="ilab">Date</div><div class="ilab">Payee</div><div class="ilab">Category</div><div class="ilab">Memo</div><div class="ilab" style="text-align:right">Out</div><div class="ilab" style="text-align:right">In</div>'+
+  '<input id="iD" autocomplete="off" value="'+esc(isoToUS(v.d))+'" placeholder="mm/dd/yyyy" title="Type a date like 12/5. + and − change the day.">'+
+  '<input id="iP" list="iPList" autocomplete="off" value="'+esc(v.p)+'" placeholder="Who did you pay?">'+
+  '<div class="icat"><input id="iC" autocomplete="off" value="'+esc(inlCatLabel(v.c))+'" placeholder="Category"><div class="clistbox" id="iCDrop"></div></div>'+
+  '<input id="iM" autocomplete="off" value="'+esc(v.m)+'" placeholder="Memo">'+
+  '<input id="iOut" class="iout" inputmode="decimal" autocomplete="off" value="'+(v.a<0?amt(v.a):'')+'" placeholder="0.00">'+
+  '<input id="iIn" class="iin" inputmode="decimal" autocomplete="off" value="'+(v.a>0?amt(v.a):'')+'" placeholder="0.00">'+
+  '<div class="ierr" id="iErr"></div>'+
+  '<div class="ibtns"><button class="ok" id="iSave">✓ Save</button><button class="lnk" id="iCancel">Cancel</button>'+
+  (r?'<button class="lnk" id="iSplit">Split…</button><button class="lnk del" id="iDel">Delete</button>':'')+
+  '<span class="hint">Tab to move · Enter to save · Esc to cancel</span></div>'+
+  '<datalist id="iPList">'+PAYEES.slice(0,400).map(x=>'<option value="'+esc(x.p)+'">').join('')+'</datalist></div>';
+}
+function bindInline(r,focusId){
+ const row=$('iRow');if(!row)return;
+ let catVal=row.dataset.c||'',hi=0,items=[],dirtyCat=false;
+ const ci=$('iC'),drop=$('iCDrop');
+ const allItems=()=>{const own=REGACCT;const a=Object.values(ACCTS).filter(x=>x.id!==own).map(x=>({v:'acct:'+x.id,label:'['+x.name+']',acc:1}));
+  return a.concat(Object.values(CATS).map(c=>({v:c.id,label:c.path})))};
+ function showCats(){const q=ci.value.trim().toLowerCase().replace(/^\[/,'').replace(/\]$/,'');
+  items=allItems().filter(x=>!q||x.label.toLowerCase().includes(q));
+  if(q)items.sort((x,y)=>(y.label.toLowerCase().replace('[','').startsWith(q))-(x.label.toLowerCase().replace('[','').startsWith(q)));
+  items=items.slice(0,60);hi=0;
+  drop.innerHTML=items.length?items.map((x,i)=>'<button data-i="'+i+'" class="'+(i===hi?'hi ':'')+(x.acc?'acc':'')+'">'+esc(x.label)+'</button>').join(''):'<div class="none">Nothing matches.</div>';
+  drop.style.display='block';drop.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pickCatI(items[+b.dataset.i]);$('iM').focus()});}
+ function markHi(){drop.querySelectorAll('[data-i]').forEach((b,i)=>b.classList.toggle('hi',i===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})}
+ function pickCatI(x){if(x){catVal=x.v;ci.value=x.label}drop.style.display='none';dirtyCat=false}
+ function settleCat(){if(!dirtyCat){ci.value=inlCatLabel(catVal);return}
+  if(!ci.value.trim()){catVal='';dirtyCat=false;return}
+  pickCatI(items[hi]||null);if(!items.length)ci.value=inlCatLabel(catVal)}
+ ci.onfocus=()=>{ci.select()};
+ ci.oninput=()=>{dirtyCat=true;showCats()};
+ ci.onblur=()=>setTimeout(()=>{drop.style.display='none';settleCat()},120);
+ ci.onkeydown=e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();if(drop.style.display!=='block')showCats();else{hi=Math.min(hi+1,items.length-1);markHi()}}
+  else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);markHi()}
+  else if(e.key==='Tab'){if(dirtyCat)settleCat();drop.style.display='none'}
+  else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(dirtyCat)settleCat();drop.style.display='none';save()}
+  else if(e.key==='Escape'){e.stopPropagation();if(drop.style.display==='block'){drop.style.display='none';ci.value=inlCatLabel(catVal);dirtyCat=false}else cancel()}};
+ // payee memory for new lines
+ if(!r)$('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);if(!m)return;
+  if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal)}
+  if(!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}});
+ // typing in one money box clears the other
+ $('iOut').addEventListener('input',()=>{if($('iOut').value)$('iIn').value=''});
+ $('iIn').addEventListener('input',()=>{if($('iIn').value)$('iOut').value=''});
+ row.addEventListener('keydown',e=>{if(e.target===ci)return;
+  if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();save()}
+  else if(e.key==='Escape'){e.preventDefault();cancel()}});
+ $('iD').addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='||e.key==='-'){e.preventDefault();const d=usToISO($('iD').value,r?r.d:INLDATE)||today();const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+(e.key==='-'?-1:1));$('iD').value=isoToUS(x.toISOString().slice(0,10))}});
+ $('iD').addEventListener('focus',()=>$('iD').select());
+ $('iD').addEventListener('blur',()=>{const d=usToISO($('iD').value,r?r.d:INLDATE);if(d)$('iD').value=isoToUS(d)});
+ function cancel(){INL=null;drawReg(false)}
+ let busy=false;
+ async function save(){
+  if(busy)return;const err=$('iErr');err.textContent='';
+  const d=usToISO($('iD').value,r?r.d:INLDATE),p=$('iP').value.trim(),num=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0;
+  const o=num($('iOut').value),n=num($('iIn').value);
+  if(!d)return err.textContent='That date doesn\'t look right. Type it like 12/05/2026.';
+  if(!p)return err.textContent='Type who you paid (or who paid you).';
+  if(!o&&!n)return err.textContent='Type an amount in Out or In.';
+  if(o&&n)return err.textContent='Use Out or In, not both.';
+  const amt=Math.round((n||-o)*100)/100,xa=String(catVal).startsWith('acct:')?catVal.slice(5):null,cat=xa?null:(catVal||null),memo=$('iM').value;
+  busy=true;$('iSave').disabled=true;const y=window.scrollY;
+  try{
+   let id=r?r.id:null;
+   if(r&&r.t&&!xa)await rpc('books_link',{p_id:id,p_to:null});
+   if(r)await rpc('books_edit',{p_id:id,p_date:d,p_payee:p,p_amount:amt,p_cat:cat,p_memo:memo});
+   else id=await rpc('books_add',{p_acct:REGACCT,p_date:d,p_payee:p,p_amount:amt,p_cat:cat,p_memo:memo});
+   if(xa&&xa!==(r&&r.t))await rpc('books_link',{p_id:id,p_to:xa});
+   toast(r?'Saved':'Added');
+   if(r)INL=null;else{INL='new';INLDATE=d;INLFOCUS='iP'}
+   await reloadQuiet();window.scrollTo(0,r?y:0);
+  }catch(e){err.textContent=e.message;busy=false;if($('iSave'))$('iSave').disabled=false}
+ }
+ $('iSave').onclick=save;$('iCancel').onclick=cancel;
+ if($('iSplit'))$('iSplit').onclick=()=>{INL=null;drawReg(false);openEntry(r);$('eSplitOn').click()};
+ if($('iDel'))$('iDel').onclick=async()=>{const b=$('iDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Click again to delete';return}
+  try{await rpc('books_delete',{p_id:r.id});INL=null;toast('Deleted');await reloadQuiet()}catch(e){$('iErr').textContent=e.message}};
+ if(focusId)setTimeout(()=>{const f=$(focusId);if(f){f.focus();if(f.setSelectionRange&&f.type!=='date'){const L=f.value.length;f.setSelectionRange(L,L)}}},20);
+}
+
 function combo(inp,drop,arrow,getItems,curLabel,onPick){let hi=0,list=[];
  function show(all){const q=all?'':inp.value.trim().toLowerCase();
   list=getItems().filter(a=>!q||a.label.toLowerCase().includes(q)).sort((x,y)=>q?(y.label.toLowerCase().startsWith(q))-(x.label.toLowerCase().startsWith(q)):0);
@@ -465,7 +586,7 @@ function bindAcctPills(){if(!$('regAcct'))return;
  combo($('regAcct'),$('acctDrop'),$('acctArrow'),
   ()=>(META.accounts||[]).slice().sort((x,y)=>(y.n>0)-(x.n>0)).map(a=>({id:a.id,label:a.name,right:a.n?money(a.bal):'',cur:a.id===REGACCT})),
   ()=>ACCTS[REGACCT]?ACCTS[REGACCT].name:'',
-  a=>{REGACCT=a.id;REGMON=null;saveUI();drawReg(true)});
+  a=>{REGACCT=a.id;REGMON=null;INL=null;saveUI();drawReg(true)});
 }
 
 
@@ -552,7 +673,7 @@ async function reloadQuiet(){
  META=m;CATS={};ACCTS={};m.cats.forEach(c=>CATS[c.id]=c);m.accounts.forEach(a=>ACCTS[a.id]=a);REVIEW=r||[];PAYEES=p||[];OPEN={};
  setTab(TAB,true);
 }
-$('fab').onclick=()=>openEntry(null);
+$('fab').onclick=()=>{if(WIDE()&&TAB==='reg'&&REGACCT){INL='new';INLDATE=INLDATE||today();INLFOCUS='iD';drawReg(false);window.scrollTo(0,0)}else openEntry(null)};
 
 
 /* ---------- import ---------- */
