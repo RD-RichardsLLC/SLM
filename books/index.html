@@ -39,6 +39,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .tabs button{flex:1;background:none;border:0;padding:12px 0 14px;font-size:15px;color:var(--sub);font-weight:600}
 .tabs button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
 .tabs .fab{flex:none;width:58px;height:58px;margin:-18px 10px 6px;border-radius:50%;background:var(--blue);color:#fff;border:4px solid var(--bg);font-size:30px;line-height:1;padding:0;box-shadow:0 3px 10px rgba(20,113,179,.35)}
+.acctbtn{margin-bottom:10px;font-weight:600}
+.wrap{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px}
 .hscroll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
 .pill{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:14px;color:var(--txt)}
@@ -134,8 +136,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.2';
+const VERSION='0.1.3';
 const HISTORY=[
+ {v:'0.1.3',d:'Dec 11, 2026',items:[
+  ['Nothing scrolls sideways anymore.','The account is one button at the top of the Register; tap it to pick from the full list, with balances. The month buttons wrap onto a second line instead of running off the screen, so they work with a mouse on a laptop.']]},
  {v:'0.1.2',d:'Dec 11, 2026',items:[
   ['The year sits on its own line in the Register.','Use the arrows to go to an earlier or later year, and the month buttons under it just say January, February, March. Whole year shows every line for that year.']]},
  {v:'0.1.1',d:'Dec 11, 2026',items:[
@@ -257,7 +261,7 @@ $('catQ').oninput=drawCats;
 /* ---------- register ---------- */
 async function drawReg(fetchRows){
  const accts=(META.accounts||[]).slice().sort((a,b)=>(b.n>0)-(a.n>0));
- let h='<div class="hscroll">'+accts.map(a=>'<button class="pill'+(a.id===REGACCT?' on':'')+'" data-a="'+a.id+'">'+esc(a.name)+'</button>').join('')+'</div>';
+ let h='<button class="pick acctbtn" id="regAcct">'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'Pick an account')+' <span style="float:right;color:var(--blue)">▾</span></button>';
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=h+'<div class="empty">No accounts yet.</div>';bindAcctPills();return}
  if(fetchRows){$('main').innerHTML=h+'<div class="loading">Loading…</div>';bindAcctPills();try{REGROWS=await rpc('books_register',{p_acct:REGACCT})||[]}catch(e){toast(e.message);REGROWS=[]}}
@@ -269,7 +273,7 @@ async function drawReg(fetchRows){
  if(years.length){
   const yi=years.indexOf(yr);
   h+='<div class="yrbar"><button class="yarrow" data-y="'+(years[yi-1]||'')+'"'+(yi>0?'':' disabled')+' aria-label="Earlier year">‹</button><div class="yr">'+yr+'</div><button class="yarrow" data-y="'+(years[yi+1]||'')+'"'+(yi<years.length-1?'':' disabled')+' aria-label="Later year">›</button></div>';
-  h+='<div class="hscroll" id="monRow">'+months.filter(m=>m.startsWith(yr)).map(m=>'<button class="pill'+(m===REGMON?' on':'')+'" data-m="'+m+'">'+MONL[+m.slice(5)-1]+'</button>').join('')+'<button class="pill'+(REGMON===yr?' on':'')+'" data-m="'+yr+'">Whole year</button></div>';
+  h+='<div class="wrap" id="monRow">'+months.filter(m=>m.startsWith(yr)).map(m=>'<button class="pill'+(m===REGMON?' on':'')+'" data-m="'+m+'">'+MONL[+m.slice(5)-1]+'</button>').join('')+'<button class="pill'+(REGMON===yr?' on':'')+'" data-m="'+yr+'">Whole year</button></div>';
  }
  const rows=REGROWS.filter(r=>REGMON&&r.d.startsWith(REGMON)).slice().reverse();
  if(!rows.length)h+='<div class="empty">Nothing in this account yet.</div>';
@@ -288,9 +292,12 @@ async function drawReg(fetchRows){
  $('main').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{REGMON=b.dataset.m;drawReg(false)});
  $('main').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;if(!y)return;const ms=months.filter(m=>m.startsWith(y));REGMON=ms[ms.length-1]||y;drawReg(false)});
  $('main').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openEntry(REGROWS.find(r=>r.id===b.dataset.r)));
- const on=$('monRow')&&$('monRow').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
 }
-function bindAcctPills(){$('main').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{REGACCT=b.dataset.a;REGMON=null;saveUI();drawReg(true)})}
+function bindAcctPills(){const b=$('regAcct');if(!b)return;b.onclick=()=>{
+ const accts=(META.accounts||[]).slice().sort((x,y)=>(y.n>0)-(x.n>0));
+ $('acctList').innerHTML=accts.map(a=>'<button data-id="'+a.id+'"'+(a.id===REGACCT?' style="color:var(--blue);font-weight:700"':'')+'>'+esc(a.name)+(a.n?'<span style="float:right;color:var(--sub);font-size:14px">'+money(a.bal)+'</span>':'')+'</button>').join('');
+ $('acctList').querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>{$('ovAcct').classList.remove('show');REGACCT=x.dataset.id;REGMON=null;saveUI();drawReg(true)});
+ $('ovAcct').classList.add('show');}}
 
 /* ---------- entry add / edit ---------- */
 let E=null;
