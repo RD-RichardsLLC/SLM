@@ -70,14 +70,18 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .iline{display:grid;grid-template-columns:116px 1.25fr 1.6fr 1fr 88px 88px;gap:6px;padding:10px 10px 8px;background:#f4f8fc;border-left:4px solid var(--blue2)}
  .iline input{height:38px;border:1px solid #c9d2e0;border-radius:7px;padding:0 8px;font:inherit;font-size:15px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
  .iline input:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 2px #cfe3f5}
- .iline .iout:focus{background:#fdeeee;border-color:#c9473f;box-shadow:0 0 0 2px #f3c9c6}
- .iline .iin:focus{background:#eaf7ec;border-color:#2e8b3e;box-shadow:0 0 0 2px #c6e8cc}
+ .iline .iout{background:#f7cfcb;border-color:#d9776e;color:#9b1209;font-weight:600}.iline .iin{background:#c8ebd1;border-color:#6dbb83;color:#16692a;font-weight:600}
+ .iline .iout:focus{background:#f2b8b2;border-color:#c9473f;box-shadow:0 0 0 2px #f0b9b4}
+ .iline .iin:focus{background:#b0e0bd;border-color:#2e8b3e;box-shadow:0 0 0 2px #a9dcb6}
  .iline .iout,.iline .iin{text-align:right}
  .iline .ilab{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;padding-left:2px}
  .iline .icat{position:relative}
  .iline .icat .clistbox{top:40px;left:0;right:auto;width:320px;max-height:300px}
  .iline .ibtns{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:4px}
- .iline .ibtns .ok{height:34px;padding:0 16px;font-size:14px}
+ .iline .ibtns .ib{width:38px;height:34px;border:1px solid #c9d2e0;border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+ .iline .ibtns .ib:hover{background:#eef4fa;border-color:#9fbbd6}.iline .ibtns .ib.save{background:var(--blue);border-color:var(--blue)}.iline .ibtns .ib.save:hover{background:#0f5f99}
+ .iline .ibtns .ib.armed{background:#fde6dc;border-color:#f26a21}.iline .ibtns .armtxt{font-size:13px;color:#c2410c;font-weight:600}
+ .iline .ibtns .ib:disabled{opacity:.5}
  .iline .ibtns .lnk{background:none;border:0;color:var(--blue2);font-size:14px;font-weight:600;cursor:pointer;padding:4px}
  .iline .ibtns .lnk.del{color:#b42318}.iline .ibtns .hint{margin-left:auto;font-size:12px;color:var(--sub)}
  .iline .ierr{grid-column:1/-1;color:#b42318;font-size:13px}
@@ -161,7 +165,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .sprow input{height:34px;border:0;border-right:1px solid #e3e8ee;border-radius:0;padding:0 8px;font:inherit;font-size:14px;width:100%;box-sizing:border-box;background:#fff;min-width:0}
 .sprow input:focus{outline:2px solid var(--blue2);outline-offset:-2px;background:#f4f8fc}
 .sprow .amt{text-align:right;font-weight:600}
-#ovSplit.spout .sprow .amt{color:#b42318;background:#fdeeee}#ovSplit.spin .sprow .amt{color:#1f7a32;background:#eaf7ec}.sprow .cc{position:relative}.sprow .cc .clistbox{top:35px;left:0;right:auto;width:320px;max-height:240px}
+#ovSplit.spout .sprow .amt{color:#9b1209;background:#f5c6c1}#ovSplit.spin .sprow .amt{color:#145f26;background:#bfe6ca}
+#ovSplit.spout .sprow .amt:focus{outline:2px solid #c9473f;background:#f2b8b2}#ovSplit.spin .sprow .amt:focus{outline:2px solid #2e8b3e;background:#b0e0bd}.sprow .cc{position:relative}.sprow .cc .clistbox{top:35px;left:0;right:auto;width:320px;max-height:240px}
 .sprow .sx{border:0;background:#fff;color:var(--sub);font-size:18px;cursor:pointer;padding:0}
 #spRows{max-height:212px;overflow-y:auto}
 .spfoot{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px}
@@ -258,8 +263,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.28';
+const VERSION='0.1.29';
 const HISTORY=[
+ {v:'0.1.29',d:'Dec 12, 2026',items:[
+  ['Symbols on the open register line.','A check mark saves, an X cancels, a branch symbol splits, and the orange trash can (the same one as Fuel Price Saver) deletes. Hold the mouse over any of them to see what it does. The trash can asks for a second click before it deletes.'],
+  ['Stronger red and green.','On the register line, Out is always light red and In always light green, a bit deeper while you\'re typing. The split amounts match, with a red or green outline when you\'re typing in one.']]},
  {v:'0.1.28',d:'Dec 12, 2026',items:[
   ['The split Amount header is plain again.','It still says Out or In to match the register line, and the amount boxes now use the same red and green as the register.']]},
  {v:'0.1.27',d:'Dec 12, 2026',items:[
@@ -636,8 +644,8 @@ function inlineHTML(r){
   '<input id="iOut" class="iout" inputmode="decimal" autocomplete="off" value="'+(v.a<0?amt(v.a):'')+'" placeholder="0.00">'+
   '<input id="iIn" class="iin" inputmode="decimal" autocomplete="off" value="'+(v.a>0?amt(v.a):'')+'" placeholder="0.00">'+
   '<div class="ierr" id="iErr"></div>'+
-  '<div class="ibtns"><button class="ok" id="iSave">✓ Save</button><button class="lnk" id="iCancel">Cancel</button>'+
-  '<button class="lnk" id="iSplit">Split…</button>'+(r?'<button class="lnk del" id="iDel">Delete</button>':'')+
+  '<div class="ibtns"><button class="ib save" id="iSave" title="Save (Enter)" aria-label="Save"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#55606e" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+
+  '<button class="ib" id="iSplit" title="Split into more than one category" aria-label="Split"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1471b3" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="5" r="2.3"/><circle cx="6" cy="19" r="2.3"/><circle cx="18" cy="7" r="2.3"/><path d="M6 7.3v9.4"/><path d="M18 9.3c0 4.5-6 4-11.2 7.6"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry" aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'')+
   '<span class="hint">Tab to move · Enter to save · Esc to cancel</span></div>'+
   '<datalist id="iPList">'+PAYEES.slice(0,400).map(x=>'<option value="'+esc(x.p)+'">').join('')+'</datalist></div>';
 }
@@ -715,7 +723,7 @@ function bindInline(r,focusId){
  }
  $('iSave').onclick=save;$('iCancel').onclick=cancel;
  if($('iSplit'))$('iSplit').onclick=goSplit;
- if($('iDel'))$('iDel').onclick=async()=>{const b=$('iDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Click again to delete';return}
+ if($('iDel'))$('iDel').onclick=async()=>{const b=$('iDel');if(!b.dataset.arm){b.dataset.arm='1';b.classList.add('armed');b.title='Click again to delete';$('iArm').textContent='Click the trash can again to delete';return}
   try{await rpc('books_delete',{p_id:r.id});INL=null;toast('Deleted');await reloadQuiet()}catch(e){$('iErr').textContent=e.message}};
  if(focusId)setTimeout(()=>{const f=$(focusId);if(f){f.focus();if(f.setSelectionRange&&f.type!=='date'){const L=f.value.length;f.setSelectionRange(L,L)}}},20);
 }
