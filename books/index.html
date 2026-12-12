@@ -198,8 +198,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.17';
+const VERSION='0.1.18';
 const HISTORY=[
+ {v:'0.1.18',d:'Dec 11, 2026',items:[
+  ['The rename box no longer highlights the whole name.','It opens with the cursor at the end, so one click puts the cursor where you want it.']]},
  {v:'0.1.17',d:'Dec 11, 2026',items:[
   ['Renaming a payee saves even if you click away.','Before, clicking somewhere else instead of pressing Enter threw the new name away. There\'s also a ✓ Save button next to the box now. Escape still cancels.']]},
  {v:'0.1.16',d:'Dec 11, 2026',items:[
@@ -328,7 +330,7 @@ function drawReview(){
   '</div>';
  });
  $('main').innerHTML=h;JUST=-1;
- $('main').querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{RN=+b.dataset.rn;drawReview();const r=$('rnIn');r.focus();r.select()});
+ $('main').querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{RN=+b.dataset.rn;drawReview();const r=$('rnIn');r.focus();const L=r.value.length;r.setSelectionRange(L,L)});
  if($('rnIn')){const r=$('rnIn');r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renameGroup(RN,r.value)}else if(e.key==='Escape'){RN=-1;drawReview()}};r.onblur=()=>setTimeout(()=>{if(RN>=0&&$('rnIn')===r)renameGroup(RN,r.value)},120);$('rnSave').onmousedown=e=>{e.preventDefault();renameGroup(RN,r.value)}}
  $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
  $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)})});
