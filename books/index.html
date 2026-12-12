@@ -49,6 +49,25 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .pill{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:14px;color:var(--txt)}
 .pill.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .yrbar{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 8px}.yr{font-size:20px;font-weight:700;min-width:70px;text-align:center}.yarrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:24px;line-height:1;color:var(--blue)}.yarrow:disabled{color:#c5cbd4}
+.inout{display:flex;justify-content:space-between;gap:8px;margin:4px 2px 6px;font-size:14px;color:var(--sub)}
+@media (min-width:900px){
+ body.onreg main{max-width:1100px}
+ .regwrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+ .regside{position:sticky;top:70px}
+ .regside .yrbar{margin-top:4px}
+ .regside .inout{flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:2px}
+ .reglist .day:first-child{margin-top:0}
+}
+
+.fab .nt{display:none}
+@media (min-width:900px){
+ .tabs{top:0;bottom:auto;left:auto;right:56px;background:transparent;border:0;padding:0;height:calc(54px + env(safe-area-inset-top));align-items:flex-end;z-index:6}
+ .tabs button{flex:none;color:rgba(255,255,255,.75);padding:0 18px;height:54px;font-size:16px}
+ .tabs button.on{color:#fff;box-shadow:inset 0 -3px 0 #fff}
+ .tabs .fab{order:3;width:auto;height:36px;margin:0 0 9px 14px;border:0;border-radius:18px;background:#fff;color:var(--blue);font-size:15px;font-weight:700;padding:0 16px;box-shadow:none}
+ .tabs .fab .nt{display:inline}
+ main{padding-bottom:40px}
+}
 .day{font-size:13px;font-weight:600;color:var(--sub);margin:12px 4px 4px}
 .reg{padding:0;overflow:hidden}
 .line{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #eef0f4}
@@ -97,7 +116,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 <body>
 <div class="top"><h1>Books<span class="ver" id="ver"></span></h1><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
-<nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry">+</button><button id="tReg">Register</button></nav>
+<nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
 
 <!-- sign in -->
@@ -142,8 +161,12 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.6';
+const VERSION='0.1.7';
 const HISTORY=[
+ {v:'0.1.7',d:'Dec 11, 2026',items:[
+  ['Side panel on a laptop.','On a wide screen the Register puts the account box, the balance, the year, the month and the money in and out in a narrow panel on the left, and the lines get the whole right side. On a phone it stays stacked like before.'],
+  ['Review and Register move to the top bar on a laptop.','On a wide screen the tabs sit in the blue bar at the top, with a New entry button next to them. The phone keeps them at the bottom.'],
+  ['Full bank name on the balance.','It reads "Navy Federal Credit Union Personal Checking balance".']]},
  {v:'0.1.6',d:'Dec 11, 2026',items:[
   ['The month box is a combo box too.','It opens right under the box instead of a pop-up. Type "Mar" for March, or click the arrow to see every month and Whole year.']]},
  {v:'0.1.5',d:'Dec 11, 2026',items:[
@@ -204,6 +227,7 @@ $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()}
 let META=null,CATS={},ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
 try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
+const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').replace(/^PenFed\b/i,'PenFed Credit Union');
 const catName=id=>id&&CATS[id]?CATS[id].path:null;
 
 async function load(){
@@ -218,7 +242,7 @@ async function load(){
 }
 async function render(){ setTab(TAB,true) }
 function setTab(t,force){
- TAB=t;saveUI();$('tReview').classList.toggle('on',t==='review');$('tReg').classList.toggle('on',t==='reg');
+ TAB=t;document.body.classList.toggle('onreg',t==='reg');saveUI();$('tReview').classList.toggle('on',t==='review');$('tReg').classList.toggle('on',t==='reg');
  if(t==='review')drawReview();else drawReg(force);
 }
 $('tReview').onclick=()=>setTab('review');$('tReg').onclick=()=>setTab('reg',true);
@@ -272,34 +296,36 @@ $('catQ').oninput=drawCats;
 
 /* ---------- register ---------- */
 async function drawReg(fetchRows){
- const accts=(META.accounts||[]).slice().sort((a,b)=>(b.n>0)-(a.n>0));
- let h='<div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div>';
+ let side='<div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div>';
+ const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+ls+'</section></div>';
  const a=ACCTS[REGACCT];
- if(!a){$('main').innerHTML=h+'<div class="empty">No accounts yet.</div>';bindAcctPills();return}
- if(fetchRows){$('main').innerHTML=h+'<div class="loading">Loading…</div>';bindAcctPills();try{REGROWS=await rpc('books_register',{p_acct:REGACCT})||[]}catch(e){toast(e.message);REGROWS=[]}}
+ if(!a){$('main').innerHTML=wrap(side,'<div class="empty">No accounts yet.</div>');bindAcctPills();return}
+ if(fetchRows){$('main').innerHTML=wrap(side,'<div class="loading">Loading…</div>');bindAcctPills();try{REGROWS=await rpc('books_register',{p_acct:REGACCT})||[]}catch(e){toast(e.message);REGROWS=[]}}
  let bal=+a.open||0;REGROWS.forEach(r=>{bal+= +r.a;r.bal=bal});
  const months=[...new Set(REGROWS.map(r=>r.d.slice(0,7)))], years=[...new Set(months.map(m=>m.slice(0,4)))];
  if(!REGMON||!(months.includes(REGMON)||years.includes(REGMON)))REGMON=months[months.length-1]||null;
  const yr=REGMON?REGMON.slice(0,4):null;
- h+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' balance</div><div class="big">'+money(bal)+'</div></div></div>';
+ side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(longName(a.name))+' balance</div><div class="big">'+money(bal)+'</div></div></div>';
  if(years.length){
   const yi=years.indexOf(yr);
-  h+='<div class="yrbar"><button class="yarrow" data-y="'+(years[yi-1]||'')+'"'+(yi>0?'':' disabled')+' aria-label="Earlier year">‹</button><div class="yr">'+yr+'</div><button class="yarrow" data-y="'+(years[yi+1]||'')+'"'+(yi<years.length-1?'':' disabled')+' aria-label="Later year">›</button></div>';
-  h+='<div class="combo"><input class="inp" id="regMon" autocomplete="off" value="'+(REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1])+'"><button class="carrow" id="monArrow" aria-label="Show all months" tabindex="-1">▾</button><div class="clistbox" id="monDrop"></div></div>';
+  side+='<div class="yrbar"><button class="yarrow" data-y="'+(years[yi-1]||'')+'"'+(yi>0?'':' disabled')+' aria-label="Earlier year">‹</button><div class="yr">'+yr+'</div><button class="yarrow" data-y="'+(years[yi+1]||'')+'"'+(yi<years.length-1?'':' disabled')+' aria-label="Later year">›</button></div>';
+  side+='<div class="combo"><input class="inp" id="regMon" autocomplete="off" value="'+(REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1])+'"><button class="carrow" id="monArrow" aria-label="Show all months" tabindex="-1">▾</button><div class="clistbox" id="monDrop"></div></div>';
  }
  const rows=REGROWS.filter(r=>REGMON&&r.d.startsWith(REGMON)).slice().reverse();
- if(!rows.length)h+='<div class="empty">Nothing in this account yet.</div>';
+ let list='';
+ if(!rows.length)list='<div class="empty">Nothing in this account yet.</div>';
  else{
   let inn=0,out=0;rows.forEach(r=>r.a>0?inn+=+r.a:out+=+r.a);
-  h+='<div style="display:flex;gap:8px;margin-bottom:4px;font-size:14px;color:var(--sub)"><span style="flex:1">In <b style="color:var(--green)">'+money(inn)+'</b></span><span>Out <b style="color:var(--txt)">'+money(out)+'</b></span></div>';
+  side+='<div class="inout"><span>In <b style="color:var(--green)">'+money(inn)+'</b></span><span>Out <b style="color:var(--txt)">'+money(out)+'</b></span></div>';
   let day=null;
   rows.forEach(r=>{
-   if(r.d!==day){if(day)h+='</div>';day=r.d;h+='<div class="day">'+fd(r.d)+', '+r.d.slice(0,4)+'</div><div class="card reg">'}
+   if(r.d!==day){if(day)list+='</div>';day=r.d;list+='<div class="day">'+fd(r.d)+', '+r.d.slice(0,4)+'</div><div class="card reg">'}
    const c=catName(r.c);
-   h+='<div class="line" data-r="'+r.id+'"><div class="l"><div class="p">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p)+'</div><div class="c'+(c?'':' none')+'">'+esc(c||r.m||'No category')+'</div></div><div class="r"><div class="amt'+(r.a>0?' pos':'')+'">'+money(r.a,true)+'</div><div class="b">'+money(r.bal)+'</div></div></div>';
+   list+='<div class="line" data-r="'+r.id+'"><div class="l"><div class="p">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p)+'</div><div class="c'+(c?'':' none')+'">'+esc(c||r.m||'No category')+'</div></div><div class="r"><div class="amt'+(r.a>0?' pos':'')+'">'+money(r.a,true)+'</div><div class="b">'+money(r.bal)+'</div></div></div>';
   });
-  h+='</div>';
+  list+='</div>';
  }
+ const h=wrap(side,list);
  $('main').innerHTML=h;bindAcctPills();
  if($('regMon'))combo($('regMon'),$('monDrop'),$('monArrow'),
   ()=>months.filter(m=>m.startsWith(yr)).map(m=>({m,label:MONL[+m.slice(5)-1],cur:m===REGMON})).concat([{m:yr,label:'Whole year',cur:REGMON===yr}]),
