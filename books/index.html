@@ -152,6 +152,17 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  #ovEntry .sh{padding:10px 16px 4px}
  #ovEntry #eSave{height:44px}
 }
+#ovSplit .sheet{max-width:820px}
+.spinfo{font-size:14px;color:var(--sub);margin:0 0 10px}.spinfo b{color:var(--txt)}
+.sphead,.sprow{display:grid;grid-template-columns:1.4fr 0.9fr 1fr 104px 28px;gap:6px;align-items:center}
+.sphead{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;padding:0 2px 3px}
+.sprow{margin-bottom:5px}.sprow .pick{height:36px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.sprow input{height:36px;border:1px solid #c9d2e0;border-radius:7px;padding:0 8px;font:inherit;font-size:14px;min-width:0;width:100%;box-sizing:border-box}
+.sprow input:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 2px #cfe3f5}.sprow .amt{text-align:right}
+.sprow .sx{border:0;background:none;font-size:20px;color:var(--sub);cursor:pointer}
+#spRows{max-height:48vh;overflow-y:auto;padding-right:4px}
+.spbtns{display:flex;gap:12px;align-items:center;margin-top:8px}.spbtns .ok{height:38px;padding:0 18px}.spbtns .lnk{background:none;border:0;color:var(--blue2);font-weight:600;font-size:14px;cursor:pointer}
+.iline input.issplit{cursor:pointer;color:var(--blue2);font-weight:600;background:#f8fafc}
 .sleft{font-weight:600}.sleft.sbad{color:#b42318}.sleft.sok{color:var(--green)}
 .fld label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px}
 .inp{width:100%;height:48px;border:1px solid #c9d2e0;border-radius:10px;padding:0 12px;font-size:17px;background:#fff;color:var(--txt)}
@@ -214,6 +225,15 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <!-- account picker -->
+<div class="ov" id="ovSplit"><div class="sheet"><div class="sh"><h2>Split</h2><button class="x" data-close="ovSplit">×</button></div><div class="sb">
+ <div class="spinfo" id="spInfo"></div>
+ <div class="sphead"><span>Category</span><span>Tag</span><span>Memo</span><span style="text-align:right">Amount</span><span></span></div>
+ <div id="spRows"></div>
+ <div class="sfoot"><button class="splitlink" id="spAdd">+ Add a line</button><span class="sleft" id="spLeft"></span></div>
+ <div class="err" id="spErr"></div>
+ <div class="spbtns"><button class="ok" id="spSave">✓ Save</button><button class="lnk" id="spCancel">Cancel</button><button class="lnk" id="spOff" style="margin-left:auto;color:var(--sub)">Remove split</button></div>
+ <datalist id="spTags"></datalist>
+</div></div></div>
 <div class="ov" id="ovAcct"><div class="sheet"><div class="sh"><h2>Pick an account</h2><button class="x" data-close="ovAcct">×</button></div><div class="sb clist" id="acctList"></div></div></div>
 
 <!-- import -->
@@ -233,8 +253,13 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.22';
+const VERSION='0.1.23';
 const HISTORY=[
+ {v:'0.1.23',d:'Dec 12, 2026',items:[
+  ['The split window only asks for what it needs.','Category, Tag, Memo and Amount on each line, plus what\'s left to assign. The date, payee and total come from the register line, so they aren\'t asked again.'],
+  ['Tags on split lines.','Type any tag, like "per diem" or "Toyota truck". Tags you\'ve used before come up as you type.'],
+  ['Split lines open on the register line too.','A split line now opens right on the line like the others. Click its category (or Split…) to change the split. Split… also works on a brand-new line before you save it.'],
+  ['Review\'s Split opens the same small window on the laptop.','Same window as the Register, with the first line already filled in.']]},
  {v:'0.1.22',d:'Dec 12, 2026',items:[
   ['The split screen fits on the laptop.','It opens in the middle of the screen instead of hanging off the bottom. Each split line is one row (category, amount, memo, ×), the lines scroll inside the box, and Save stays in view.']]},
  {v:'0.1.21',d:'Dec 12, 2026',items:[
@@ -388,6 +413,7 @@ function drawReview(){
  $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
  $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)},g.acct)});
  $('main').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const [gi,k]=b.dataset.sp.split(':').map(Number),g=REVIEW[gi],x=g.items[k];
+  if(WIDE()){openSplit({id:x.id,acct:g.acct,d:x.d,p:g.payee||'',a:+x.a,m:x.m||'',s:null,first:g.cat,from:'review'});return}
   openEntry({id:x.id,p:g.payee||'',a:x.a,d:x.d,m:x.m,c:g.cat,acct:g.acct,s:null});$('eSplitOn').click()});
  $('main').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{OPEN[b.dataset.open]=!OPEN[b.dataset.open];drawReview()});
 }
@@ -488,9 +514,64 @@ async function drawReg(fetchRows){
   ()=>REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1],
   a=>{REGMON=a.m;INL=null;drawReg(false)});
  $('main').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;if(!y)return;const ms=months.filter(m=>m.startsWith(y));REGMON=ms[ms.length-1]||y;INL=null;drawReg(false)});
- $('main').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=REGROWS.find(x=>x.id===b.dataset.r);if(WIDE()&&!(r.s&&r.s.length)){INL=r.id;INLFOCUS='iP';drawReg(false)}else openEntry(r)});
+ $('main').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=REGROWS.find(x=>x.id===b.dataset.r);if(WIDE()){INL=r.id;INLFOCUS='iP';drawReg(false)}else openEntry(r)});
  if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
 }
+/* ---------- small split window (laptop) ---------- */
+let SP=null;
+function openSplit(ctx){
+ SP=ctx;const tot=Math.round(Math.abs(ctx.a)*100);
+ SP.rows=ctx.s&&ctx.s.length?ctx.s.map(x=>({c:x.c,g:x.g||'',m:x.m||'',a:Math.abs(x.a).toFixed(2)})):[{c:ctx.first||null,g:'',m:'',a:(tot/100).toFixed(2)},{c:null,g:'',m:'',a:''}];
+ $('spInfo').innerHTML='<b>'+esc(ctx.p||'(no payee)')+'</b> · '+fd(ctx.d)+', '+ctx.d.slice(0,4)+' · '+(ctx.a<0?'Out ':'In ')+'<b>'+money(Math.abs(ctx.a))+'</b>';
+ $('spErr').textContent='';$('spOff').style.display=ctx.s&&ctx.s.length?'':'none';
+ rpc('books_tags').then(t=>{$('spTags').innerHTML=(t||[]).map(x=>'<option value="'+esc(x)+'">').join('')}).catch(()=>{});
+ drawSplitRows();$('ovSplit').classList.add('show');
+ setTimeout(()=>{const z=$('spRows').querySelector('[data-pa="0"]');z&&(z.focus(),z.select())},30);
+}
+function spLeft(){return Math.round(Math.abs(SP.a)*100)-SP.rows.reduce((t,x)=>t+Math.round((parseFloat(String(x.a).replace(/[$,\s]/g,''))||0)*100),0)}
+function drawSpLeft(){const l=spLeft(),el=$('spLeft');el.textContent=l===0?'All assigned ✓':(l>0?'Left to assign ':'Over by ')+money(Math.abs(l)/100);el.className='sleft '+(l===0?'sok':'sbad')}
+function drawSplitRows(){
+ $('spRows').innerHTML=SP.rows.map((x,i)=>'<div class="sprow"><button class="pick" data-pc="'+i+'">'+esc(catName(x.c)||'Pick a category')+'</button>'+
+  '<input data-pg="'+i+'" list="spTags" placeholder="Tag" value="'+esc(x.g)+'">'+
+  '<input data-pm="'+i+'" placeholder="Memo" value="'+esc(x.m)+'">'+
+  '<input class="amt" data-pa="'+i+'" inputmode="decimal" placeholder="0.00" value="'+esc(x.a)+'">'+
+  '<button class="sx" data-px="'+i+'" aria-label="Remove line" tabindex="-1">×</button></div>').join('');
+ const q=sel=>$('spRows').querySelectorAll(sel);
+ q('[data-pc]').forEach(b=>b.onclick=()=>pickCat(SP.p,id=>{SP.rows[+b.dataset.pc].c=id;drawSplitRows();const n=$('spRows').querySelector('[data-pg="'+b.dataset.pc+'"]');n&&n.focus()}));
+ q('[data-pc]').forEach(b=>b.onkeydown=e=>{if(e.key.length===1&&/\w/.test(e.key)){e.preventDefault();b.click();setTimeout(()=>{$('catQ').value=e.key;drawCats()},10)}});
+ q('[data-pg]').forEach(b=>b.oninput=()=>{SP.rows[+b.dataset.pg].g=b.value});
+ q('[data-pm]').forEach(b=>b.oninput=()=>{SP.rows[+b.dataset.pm].m=b.value});
+ q('[data-pa]').forEach(b=>b.oninput=()=>{SP.rows[+b.dataset.pa].a=b.value;drawSpLeft()});
+ q('[data-pa]').forEach(b=>b.onchange=()=>{const e=SP.rows.map((x,i)=>i).filter(i=>!String(SP.rows[i].a).trim());const l=spLeft();if(e.length===1&&l>0){SP.rows[e[0]].a=(l/100).toFixed(2);const t=$('spRows').querySelector('[data-pa="'+e[0]+'"]');if(t)t.value=SP.rows[e[0]].a;drawSpLeft()}});
+ q('[data-px]').forEach(b=>b.onclick=()=>{SP.rows.splice(+b.dataset.px,1);if(!SP.rows.length)SP.rows.push({c:null,g:'',m:'',a:''});drawSplitRows()});
+ drawSpLeft();
+}
+$('spAdd').onclick=()=>{const l=spLeft();SP.rows.push({c:null,g:'',m:'',a:l>0?(l/100).toFixed(2):''});drawSplitRows();const n=$('spRows').querySelectorAll('[data-pc]');n[n.length-1].focus()};
+$('spCancel').onclick=()=>$('ovSplit').classList.remove('show');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ovSplit').classList.contains('show')&&!$('ovCat').classList.contains('show')){e.stopPropagation();$('ovSplit').classList.remove('show')}},true);
+$('ovSplit').addEventListener('keydown',e=>{if(false){}
+ else if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('spSave').click()}});
+async function saveSplit(rows){
+ const c=SP;let id=c.id;
+ if(!id)id=await rpc('books_add',{p_acct:c.acct,p_date:c.d,p_payee:c.p,p_amount:c.a,p_cat:null,p_memo:c.m});
+ else{if(c.t)await rpc('books_link',{p_id:id,p_to:null});await rpc('books_edit',{p_id:id,p_date:c.d,p_payee:c.p,p_amount:c.a,p_cat:null,p_memo:c.m})}
+ await rpc('books_set_splits',{p_txn:id,p_rows:rows});
+ $('ovSplit').classList.remove('show');INL=null;toast(rows.length?'Split saved':'Split removed');await reloadQuiet();
+}
+$('spSave').onclick=async()=>{
+ const err=$('spErr');err.textContent='';
+ if(!SP.p)return err.textContent='Type who you paid on the register line first.';
+ const rows=SP.rows.filter(x=>x.c||String(x.a).trim()||x.m||x.g);
+ if(rows.length<2&&!(rows.length===1&&rows[0].c))return err.textContent='Add at least one line with a category.';
+ if(rows.some(x=>!x.c))return err.textContent='Pick a category on every line.';
+ if(rows.some(x=>!(parseFloat(String(x.a).replace(/[$,\s]/g,''))>0)))return err.textContent='Type an amount on every line.';
+ const l=spLeft();if(l!==0)return err.textContent=(l>0?'There is still ':'The split is over by ')+money(Math.abs(l)/100)+(l>0?' left to assign.':'.');
+ const sg=SP.a<0?-1:1;
+ $('spSave').disabled=true;
+ try{await saveSplit(rows.map(x=>({c:x.c,g:x.g.trim(),m:x.m.trim(),a:Math.round(parseFloat(String(x.a).replace(/[$,\s]/g,''))*100)/100*sg})))}catch(e){err.textContent=e.message}
+ $('spSave').disabled=false;
+};
+$('spOff').onclick=async()=>{try{await saveSplit([])}catch(e){$('spErr').textContent=e.message}};
 /* ---------- Quicken-style line editing (laptop) ---------- */
 function isoToUS(d){return d?d.slice(5,7)+'/'+d.slice(8,10)+'/'+d.slice(0,4):''}
 function usToISO(t,base){t=String(t||'').trim();if(!t)return null;let m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?$/);
@@ -505,13 +586,13 @@ function inlineHTML(r){
   '<div class="ilab">Date</div><div class="ilab">Payee</div><div class="ilab">Category</div><div class="ilab">Memo</div><div class="ilab" style="text-align:right">Out</div><div class="ilab" style="text-align:right">In</div>'+
   '<input id="iD" autocomplete="off" value="'+esc(isoToUS(v.d))+'" placeholder="mm/dd/yyyy" title="Type a date like 12/5. + and − change the day.">'+
   '<input id="iP" list="iPList" autocomplete="off" value="'+esc(v.p)+'" placeholder="Who did you pay?">'+
-  '<div class="icat"><input id="iC" autocomplete="off" value="'+esc(inlCatLabel(v.c))+'" placeholder="Category"><div class="clistbox" id="iCDrop"></div></div>'+
+  '<div class="icat">'+(r&&r.s&&r.s.length?'<input id="iC" class="issplit" readonly value="'+esc('Split: '+r.s.map(x=>catName(x.c)||'?').join(', '))+'" title="Click to change the split">':'<input id="iC" autocomplete="off" value="'+esc(inlCatLabel(v.c))+'" placeholder="Category">')+'<div class="clistbox" id="iCDrop"></div></div>'+
   '<input id="iM" autocomplete="off" value="'+esc(v.m)+'" placeholder="Memo">'+
   '<input id="iOut" class="iout" inputmode="decimal" autocomplete="off" value="'+(v.a<0?amt(v.a):'')+'" placeholder="0.00">'+
   '<input id="iIn" class="iin" inputmode="decimal" autocomplete="off" value="'+(v.a>0?amt(v.a):'')+'" placeholder="0.00">'+
   '<div class="ierr" id="iErr"></div>'+
   '<div class="ibtns"><button class="ok" id="iSave">✓ Save</button><button class="lnk" id="iCancel">Cancel</button>'+
-  (r?'<button class="lnk" id="iSplit">Split…</button><button class="lnk del" id="iDel">Delete</button>':'')+
+  '<button class="lnk" id="iSplit">Split…</button>'+(r?'<button class="lnk del" id="iDel">Delete</button>':'')+
   '<span class="hint">Tab to move · Enter to save · Esc to cancel</span></div>'+
   '<datalist id="iPList">'+PAYEES.slice(0,400).map(x=>'<option value="'+esc(x.p)+'">').join('')+'</datalist></div>';
 }
@@ -519,6 +600,12 @@ function bindInline(r,focusId){
  const row=$('iRow');if(!row)return;
  let catVal=row.dataset.c||'',hi=0,items=[],dirtyCat=false;
  const ci=$('iC'),drop=$('iCDrop');
+ const isSplit=!!(r&&r.s&&r.s.length);
+ function inlCtx(){const err=$('iErr');err.textContent='';const num=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0;const o=num($('iOut').value),n=num($('iIn').value);
+  const d=usToISO($('iD').value,r?r.d:INLDATE);if(!d){err.textContent='That date doesn\'t look right. Type it like 12/05/2026.';return null}
+  if(!o&&!n){err.textContent='Type the amount in Out or In first.';return null}if(o&&n){err.textContent='Use Out or In, not both.';return null}
+  return {id:r?r.id:null,acct:REGACCT,d,p:$('iP').value.trim(),a:Math.round((n||-o)*100)/100,m:$('iM').value,s:r&&r.s,t:r&&r.t,from:'reg'}}
+ const goSplit=()=>{const c=inlCtx();if(c)openSplit(c)};
  const allItems=()=>{const own=REGACCT;const a=Object.values(ACCTS).filter(x=>x.id!==own).map(x=>({v:'acct:'+x.id,label:'['+x.name+']',acc:1}));
   return a.concat(Object.values(CATS).map(c=>({v:c.id,label:c.path})))};
  function showCats(){const q=ci.value.trim().toLowerCase().replace(/^\[/,'').replace(/\]$/,'');
@@ -532,6 +619,8 @@ function bindInline(r,focusId){
  function settleCat(){if(!dirtyCat){ci.value=inlCatLabel(catVal);return}
   if(!ci.value.trim()){catVal='';dirtyCat=false;return}
   pickCatI(items[hi]||null);if(!items.length)ci.value=inlCatLabel(catVal)}
+ if(isSplit){ci.onclick=goSplit;ci.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();goSplit()}else if(e.key==='Escape'){e.stopPropagation();cancel()}}}
+ else{
  ci.onfocus=()=>{ci.select()};
  ci.oninput=()=>{dirtyCat=true;showCats()};
  ci.onblur=()=>setTimeout(()=>{drop.style.display='none';settleCat()},120);
@@ -541,6 +630,7 @@ function bindInline(r,focusId){
   else if(e.key==='Tab'){if(dirtyCat)settleCat();drop.style.display='none'}
   else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(dirtyCat)settleCat();drop.style.display='none';save()}
   else if(e.key==='Escape'){e.stopPropagation();if(drop.style.display==='block'){drop.style.display='none';ci.value=inlCatLabel(catVal);dirtyCat=false}else cancel()}};
+ }
  // payee memory for new lines
  if(!r)$('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);if(!m)return;
   if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal)}
@@ -564,7 +654,8 @@ function bindInline(r,focusId){
   if(!p)return err.textContent='Type who you paid (or who paid you).';
   if(!o&&!n)return err.textContent='Type an amount in Out or In.';
   if(o&&n)return err.textContent='Use Out or In, not both.';
-  const amt=Math.round((n||-o)*100)/100,xa=String(catVal).startsWith('acct:')?catVal.slice(5):null,cat=xa?null:(catVal||null),memo=$('iM').value;
+  const amt=Math.round((n||-o)*100)/100,xa=isSplit?null:(String(catVal).startsWith('acct:')?catVal.slice(5):null),cat=(xa||isSplit)?null:(catVal||null),memo=$('iM').value;
+  if(isSplit&&Math.abs(amt-(+r.a))>0.004)return err.textContent='The amount changed, so the split lines no longer add up. Click Split… to fix them.';
   busy=true;$('iSave').disabled=true;const y=window.scrollY;
   try{
    let id=r?r.id:null;
@@ -578,7 +669,7 @@ function bindInline(r,focusId){
   }catch(e){err.textContent=e.message;busy=false;if($('iSave'))$('iSave').disabled=false}
  }
  $('iSave').onclick=save;$('iCancel').onclick=cancel;
- if($('iSplit'))$('iSplit').onclick=()=>{INL=null;drawReg(false);openEntry(r);$('eSplitOn').click()};
+ if($('iSplit'))$('iSplit').onclick=goSplit;
  if($('iDel'))$('iDel').onclick=async()=>{const b=$('iDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Click again to delete';return}
   try{await rpc('books_delete',{p_id:r.id});INL=null;toast('Deleted');await reloadQuiet()}catch(e){$('iErr').textContent=e.message}};
  if(focusId)setTimeout(()=>{const f=$(focusId);if(f){f.focus();if(f.setSelectionRange&&f.type!=='date'){const L=f.value.length;f.setSelectionRange(L,L)}}},20);
