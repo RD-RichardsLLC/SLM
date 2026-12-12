@@ -101,6 +101,15 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .x{background:none;border:0;font-size:26px;color:var(--sub);line-height:1;padding:0 4px}
 .sb{overflow-y:auto;padding:4px 16px 16px}
 .fld{margin-bottom:12px}
+.splitlink{background:none;border:0;color:var(--blue2);font-size:14px;font-weight:600;padding:6px 0 0;cursor:pointer}
+.splitbox{border:1px solid #c9d2e0;border-radius:10px;padding:10px;background:#f8fafc}
+.srow{display:grid;grid-template-columns:1fr 110px 32px;gap:6px;margin-bottom:6px;align-items:center}
+.srow .pick{height:42px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .inp{height:42px}
+.srow .sm{grid-column:1/3}
+.srow .sx{border:0;background:none;font-size:20px;color:var(--sub);cursor:pointer}
+.sfoot{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:4px}
+.sleft{font-weight:600}.sleft.sbad{color:#b42318}.sleft.sok{color:var(--green)}
 .fld label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px}
 .inp{width:100%;height:48px;border:1px solid #c9d2e0;border-radius:10px;padding:0 12px;font-size:17px;background:#fff;color:var(--txt)}
 .inp:focus{outline:2px solid var(--blue);border-color:var(--blue)}
@@ -153,7 +162,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  <div class="two"><div class="fld"><label for="eA">Amount</label><input class="inp" id="eA" inputmode="decimal" placeholder="0.00"></div>
   <div class="fld"><label for="eD">Date</label><input class="inp" id="eD" type="date"></div></div>
  <div class="fld"><label>Account</label><button class="pick" id="eAcct"></button></div>
- <div class="fld"><label>Category</label><button class="pick" id="eCat"></button></div>
+ <div class="fld" id="eCatF"><label>Category</label><button class="pick" id="eCat"></button><button class="splitlink" id="eSplitOn">⊕ Split into more than one category</button></div>
+ <div class="fld" id="eSplitF" style="display:none"><label>Split</label><div class="splitbox"><div id="eSplits"></div><div class="sfoot"><button class="splitlink" id="eSplitAdd">+ Add a line</button><span class="sleft" id="eSplitLeft"></span></div><button class="splitlink" id="eSplitOff" style="color:var(--sub)">Undo split (one category)</button></div></div>
  <div class="fld"><label for="eM">Memo (optional)</label><input class="inp" id="eM"></div>
  <div class="err" id="eErr"></div>
  <button class="btn" id="eSave">Save</button>
@@ -180,8 +190,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.12';
+const VERSION='0.1.13';
 const HISTORY=[
+ {v:'0.1.13',d:'Dec 11, 2026',items:[
+  ['Split an entry into more than one category.','In New entry or Change entry, tap "Split into more than one category" under Category. Each line gets its own category, amount and memo, and it shows what\'s left to assign. It saves only when the lines add up to the total.'],
+  ['Split entries show in the Register','as "Split:" followed by the categories.']]},
  {v:'0.1.12',d:'Dec 11, 2026',items:[
   ['The Show list on Review now scrolls.','When a group has a lot of lines, they sit in their own box with a scroll bar instead of running down the page.']]},
  {v:'0.1.11',d:'Dec 11, 2026',items:[
@@ -356,7 +369,7 @@ async function drawReg(fetchRows){
   let day=null;
   rows.forEach(r=>{
    if(r.d!==day){if(day)list+='</div>';day=r.d;list+='<div class="day">'+fd(r.d)+', '+r.d.slice(0,4)+'</div><div class="card reg">'}
-   const c=catName(r.c);
+   const c=r.s&&r.s.length?'Split: '+r.s.map(x=>catName(x.c)||'?').join(', '):catName(r.c);
    list+='<div class="line" data-r="'+r.id+'"><div class="l"><div class="p">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p)+'</div><div class="c'+(c?'':' none')+'">'+esc(c||r.m||'No category')+'</div></div><div class="r"><div class="amt'+(r.a>0?' pos':'')+'">'+money(r.a,true)+'</div><div class="b">'+money(r.bal)+'</div></div></div>';
   });
   list+='</div>';
@@ -398,7 +411,7 @@ function bindAcctPills(){if(!$('regAcct'))return;
 /* ---------- entry add / edit ---------- */
 let E=null;
 function openEntry(row){
- E=row?{id:row.id,acct:REGACCT,cat:row.c,sign:row.a>0?1:-1}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,sign:-1};
+ E=row?{id:row.id,acct:REGACCT,cat:row.c,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||''})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,sign:-1,had:false,sp:null};
  $('entTitle').textContent=row?'Change entry':'New entry';
  $('eP').value=row?row.p:'';$('eA').value=row?Math.abs(row.a).toFixed(2):'';$('eD').value=row?row.d:today();$('eM').value=row?(row.m||''):'';
  $('eErr').textContent='';$('eSugg').style.display='none';$('eDel').style.display=row?'block':'none';$('eDel').textContent='Delete';$('eDel').dataset.arm='';
@@ -408,7 +421,24 @@ function drawEntryBits(){
  $('eAcct').textContent=ACCTS[E.acct]?ACCTS[E.acct].name:'Pick an account';
  $('eCat').textContent=catName(E.cat)||'Pick a category';
  $('eSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===E.sign));
+ drawSplits();
 }
+function entryTotal(){const a=parseFloat(($('eA').value||'').replace(/[$,\s]/g,''));return a>0?Math.round(a*100):0}
+function splitLeft(){return entryTotal()-E.sp.reduce((t,x)=>t+Math.round((parseFloat(String(x.a).replace(/[$,\s]/g,''))||0)*100),0)}
+function drawSplitLeft(){if(!E.sp)return;const l=splitLeft();const el=$('eSplitLeft');el.textContent=l===0?'All assigned ✓':(l>0?'Left to assign ':'Over by ')+money(Math.abs(l)/100);el.className='sleft '+(l===0?'sok':'sbad')}
+function drawSplits(){
+ const on=!!E.sp;$('eCatF').style.display=on?'none':'';$('eSplitF').style.display=on?'':'none';if(!on)return;
+ $('eSplits').innerHTML=E.sp.map((x,i)=>'<div class="srow"><button class="pick" data-sc="'+i+'">'+esc(catName(x.c)||'Pick a category')+'</button><input class="inp" data-sa="'+i+'" inputmode="decimal" placeholder="0.00" value="'+esc(x.a)+'"><button class="sx" data-sx="'+i+'" aria-label="Remove line">×</button><input class="inp sm" data-sm="'+i+'" placeholder="Memo (optional)" value="'+esc(x.m)+'"></div>').join('');
+ $('eSplits').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>pickCat($('eP').value.trim(),id=>{E.sp[+b.dataset.sc].c=id;drawSplits()}));
+ $('eSplits').querySelectorAll('[data-sa]').forEach(b=>b.oninput=()=>{E.sp[+b.dataset.sa].a=b.value;drawSplitLeft()});
+ $('eSplits').querySelectorAll('[data-sm]').forEach(b=>b.oninput=()=>{E.sp[+b.dataset.sm].m=b.value});
+ $('eSplits').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{E.sp.splice(+b.dataset.sx,1);if(!E.sp.length)E.sp=null;drawSplits()});
+ drawSplitLeft();
+}
+$('eSplitOn').onclick=()=>{const t=entryTotal();E.sp=[{c:E.cat,a:t?(t/100).toFixed(2):'',m:''},{c:null,a:'',m:''}];drawSplits();const z=$('eSplits').querySelectorAll('[data-sa]');z[0]&&z[0].focus();z[0]&&z[0].select()};
+$('eSplitAdd').onclick=()=>{const l=splitLeft();E.sp.push({c:null,a:l>0?(l/100).toFixed(2):'',m:''});drawSplits()};
+$('eSplitOff').onclick=()=>{E.cat=E.sp.find(x=>x.c)?E.sp.find(x=>x.c).c:E.cat;E.sp=null;drawSplits()};
+$('eA').addEventListener('input',()=>drawSplitLeft());
 $('eSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{E.sign=+b.dataset.s;drawEntryBits()});
 $('eCat').onclick=()=>pickCat($('eP').value.trim(),id=>{E.cat=id;drawEntryBits()});
 $('eAcct').onclick=()=>{
@@ -431,10 +461,19 @@ $('eSave').onclick=async()=>{
  if(!(a>0))return $('eErr').textContent='Type the amount.';
  if(!d)return $('eErr').textContent='Pick a date.';
  if(!E.acct)return $('eErr').textContent='Pick an account.';
+ let rows=null;
+ if(E.sp){
+  if(E.sp.some(x=>!x.c))return $('eErr').textContent='Pick a category on every split line.';
+  if(E.sp.some(x=>!(parseFloat(String(x.a).replace(/[$,\s]/g,''))>0)))return $('eErr').textContent='Type an amount on every split line.';
+  const l=splitLeft();if(l!==0)return $('eErr').textContent=(l>0?'There is still ':'The split is over by ')+money(Math.abs(l)/100)+(l>0?' left to assign.':'.');
+  rows=E.sp.map(x=>({c:x.c,a:Math.round(parseFloat(String(x.a).replace(/[$,\s]/g,''))*100)/100*E.sign,m:x.m.trim()}));
+ }
  const amt=Math.round(a*100)/100*E.sign;$('eSave').disabled=true;
  try{
-  if(E.id)await rpc('books_edit',{p_id:E.id,p_date:d,p_payee:p,p_amount:amt,p_cat:E.cat,p_memo:$('eM').value});
-  else await rpc('books_add',{p_acct:E.acct,p_date:d,p_payee:p,p_amount:amt,p_cat:E.cat,p_memo:$('eM').value});
+  let id=E.id;
+  if(E.id)await rpc('books_edit',{p_id:E.id,p_date:d,p_payee:p,p_amount:amt,p_cat:rows?null:E.cat,p_memo:$('eM').value});
+  else id=await rpc('books_add',{p_acct:E.acct,p_date:d,p_payee:p,p_amount:amt,p_cat:rows?null:E.cat,p_memo:$('eM').value});
+  if(rows||E.had)await rpc('books_set_splits',{p_txn:id,p_rows:rows||[]});
   $('ovEntry').classList.remove('show');toast(E.id?'Saved':'Added');
   if(!E.id)REGACCT=E.acct;await reloadQuiet();
  }catch(e){$('eErr').textContent=e.message}
