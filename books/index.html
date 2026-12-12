@@ -154,7 +154,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 }
 #ovSplit .sheet{max-width:720px}
 .sptable{border:1px solid #c9d2e0;border-radius:6px}
-.sphead,.sprow{display:grid;grid-template-columns:1.6fr .9fr 1.1fr 104px 28px}
+.sphead,.sprow{display:grid;grid-template-columns:30px 1.6fr .9fr 1.1fr 104px 28px}
+.sprow .sn{font-size:13px;color:var(--sub);text-align:right;padding-right:6px;border-right:1px solid #e3e8ee;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;background:#f8fafc}
 .sphead span{padding:6px 8px;background:#f1f4f8;font-size:12px;font-weight:600;color:#445;border-right:1px solid #dde3ea}.sphead span.r{text-align:right}
 .sprow{border-top:1px solid #e3e8ee}
 .sprow input{height:34px;border:0;border-right:1px solid #e3e8ee;border-radius:0;padding:0 8px;font:inherit;font-size:14px;width:100%;box-sizing:border-box;background:#fff;min-width:0}
@@ -231,7 +232,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 
 <!-- account picker -->
 <div class="ov" id="ovSplit"><div class="sheet"><div class="sh"><h2>Split</h2><button class="x" data-close="ovSplit">×</button></div><div class="sb">
- <div class="sptable"><div class="sphead"><span>Category</span><span>Tag</span><span>Memo</span><span class="r">Amount</span><span></span></div><div id="spRows"></div></div>
+ <div class="sptable"><div class="sphead"><span></span><span>Category</span><span>Tag</span><span>Memo</span><span class="r">Amount</span><span></span></div><div id="spRows"></div></div>
  <div class="spfoot"><button class="lnk" id="spClear">Clear All</button><div class="sptot"><div><span>Split Total:</span><b id="spTot"></b></div><div><span>Remainder:</span><b id="spRem"></b></div><div><span>Transaction Total:</span><b id="spTx"></b></div></div></div>
  <div class="err" id="spErr"></div>
  <div class="spbtns"><button class="ok" id="spSave">OK</button><button class="spc" id="spCancel">Cancel</button></div>
@@ -256,8 +257,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.24';
+const VERSION='0.1.25';
 const HISTORY=[
+ {v:'0.1.25',d:'Dec 12, 2026',items:[
+  ['Split lines are numbered.','Each line gets its number as it appears (1., 2., 3.), and the numbers close up if you remove a line.']]},
  {v:'0.1.24',d:'Dec 12, 2026',items:[
   ['The split window is a simple grid.','Category, Tag, Memo and Amount, typed right into the cells. The category finds as you type. No extra boxes or pop-ups.'],
   ['It starts with one line.','When you Tab out of the last amount, the leftover drops onto a new line, so the window only grows as you add lines.'],
@@ -542,7 +545,7 @@ function spTotals(){const tx=Math.round(Math.abs(SP.a)*100),rem=spRem();
  $('spTot').textContent=money((tx-rem)/100);$('spTx').textContent=money(tx/100);$('spRem').textContent=money(rem/100);$('spRem').className=rem?'bad':'';$('spTot').className=rem?'bad':''}
 function spRowEl(i){
  const x=SP.rows[i],d=document.createElement('div');d.className='sprow';d.dataset.i=i;
- d.innerHTML='<div class="cc"><input data-pc autocomplete="off" placeholder="Category" value="'+esc(catName(x.c)||'')+'"><div class="clistbox"></div></div>'+
+ d.innerHTML='<div class="sn">'+(i+1)+'.</div><div class="cc"><input data-pc autocomplete="off" placeholder="Category" value="'+esc(catName(x.c)||'')+'"><div class="clistbox"></div></div>'+
   '<input data-pg list="spTags" autocomplete="off" placeholder="Tag" value="'+esc(x.g)+'">'+
   '<input data-pm autocomplete="off" placeholder="Memo" value="'+esc(x.m)+'">'+
   '<input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+esc(x.a)+'">'+
