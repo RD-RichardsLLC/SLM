@@ -43,6 +43,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .hscroll::-webkit-scrollbar{display:none}
 .pill{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:14px;color:var(--txt)}
 .pill.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.yrbar{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 8px}.yr{font-size:20px;font-weight:700;min-width:70px;text-align:center}.yarrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:24px;line-height:1;color:var(--blue)}.yarrow:disabled{color:#c5cbd4}
 .day{font-size:13px;font-weight:600;color:var(--sub);margin:12px 4px 4px}
 .reg{padding:0;overflow:hidden}
 .line{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #eef0f4}
@@ -133,8 +134,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.1';
+const VERSION='0.1.2';
 const HISTORY=[
+ {v:'0.1.2',d:'Dec 11, 2026',items:[
+  ['The year sits on its own line in the Register.','Use the arrows to go to an earlier or later year, and the month buttons under it just say January, February, March. Whole year shows every line for that year.']]},
  {v:'0.1.1',d:'Dec 11, 2026',items:[
   ['Month buttons show the full year.','The Register months now read like "Nov 2026" instead of "Nov 26", so they don\'t look like a day of the month.']]},
  {v:'0.1.0',d:'Dec 11, 2026',items:[
@@ -147,6 +150,7 @@ const SB='https://hxaulplnagqzbgdxamww.supabase.co', KEY='sb_publishable_D8V4KYg
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(n,sign)=>{n=+n||0;const s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return (n<0?'-':(sign&&n>0?'+':''))+'$'+s};
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fd=s=>{const[y,m,d]=s.split('-');return MON[+m-1]+' '+(+d)};
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
@@ -258,11 +262,16 @@ async function drawReg(fetchRows){
  if(!a){$('main').innerHTML=h+'<div class="empty">No accounts yet.</div>';bindAcctPills();return}
  if(fetchRows){$('main').innerHTML=h+'<div class="loading">Loading…</div>';bindAcctPills();try{REGROWS=await rpc('books_register',{p_acct:REGACCT})||[]}catch(e){toast(e.message);REGROWS=[]}}
  let bal=+a.open||0;REGROWS.forEach(r=>{bal+= +r.a;r.bal=bal});
- const months=[...new Set(REGROWS.map(r=>r.d.slice(0,7)))];
- if(!REGMON||(REGMON!=='all'&&!months.includes(REGMON)))REGMON=months[months.length-1]||'all';
+ const months=[...new Set(REGROWS.map(r=>r.d.slice(0,7)))], years=[...new Set(months.map(m=>m.slice(0,4)))];
+ if(!REGMON||!(months.includes(REGMON)||years.includes(REGMON)))REGMON=months[months.length-1]||null;
+ const yr=REGMON?REGMON.slice(0,4):null;
  h+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' balance</div><div class="big">'+money(bal)+'</div></div></div>';
- h+='<div class="hscroll" id="monRow">'+months.map(m=>{const[y,mm]=m.split('-');return '<button class="pill'+(m===REGMON?' on':'')+'" data-m="'+m+'">'+MON[+mm-1]+' '+y+'</button>'}).join('')+(months.length?'<button class="pill'+(REGMON==='all'?' on':'')+'" data-m="all">All</button>':'')+'</div>';
- const rows=REGROWS.filter(r=>REGMON==='all'||r.d.startsWith(REGMON)).slice().reverse();
+ if(years.length){
+  const yi=years.indexOf(yr);
+  h+='<div class="yrbar"><button class="yarrow" data-y="'+(years[yi-1]||'')+'"'+(yi>0?'':' disabled')+' aria-label="Earlier year">‹</button><div class="yr">'+yr+'</div><button class="yarrow" data-y="'+(years[yi+1]||'')+'"'+(yi<years.length-1?'':' disabled')+' aria-label="Later year">›</button></div>';
+  h+='<div class="hscroll" id="monRow">'+months.filter(m=>m.startsWith(yr)).map(m=>'<button class="pill'+(m===REGMON?' on':'')+'" data-m="'+m+'">'+MONL[+m.slice(5)-1]+'</button>').join('')+'<button class="pill'+(REGMON===yr?' on':'')+'" data-m="'+yr+'">Whole year</button></div>';
+ }
+ const rows=REGROWS.filter(r=>REGMON&&r.d.startsWith(REGMON)).slice().reverse();
  if(!rows.length)h+='<div class="empty">Nothing in this account yet.</div>';
  else{
   let inn=0,out=0;rows.forEach(r=>r.a>0?inn+=+r.a:out+=+r.a);
@@ -277,6 +286,7 @@ async function drawReg(fetchRows){
  }
  $('main').innerHTML=h;bindAcctPills();
  $('main').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{REGMON=b.dataset.m;drawReg(false)});
+ $('main').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;if(!y)return;const ms=months.filter(m=>m.startsWith(y));REGMON=ms[ms.length-1]||y;drawReg(false)});
  $('main').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openEntry(REGROWS.find(r=>r.id===b.dataset.r)));
  const on=$('monRow')&&$('monRow').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
 }
