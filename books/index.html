@@ -160,7 +160,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .sprow{border-top:1px solid #e3e8ee}
 .sprow input{height:34px;border:0;border-right:1px solid #e3e8ee;border-radius:0;padding:0 8px;font:inherit;font-size:14px;width:100%;box-sizing:border-box;background:#fff;min-width:0}
 .sprow input:focus{outline:2px solid var(--blue2);outline-offset:-2px;background:#f4f8fc}
-.sprow .amt{text-align:right}.sprow .cc{position:relative}.sprow .cc .clistbox{top:35px;left:0;right:auto;width:320px;max-height:240px}
+.sprow .amt{text-align:right;font-weight:600}
+#ovSplit.spout .sprow .amt{color:#b42318;background:#fdf3f2}#ovSplit.spin .sprow .amt{color:#1f7a32;background:#eff8f1}
+#ovSplit.spout #spAmtH{color:#b42318}#ovSplit.spin #spAmtH{color:#1f7a32}.sprow .cc{position:relative}.sprow .cc .clistbox{top:35px;left:0;right:auto;width:320px;max-height:240px}
 .sprow .sx{border:0;background:#fff;color:var(--sub);font-size:18px;cursor:pointer;padding:0}
 #spRows{max-height:212px;overflow-y:auto}
 .spfoot{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px}
@@ -231,8 +233,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <!-- account picker -->
-<div class="ov" id="ovSplit"><div class="sheet"><div class="sh"><h2>Split</h2><button class="x" data-close="ovSplit">×</button></div><div class="sb">
- <div class="sptable"><div class="sphead"><span></span><span>Category</span><span>Tag</span><span>Memo</span><span class="r">Amount</span><span></span></div><div id="spRows"></div></div>
+<div class="ov" id="ovSplit"><div class="sheet"><div class="sh"><h2 id="spTitle">Split</h2><button class="x" data-close="ovSplit">×</button></div><div class="sb">
+ <div class="sptable"><div class="sphead"><span></span><span>Category</span><span>Tag</span><span>Memo</span><span class="r" id="spAmtH">Amount</span><span></span></div><div id="spRows"></div></div>
  <div class="spfoot"><button class="lnk" id="spClear">Clear All</button><div class="sptot"><div><span>Split Total:</span><b id="spTot"></b></div><div><span>Remainder:</span><b id="spRem"></b></div><div><span>Transaction Total:</span><b id="spTx"></b></div></div></div>
  <div class="err" id="spErr"></div>
  <div class="spbtns"><button class="ok" id="spSave">OK</button><button class="spc" id="spCancel">Cancel</button></div>
@@ -257,8 +259,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.25';
+const VERSION='0.1.26';
 const HISTORY=[
+ {v:'0.1.26',d:'Dec 12, 2026',items:[
+  ['The split window shows the payee in its title,','like "Split: Love\'s", so you always know which charge you\'re splitting.'],
+  ['Split amounts are red for money out and green for money in,','matching the register line. If the color looks wrong, fix Out or In on the register line.']]},
  {v:'0.1.25',d:'Dec 12, 2026',items:[
   ['Split lines are numbered.','Each line gets its number as it appears (1., 2., 3.), and the numbers close up if you remove a line.']]},
  {v:'0.1.24',d:'Dec 12, 2026',items:[
@@ -534,6 +539,8 @@ function openSplit(ctx){
  SP=ctx;
  SP.rows=ctx.s&&ctx.s.length?ctx.s.map(x=>({c:x.c,g:x.g||'',m:x.m||'',a:Math.abs(x.a).toFixed(2)})):[{c:ctx.first||null,g:'',m:'',a:Math.abs(ctx.a).toFixed(2)}];
  $('spErr').textContent='';
+ $('spTitle').textContent='Split: '+(ctx.p||'(no payee)');
+ $('ovSplit').classList.toggle('spout',ctx.a<0);$('ovSplit').classList.toggle('spin',ctx.a>0);$('spAmtH').textContent=ctx.a<0?'Amount (Out)':'Amount (In)';
  rpc('books_tags').then(t=>{$('spTags').innerHTML=(t||[]).map(x=>'<option value="'+esc(x)+'">').join('')}).catch(()=>{});
  $('spRows').innerHTML='';SP.rows.forEach((x,i)=>$('spRows').appendChild(spRowEl(i)));spTotals();
  $('ovSplit').classList.add('show');
