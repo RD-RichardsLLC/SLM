@@ -39,6 +39,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .tabs button{flex:1;background:none;border:0;padding:12px 0 14px;font-size:15px;color:var(--sub);font-weight:600}
 .tabs button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
 .tabs .fab{flex:none;width:58px;height:58px;margin:-18px 10px 6px;border-radius:50%;background:var(--blue);color:#fff;border:4px solid var(--bg);font-size:30px;line-height:1;padding:0;box-shadow:0 3px 10px rgba(20,113,179,.35)}
+.combo{position:relative;margin-bottom:10px}.combo .inp{font-weight:600;padding-right:44px}.carrow{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;color:var(--blue);font-size:18px}
+.clistbox{display:none;position:absolute;left:0;right:0;top:52px;z-index:8;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(17,24,39,.12);max-height:320px;overflow-y:auto}
+.clistbox button{display:flex;justify-content:space-between;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0f2f5;padding:11px 12px;font-size:16px}.clistbox button span{color:var(--sub);font-size:14px}.clistbox button.hi{background:#eef5fb}.clistbox button.cur{color:var(--blue);font-weight:700}.clistbox .none{padding:12px;color:var(--sub)}
 .acctbtn{margin-bottom:10px;font-weight:600}
 .wrap{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px}
 .hscroll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
@@ -139,8 +142,12 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.4';
+const VERSION='0.1.6';
 const HISTORY=[
+ {v:'0.1.6',d:'Dec 11, 2026',items:[
+  ['The month box is a combo box too.','It opens right under the box instead of a pop-up. Type "Mar" for March, or click the arrow to see every month and Whole year.']]},
+ {v:'0.1.5',d:'Dec 11, 2026',items:[
+  ['The account box is a combo box.','Type a few letters, like "Rel", and the list narrows to Reliable. Or click the arrow to see every account. The up and down arrow keys and Enter work too.']]},
  {v:'0.1.4',d:'Dec 11, 2026',items:[
   ['The month is a picker box too.','Under the year, one box shows the month you\'re on. Click it to pick another month or Whole year.']]},
  {v:'0.1.3',d:'Dec 11, 2026',items:[
@@ -266,7 +273,7 @@ $('catQ').oninput=drawCats;
 /* ---------- register ---------- */
 async function drawReg(fetchRows){
  const accts=(META.accounts||[]).slice().sort((a,b)=>(b.n>0)-(a.n>0));
- let h='<button class="pick acctbtn" id="regAcct">'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'Pick an account')+' <span style="float:right;color:var(--blue)">▾</span></button>';
+ let h='<div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div>';
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=h+'<div class="empty">No accounts yet.</div>';bindAcctPills();return}
  if(fetchRows){$('main').innerHTML=h+'<div class="loading">Loading…</div>';bindAcctPills();try{REGROWS=await rpc('books_register',{p_acct:REGACCT})||[]}catch(e){toast(e.message);REGROWS=[]}}
@@ -278,7 +285,7 @@ async function drawReg(fetchRows){
  if(years.length){
   const yi=years.indexOf(yr);
   h+='<div class="yrbar"><button class="yarrow" data-y="'+(years[yi-1]||'')+'"'+(yi>0?'':' disabled')+' aria-label="Earlier year">‹</button><div class="yr">'+yr+'</div><button class="yarrow" data-y="'+(years[yi+1]||'')+'"'+(yi<years.length-1?'':' disabled')+' aria-label="Later year">›</button></div>';
-  h+='<button class="pick acctbtn" id="regMon">'+(REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1])+' <span style="float:right;color:var(--blue)">▾</span></button>';
+  h+='<div class="combo"><input class="inp" id="regMon" autocomplete="off" value="'+(REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1])+'"><button class="carrow" id="monArrow" aria-label="Show all months" tabindex="-1">▾</button><div class="clistbox" id="monDrop"></div></div>';
  }
  const rows=REGROWS.filter(r=>REGMON&&r.d.startsWith(REGMON)).slice().reverse();
  if(!rows.length)h+='<div class="empty">Nothing in this account yet.</div>';
@@ -294,19 +301,37 @@ async function drawReg(fetchRows){
   h+='</div>';
  }
  $('main').innerHTML=h;bindAcctPills();
- if($('regMon'))$('regMon').onclick=()=>{
-  const ms=months.filter(m=>m.startsWith(yr));
-  $('monList').innerHTML=ms.map(m=>'<button data-m="'+m+'"'+(m===REGMON?' style="color:var(--blue);font-weight:700"':'')+'>'+MONL[+m.slice(5)-1]+'</button>').join('')+'<button data-m="'+yr+'"'+(REGMON===yr?' style="color:var(--blue);font-weight:700"':'')+'>Whole year</button>';
-  $('monList').querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{$('ovMon').classList.remove('show');REGMON=x.dataset.m;drawReg(false)});
-  $('monTitle').textContent='Pick a month in '+yr;$('ovMon').classList.add('show');};
+ if($('regMon'))combo($('regMon'),$('monDrop'),$('monArrow'),
+  ()=>months.filter(m=>m.startsWith(yr)).map(m=>({m,label:MONL[+m.slice(5)-1],cur:m===REGMON})).concat([{m:yr,label:'Whole year',cur:REGMON===yr}]),
+  ()=>REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1],
+  a=>{REGMON=a.m;drawReg(false)});
  $('main').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;if(!y)return;const ms=months.filter(m=>m.startsWith(y));REGMON=ms[ms.length-1]||y;drawReg(false)});
  $('main').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openEntry(REGROWS.find(r=>r.id===b.dataset.r)));
 }
-function bindAcctPills(){const b=$('regAcct');if(!b)return;b.onclick=()=>{
- const accts=(META.accounts||[]).slice().sort((x,y)=>(y.n>0)-(x.n>0));
- $('acctList').innerHTML=accts.map(a=>'<button data-id="'+a.id+'"'+(a.id===REGACCT?' style="color:var(--blue);font-weight:700"':'')+'>'+esc(a.name)+(a.n?'<span style="float:right;color:var(--sub);font-size:14px">'+money(a.bal)+'</span>':'')+'</button>').join('');
- $('acctList').querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>{$('ovAcct').classList.remove('show');REGACCT=x.dataset.id;REGMON=null;saveUI();drawReg(true)});
- $('ovAcct').classList.add('show');}}
+function combo(inp,drop,arrow,getItems,curLabel,onPick){let hi=0,list=[];
+ function show(all){const q=all?'':inp.value.trim().toLowerCase();
+  list=getItems().filter(a=>!q||a.label.toLowerCase().includes(q)).sort((x,y)=>q?(y.label.toLowerCase().startsWith(q))-(x.label.toLowerCase().startsWith(q)):0);
+  hi=Math.max(0,all?list.findIndex(a=>a.cur):0);drop.innerHTML=list.length?list.map((a,i)=>'<button data-i="'+i+'" class="'+(i===hi?'hi':'')+(a.cur?' cur':'')+'">'+esc(a.label)+(a.right?'<span>'+a.right+'</span>':'')+'</button>').join(''):'<div class="none">Nothing matches.</div>';
+  drop.style.display='block';drop.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(list[+b.dataset.i])});mark();}
+ function hide(){drop.style.display='none'}
+ function pick(a){hide();inp.value=a?a.label:curLabel();inp.blur();if(a&&!a.cur)onPick(a)}
+ function mark(){drop.querySelectorAll('[data-i]').forEach((b,i)=>b.classList.toggle('hi',i===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})}
+ inp.onfocus=()=>{inp.select();show(true)};
+ inp.oninput=()=>show(false);
+ inp.onblur=()=>setTimeout(()=>{hide();inp.value=curLabel()},120);
+ inp.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();if(drop.style.display!=='block')show(true);else{hi=Math.min(hi+1,list.length-1);mark()}}
+  else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);mark()}
+  else if(e.key==='Enter'){e.preventDefault();pick(list[hi])}
+  else if(e.key==='Escape'){hide();inp.value=curLabel();inp.blur()}};
+ arrow.onmousedown=e=>{e.preventDefault();if(drop.style.display==='block'){hide();inp.blur()}else inp.focus()};
+}
+function bindAcctPills(){if(!$('regAcct'))return;
+ combo($('regAcct'),$('acctDrop'),$('acctArrow'),
+  ()=>(META.accounts||[]).slice().sort((x,y)=>(y.n>0)-(x.n>0)).map(a=>({id:a.id,label:a.name,right:a.n?money(a.bal):'',cur:a.id===REGACCT})),
+  ()=>ACCTS[REGACCT]?ACCTS[REGACCT].name:'',
+  a=>{REGACCT=a.id;REGMON=null;saveUI();drawReg(true)});
+}
+
 
 /* ---------- entry add / edit ---------- */
 let E=null;
