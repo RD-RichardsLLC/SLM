@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1471b3">
+<title>Books</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--blue:#1471b3;--blue2:#0e5a91;--bg:#f3f5f8;--card:#fff;--line:#e3e7ee;--txt:#14181f;--sub:#5b6573;--green:#13803d;--red:#c0392b;--orange:#c96a00}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:12px 16px calc(12px);padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:20px;font-weight:700;flex:1}
+.top .ver{font-size:12px;opacity:.8;font-weight:400;margin-left:6px}
+.iconbtn{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px;line-height:1}
+main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.sum{padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.sum .big{font-size:26px;font-weight:700}
+.sum .lbl{font-size:13px;color:var(--sub)}
+.grp{padding:12px 14px;margin-bottom:8px}
+.grp .row1{display:flex;align-items:baseline;gap:8px}
+.grp .payee{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amt{font-weight:600;white-space:nowrap}
+.amt.pos{color:var(--green)}
+.grp .meta{font-size:13px;color:var(--sub);margin-top:2px}
+.grp .row2{display:flex;align-items:center;gap:8px;margin-top:10px}
+.chip{border:1px solid #bcd3e8;background:#eef5fb;color:var(--blue2);border-radius:20px;padding:7px 12px;font-size:14px;flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.none{background:#fff6ea;border-color:#f0cf9e;color:var(--orange)}
+.chip.xfer{background:#f2f2f5;border-color:#d9dbe2;color:#555}
+.ok{background:var(--blue);color:#fff;border:0;border-radius:20px;padding:7px 16px;font-weight:600;font-size:14px}
+.more{background:none;border:0;color:var(--blue);font-size:13px;padding:4px 0}
+.items{margin-top:8px;border-top:1px solid var(--line)}
+.items div{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid #f0f2f5;color:var(--sub)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border:0;padding:12px 0 14px;font-size:15px;color:var(--sub);font-weight:600}
+.tabs button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+.tabs .fab{flex:none;width:58px;height:58px;margin:-18px 10px 6px;border-radius:50%;background:var(--blue);color:#fff;border:4px solid var(--bg);font-size:30px;line-height:1;padding:0;box-shadow:0 3px 10px rgba(20,113,179,.35)}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.pill{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:14px;color:var(--txt)}
+.pill.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.day{font-size:13px;font-weight:600;color:var(--sub);margin:12px 4px 4px}
+.reg{padding:0;overflow:hidden}
+.line{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #eef0f4}
+.line:last-child{border-bottom:0}
+.line .l{flex:1;min-width:0}
+.line .p{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line .c{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line .c.none{color:var(--orange)}
+.line .r{text-align:right}
+.line .b{font-size:12px;color:var(--sub)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-right:5px;vertical-align:middle}
+.empty{text-align:center;color:var(--sub);padding:40px 10px}
+/* sheets */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,20,35,.45);display:none;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sh{display:flex;align-items:center;padding:14px 16px 8px;gap:8px}
+.sh h2{margin:0;font-size:18px;flex:1}
+.x{background:none;border:0;font-size:26px;color:var(--sub);line-height:1;padding:0 4px}
+.sb{overflow-y:auto;padding:4px 16px 16px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5px}
+.inp{width:100%;height:48px;border:1px solid #c9d2e0;border-radius:10px;padding:0 12px;font-size:17px;background:#fff;color:var(--txt)}
+.inp:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.pick{width:100%;height:48px;border:1px solid #c9d2e0;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;text-align:left;color:var(--txt)}
+.two{display:flex;gap:10px}.two>*{flex:1;min-width:0}
+.seg{display:flex;border:1px solid #c9d2e0;border-radius:10px;overflow:hidden;height:48px}
+.seg button{flex:1;border:0;background:#fff;font-weight:600;color:var(--sub)}
+.seg button.on{background:var(--blue);color:#fff}
+.btn{width:100%;height:50px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
+.btn2{width:100%;height:46px;border:1px solid #e6b8b2;border-radius:12px;background:#fff;color:var(--red);font-weight:600;margin-top:10px}
+.sugg{border:1px solid var(--line);border-radius:10px;margin-top:4px;overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0f2f5;padding:10px 12px}
+.sugg button small{display:block;color:var(--sub);font-size:13px}
+.clist button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0f2f5;padding:12px 4px;font-size:16px}
+.clist .hd{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.04em;text-transform:uppercase;padding:14px 4px 4px}
+.clist .sub{padding-left:22px}
+.err{color:var(--red);font-size:14px;margin:6px 0}
+.hist h3{font-size:16px;margin:14px 0 6px}
+.hist ul{margin:0;padding-left:20px}
+.hist li{margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;display:none}
+.loading{text-align:center;color:var(--sub);padding:30px}
+</style>
+</head>
+<body>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<main id="main"><div class="loading">Loading…</div></main>
+<nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry">+</button><button id="tReg">Register</button></nav>
+<div class="toast" id="toast"></div>
+
+<!-- sign in -->
+<div class="ov" id="ovLogin"><div class="sheet"><div class="sh"><h2>Sign in</h2></div><div class="sb">
+ <p style="margin-top:0;color:var(--sub)">Use the same email and password as your other apps.</p>
+ <div class="fld"><label for="em">Email</label><input class="inp" id="em" type="email" autocomplete="username"></div>
+ <div class="fld"><label for="pw">Password</label><input class="inp" id="pw" type="password" autocomplete="current-password"></div>
+ <div class="err" id="loginErr"></div>
+ <button class="btn" id="loginBtn">Sign in</button>
+</div></div></div>
+
+<!-- category picker -->
+<div class="ov" id="ovCat"><div class="sheet"><div class="sh"><h2 id="catTitle">Pick a category</h2><button class="x" data-close="ovCat">×</button></div>
+ <div style="padding:0 16px 8px"><input class="inp" id="catQ" placeholder="Type to find a category"></div>
+ <div class="sb clist" id="catList"></div></div></div>
+
+<!-- entry add/edit -->
+<div class="ov" id="ovEntry"><div class="sheet"><div class="sh"><h2 id="entTitle">New entry</h2><button class="x" data-close="ovEntry">×</button></div><div class="sb">
+ <div class="fld"><label for="eP">Who did you pay (or who paid you)?</label><input class="inp" id="eP" autocomplete="off"><div class="sugg" id="eSugg" style="display:none"></div></div>
+ <div class="fld"><div class="seg" id="eSeg"><button data-s="-1" class="on">Money out</button><button data-s="1">Money in</button></div></div>
+ <div class="two"><div class="fld"><label for="eA">Amount</label><input class="inp" id="eA" inputmode="decimal" placeholder="0.00"></div>
+  <div class="fld"><label for="eD">Date</label><input class="inp" id="eD" type="date"></div></div>
+ <div class="fld"><label>Account</label><button class="pick" id="eAcct"></button></div>
+ <div class="fld"><label>Category</label><button class="pick" id="eCat"></button></div>
+ <div class="fld"><label for="eM">Memo (optional)</label><input class="inp" id="eM"></div>
+ <div class="err" id="eErr"></div>
+ <button class="btn" id="eSave">Save</button>
+ <button class="btn2" id="eDel" style="display:none">Delete</button>
+</div></div></div>
+
+<!-- account picker -->
+<div class="ov" id="ovAcct"><div class="sheet"><div class="sh"><h2>Pick an account</h2><button class="x" data-close="ovAcct">×</button></div><div class="sb clist" id="acctList"></div></div></div>
+
+<!-- settings / history -->
+<div class="ov" id="ovGear"><div class="sheet"><div class="sh"><h2>Settings</h2><button class="x" data-close="ovGear">×</button></div><div class="sb">
+ <p id="who" style="color:var(--sub);margin-top:0"></p>
+ <div class="hist" id="hist"></div>
+ <button class="btn2" id="logout" style="color:var(--sub);border-color:var(--line)">Sign out</button>
+</div></div></div>
+
+<script>
+const VERSION='0.1.0';
+const HISTORY=[
+ {v:'0.1.0',d:'Dec 11, 2026',items:[
+  ['First version of Books.','Sign in with your usual email and password.'],
+  ['Review screen.','What came in from the bank is grouped by payee, so one ✓ OKs all of them, and one tap on the category changes it for the whole group.'],
+  ['Register.','Pick an account, swipe through the months, and see every line with its running balance. Tap a line to change it.'],
+  ['The + button.','Add an entry by hand. Start typing the payee and it fills in the account and category from last time.']]}
+];
+const SB='https://hxaulplnagqzbgdxamww.supabase.co', KEY='sb_publishable_D8V4KYgzPV-syy_ePVLCaQ_IL8nIDFd';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=(n,sign)=>{n=+n||0;const s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return (n<0?'-':(sign&&n>0?'+':''))+'$'+s};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=s=>{const[y,m,d]=s.split('-');return MON[+m-1]+' '+(+d)};
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)}
+$('ver').textContent='v'+VERSION;
+
+/* ---------- auth + api ---------- */
+let S=null; try{S=JSON.parse(localStorage.getItem('books_sess')||'null')}catch(e){}
+function saveS(s){S=s;try{s?localStorage.setItem('books_sess',JSON.stringify(s)):localStorage.removeItem('books_sess')}catch(e){}}
+async function auth(body,grant){
+ const r=await fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok) throw new Error(j.error_description||j.msg||j.message||'Sign in failed');
+ saveS({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,email:j.user&&j.user.email});return S;
+}
+async function rpc(fn,args,retry){
+ if(!S){showLogin();throw new Error('signed out')}
+ if(Date.now()>S.exp){try{await auth({refresh_token:S.rt},'refresh_token')}catch(e){saveS(null);showLogin();throw e}}
+ const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ if(r.status===401&&!retry){S.exp=0;return rpc(fn,args,true)}
+ const j=await r.json().catch(()=>null);
+ if(!r.ok) throw new Error((j&&(j.message||j.hint))||('Error '+r.status));
+ return j;
+}
+function showLogin(){$('ovLogin').classList.add('show')}
+$('loginBtn').onclick=async()=>{
+ $('loginErr').textContent='';$('loginBtn').disabled=true;
+ try{await auth({email:$('em').value.trim(),password:$('pw').value},'password');$('ovLogin').classList.remove('show');$('pw').value='';await load()}
+ catch(e){$('loginErr').textContent=e.message==='Invalid login credentials'?'That email or password didn\'t match.':e.message}
+ $('loginBtn').disabled=false;
+};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+
+/* ---------- state ---------- */
+let META=null,CATS={},ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
+try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
+function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
+const catName=id=>id&&CATS[id]?CATS[id].path:null;
+
+async function load(){
+ $('main').innerHTML='<div class="loading">Loading…</div>';
+ try{
+  const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
+  META=m;CATS={};ACCTS={};(m.cats||[]).forEach(c=>CATS[c.id]=c);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);
+  REVIEW=r||[];PAYEES=p||[];
+  if(!REGACCT||!ACCTS[REGACCT]){const a=(m.accounts||[]).filter(a=>a.n>0).sort((x,y)=>y.n-x.n)[0]||(m.accounts||[])[0];REGACCT=a&&a.id}
+  await render();
+ }catch(e){if(e.message!=='signed out')$('main').innerHTML='<div class="empty">Couldn\'t load your books.<br><small>'+esc(e.message)+'</small><br><br><button class="ok" onclick="load()">Try again</button></div>'}
+}
+async function render(){ setTab(TAB,true) }
+function setTab(t,force){
+ TAB=t;saveUI();$('tReview').classList.toggle('on',t==='review');$('tReg').classList.toggle('on',t==='reg');
+ if(t==='review')drawReview();else drawReg(force);
+}
+$('tReview').onclick=()=>setTab('review');$('tReg').onclick=()=>setTab('reg',true);
+
+/* ---------- review ---------- */
+function drawReview(){
+ const n=REVIEW.reduce((s,g)=>s+g.n,0);
+ let h='<div class="card sum"><div style="flex:1"><div class="big">'+n.toLocaleString()+'</div><div class="lbl">'+(n?'to look over, in '+REVIEW.length+' groups':'All caught up')+'</div></div></div>';
+ if(!n){h+='<div class="empty">Nothing new to look over.<br>New bank lines will show up here.</div>'}
+ REVIEW.forEach((g,i)=>{
+  const c=catName(g.cat),xfer=!c&&g.items.some(x=>x.m&&/^Transfer/.test(x.m));
+  const lbl=c||(xfer?g.items[0].m:'Pick a category');
+  const multi=new Set(REVIEW.map(x=>x.acct)).size>1,acct=multi&&ACCTS[g.acct]?ACCTS[g.acct].name:'';
+  h+='<div class="card grp"><div class="row1"><div class="payee">'+esc(g.payee||'(no payee)')+'</div><div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
+   '<div class="meta">'+(g.n>1?g.n+' charges · '+fd(g.first)+' – '+fd(g.last):fd(g.last))+(acct?' · '+esc(acct):'')+'</div>'+
+   '<div class="row2"><button class="chip'+(c?'':xfer?' xfer':' none')+'" data-cat="'+i+'">'+esc(lbl)+' ▾</button><button class="ok" data-ok="'+i+'">✓ OK'+(g.n>1?' all':'')+'</button></div>'+
+   (g.n>1?'<button class="more" data-open="'+i+'">'+(OPEN[i]?'Hide':'Show')+' the '+g.n+'</button>':'')+
+   (OPEN[i]?'<div class="items">'+g.items.map(x=>'<div><span>'+fd(x.d)+(x.m?' · '+esc(x.m):'')+'</span><span>'+money(x.a)+'</span></div>').join('')+'</div>':'')+
+  '</div>';
+ });
+ $('main').innerHTML=h;
+ $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
+ $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)})});
+ $('main').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{OPEN[b.dataset.open]=!OPEN[b.dataset.open];drawReview()});
+}
+async function okGroup(i){
+ const g=REVIEW[i];
+ try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:null,p_set_cat:false,p_reviewed:true});REVIEW.splice(i,1);OPEN={};drawReview();toast('OK’d '+g.n+(g.n>1?' lines':' line'))}catch(e){toast(e.message)}
+}
+async function applyGroup(i,cat){
+ const g=REVIEW[i];
+ try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:cat,p_set_cat:true,p_reviewed:true});REVIEW.splice(i,1);OPEN={};drawReview();toast(g.n+(g.n>1?' lines':' line')+' → '+catName(cat))}catch(e){toast(e.message)}
+}
+
+/* ---------- category picker ---------- */
+let catCb=null;
+function pickCat(title,cb){
+ catCb=cb;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';drawCats();$('ovCat').classList.add('show');
+}
+function drawCats(){
+ const q=$('catQ').value.trim().toLowerCase();let h='',side=null;
+ Object.values(CATS).forEach(c=>{
+  if(q&&!c.path.toLowerCase().includes(q))return;
+  if(c.side!==side){side=c.side;h+='<div class="hd">'+(side==='business'?'Company (RD Richards LLC)':'Personal')+'</div>'}
+  h+='<button class="'+(c.path.includes(': ')?'sub':'')+'" data-id="'+c.id+'">'+esc(q?c.path:c.path.split(': ').pop())+'</button>';
+ });
+ $('catList').innerHTML=h||'<div class="empty">No category matches.</div>';
+ $('catList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{$('ovCat').classList.remove('show');catCb&&catCb(b.dataset.id)});
+}
+$('catQ').oninput=drawCats;
+
+/* ---------- register ---------- */
+async function drawReg(fetchRows){
+ const accts=(META.accounts||[]).slice().sort((a,b)=>(b.n>0)-(a.n>0));
+ let h='<div class="hscroll">'+accts.map(a=>'<button class="pill'+(a.id===REGACCT?' on':'')+'" data-a="'+a.id+'">'+esc(a.name)+'</button>').join('')+'</div>';
+ const a=ACCTS[REGACCT];
+ if(!a){$('main').innerHTML=h+'<div class="empty">No accounts yet.</div>';bindAcctPills();return}
+ if(fetchRows){$('main').innerHTML=h+'<div class="loading">Loading…</div>';bindAcctPills();try{REGROWS=await rpc('books_register',{p_acct:REGACCT})||[]}catch(e){toast(e.message);REGROWS=[]}}
+ let bal=+a.open||0;REGROWS.forEach(r=>{bal+= +r.a;r.bal=bal});
+ const months=[...new Set(REGROWS.map(r=>r.d.slice(0,7)))];
+ if(!REGMON||(REGMON!=='all'&&!months.includes(REGMON)))REGMON=months[months.length-1]||'all';
+ h+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' balance</div><div class="big">'+money(bal)+'</div></div></div>';
+ h+='<div class="hscroll" id="monRow">'+months.map(m=>{const[y,mm]=m.split('-');return '<button class="pill'+(m===REGMON?' on':'')+'" data-m="'+m+'">'+MON[+mm-1]+' '+y.slice(2)+'</button>'}).join('')+(months.length?'<button class="pill'+(REGMON==='all'?' on':'')+'" data-m="all">All</button>':'')+'</div>';
+ const rows=REGROWS.filter(r=>REGMON==='all'||r.d.startsWith(REGMON)).slice().reverse();
+ if(!rows.length)h+='<div class="empty">Nothing in this account yet.</div>';
+ else{
+  let inn=0,out=0;rows.forEach(r=>r.a>0?inn+=+r.a:out+=+r.a);
+  h+='<div style="display:flex;gap:8px;margin-bottom:4px;font-size:14px;color:var(--sub)"><span style="flex:1">In <b style="color:var(--green)">'+money(inn)+'</b></span><span>Out <b style="color:var(--txt)">'+money(out)+'</b></span></div>';
+  let day=null;
+  rows.forEach(r=>{
+   if(r.d!==day){if(day)h+='</div>';day=r.d;h+='<div class="day">'+fd(r.d)+', '+r.d.slice(0,4)+'</div><div class="card reg">'}
+   const c=catName(r.c);
+   h+='<div class="line" data-r="'+r.id+'"><div class="l"><div class="p">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p)+'</div><div class="c'+(c?'':' none')+'">'+esc(c||r.m||'No category')+'</div></div><div class="r"><div class="amt'+(r.a>0?' pos':'')+'">'+money(r.a,true)+'</div><div class="b">'+money(r.bal)+'</div></div></div>';
+  });
+  h+='</div>';
+ }
+ $('main').innerHTML=h;bindAcctPills();
+ $('main').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{REGMON=b.dataset.m;drawReg(false)});
+ $('main').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openEntry(REGROWS.find(r=>r.id===b.dataset.r)));
+ const on=$('monRow')&&$('monRow').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+function bindAcctPills(){$('main').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{REGACCT=b.dataset.a;REGMON=null;saveUI();drawReg(true)})}
+
+/* ---------- entry add / edit ---------- */
+let E=null;
+function openEntry(row){
+ E=row?{id:row.id,acct:REGACCT,cat:row.c,sign:row.a>0?1:-1}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,sign:-1};
+ $('entTitle').textContent=row?'Change entry':'New entry';
+ $('eP').value=row?row.p:'';$('eA').value=row?Math.abs(row.a).toFixed(2):'';$('eD').value=row?row.d:today();$('eM').value=row?(row.m||''):'';
+ $('eErr').textContent='';$('eSugg').style.display='none';$('eDel').style.display=row?'block':'none';$('eDel').textContent='Delete';$('eDel').dataset.arm='';
+ drawEntryBits();$('ovEntry').classList.add('show');if(!row)setTimeout(()=>$('eP').focus(),150);
+}
+function drawEntryBits(){
+ $('eAcct').textContent=ACCTS[E.acct]?ACCTS[E.acct].name:'Pick an account';
+ $('eCat').textContent=catName(E.cat)||'Pick a category';
+ $('eSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===E.sign));
+}
+$('eSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{E.sign=+b.dataset.s;drawEntryBits()});
+$('eCat').onclick=()=>pickCat($('eP').value.trim(),id=>{E.cat=id;drawEntryBits()});
+$('eAcct').onclick=()=>{
+ $('acctList').innerHTML=(META.accounts||[]).map(a=>'<button data-id="'+a.id+'">'+esc(a.name)+'</button>').join('');
+ $('acctList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{E.acct=b.dataset.id;$('ovAcct').classList.remove('show');drawEntryBits()});
+ $('ovAcct').classList.add('show');
+};
+$('eP').oninput=()=>{
+ const q=$('eP').value.trim().toLowerCase();
+ if(q.length<2){$('eSugg').style.display='none';return}
+ const m=PAYEES.filter(p=>p.p&&p.p.toLowerCase().includes(q)).sort((a,b)=>(b.p.toLowerCase().startsWith(q))-(a.p.toLowerCase().startsWith(q))||b.n-a.n).slice(0,5);
+ if(!m.length){$('eSugg').style.display='none';return}
+ $('eSugg').innerHTML=m.map((p,i)=>'<button data-i="'+i+'">'+esc(p.p)+'<small>'+esc([ACCTS[p.acct]&&ACCTS[p.acct].name,catName(p.c)].filter(Boolean).join(' · '))+'</small></button>').join('');
+ $('eSugg').style.display='block';
+ $('eSugg').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=m[+b.dataset.i];$('eP').value=p.p;if(p.c)E.cat=p.c;if(p.acct&&!E.id)E.acct=p.acct;E.sign=p.a>0?1:-1;$('eSugg').style.display='none';drawEntryBits();$('eA').focus()});
+};
+$('eSave').onclick=async()=>{
+ const p=$('eP').value.trim(),a=parseFloat(($('eA').value||'').replace(/[$,\s]/g,'')),d=$('eD').value;
+ if(!p)return $('eErr').textContent='Type who you paid.';
+ if(!(a>0))return $('eErr').textContent='Type the amount.';
+ if(!d)return $('eErr').textContent='Pick a date.';
+ if(!E.acct)return $('eErr').textContent='Pick an account.';
+ const amt=Math.round(a*100)/100*E.sign;$('eSave').disabled=true;
+ try{
+  if(E.id)await rpc('books_edit',{p_id:E.id,p_date:d,p_payee:p,p_amount:amt,p_cat:E.cat,p_memo:$('eM').value});
+  else await rpc('books_add',{p_acct:E.acct,p_date:d,p_payee:p,p_amount:amt,p_cat:E.cat,p_memo:$('eM').value});
+  $('ovEntry').classList.remove('show');toast(E.id?'Saved':'Added');
+  if(!E.id)REGACCT=E.acct;await reloadQuiet();
+ }catch(e){$('eErr').textContent=e.message}
+ $('eSave').disabled=false;
+};
+$('eDel').onclick=async()=>{
+ const b=$('eDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}
+ try{await rpc('books_delete',{p_id:E.id});$('ovEntry').classList.remove('show');toast('Deleted');await reloadQuiet()}catch(e){$('eErr').textContent=e.message}
+};
+async function reloadQuiet(){
+ const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
+ META=m;CATS={};ACCTS={};m.cats.forEach(c=>CATS[c.id]=c);m.accounts.forEach(a=>ACCTS[a.id]=a);REVIEW=r||[];PAYEES=p||[];OPEN={};
+ setTab(TAB,true);
+}
+$('fab').onclick=()=>openEntry(null);
+
+/* ---------- settings ---------- */
+$('gear').onclick=()=>{
+ $('who').textContent=S&&S.email?('Signed in as '+S.email):'';
+ $('hist').innerHTML='<h3 style="margin-top:0">History of changes</h3>'+HISTORY.map(h=>'<h3>'+h.v+' <small style="color:var(--sub);font-weight:400">'+h.d+'</small></h3><ul>'+h.items.map(i=>'<li><b>'+esc(i[0])+'</b> '+esc(i[1])+'</li>').join('')+'</ul>').join('');
+ $('ovGear').classList.add('show');
+};
+$('logout').onclick=()=>{saveS(null);$('ovGear').classList.remove('show');META=null;$('main').innerHTML='';showLogin()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='ovLogin')o.classList.remove('show')}));
+
+if(S)load();else showLogin();
+</script>
+</body>
+</html>
