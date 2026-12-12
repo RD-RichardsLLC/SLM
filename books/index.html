@@ -24,9 +24,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .grp{padding:12px 14px;margin-bottom:8px}
 .grp.just{border-color:var(--blue);box-shadow:0 0 0 3px #d6e8f7}
 .grp .row1{display:flex;align-items:baseline;gap:8px}
-.grp .payee{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+.grp .payee{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .grp .payee .pen{color:var(--sub);font-weight:400;font-size:13px;margin-left:6px}
-.grp .payee:hover .pen{color:var(--blue2)}
+.grp .payee .pen i{font-style:normal;display:none;margin-left:3px}
+.grp .payee:hover .pen{color:var(--blue2)}.grp .payee:hover .pen i{display:inline}
+.grp .payee:hover .pn{text-decoration:underline;text-decoration-color:#9cc0e0}
 .grp .rn{flex:1;min-width:0;height:36px;border:1px solid var(--blue2);border-radius:8px;padding:0 10px;font-size:16px;font-weight:600}
 .amt{font-weight:600;white-space:nowrap}
 .amt.pos{color:var(--green)}
@@ -195,8 +197,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.15';
+const VERSION='0.1.16';
 const HISTORY=[
+ {v:'0.1.16',d:'Dec 11, 2026',items:[
+  ['The rename pencil now says what it does.','Hover over a payee name on Review and the pencil turns blue with the word Rename, the name is underlined, and the mouse turns into a hand.']]},
  {v:'0.1.15',d:'Dec 11, 2026',items:[
   ['You can rename a payee on Review.','Click the name (or the ✎) on a card, type the new name and press Enter. Escape cancels. Every charge in that group changes, and groups with the same name join together.'],
   ['New imports use your names.','Once you rename a bank spelling like "Drew Ridge Apartment Online Pay XX0098", future imports with that spelling come in under your name and pick up its category.']]},
@@ -312,7 +316,7 @@ function drawReview(){
   const c=catName(g.cat),xfer=!c&&g.items.some(x=>x.m&&/^Transfer/.test(x.m));
   const lbl=c||(xfer?g.items[0].m:'Pick a category');
   const acct=ACCTS[g.acct]?ACCTS[g.acct].name:'';
-  h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1">'+(RN===i?'<input class="rn" id="rnIn" value="'+esc(g.payee||'')+'" aria-label="New payee name">':'<div class="payee" data-rn="'+i+'" title="Click to rename">'+esc(g.payee||'(no payee)')+'<span class="pen">✎</span></div>')+'<div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
+  h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1">'+(RN===i?'<input class="rn" id="rnIn" value="'+esc(g.payee||'')+'" aria-label="New payee name">':'<div class="payee" data-rn="'+i+'" title="Click to rename"><span class="pn">'+esc(g.payee||'(no payee)')+'</span><span class="pen">✎<i>Rename</i></span></div>')+'<div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
    '<div class="meta">'+(g.n>1?g.n+' charges · '+fd(g.first)+' – '+fd(g.last):fd(g.last))+(acct?' · '+esc(acct):'')+'</div>'+
    '<div class="row2"><button class="chip'+(c?'':xfer?' xfer':' none')+'" data-cat="'+i+'">'+esc(lbl)+' ▾</button><button class="ok" data-ok="'+i+'">✓ OK'+(g.n>1?' all':'')+'</button></div>'+
    (g.n===1?'<button class="ssplit1" data-sp="'+i+':0">⊕ Split this charge</button>':'')+
