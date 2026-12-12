@@ -263,8 +263,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.30';
+const VERSION='0.1.31';
 const HISTORY=[
+ {v:'0.1.31',d:'Dec 12, 2026',items:[
+  ['Split moved next to Save.','The buttons on the open register line now go: green check (save), split, red X (cancel), trash can (delete).']]},
  {v:'0.1.30',d:'Dec 12, 2026',items:[
   ['Green check to save, red X to cancel.','The buttons on the open register line are plain boxes now, with a green check mark for Save and a red X for Cancel, so they\'re easy to tell apart.']]},
  {v:'0.1.29',d:'Dec 12, 2026',items:[
@@ -646,8 +648,8 @@ function inlineHTML(r){
   '<input id="iOut" class="iout" inputmode="decimal" autocomplete="off" value="'+(v.a<0?amt(v.a):'')+'" placeholder="0.00">'+
   '<input id="iIn" class="iin" inputmode="decimal" autocomplete="off" value="'+(v.a>0?amt(v.a):'')+'" placeholder="0.00">'+
   '<div class="ierr" id="iErr"></div>'+
-  '<div class="ibtns"><button class="ib save" id="iSave" title="Save (Enter)" aria-label="Save"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="#1f8a3a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#c9302c" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+
-  '<button class="ib" id="iSplit" title="Split into more than one category" aria-label="Split"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1471b3" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="5" r="2.3"/><circle cx="6" cy="19" r="2.3"/><circle cx="18" cy="7" r="2.3"/><path d="M6 7.3v9.4"/><path d="M18 9.3c0 4.5-6 4-11.2 7.6"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry" aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'')+
+  '<div class="ibtns"><button class="ib save" id="iSave" title="Save (Enter)" aria-label="Save"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="#1f8a3a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="iSplit" title="Split into more than one category" aria-label="Split"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1471b3" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="5" r="2.3"/><circle cx="6" cy="19" r="2.3"/><circle cx="18" cy="7" r="2.3"/><path d="M6 7.3v9.4"/><path d="M18 9.3c0 4.5-6 4-11.2 7.6"/></svg></button>'+
+  '<button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#c9302c" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry" aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'')+
   '<span class="hint">Tab to move · Enter to save · Esc to cancel</span></div>'+
   '<datalist id="iPList">'+PAYEES.slice(0,400).map(x=>'<option value="'+esc(x.p)+'">').join('')+'</datalist></div>';
 }
