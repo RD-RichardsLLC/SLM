@@ -38,6 +38,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .chip{border:1px solid #bcd3e8;background:#eef5fb;color:var(--blue2);border-radius:20px;padding:7px 12px;font-size:14px;flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.none{background:#fff6ea;border-color:#f0cf9e;color:var(--orange)}
 .chip.xfer{background:#f2f2f5;border-color:#d9dbe2;color:#555}
+.chip.link{background:#eef6ee;border-color:#bfdcc0;color:#1f6b2a}
+#catList button.acc{font-weight:600;color:#1f6b2a}
 .ok{background:var(--blue);color:#fff;border:0;border-radius:20px;padding:7px 16px;font-weight:600;font-size:14px}
 .more{background:none;border:0;color:var(--blue);font-size:13px;padding:4px 0}
 .items{margin-top:8px;border-top:1px solid var(--line);max-height:340px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#9aa7b8 #eef1f5}
@@ -198,8 +200,12 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.19';
+const VERSION='0.1.20';
 const HISTORY=[
+ {v:'0.1.20',d:'Dec 12, 2026',items:[
+  ['Transfers are linked, like Quicken.','In the category list, your accounts show at the top in brackets, like [Visa 7419]. Pick one and the entry becomes a transfer: money out of one account and money in on the other, in one entry. Change or delete either side and the other side follows.'],
+  ['Your existing transfers are linked.','The payments to RD Richards LLC, Chase, the Visas, Best Buy and PenFed now point at those accounts. They\'re still on Review for you to OK. The Zelle payments and card 6037 stay as they were, since there\'s no account for them.'],
+  ['Imports won\'t double up a transfer.','When you import a card or bank statement, a payment that\'s already linked gets matched instead of added again.']]},
  {v:'0.1.19',d:'Dec 11, 2026',items:[
   ['Renaming a payee now catches every spelling.','Books looks past the bank junk (Google *, XX0000, store numbers, state codes) to the key word. When you rename one, every other spelling with the same key word changes too, like both ElevenLabs spellings or all four Amazon Mktpl charges.'],
   ['Imports match by key word.','A new bank spelling of a payee you\'ve already renamed comes in under your name.']]},
@@ -321,12 +327,12 @@ function drawReview(){
  let h='<div class="card sum"><div style="flex:1"><div class="big">'+n.toLocaleString()+'</div><div class="lbl">'+(n?'to look over, in '+REVIEW.length+' groups':'All caught up')+'</div></div></div>';
  if(!n){h+='<div class="empty">Nothing new to look over.<br>New bank lines will show up here.</div>'}
  REVIEW.forEach((g,i)=>{
-  const c=catName(g.cat),xfer=!c&&g.items.some(x=>x.m&&/^Transfer/.test(x.m));
-  const lbl=c||(xfer?g.items[0].m:'Pick a category');
+  const c=g.xa?'':catName(g.cat),xfer=!g.xa&&!c&&g.items.some(x=>x.m&&/^Transfer/.test(x.m));
+  const lbl=g.xa?'Transfer: '+acctName(g.xa):c||(xfer?g.items[0].m:'Pick a category');
   const acct=ACCTS[g.acct]?ACCTS[g.acct].name:'';
   h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1">'+(RN===i?'<input class="rn" id="rnIn" value="'+esc(g.payee||'')+'" aria-label="New payee name"><button class="ok rnsave" id="rnSave">✓ Save</button>':'<div class="payee" data-rn="'+i+'" title="Click to rename"><span class="pn">'+esc(g.payee||'(no payee)')+'</span><span class="pen">✎<i>Rename</i></span></div>')+'<div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
    '<div class="meta">'+(g.n>1?g.n+' charges · '+fd(g.first)+' – '+fd(g.last):fd(g.last))+(acct?' · '+esc(acct):'')+'</div>'+
-   '<div class="row2"><button class="chip'+(c?'':xfer?' xfer':' none')+'" data-cat="'+i+'">'+esc(lbl)+' ▾</button><button class="ok" data-ok="'+i+'">✓ OK'+(g.n>1?' all':'')+'</button></div>'+
+   '<div class="row2"><button class="chip'+(g.xa?' link':c?'':xfer?' xfer':' none')+'" data-cat="'+i+'">'+esc(lbl)+' ▾</button><button class="ok" data-ok="'+i+'">✓ OK'+(g.n>1?' all':'')+'</button></div>'+
    (g.n===1?'<button class="ssplit1" data-sp="'+i+':0">⊕ Split this charge</button>':'')+
    (g.n>1?'<button class="more" data-open="'+i+'">'+(OPEN[i]?'Hide':'Show')+' the '+g.n+'</button>':'')+
    (OPEN[i]?'<div class="items">'+g.items.map((x,k)=>'<div><span>'+fd(x.d)+(x.m?' · '+esc(x.m):'')+'</span><span>'+money(x.a)+'<button class="ssplit" data-sp="'+i+':'+k+'">Split</button></span></div>').join('')+'</div>':'')+
@@ -336,7 +342,7 @@ function drawReview(){
  $('main').querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{RN=+b.dataset.rn;drawReview();const r=$('rnIn');r.focus();const L=r.value.length;r.setSelectionRange(L,L)});
  if($('rnIn')){const r=$('rnIn');r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renameGroup(RN,r.value)}else if(e.key==='Escape'){RN=-1;drawReview()}};r.onblur=()=>setTimeout(()=>{if(RN>=0&&$('rnIn')===r)renameGroup(RN,r.value)},120);$('rnSave').onmousedown=e=>{e.preventDefault();renameGroup(RN,r.value)}}
  $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
- $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)})});
+ $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)},g.acct)});
  $('main').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const [gi,k]=b.dataset.sp.split(':').map(Number),g=REVIEW[gi],x=g.items[k];
   openEntry({id:x.id,p:g.payee||'',a:x.a,d:x.d,m:x.m,c:g.cat,acct:g.acct,s:null});$('eSplitOn').click()});
  $('main').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{OPEN[b.dataset.open]=!OPEN[b.dataset.open];drawReview()});
@@ -366,18 +372,25 @@ async function okGroup(i){
  const g=REVIEW[i];JUST=-1;
  try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:null,p_set_cat:false,p_reviewed:true});REVIEW.splice(i,1);OPEN={};drawReview();toast('OK’d '+g.n+(g.n>1?' lines':' line'))}catch(e){toast(e.message)}
 }
+async function reloadMetaQuiet(){try{const m=await rpc('books_meta');META.accounts=m.accounts;ACCTS={};m.accounts.forEach(a=>ACCTS[a.id]=a)}catch(e){}}
 async function applyGroup(i,cat){
  const g=REVIEW[i];
- try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:cat,p_set_cat:true,p_reviewed:null});g.cat=cat;JUST=i;drawReview();toast('Changed to '+catName(cat)+'. Tap ✓ OK when it looks right.')}catch(e){toast(e.message)}
+ try{
+  if(String(cat).startsWith('acct:')){const a=cat.slice(5);await rpc('books_link_many',{p_ids:g.items.map(x=>x.id),p_to:a,p_reviewed:null});g.xa=a;g.cat=null;JUST=i;drawReview();toast('Changed to a transfer with '+acctName(a)+'. Tap ✓ OK when it looks right.');reloadMetaQuiet();return}
+  await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:cat,p_set_cat:true,p_reviewed:null});const wasX=g.xa;g.cat=cat;g.xa=null;JUST=i;drawReview();toast('Changed to '+catName(cat)+'. Tap ✓ OK when it looks right.');if(wasX)reloadMetaQuiet()}catch(e){toast(e.message)}
 }
 
 /* ---------- category picker ---------- */
 let catCb=null;
-function pickCat(title,cb){
- catCb=cb;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';drawCats();$('ovCat').classList.add('show');$('catQ').focus();
+let catOwn=null;
+function acctName(id){return ACCTS[id]?ACCTS[id].name:'another account'}
+function pickCat(title,cb,own){
+ catCb=cb;catOwn=own||null;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';drawCats();$('ovCat').classList.add('show');$('catQ').focus();
 }
 function drawCats(){
  const q=$('catQ').value.trim().toLowerCase();let h='',side=null;
+ if(catOwn){const ac=Object.values(ACCTS).filter(a=>a.id!==catOwn&&(!q||a.name.toLowerCase().includes(q)||'transfer'.startsWith(q)));
+  if(ac.length){h+='<div class="hd">Transfer to or from an account</div>';ac.forEach(a=>h+='<button class="acc" data-id="acct:'+a.id+'">['+esc(a.name)+']</button>')}}
  Object.values(CATS).forEach(c=>{
   if(q&&!c.path.toLowerCase().includes(q))return;
   if(c.side!==side){side=c.side;h+='<div class="hd">'+(side==='business'?'Company (RD Richards LLC)':'Personal')+'</div>'}
@@ -417,7 +430,7 @@ async function drawReg(fetchRows){
   let day=null;
   rows.forEach(r=>{
    if(r.d!==day){if(day)list+='</div>';day=r.d;list+='<div class="day">'+fd(r.d)+', '+r.d.slice(0,4)+'</div><div class="card reg">'}
-   const c=r.s&&r.s.length?'Split: '+r.s.map(x=>catName(x.c)||'?').join(', '):catName(r.c);
+   const c=r.t?'Transfer: ['+acctName(r.t)+']':r.s&&r.s.length?'Split: '+r.s.map(x=>catName(x.c)||'?').join(', '):catName(r.c);
    list+='<div class="line" data-r="'+r.id+'"><div class="l"><div class="p">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p)+'</div><div class="c'+(c?'':' none')+'">'+esc(c||r.m||'No category')+'</div></div><div class="r"><div class="amt'+(r.a>0?' pos':'')+'">'+money(r.a,true)+'</div><div class="b">'+money(r.bal)+'</div></div></div>';
   });
   list+='</div>';
@@ -459,7 +472,7 @@ function bindAcctPills(){if(!$('regAcct'))return;
 /* ---------- entry add / edit ---------- */
 let E=null;
 function openEntry(row){
- E=row?{id:row.id,acct:row.acct||REGACCT,cat:row.c,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||''})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,sign:-1,had:false,sp:null};
+ E=row?{id:row.id,acct:row.acct||REGACCT,cat:row.c,xa:row.t||null,xa0:row.t||null,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||''})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,xa:null,xa0:null,sign:-1,had:false,sp:null};
  $('entTitle').textContent=row?'Change entry':'New entry';
  $('eP').value=row?row.p:'';$('eA').value=row?Math.abs(row.a).toFixed(2):'';$('eD').value=row?row.d:today();$('eM').value=row?(row.m||''):'';
  $('eErr').textContent='';$('eSugg').style.display='none';$('eDel').style.display=row?'block':'none';$('eDel').textContent='Delete';$('eDel').dataset.arm='';
@@ -467,7 +480,7 @@ function openEntry(row){
 }
 function drawEntryBits(){
  $('eAcct').textContent=ACCTS[E.acct]?ACCTS[E.acct].name:'Pick an account';
- $('eCat').textContent=catName(E.cat)||'Pick a category';
+ $('eCat').textContent=E.xa?'Transfer: ['+acctName(E.xa)+']':(catName(E.cat)||'Pick a category');
  $('eSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===E.sign));
  drawSplits();
 }
@@ -483,12 +496,12 @@ function drawSplits(){
  $('eSplits').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{E.sp.splice(+b.dataset.sx,1);if(!E.sp.length)E.sp=null;drawSplits()});
  drawSplitLeft();
 }
-$('eSplitOn').onclick=()=>{const t=entryTotal();E.sp=[{c:E.cat,a:t?(t/100).toFixed(2):'',m:''},{c:null,a:'',m:''}];drawSplits();const z=$('eSplits').querySelectorAll('[data-sa]');z[0]&&z[0].focus();z[0]&&z[0].select()};
+$('eSplitOn').onclick=()=>{E.xa=null;const t=entryTotal();E.sp=[{c:E.cat,a:t?(t/100).toFixed(2):'',m:''},{c:null,a:'',m:''}];drawSplits();const z=$('eSplits').querySelectorAll('[data-sa]');z[0]&&z[0].focus();z[0]&&z[0].select()};
 $('eSplitAdd').onclick=()=>{const l=splitLeft();E.sp.push({c:null,a:l>0?(l/100).toFixed(2):'',m:''});drawSplits()};
 $('eSplitOff').onclick=()=>{E.cat=E.sp.find(x=>x.c)?E.sp.find(x=>x.c).c:E.cat;E.sp=null;drawSplits()};
 $('eA').addEventListener('input',()=>drawSplitLeft());
 $('eSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{E.sign=+b.dataset.s;drawEntryBits()});
-$('eCat').onclick=()=>pickCat($('eP').value.trim(),id=>{E.cat=id;drawEntryBits()});
+$('eCat').onclick=()=>pickCat($('eP').value.trim(),id=>{if(id.startsWith('acct:')){E.xa=id.slice(5);E.cat=null}else{E.cat=id;E.xa=null}drawEntryBits()},E.acct);
 $('eAcct').onclick=()=>{
  $('acctList').innerHTML=(META.accounts||[]).map(a=>'<button data-id="'+a.id+'">'+esc(a.name)+'</button>').join('');
  $('acctList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{E.acct=b.dataset.id;$('ovAcct').classList.remove('show');drawEntryBits()});
@@ -519,8 +532,11 @@ $('eSave').onclick=async()=>{
  const amt=Math.round(a*100)/100*E.sign;$('eSave').disabled=true;
  try{
   let id=E.id;
-  if(E.id)await rpc('books_edit',{p_id:E.id,p_date:d,p_payee:p,p_amount:amt,p_cat:rows?null:E.cat,p_memo:$('eM').value});
-  else id=await rpc('books_add',{p_acct:E.acct,p_date:d,p_payee:p,p_amount:amt,p_cat:rows?null:E.cat,p_memo:$('eM').value});
+  const xa=rows?null:E.xa;
+  if(E.id&&E.xa0&&!xa)await rpc('books_link',{p_id:E.id,p_to:null});
+  if(E.id)await rpc('books_edit',{p_id:E.id,p_date:d,p_payee:p,p_amount:amt,p_cat:rows||xa?null:E.cat,p_memo:$('eM').value});
+  else id=await rpc('books_add',{p_acct:E.acct,p_date:d,p_payee:p,p_amount:amt,p_cat:rows||xa?null:E.cat,p_memo:$('eM').value});
+  if(xa&&xa!==E.xa0)await rpc('books_link',{p_id:id,p_to:xa});
   if(rows||E.had)await rpc('books_set_splits',{p_txn:id,p_rows:rows||[]});
   $('ovEntry').classList.remove('show');toast(E.id?'Saved':'Added');
   if(!E.id)REGACCT=E.acct;await reloadQuiet();
