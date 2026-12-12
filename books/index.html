@@ -114,6 +114,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .sugg button small{display:block;color:var(--sub);font-size:13px}
 .clist button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0f2f5;padding:12px 4px;font-size:16px}
 .clist .hd{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.04em;text-transform:uppercase;padding:14px 4px 4px}
+.clist button.first{background:#eef5fb;font-weight:600}
 .clist .sub{padding-left:22px}
 .err{color:var(--red);font-size:14px;margin:6px 0}
 .hist h3{font-size:16px;margin:14px 0 6px}
@@ -177,8 +178,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.9';
+const VERSION='0.1.10';
 const HISTORY=[
+ {v:'0.1.10',d:'Dec 11, 2026',items:[
+  ['Enter picks the category.','The cursor is already in the category box. Type a few letters, like "meals", and press Enter. The first match (shaded blue) is picked. Escape closes it.']]},
  {v:'0.1.9',d:'Dec 11, 2026',items:[
   ['Import statement button.','In the Register, under the account box. It imports into whatever account is open. Pick the CSV file you downloaded from your bank, look over the new lines with their categories already filled in, change any you want, and tap Enter.'],
   ['No doubles.','Lines already in the account are skipped, so the dates can overlap with what you brought in before.'],
@@ -304,7 +307,7 @@ async function applyGroup(i,cat){
 /* ---------- category picker ---------- */
 let catCb=null;
 function pickCat(title,cb){
- catCb=cb;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';drawCats();$('ovCat').classList.add('show');
+ catCb=cb;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';drawCats();$('ovCat').classList.add('show');setTimeout(()=>$('catQ').focus(),50);
 }
 function drawCats(){
  const q=$('catQ').value.trim().toLowerCase();let h='',side=null;
@@ -314,9 +317,11 @@ function drawCats(){
   h+='<button class="'+(c.path.includes(': ')?'sub':'')+'" data-id="'+c.id+'">'+esc(q?c.path:c.path.split(': ').pop())+'</button>';
  });
  $('catList').innerHTML=h||'<div class="empty">No category matches.</div>';
+ if(q){const f=$('catList').querySelector('[data-id]');if(f)f.classList.add('first')}
  $('catList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{$('ovCat').classList.remove('show');catCb&&catCb(b.dataset.id)});
 }
 $('catQ').oninput=drawCats;
+$('catQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('catList').querySelector('[data-id]');if(b)b.click()}else if(e.key==='Escape')$('ovCat').classList.remove('show')});
 
 /* ---------- register ---------- */
 async function drawReg(fetchRows){
