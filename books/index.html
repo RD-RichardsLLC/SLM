@@ -54,7 +54,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  body.onreg main{max-width:1100px}
  .regwrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
  .regside{position:sticky;top:70px}
- .regside .yrbar{margin-top:4px}
+ .regbar{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+ .regbar .yrbar{margin:0}
+ .regbar .moncombo{flex:none;width:240px;margin:0}
  .regside .inout{flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:2px}
  .reglist .day:first-child{margin-top:0}
 }
@@ -161,8 +163,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.7';
+const VERSION='0.1.8';
 const HISTORY=[
+ {v:'0.1.8',d:'Dec 11, 2026',items:[
+  ['Year and month moved above the lines.','On a laptop the left panel now holds just the account, the balance and the money in and out. The year arrows and the month box sit side by side in one row above the register lines.']]},
  {v:'0.1.7',d:'Dec 11, 2026',items:[
   ['Side panel on a laptop.','On a wide screen the Register puts the account box, the balance, the year, the month and the money in and out in a narrow panel on the left, and the lines get the whole right side. On a phone it stays stacked like before.'],
   ['Review and Register move to the top bar on a laptop.','On a wide screen the tabs sit in the blue bar at the top, with a New entry button next to them. The phone keeps them at the bottom.'],
@@ -306,10 +310,11 @@ async function drawReg(fetchRows){
  if(!REGMON||!(months.includes(REGMON)||years.includes(REGMON)))REGMON=months[months.length-1]||null;
  const yr=REGMON?REGMON.slice(0,4):null;
  side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(longName(a.name))+' balance</div><div class="big">'+money(bal)+'</div></div></div>';
+ let bar='';
  if(years.length){
   const yi=years.indexOf(yr);
-  side+='<div class="yrbar"><button class="yarrow" data-y="'+(years[yi-1]||'')+'"'+(yi>0?'':' disabled')+' aria-label="Earlier year">‹</button><div class="yr">'+yr+'</div><button class="yarrow" data-y="'+(years[yi+1]||'')+'"'+(yi<years.length-1?'':' disabled')+' aria-label="Later year">›</button></div>';
-  side+='<div class="combo"><input class="inp" id="regMon" autocomplete="off" value="'+(REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1])+'"><button class="carrow" id="monArrow" aria-label="Show all months" tabindex="-1">▾</button><div class="clistbox" id="monDrop"></div></div>';
+  bar+='<div class="yrbar"><button class="yarrow" data-y="'+(years[yi-1]||'')+'"'+(yi>0?'':' disabled')+' aria-label="Earlier year">‹</button><div class="yr">'+yr+'</div><button class="yarrow" data-y="'+(years[yi+1]||'')+'"'+(yi<years.length-1?'':' disabled')+' aria-label="Later year">›</button></div>';
+  bar+='<div class="combo moncombo"><input class="inp" id="regMon" autocomplete="off" value="'+(REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1])+'"><button class="carrow" id="monArrow" aria-label="Show all months" tabindex="-1">▾</button><div class="clistbox" id="monDrop"></div></div>';
  }
  const rows=REGROWS.filter(r=>REGMON&&r.d.startsWith(REGMON)).slice().reverse();
  let list='';
@@ -325,7 +330,7 @@ async function drawReg(fetchRows){
   });
   list+='</div>';
  }
- const h=wrap(side,list);
+ const h=wrap(side,(bar?'<div class="regbar">'+bar+'</div>':'')+list);
  $('main').innerHTML=h;bindAcctPills();
  if($('regMon'))combo($('regMon'),$('monDrop'),$('monArrow'),
   ()=>months.filter(m=>m.startsWith(yr)).map(m=>({m,label:MONL[+m.slice(5)-1],cur:m===REGMON})).concat([{m:yr,label:'Whole year',cur:REGMON===yr}]),
