@@ -24,7 +24,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .grp{padding:12px 14px;margin-bottom:8px}
 .grp.just{border-color:var(--blue);box-shadow:0 0 0 3px #d6e8f7}
 .grp .row1{display:flex;align-items:baseline;gap:8px}
-.grp .payee{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp .payee{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+.grp .payee .pen{color:var(--sub);font-weight:400;font-size:13px;margin-left:6px}
+.grp .payee:hover .pen{color:var(--blue2)}
+.grp .rn{flex:1;min-width:0;height:36px;border:1px solid var(--blue2);border-radius:8px;padding:0 10px;font-size:16px;font-weight:600}
 .amt{font-weight:600;white-space:nowrap}
 .amt.pos{color:var(--green)}
 .grp .meta{font-size:13px;color:var(--sub);margin-top:2px}
@@ -192,8 +195,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.14';
+const VERSION='0.1.15';
 const HISTORY=[
+ {v:'0.1.15',d:'Dec 11, 2026',items:[
+  ['You can rename a payee on Review.','Click the name (or the ✎) on a card, type the new name and press Enter. Escape cancels. Every charge in that group changes, and groups with the same name join together.'],
+  ['New imports use your names.','Once you rename a bank spelling like "Drew Ridge Apartment Online Pay XX0098", future imports with that spelling come in under your name and pick up its category.']]},
  {v:'0.1.14',d:'Dec 11, 2026',items:[
   ['You can split a charge right from Review.','Each line in the Show list has a Split link, and a single charge has "Split this charge" on its card. It opens the split screen with the first line already filled in. Once saved, that charge is OK\'d and moves to the Register.']]},
  {v:'0.1.13',d:'Dec 11, 2026',items:[
@@ -306,7 +312,7 @@ function drawReview(){
   const c=catName(g.cat),xfer=!c&&g.items.some(x=>x.m&&/^Transfer/.test(x.m));
   const lbl=c||(xfer?g.items[0].m:'Pick a category');
   const acct=ACCTS[g.acct]?ACCTS[g.acct].name:'';
-  h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1"><div class="payee">'+esc(g.payee||'(no payee)')+'</div><div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
+  h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1">'+(RN===i?'<input class="rn" id="rnIn" value="'+esc(g.payee||'')+'" aria-label="New payee name">':'<div class="payee" data-rn="'+i+'" title="Click to rename">'+esc(g.payee||'(no payee)')+'<span class="pen">✎</span></div>')+'<div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
    '<div class="meta">'+(g.n>1?g.n+' charges · '+fd(g.first)+' – '+fd(g.last):fd(g.last))+(acct?' · '+esc(acct):'')+'</div>'+
    '<div class="row2"><button class="chip'+(c?'':xfer?' xfer':' none')+'" data-cat="'+i+'">'+esc(lbl)+' ▾</button><button class="ok" data-ok="'+i+'">✓ OK'+(g.n>1?' all':'')+'</button></div>'+
    (g.n===1?'<button class="ssplit1" data-sp="'+i+':0">⊕ Split this charge</button>':'')+
@@ -315,11 +321,21 @@ function drawReview(){
   '</div>';
  });
  $('main').innerHTML=h;JUST=-1;
+ $('main').querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{RN=+b.dataset.rn;drawReview();const r=$('rnIn');r.focus();r.select()});
+ if($('rnIn')){const r=$('rnIn');r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renameGroup(RN,r.value)}else if(e.key==='Escape'){RN=-1;drawReview()}};r.onblur=()=>setTimeout(()=>{if(RN>=0&&$('rnIn')===r){RN=-1;drawReview()}},150)}
  $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
  $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)})});
  $('main').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const [gi,k]=b.dataset.sp.split(':').map(Number),g=REVIEW[gi],x=g.items[k];
   openEntry({id:x.id,p:g.payee||'',a:x.a,d:x.d,m:x.m,c:g.cat,acct:g.acct,s:null});$('eSplitOn').click()});
  $('main').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{OPEN[b.dataset.open]=!OPEN[b.dataset.open];drawReview()});
+}
+let RN=-1;
+async function renameGroup(i,nm){
+ const g=REVIEW[i];nm=nm.replace(/\s+/g,' ').trim();RN=-1;
+ if(!nm||nm===g.payee){drawReview();return}
+ try{const n=await rpc('books_rename',{p_ids:g.items.map(x=>x.id),p_old:g.payee||'',p_new:nm});
+  await reloadQuiet();const j=REVIEW.findIndex(x=>x.payee===nm&&x.acct===g.acct&&x.cat===g.cat);if(j>=0){JUST=j;drawReview()}
+  toast('Renamed '+n+(n===1?' line':' lines')+' to '+nm+'. New imports will use this name.')}catch(e){toast(e.message);drawReview()}
 }
 async function okGroup(i){
  const g=REVIEW[i];JUST=-1;
@@ -539,13 +555,14 @@ async function readImport(f){
  if(cD<0||cP<0||(cA<0&&cDr<0)){$('impBody').innerHTML='<div class="empty">I couldn’t find the date, description and amount columns in that file.</div>';return}
  const nfcuP=IMP.acct==='ac009618-d633-4629-a3bd-f761fde968ec'?'nfcu5453:':'imp'+IMP.acct.slice(0,8)+':';
  const pmem={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c});
+ let PN={};try{PN=await rpc('books_payee_names')||{}}catch(e){}
  const seen={},out=[];
  rows.slice(1).forEach(r=>{
   const d=toISO(r[cD]);if(!d)return;
   let amt;if(cA>=0){amt=parseFloat(String(r[cA]).replace(/[$,\s]/g,''))||0;if(cI>=0)amt=Math.abs(amt)*(/credit/i.test(r[cI])?1:-1)}
   else{amt=(parseFloat(String(r[cCr]||'').replace(/[$,\s]/g,''))||0)-(parseFloat(String(r[cDr]||'').replace(/[$,\s]/g,''))||0)}
   const raw=r[cP]||'',key=r[cD]+'|'+(cA>=0?r[cA]:amt)+'|'+raw;seen[key]=(seen[key]||0)+1;
-  const x=nfcuP+md5(key+'|'+seen[key]).slice(0,16),p=cleanPayee(raw),nc=cC>=0?r[cC]:'';
+  const x=nfcuP+md5(key+'|'+seen[key]).slice(0,16),p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||p0,nc=cC>=0?r[cC]:'';
   let c=pmem[p.toLowerCase()]||null,m='';
   if(/^(Transfers|Credit Card Payments)$/.test(nc)||/^transfer /i.test(raw)){c=null;m='Transfer'}
   else if(!c&&NFCAT[nc])c=catByPath(NFCAT[nc]);
