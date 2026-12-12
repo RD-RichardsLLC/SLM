@@ -133,8 +133,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.0';
+const VERSION='0.1.1';
 const HISTORY=[
+ {v:'0.1.1',d:'Dec 11, 2026',items:[
+  ['Month buttons show the full year.','The Register months now read like "Nov 2026" instead of "Nov 26", so they don\'t look like a day of the month.']]},
  {v:'0.1.0',d:'Dec 11, 2026',items:[
   ['First version of Books.','Sign in with your usual email and password.'],
   ['Review screen.','What came in from the bank is grouped by payee, so one ✓ OKs all of them, and one tap on the category changes it for the whole group.'],
@@ -259,7 +261,7 @@ async function drawReg(fetchRows){
  const months=[...new Set(REGROWS.map(r=>r.d.slice(0,7)))];
  if(!REGMON||(REGMON!=='all'&&!months.includes(REGMON)))REGMON=months[months.length-1]||'all';
  h+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' balance</div><div class="big">'+money(bal)+'</div></div></div>';
- h+='<div class="hscroll" id="monRow">'+months.map(m=>{const[y,mm]=m.split('-');return '<button class="pill'+(m===REGMON?' on':'')+'" data-m="'+m+'">'+MON[+mm-1]+' '+y.slice(2)+'</button>'}).join('')+(months.length?'<button class="pill'+(REGMON==='all'?' on':'')+'" data-m="all">All</button>':'')+'</div>';
+ h+='<div class="hscroll" id="monRow">'+months.map(m=>{const[y,mm]=m.split('-');return '<button class="pill'+(m===REGMON?' on':'')+'" data-m="'+m+'">'+MON[+mm-1]+' '+y+'</button>'}).join('')+(months.length?'<button class="pill'+(REGMON==='all'?' on':'')+'" data-m="all">All</button>':'')+'</div>';
  const rows=REGROWS.filter(r=>REGMON==='all'||r.d.startsWith(REGMON)).slice().reverse();
  if(!rows.length)h+='<div class="empty">Nothing in this account yet.</div>';
  else{
