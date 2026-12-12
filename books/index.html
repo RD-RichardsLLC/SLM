@@ -208,6 +208,27 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .hist li{margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;display:none}
 .loading{text-align:center;color:var(--sub);padding:30px}
+.rbban{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;background:#fbf3df;border:1px solid #e3cf9f;border-radius:14px;width:100%;text-align:left;color:#4a2810}
+.rbban img{width:40px;height:40px;border-radius:9px}
+.rbban b{font-size:17px}.rbban small{display:block;color:#7a6650;font-size:13px}
+.rbban span.go{margin-left:auto;background:#6b3a19;color:#fff;border-radius:20px;padding:7px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.rcpt{display:flex;gap:12px;padding:12px;margin-bottom:10px}
+.rcpt .th{width:74px;height:96px;border-radius:8px;flex:none;background:#efe3c6 center/cover no-repeat;border:1px solid var(--line);cursor:zoom-in;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#7a6650}
+.rcpt .bd{flex:1;min-width:0}
+.rcpt .t1{display:flex;gap:8px;align-items:baseline}.rcpt .t1 b{flex:1;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcpt .t1 .amt{font-weight:700}
+.rcpt .meta{font-size:13px;color:var(--sub);margin:2px 0 8px}
+.rcpt .found{background:#eef6ee;border:1px solid #bfdcc0;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:8px;color:#1f4d26}
+.rcpt .found small{display:block;color:#3d6b44}
+.rcpt .nofound{background:#fff6ea;border:1px solid #f0cf9e;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:8px;color:#7a4a00}
+.rcpt .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rcpt select,.rcpt .rin{height:38px;border:1px solid #c9d2e0;border-radius:10px;padding:0 10px;font-size:15px;background:#fff;min-width:0}
+.rcpt .rin{flex:1 1 160px}.rcpt select{flex:1 1 160px}
+.rcpt .lk{background:none;border:0;color:var(--blue2);font-size:13px;padding:6px 0;text-decoration:underline;margin-right:14px}
+.rcpt .lk.sk{color:var(--sub)}
+.clip{background:none;border:0;padding:0 0 0 6px;font-size:15px;cursor:zoom-in;vertical-align:baseline}
+#ovPic{align-items:center;background:rgba(0,0,0,.85)}
+#ovPic img{max-width:96vw;max-height:90vh;border-radius:8px;background:#fff}
+#ovPic .x{position:fixed;top:12px;right:16px;color:#fff;font-size:34px}
 </style>
 </head>
 <body>
@@ -261,6 +282,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
 </div></div>
 
+<!-- receipts from Receipt Box -->
+<div class="ov" id="ovRcpt"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="rcTitle">Receipts to review</h2><button class="x" data-close="ovRcpt">×</button></div>
+ <div class="sb" id="rcBody"></div></div></div>
+<div class="ov" id="ovPic"><button class="x" data-close="ovPic" aria-label="Close">×</button><img id="picImg" alt="Receipt"></div>
+
 <!-- month picker -->
 <div class="ov" id="ovMon"><div class="sheet"><div class="sh"><h2 id="monTitle">Pick a month</h2><button class="x" data-close="ovMon">×</button></div><div class="sb clist" id="monList"></div></div></div>
 
@@ -272,8 +298,15 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.32';
+const VERSION='0.1.33';
 const HISTORY=[
+ {v:'0.1.33',d:'Dec 12, 2026',items:[
+  ['Receipts from Receipt Box show up here.','When you have receipts waiting, a banner at the top of Review says how many. Click it to look them over.'],
+  ['Books finds the bank line for you.','If a register line has the same amount within a few days of the receipt, Books shows it. Click ✓ Attach and the receipt is hooked to that line, so nothing gets entered twice.'],
+  ['No bank line yet? Add it from the receipt.','Books fills in the account (from the card on the receipt), the payee and the category it used last time for that store. Fix anything and click ✓ Add to register.'],
+  ['Import has a Receipt Box choice.','The Import statement button now asks where from: a bank file, or Receipt Box.'],
+  ['A paper clip marks lines with a receipt.','Click 📎 on any register line to see the picture.'],
+  ['Each receipt only comes in once.','Once a receipt is attached it is marked as filed and never shows up to review again. "Not for Books" sets aside a receipt that doesn\'t belong in the books.']]},
  {v:'0.1.32',d:'Dec 12, 2026',items:[
   ['New two-line register layout (laptop).','Saved lines line up in columns: Date, Check # (Invoice # in the Reliable account), Payee with its category under it, Memo with its tag under it, Clr, Out, and In with the running balance under it.'],
   ['The open line matches.','Line one is Date, Check #, Payee, Memo, Clr, Out and In. Line two has the buttons on the left, Category under Payee, Tag under Memo, and the balance on the right. Tab goes Date, Check #, Payee, Memo, Category, Tag, Clr, Out, In.'],
@@ -421,7 +454,7 @@ async function load(){
  try{
   const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
   META=m;CATS={};ACCTS={};(m.cats||[]).forEach(c=>CATS[c.id]=c);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);
-  REVIEW=r||[];PAYEES=p||[];
+  REVIEW=r||[];PAYEES=p||[];loadReceipts();
   if(!REGACCT||!ACCTS[REGACCT]){const a=(m.accounts||[]).filter(a=>a.n>0).sort((x,y)=>y.n-x.n)[0]||(m.accounts||[])[0];REGACCT=a&&a.id}
   await render();
  }catch(e){if(e.message!=='signed out')$('main').innerHTML='<div class="empty">Couldn\'t load your books.<br><small>'+esc(e.message)+'</small><br><br><button class="ok" onclick="load()">Try again</button></div>'}
@@ -451,7 +484,8 @@ function drawReview(){
    (OPEN[i]?'<div class="items">'+g.items.map((x,k)=>'<div><span>'+fd(x.d)+(x.m?' · '+esc(x.m):'')+'</span><span>'+money(x.a)+'<button class="ssplit" data-sp="'+i+':'+k+'">Split</button></span></div>').join('')+'</div>':'')+
   '</div>';
  });
- $('main').innerHTML=h;JUST=-1;
+ h=rbBanner()+h;
+ $('main').innerHTML=h;JUST=-1;if($('rbBan'))$('rbBan').onclick=openReceipts;
  $('main').querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{RN=+b.dataset.rn;drawReview();const r=$('rnIn');r.focus();const L=r.value.length;r.setSelectionRange(L,L)});
  if($('rnIn')){const r=$('rnIn');r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renameGroup(RN,r.value)}else if(e.key==='Escape'){RN=-1;drawReview()}};r.onblur=()=>setTimeout(()=>{if(RN>=0&&$('rnIn')===r)renameGroup(RN,r.value)},120);$('rnSave').onmousedown=e=>{e.preventDefault();renameGroup(RN,r.value)}}
  $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
@@ -517,6 +551,105 @@ function drawCats(){
 $('catQ').oninput=drawCats;
 $('catQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('catList').querySelector('[data-id]');if(b)b.click()}else if(e.key==='Escape')$('ovCat').classList.remove('show')});
 
+/* ---------- receipts from Receipt Box ---------- */
+let RCPTS=[],RCX={},PICS={};
+const RBCAT={'Fuel':'Fuel: Diesel','DEF':'Fuel: Other Fuel','Meals':'Meals','Truck repair':'Maint & Repairs: Repairs & Parts','Truck parts':'Maint & Repairs: Repairs & Parts','Tires':'Maint & Repairs: Tires','Truck wash':'Maint & Repairs: Wash','Lodging':'Travel (Business): Hotel','Tolls':'Tolls & Parking','Parking':'Tolls & Parking','Scales':'Weight Ticket','Supplies':'Truck Supplies','Phone':'Communication: Cell Phone'};
+async function loadReceipts(){
+ try{RCPTS=await rpc('books_receipts')||[]}catch(e){RCPTS=[]}
+ if(TAB==='review'&&$('main')&&!$('rbBan')&&RCPTS.length)drawReview();
+ if($('ovRcpt').classList.contains('show'))drawReceipts();
+}
+function rbBanner(){
+ if(!RCPTS.length)return '';
+ return '<button class="rbban" id="rbBan"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>'+RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' to review</b><small>From Receipt Box</small></div><span class="go">Review ›</span></button>';
+}
+async function picUrls(paths){
+ paths=paths.filter(x=>x&&!PICS[x]);if(!paths.length)return;
+ try{
+  if(Date.now()>S.exp)await auth({refresh_token:S.rt},'refresh_token');
+  const r=await fetch(SB+'/storage/v1/object/sign/receipt-box',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:6*3600,paths})});
+  (await r.json()||[]).forEach(x=>{if(x.signedURL)PICS[x.path]=SB+'/storage/v1'+x.signedURL});
+ }catch(e){}
+}
+async function showPic(path){
+ await picUrls([path]);const u=PICS[path];if(!u){toast('Couldn\'t open the picture');return}
+ if(/\.pdf$/i.test(path)){window.open(u,'_blank','noopener');return}
+ $('picImg').src=u;$('ovPic').classList.add('show');
+}
+function clipHTML(r){return r.rc?'<button class="clip" data-pic="'+esc(r.rc.photo)+'" title="See the receipt" aria-label="See the receipt">📎</button>':''}
+function rcGuess(x){
+ const k=payKey(x.store),hist=k?PAYEES.find(p=>sameKey(payKey(p.p),k)):null;
+ const accts=Object.values(ACCTS);let acct='';
+ if(x.pw==='Fuel card'){const a=accts.find(a=>/efs|fuel card/i.test(a.name));if(a)acct=a.id}
+ if(!acct&&x.l4){const a=accts.find(a=>a.name.includes(x.l4));if(a)acct=a.id}
+ if(!acct&&x.pw==='Cash'){const a=accts.find(a=>/cash business/i.test(a.name));if(a)acct=a.id}
+ if(!acct&&hist&&ACCTS[hist.acct])acct=hist.acct;
+ return {acct,payee:hist?hist.p:(x.store||''),cat:(hist&&hist.c)||catByPath(RBCAT[x.cat]||'')||null};
+}
+function openReceipts(){
+ RCX={};RCPTS.forEach(x=>{const g=rcGuess(x),m=x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':''].filter(Boolean).join(' · ')}});
+ $('ovRcpt').classList.add('show');drawReceipts();
+ picUrls(RCPTS.map(x=>x.thumb||x.photo).filter(p=>p&&!/\.pdf$/i.test(p))).then(drawReceipts);
+}
+function drawReceipts(){
+ $('rcTitle').textContent=RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' to review':'Receipts to review';
+ if(!RCPTS.length){$('rcBody').innerHTML='<div class="empty">All caught up.<br>New receipts from Receipt Box will show up here.</div>';return}
+ const accts=Object.values(ACCTS).filter(a=>!/loan/i.test(a.name));
+ let h='';
+ RCPTS.forEach(x=>{
+  const st=RCX[x.id]||(RCX[x.id]={mi:0,mode:'new',...rcGuess(x),memo:''});
+  const th=x.thumb&&PICS[x.thumb],pdf=/\.pdf$/i.test(x.photo||'');
+  const m=st.mode==='match'&&x.m&&x.m[st.mi];
+  const c=catName(st.cat);
+  h+='<div class="card rcpt"><div class="th" data-pic="'+esc(x.photo)+'" '+(th?'style="background-image:url(\''+th+'\')"':'')+'>'+(th?'':pdf?'PDF':'📎')+'</div><div class="bd">'+
+   '<div class="t1"><b>'+esc(x.store||'Receipt')+'</b><span class="amt">'+(x.a!=null?money(-x.a):'')+'</span></div>'+
+   '<div class="meta">'+(x.d?fd(x.d)+', '+x.d.slice(0,4):'No date')+(x.city?' · '+esc(x.city)+(x.st?', '+esc(x.st):''):'')+(x.pw?' · '+esc(x.pw):'')+(x.l4?' ··'+esc(x.l4):'')+'</div>';
+  if(x.a==null){h+='<div class="nofound">Receipt Box couldn\'t read the total. Open it in Receipt Box and type it in, or add it here.</div>'}
+  if(m){
+   h+='<div class="found">✓ Found it in your register<small>'+esc(acctName(m.acct))+' · '+fd(m.d)+' · '+esc(m.p||'')+' · '+money(m.a)+'</small></div>'+
+    '<div class="row2">'+(m.xfer?'<span style="font-size:14px;color:var(--sub);flex:1">That line is a transfer, so its category stays.</span>':'<button class="chip'+(c?'':' none')+'" data-rc="'+x.id+'">'+esc(c||'Pick a category')+' ▾</button>')+'<button class="ok" data-att="'+x.id+'">✓ Attach</button></div>'+
+    '<div>'+(x.m.length>1?'<button class="lk" data-nx="'+x.id+'">Not this one? Show the next match ('+(st.mi+1)+' of '+x.m.length+')</button>':'')+'<button class="lk" data-mode="'+x.id+'">It\'s not in the register yet</button><button class="lk sk" data-skip="'+x.id+'">Not for Books</button></div>';
+  }else{
+   h+=(x.a!=null?'<div class="nofound">'+(x.m&&x.m.length?'Adding it as a new line.':'No matching bank line yet. You can add it now, or leave it here until the bank statement comes in.')+'</div>':'')+
+    '<div class="row2" style="margin-bottom:8px"><select data-acct="'+x.id+'" aria-label="Account"><option value="">Pick an account…</option>'+accts.map(a=>'<option value="'+a.id+'"'+(a.id===st.acct?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>'+
+    '<input class="rin" data-payee="'+x.id+'" value="'+esc(st.payee)+'" placeholder="Payee" aria-label="Payee"></div>'+
+    '<div class="row2" style="margin-bottom:8px">'+(x.a==null?'<input class="rin" data-amt="'+x.id+'" inputmode="decimal" placeholder="Total" aria-label="Total" style="flex:0 1 110px">':'')+'<input class="rin" data-memo="'+x.id+'" value="'+esc(st.memo)+'" placeholder="Memo (optional)" aria-label="Memo"></div>'+
+    '<div class="row2"><button class="chip'+(c?'':' none')+'" data-rc="'+x.id+'">'+esc(c||'Pick a category')+' ▾</button><button class="ok" data-add="'+x.id+'">✓ Add to register</button></div>'+
+    '<div>'+(x.m&&x.m.length?'<button class="lk" data-mode="'+x.id+'">Back to the bank line Books found</button>':'')+'<button class="lk sk" data-skip="'+x.id+'">Not for Books</button></div>';
+  }
+  h+='</div></div>';
+ });
+ $('rcBody').innerHTML=h;
+ const B=$('rcBody'),X=id=>RCPTS.find(r=>r.id===id);
+ B.querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>showPic(b.dataset.pic));
+ B.querySelectorAll('[data-acct]').forEach(e=>e.onchange=()=>RCX[e.dataset.acct].acct=e.value);
+ B.querySelectorAll('[data-payee]').forEach(e=>e.oninput=()=>RCX[e.dataset.payee].payee=e.value);
+ B.querySelectorAll('[data-memo]').forEach(e=>e.oninput=()=>RCX[e.dataset.memo].memo=e.value);
+ B.querySelectorAll('[data-amt]').forEach(e=>e.oninput=()=>RCX[e.dataset.amt].amt=e.value);
+ B.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const x=X(b.dataset.rc);pickCat(x.store||'this receipt',id=>{if(String(id).startsWith('acct:')){toast('Pick a category, not an account');return}RCX[x.id].cat=id;drawReceipts()})});
+ B.querySelectorAll('[data-nx]').forEach(b=>b.onclick=()=>{const x=X(b.dataset.nx),st=RCX[x.id];st.mi=(st.mi+1)%x.m.length;const m=x.m[st.mi];if(m.c)st.cat=m.c;drawReceipts()});
+ B.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const st=RCX[b.dataset.mode];st.mode=st.mode==='match'?'new':'match';drawReceipts()});
+ B.querySelectorAll('[data-skip]').forEach(b=>b.onclick=async()=>{
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Click again to set it aside';return}
+  try{await rpc('books_receipt_skip',{p_receipt:b.dataset.skip});doneReceipt(b.dataset.skip,'Set aside. It stays in Receipt Box.')}catch(e){toast(e.message)}});
+ B.querySelectorAll('[data-att]').forEach(b=>b.onclick=async()=>{
+  const x=X(b.dataset.att),st=RCX[x.id],m=x.m[st.mi];b.disabled=true;b.textContent='Saving…';
+  try{await rpc('books_receipt_attach',{p_receipt:x.id,p_txn:m.id,p_cat:m.xfer?null:st.cat});doneReceipt(x.id,'Receipt attached to '+acctName(m.acct)+' ✓')}
+  catch(e){toast(e.message);b.disabled=false;b.textContent='✓ Attach'}});
+ B.querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{
+  const x=X(b.dataset.add),st=RCX[x.id];
+  const amt=x.a!=null?+x.a:parseFloat(String(st.amt||'').replace(/[$,\s]/g,''));
+  if(!st.acct){toast('Pick the account it was paid from');return}
+  if(!(amt>0)){toast('Type in the total');return}
+  b.disabled=true;b.textContent='Saving…';
+  try{await rpc('books_receipt_new',{p_receipt:x.id,p_acct:st.acct,p_date:x.d||String(x.taken).slice(0,10),p_payee:(st.payee||x.store||'Receipt').trim(),p_amount:amt,p_cat:st.cat||null,p_memo:st.memo||''});doneReceipt(x.id,'Added to '+acctName(st.acct)+' ✓')}
+  catch(e){toast(e.message);b.disabled=false;b.textContent='✓ Add to register'}});
+}
+function doneReceipt(id,msg){
+ RCPTS=RCPTS.filter(r=>r.id!==id);delete RCX[id];drawReceipts();toast(msg);
+ if(TAB==='review')drawReview();else drawReg(true);reloadMetaQuiet();
+}
+
 /* ---------- register ---------- */
 async function drawReg(fetchRows){
  let side='<div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button>';
@@ -550,7 +683,7 @@ async function drawReg(fetchRows){
    if(r.d!==day){if(day)list+='</div>';day=r.d;list+='<div class="day">'+fd(r.d)+', '+r.d.slice(0,4)+'</div><div class="card reg">'}
    const c=r.t?'Transfer: ['+acctName(r.t)+']':r.s&&r.s.length?'Split: '+r.s.map(x=>catName(x.c)||'?').join(', '):catName(r.c);
    if(INL===r.id&&WIDE()){list+=inlineHTML(r);return}
-   list+='<div class="line" data-r="'+r.id+'"><div class="l"><div class="p">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p)+'</div><div class="c'+(c?'':' none')+'">'+esc(c||r.m||'No category')+'</div></div><div class="r"><div class="amt'+(r.a>0?' pos':'')+'">'+money(r.a,true)+'</div><div class="b">'+money(r.bal)+'</div></div></div>';
+   list+='<div class="line" data-r="'+r.id+'"><div class="l"><div class="p">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p)+clipHTML(r)+'</div><div class="c'+(c?'':' none')+'">'+esc(c||r.m||'No category')+'</div></div><div class="r"><div class="amt'+(r.a>0?' pos':'')+'">'+money(r.a,true)+'</div><div class="b">'+money(r.bal)+'</div></div></div>';
   });
   list+='</div>';
   }
@@ -562,6 +695,7 @@ async function drawReg(fetchRows){
   ()=>REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1],
   a=>{REGMON=a.m;INL=null;drawReg(false)});
  $('main').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;if(!y)return;const ms=months.filter(m=>m.startsWith(y));REGMON=ms[ms.length-1]||y;INL=null;drawReg(false)});
+ $('main').querySelectorAll('[data-pic]').forEach(b=>b.onclick=e=>{e.stopPropagation();showPic(b.dataset.pic)});
  $('main').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=REGROWS.find(x=>x.id===b.dataset.r);if(WIDE()){INL=r.id;INLFOCUS='iP';drawReg(false)}else openEntry(r)});
  if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
 }
@@ -661,7 +795,7 @@ function catLabelOf(r){if(r.t)return {t:'['+acctName(r.t)+']',k:'xf'};if(r.s&&r.
 function wideLineHTML(r){
  const cl=catLabelOf(r);
  return '<div class="wl line" data-r="'+r.id+'"><div class="s">'+isoToUS(r.d)+'</div><div class="s">'+esc(r.n||'')+'</div>'+
-  '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+'</div><div class="sub '+cl.k+'">'+esc(cl.t)+'</div></div>'+
+  '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+'">'+esc(cl.t)+'</div></div>'+
   '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub">'+esc(r.g||'')+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
   '<div class="out">'+(r.a<0?money(-r.a):'')+'</div>'+
@@ -906,9 +1040,10 @@ let IMP=null;
 function openImport(){
  const a=ACCTS[REGACCT];if(!a)return;IMP={acct:a.id,rows:[]};
  $('impTitle').textContent='Import into '+a.name;$('impFoot').style.display='none';$('impErr').textContent='';
- $('impBody').innerHTML='<label class="filebtn">Pick the statement file<input type="file" id="impFile" accept=".csv,.pdf,text/csv,application/pdf" style="display:none"></label>'+
+ $('impBody').innerHTML='<button class="rbban" id="impRb" style="cursor:pointer;border-style:solid"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>From Receipt Box</b><small>'+(RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' waiting':'Nothing waiting right now')+'</small></div><span class="go">Review</span></button><p style="font-weight:600;margin:16px 0 8px">Or from a bank file</p><label class="filebtn">Pick the statement file<input type="file" id="impFile" accept=".csv,.pdf,text/csv,application/pdf" style="display:none"></label>'+
   '<p style="color:var(--sub);font-size:14px">For a bank account, download the transactions from your bank as a CSV file (Navy Federal calls it "Export, CSV"), then pick it here. Only lines that aren’t already in this account get added, so it’s fine if the dates overlap.</p>';
  $('impFile').onchange=e=>{const f=e.target.files[0];if(f)readImport(f)};
+ $('impRb').onclick=()=>{$('ovImp').classList.remove('show');openReceipts()};
  $('ovImp').classList.add('show');
 }
 async function readImport(f){
