@@ -259,8 +259,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.26';
+const VERSION='0.1.27';
 const HISTORY=[
+ {v:'0.1.27',d:'Dec 12, 2026',items:[
+  ['No gray hints in the split boxes.','The column titles already say what goes where.']]},
  {v:'0.1.26',d:'Dec 12, 2026',items:[
   ['The split window shows the payee in its title,','like "Split: Love\'s", so you always know which charge you\'re splitting.'],
   ['Split amounts are red for money out and green for money in,','matching the register line. If the color looks wrong, fix Out or In on the register line.']]},
@@ -552,10 +554,10 @@ function spTotals(){const tx=Math.round(Math.abs(SP.a)*100),rem=spRem();
  $('spTot').textContent=money((tx-rem)/100);$('spTx').textContent=money(tx/100);$('spRem').textContent=money(rem/100);$('spRem').className=rem?'bad':'';$('spTot').className=rem?'bad':''}
 function spRowEl(i){
  const x=SP.rows[i],d=document.createElement('div');d.className='sprow';d.dataset.i=i;
- d.innerHTML='<div class="sn">'+(i+1)+'.</div><div class="cc"><input data-pc autocomplete="off" placeholder="Category" value="'+esc(catName(x.c)||'')+'"><div class="clistbox"></div></div>'+
-  '<input data-pg list="spTags" autocomplete="off" placeholder="Tag" value="'+esc(x.g)+'">'+
-  '<input data-pm autocomplete="off" placeholder="Memo" value="'+esc(x.m)+'">'+
-  '<input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+esc(x.a)+'">'+
+ d.innerHTML='<div class="sn">'+(i+1)+'.</div><div class="cc"><input data-pc autocomplete="off"  value="'+esc(catName(x.c)||'')+'"><div class="clistbox"></div></div>'+
+  '<input data-pg list="spTags" autocomplete="off" value="'+esc(x.g)+'">'+
+  '<input data-pm autocomplete="off" value="'+esc(x.m)+'">'+
+  '<input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" value="'+esc(x.a)+'">'+
   '<button class="sx" tabindex="-1" aria-label="Remove line">×</button>';
  const row=()=>SP.rows[+d.dataset.i];
  // category cell: type to find
