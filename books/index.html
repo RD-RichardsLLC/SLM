@@ -29,6 +29,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .grp .payee .pen i{font-style:normal;display:none;margin-left:3px}
 .grp .payee:hover .pen{color:var(--blue2)}.grp .payee:hover .pen i{display:inline}
 .grp .payee:hover .pn{text-decoration:underline;text-decoration-color:#9cc0e0}
+.grp .rnsave{height:36px;padding:0 12px;font-size:14px}
 .grp .rn{flex:1;min-width:0;height:36px;border:1px solid var(--blue2);border-radius:8px;padding:0 10px;font-size:16px;font-weight:600}
 .amt{font-weight:600;white-space:nowrap}
 .amt.pos{color:var(--green)}
@@ -197,8 +198,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.16';
+const VERSION='0.1.17';
 const HISTORY=[
+ {v:'0.1.17',d:'Dec 11, 2026',items:[
+  ['Renaming a payee saves even if you click away.','Before, clicking somewhere else instead of pressing Enter threw the new name away. There\'s also a ✓ Save button next to the box now. Escape still cancels.']]},
  {v:'0.1.16',d:'Dec 11, 2026',items:[
   ['The rename pencil now says what it does.','Hover over a payee name on Review and the pencil turns blue with the word Rename, the name is underlined, and the mouse turns into a hand.']]},
  {v:'0.1.15',d:'Dec 11, 2026',items:[
@@ -316,7 +319,7 @@ function drawReview(){
   const c=catName(g.cat),xfer=!c&&g.items.some(x=>x.m&&/^Transfer/.test(x.m));
   const lbl=c||(xfer?g.items[0].m:'Pick a category');
   const acct=ACCTS[g.acct]?ACCTS[g.acct].name:'';
-  h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1">'+(RN===i?'<input class="rn" id="rnIn" value="'+esc(g.payee||'')+'" aria-label="New payee name">':'<div class="payee" data-rn="'+i+'" title="Click to rename"><span class="pn">'+esc(g.payee||'(no payee)')+'</span><span class="pen">✎<i>Rename</i></span></div>')+'<div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
+  h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1">'+(RN===i?'<input class="rn" id="rnIn" value="'+esc(g.payee||'')+'" aria-label="New payee name"><button class="ok rnsave" id="rnSave">✓ Save</button>':'<div class="payee" data-rn="'+i+'" title="Click to rename"><span class="pn">'+esc(g.payee||'(no payee)')+'</span><span class="pen">✎<i>Rename</i></span></div>')+'<div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
    '<div class="meta">'+(g.n>1?g.n+' charges · '+fd(g.first)+' – '+fd(g.last):fd(g.last))+(acct?' · '+esc(acct):'')+'</div>'+
    '<div class="row2"><button class="chip'+(c?'':xfer?' xfer':' none')+'" data-cat="'+i+'">'+esc(lbl)+' ▾</button><button class="ok" data-ok="'+i+'">✓ OK'+(g.n>1?' all':'')+'</button></div>'+
    (g.n===1?'<button class="ssplit1" data-sp="'+i+':0">⊕ Split this charge</button>':'')+
@@ -326,7 +329,7 @@ function drawReview(){
  });
  $('main').innerHTML=h;JUST=-1;
  $('main').querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{RN=+b.dataset.rn;drawReview();const r=$('rnIn');r.focus();r.select()});
- if($('rnIn')){const r=$('rnIn');r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renameGroup(RN,r.value)}else if(e.key==='Escape'){RN=-1;drawReview()}};r.onblur=()=>setTimeout(()=>{if(RN>=0&&$('rnIn')===r){RN=-1;drawReview()}},150)}
+ if($('rnIn')){const r=$('rnIn');r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renameGroup(RN,r.value)}else if(e.key==='Escape'){RN=-1;drawReview()}};r.onblur=()=>setTimeout(()=>{if(RN>=0&&$('rnIn')===r)renameGroup(RN,r.value)},120);$('rnSave').onmousedown=e=>{e.preventDefault();renameGroup(RN,r.value)}}
  $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
  $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)})});
  $('main').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const [gi,k]=b.dataset.sp.split(':').map(Number),g=REVIEW[gi],x=g.items[k];
@@ -335,6 +338,7 @@ function drawReview(){
 }
 let RN=-1;
 async function renameGroup(i,nm){
+ if(i<0||!REVIEW[i])return;
  const g=REVIEW[i];nm=nm.replace(/\s+/g,' ').trim();RN=-1;
  if(!nm||nm===g.payee){drawReview();return}
  try{const n=await rpc('books_rename',{p_ids:g.items.map(x=>x.id),p_old:g.payee||'',p_new:nm});
