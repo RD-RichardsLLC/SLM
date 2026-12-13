@@ -229,6 +229,19 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovPic{align-items:center;background:rgba(0,0,0,.85)}
 #ovPic img{max-width:96vw;max-height:90vh;border-radius:8px;background:#fff}
 #ovPic .x{position:fixed;top:12px;right:16px;color:#fff;font-size:34px}
+#ovCR .sheet{max-width:860px;height:94vh}
+.cr h3{margin:18px 0 4px;font-size:16px}.cr h3:first-child{margin-top:0}
+.cr .note{color:var(--sub);font-size:13px;margin:0 0 8px}
+.cr .flt{display:flex;gap:6px;margin:0 0 8px}.cr .flt button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 12px;font-size:13px;color:var(--sub)}.cr .flt button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.cr .row{display:grid;grid-template-columns:28px 1fr 190px 96px;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.cr .row input[type=checkbox]{width:18px;height:18px}
+.cr .nm b{font-weight:600}.cr .us{color:var(--sub);font-size:12px}
+.cr .sg{font-size:12px}.cr .sg.k{color:#0a7d33}.cr .sg.d{color:#b42318}.cr .sg.in{color:var(--sub)}
+.cr select{font-size:13px;padding:3px}
+.cr .inb{color:#0a7d33;font-size:16px;text-align:center}
+#crFoot{padding:10px 16px 16px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center}
+#crFoot .btn{width:auto;padding:10px 20px;margin:0}
+@media(max-width:620px){.cr .row{grid-template-columns:28px 1fr}.cr .row .sg,.cr .row select{grid-column:2}}
 </style>
 </head>
 <body>
@@ -290,16 +303,29 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 <!-- month picker -->
 <div class="ov" id="ovMon"><div class="sheet"><div class="sh"><h2 id="monTitle">Pick a month</h2><button class="x" data-close="ovMon">×</button></div><div class="sb clist" id="monList"></div></div></div>
 
+<!-- category review -->
+<div class="ov" id="ovCR"><div class="sheet"><div class="sh"><h2>Category review</h2><button class="x" data-close="ovCR">×</button></div>
+ <div class="sb cr" id="crBody"></div>
+ <div id="crFoot"><button class="btn" id="crGo">Add checked to Books</button><span class="us" id="crMsg"></span></div>
+</div></div>
+
 <!-- settings / history -->
 <div class="ov" id="ovGear"><div class="sheet"><div class="sh"><h2>Settings</h2><button class="x" data-close="ovGear">×</button></div><div class="sb">
  <p id="who" style="color:var(--sub);margin-top:0"></p>
+ <button class="btn2" id="crOpen" style="margin:0 0 14px">Category review (Quicken list)</button>
  <div class="hist" id="hist"></div>
  <button class="btn2" id="logout" style="color:var(--sub);border-color:var(--line)">Sign out</button>
 </div></div></div>
 
 <script>
-const VERSION='0.1.34';
+const VERSION='0.1.35';
 const HISTORY=[
+ {v:'0.1.35',d:'Dec 13, 2026',items:[
+  ['New Category review page.','Click the gear, then Category review. It lists every category and tag from your Quicken file, how many times you used each one and when you last used it.'],
+  ['Check what to keep, uncheck what to drop.','Each one not already in Books shows a suggestion (keep or drop, and why). Change any check you want, pick Business or Personal, then click Add checked to Books.'],
+  ['A ✓ means Books already has it.','It shows the name Books uses, like Interest Exp → Interest Expense. Use the Not in Books / All buttons to show or hide those.'],
+  ['Kevin Rutherford\'s list is there too.','His 23 owner-operator expense categories, with which ones Books already covers.'],
+  ['Kept tags show up when you type a tag.','Tags you keep (like Generator, Sleeper, Toyota) come up as choices in Books and Receipt Box even before you use them.']]},
  {v:'0.1.34',d:'Dec 13, 2026',items:[
   ['Books and Receipt Box share one category list.','A category picked in Receipt Box comes straight into Books, and a new category added in Receipt Box shows up here right away.'],
   ['Receipt tags come over too.','A tag on a receipt, like Generator, is copied onto the register line it\'s attached to.']]},
@@ -1104,6 +1130,45 @@ $('gear').onclick=()=>{
  $('ovGear').classList.add('show');
 };
 $('logout').onclick=()=>{saveS(null);$('ovGear').classList.remove('show');META=null;$('main').innerHTML='';showLogin()};
+
+/* ---------- category review ---------- */
+let CR=[],CRF={quicken:'not',tag:'all'};
+function crUse(r){if(!r.uses)return 'never used';const d=r.last?(' · last '+MON[+r.last.slice(5,7)-1]+' '+r.last.slice(0,4)):'';return 'used '+r.uses+(r.uses===1?' time':' times')+d}
+function crSug(r){
+ if(r.added)return '<span class="sg in">✓ Added to Books</span>';
+ if(r.inb)return '<span class="sg in">'+(r.src==='tag'?'Already in Books':'In Books as <b>'+esc(r.inb)+'</b>')+'</span>';
+ let why=(r.why||'').replace(/^never used( — )?/,'');
+ if(!why){if(r.keep)why='you use it';else if(r.uses&&r.last<'2024-01-01')why='last used '+r.last.slice(0,4);else if(r.uses<3&&r.uses)why='only used '+r.uses+(r.uses===1?' time':' times');}
+ return r.keep?'<span class="sg k">Suggest keep'+(why?' — '+esc(why):'')+'</span>':'<span class="sg d">Suggest drop'+(why?' — '+esc(why):'')+'</span>';}
+function crRow(r){
+ const can=!r.inb&&!r.added;
+ return '<div class="row" data-id="'+r.id+'">'+(can?'<input type="checkbox" data-ck'+(r.keep?' checked':'')+' aria-label="Keep '+esc(r.name)+'">':'<span class="inb">✓</span>')+
+  '<div class="nm"><b>'+esc(r.name)+'</b>'+(r.src==='kevin'?'':'<div class="us">'+crUse(r)+'</div>')+'</div>'+crSug(r)+
+  (can&&r.src!=='tag'?'<select data-sd><option value="business"'+(r.side==='business'?' selected':'')+'>Business</option><option value="personal"'+(r.side==='personal'?' selected':'')+'>Personal</option></select>':'<span></span>')+'</div>';}
+function crSec(src,title,note){
+ let rows=CR.filter(r=>r.src===src);const tot=rows.length,notIn=rows.filter(r=>!r.inb).length;
+ const f=CRF[src];if(f==='not')rows=rows.filter(r=>!r.inb);
+ if(src!=='kevin')rows=rows.slice().sort((a,b)=>(b.uses-a.uses)||a.name.localeCompare(b.name));
+ const flt=src==='kevin'?'':'<div class="flt" data-src="'+src+'"><button data-f="not"'+(f==='not'?' class="on"':'')+'>Not in Books ('+notIn+')</button><button data-f="all"'+(f==='all'?' class="on"':'')+'>All ('+tot+')</button></div>';
+ return '<h3>'+title+'</h3><p class="note">'+note+'</p>'+flt+rows.map(crRow).join('');}
+function crDraw(){
+ const b=$('crBody');const q=CR.filter(r=>r.src==='quicken'),qu=q.filter(r=>r.uses);
+ b.innerHTML='<p class="note" style="font-size:14px;color:var(--ink,#222)"><b>'+qu.length+' of your '+q.length+' Quicken categories were ever used. '+qu.filter(r=>r.inb).length+' of those are already in Books.</b> Used ones are listed first.</p>'+crSec('quicken','Your Quicken categories','Checked = keep and add to Books. Unchecked = drop. A ✓ means Books already has it (under the name shown). Counts come from your Quicken history.')+
+  crSec('kevin','Kevin Rutherford\'s list','His 23 business expense categories for owner-operators. Most are already in Books under your names.')+
+  crSec('tag','Your Quicken tags','Checked tags are added to the tag list, so they come up when you type a tag.');
+ b.querySelectorAll('.flt button').forEach(x=>x.onclick=()=>{crKeep();CRF[x.parentNode.dataset.src]=x.dataset.f;const t=b.scrollTop;crDraw();b.scrollTop=t});
+ b.querySelectorAll('[data-ck],[data-sd]').forEach(x=>x.onchange=()=>{crKeep();crCount()});
+ crCount();}
+function crKeep(){document.querySelectorAll('#crBody .row').forEach(d=>{const r=CR.find(x=>x.id===d.dataset.id);const c=d.querySelector('[data-ck]'),sd=d.querySelector('[data-sd]');if(c)r.keep=c.checked;if(sd)r.side=sd.value})}
+function crCount(){const n=CR.filter(r=>r.keep&&!r.inb&&!r.added).length;$('crGo').textContent=n?('Add '+n+' checked to Books'):'Nothing checked';$('crGo').disabled=!n;$('crMsg').textContent=''}
+$('crOpen').onclick=async()=>{$('ovGear').classList.remove('show');$('crBody').innerHTML='<div class="loading">Loading…</div>';$('ovCR').classList.add('show');
+ try{CR=await rpc('cat_review_list')||[];if(!CR.length){$('crBody').innerHTML='<p>No Quicken list loaded yet.</p>';$('crGo').disabled=true;return}crDraw()}catch(e){$('crBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}};
+$('crGo').onclick=async()=>{crKeep();$('crGo').disabled=true;
+ try{const r=await rpc('cat_review_apply',{p:CR.filter(x=>!x.inb&&!x.added).map(x=>({id:x.id,keep:!!x.keep,side:x.side}))});
+  CR=await rpc('cat_review_list')||[];crDraw();
+  $('crMsg').textContent='Added '+r.cats+(r.cats===1?' category':' categories')+' and '+r.tags+(r.tags===1?' tag':' tags')+'.';
+  toast('Added to Books');await reloadQuiet()}
+ catch(e){$('crMsg').textContent=e.message;$('crGo').disabled=false}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='ovLogin')o.classList.remove('show')}));
 
