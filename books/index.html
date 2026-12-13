@@ -63,9 +63,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .yrbar{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 8px}.yr{font-size:20px;font-weight:700;min-width:70px;text-align:center}.yarrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:24px;line-height:1;color:var(--blue)}.yarrow:disabled{color:#c5cbd4}
 .inout{display:flex;justify-content:space-between;gap:8px;margin:4px 2px 6px;font-size:14px;color:var(--sub)}
 @media (min-width:900px){
- body.onreg main{max-width:1260px}
- .regwrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}
+ body.onreg main{max-width:1560px}
+ .regwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
  .regside{position:sticky;top:70px}
+ .regside #regAcct{font-size:15px;padding-right:30px}
  .regbar{display:flex;align-items:center;gap:16px;margin-bottom:10px}
  .iline,.whead,.wl{display:grid;grid-template-columns:104px 72px minmax(0,1.5fr) minmax(0,1fr) 38px 92px 100px;column-gap:8px}
  .iline{row-gap:8px;padding:10px 14px 10px 10px;background:#f4f8fc;border-left:4px solid var(--blue2);border-top:1px solid var(--line)}
@@ -318,8 +319,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.37';
+const VERSION='0.1.38';
 const HISTORY=[
+ {v:'0.1.38',d:'Dec 13, 2026',items:[
+  ['The register is wider on a laptop.','The account panel on the left is narrower, and the register stretches out to use more of the screen.']]},
  {v:'0.1.37',d:'Dec 13, 2026',items:[
   ['New drivers start with a category list.','The first time a new driver signs in, Books makes their own book and fills it with the main business and personal categories (Fuel, Maint & Repairs, Insurance, Meals, Utilities, Rent and so on). No tags and nothing personal to anyone else. It\'s their own copy, so what they add or change never touches anyone else\'s list.']]},
  {v:'0.1.36',d:'Dec 13, 2026',items:[
