@@ -64,6 +64,22 @@ input[type=file]{display:none}
 .tag.bad{background:#f8d9d9;color:var(--red)}
 .tag.ok{background:#dcefdc;color:var(--ok)}
 .tag.wait{background:#e2ecf6;color:#245a8a}
+.srow{display:flex;gap:8px;align-items:center}
+.srow .search{flex:1}
+.selb{flex:none;margin:8px 0 4px;padding:12px 14px;border:2px solid var(--wood);border-radius:12px;background:var(--paper);color:var(--wood);font-size:16px;font-weight:800}
+.selb.on{background:var(--wood);color:#fff}
+.ck{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--line);background:#fff;display:none;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px}
+.picking .ck{display:flex}
+.rc.on{border-color:var(--red);background:#fdf0ee}
+.rc.on .ck{background:var(--red);border-color:var(--red)}
+.selbar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--cream);border-top:1.5px solid var(--line);display:none;gap:10px;z-index:40}
+.selbar.show{display:flex}
+.selbar button{padding:16px 12px;border-radius:14px;font-size:18px;font-weight:800}
+.selbar .all{flex:none;border:2px solid var(--wood);background:var(--paper);color:var(--wood)}
+.selbar .go{flex:1;border:0;background:var(--red);color:#fff}
+.selbar .go:disabled{opacity:.45}
+.selbar .go.sure{background:#7d1a1e}
+.picking{padding-bottom:90px}
 .empty{text-align:center;color:var(--mute);padding:40px 10px;line-height:1.5}
 .ov{position:fixed;inset:0;background:var(--cream);z-index:20;display:none;overflow:auto}
 .ov.show{display:block}
@@ -132,7 +148,7 @@ input[type=file]{display:none}
  </div>
  <button class="from" id="fromBtn">Add a picture or PDF already on the phone</button>
  <input type="file" id="pick" accept="image/*,application/pdf" multiple>
- <input class="search" id="q" type="search" placeholder="Search store, amount, city…" autocomplete="off">
+ <div class="srow"><input class="search" id="q" type="search" placeholder="Search store, amount, city…" autocomplete="off"><button class="selb" id="selBtn">Select</button></div>
  <div id="list"><div class="empty">Loading…</div></div>
 </div>
 
@@ -227,11 +243,15 @@ input[type=file]{display:none}
  <div class="msg"><span>✓ Saved</span><small id="cbMsg"></small></div>
  <div class="skip">Tap to skip</div>
 </div>
+<div class="selbar" id="selBar"><button class="all" id="selAll">All</button><button class="go" id="selGo" disabled>Delete</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.7';
+const VERSION='0.1.8';
 const NEWS=[
+ {v:'0.1.8',d:'Dec 12, 2026',items:[
+  ['Delete a bunch of receipts at once.','Tap Select next to the search box. Tap each receipt you want gone and a red check shows up on it. Tap the red Delete button at the bottom, then tap it again to make sure. All picks every receipt showing in the list, so search first to narrow it down. Tap Select again (it says Cancel) to back out without deleting anything.'],
+  ['One at a time still works.','Opening a receipt and tapping Delete works the same as before.']]},
  {v:'0.1.7',d:'Dec 12, 2026',items:[
   ['Back to your phone\'s own camera.','The camera inside Receipt Box took pictures that were too soft to read, so about half the receipts came back blank. Take photo uses your phone\'s regular camera again, which takes sharp, full-size pictures.'],
   ['The stack and Done still work.','Every picture still waits in the ready tray until you tap Done, and Add a page still works for long receipts.'],
@@ -502,7 +522,7 @@ async function readIt(id){
 }
 
 /* ---------- the list ---------- */
-let REC=[],THUMBS={},WAIT=[],OPENID=null;
+let REC=[],THUMBS={},WAIT=[],OPENID=null,PICK=null,SHOWN=[];
 async function signUrls(paths){
  paths=paths.filter(p=>p&&!THUMBS[p]);if(!paths.length)return;
  try{
@@ -540,13 +560,37 @@ async function draw(keepErr){
   g.forEach(r=>{
    const t=THUMBS[r.thumb_path];
    const tag=r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':r.books_skip?'<span class="tag">Not for Books</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'';
-   h+='<button class="rc" data-id="'+r.id+'"><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</div><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></button>';
+   h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</div><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></button>';
   });
  });
  if(!h&&!keepErr)h='<div class="empty">'+(q?'No receipts match "'+esc(q)+'".':'Your Receipt Box is empty.<br>Tap <b>Take photo</b> the next time you pay for something.')+'</div>';
  if(h)$('list').innerHTML=h;
- $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openRec(b.dataset.id));
+ SHOWN=list.map(r=>r.id);
+ if(PICK)PICK.forEach(id=>{if(!REC.some(r=>r.id===id))PICK.delete(id)});
+ $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(PICK){selTap(b);return}openRec(b.dataset.id)});
+ selShow();
 }
+/* ---------- pick several receipts and delete them together ---------- */
+function selShow(){
+ const on=!!PICK,n=on?PICK.size:0,go=$('selGo');
+ $('selBtn').textContent=on?'Cancel':'Select';$('selBtn').classList.toggle('on',on);
+ $('list').classList.toggle('picking',on);$('selBar').classList.toggle('show',on);
+ go.disabled=!n;go.classList.remove('sure');
+ go.textContent=n?'Delete '+n+' receipt'+(n>1?'s':''):'Tap receipts to pick them';
+ $('selAll').textContent=on&&SHOWN.length&&SHOWN.every(id=>PICK.has(id))?'None':'All';
+}
+function selTap(b){const id=b.dataset.id;PICK.has(id)?PICK.delete(id):PICK.add(id);b.classList.toggle('on',PICK.has(id));selShow()}
+function selEnd(){PICK=null;$('list').querySelectorAll('.rc.on').forEach(b=>b.classList.remove('on'));selShow()}
+$('selBtn').onclick=()=>{if(PICK)selEnd();else{PICK=new Set();selShow()}};
+$('selAll').onclick=()=>{if(!PICK)return;const all=SHOWN.length&&SHOWN.every(id=>PICK.has(id));SHOWN.forEach(id=>all?PICK.delete(id):PICK.add(id));$('list').querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('on',PICK.has(b.dataset.id)));selShow()};
+$('selGo').onclick=async()=>{
+ const go=$('selGo');if(!PICK||!PICK.size)return;
+ if(!go.classList.contains('sure')){go.classList.add('sure');go.textContent='Tap again to delete '+PICK.size;setTimeout(()=>{if(PICK)selShow()},4000);return}
+ const ids=[...PICK];go.disabled=true;go.textContent='Deleting…';let done=0,bad=0;
+ for(const id of ids){try{await rpc('rb_delete',{p_id:id});REC=REC.filter(x=>x.id!==id);done++}catch(e){bad++}}
+ PICK=null;await draw();
+ toast(done+' receipt'+(done===1?'':'s')+' deleted'+(bad?' · '+bad+' didn\'t go, try again':''));
+};
 $('q').oninput=()=>draw();
 
 /* ---------- one receipt ---------- */
