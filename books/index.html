@@ -318,8 +318,12 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.35';
+const VERSION='0.1.36';
 const HISTORY=[
+ {v:'0.1.36',d:'Dec 13, 2026',items:[
+  ['Fuel is set up the new way.','Fuel now has Diesel, Gasoline, DEF and Additives under it. Other Fuel is now Gasoline, and Maint & Repairs: Oil & Additives is now just Oil.'],
+  ['Settlements added under Business Income.','For drivers who enter a whole settlement as one amount. Kevin Rutherford\'s Fees & Commissions, Loading & Unloading and Truck Rent or Lease are in too, plus 27 of your Quicken tags.'],
+  ['DEF receipts from Receipt Box go to Fuel: DEF.','A receipt the reader marks as DEF lands in the new DEF category.']]},
  {v:'0.1.35',d:'Dec 13, 2026',items:[
   ['New Category review page.','Click the gear, then Category review. It lists every category and tag from your Quicken file, how many times you used each one and when you last used it.'],
   ['Check what to keep, uncheck what to drop.','Each one not already in Books shows a suggestion (keep or drop, and why). Change any check you want, pick Business or Personal, then click Add checked to Books.'],
@@ -582,7 +586,7 @@ $('catQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 
 /* ---------- receipts from Receipt Box ---------- */
 let RCPTS=[],RCX={},PICS={};
-const RBCAT={'Fuel':'Fuel: Diesel','DEF':'Fuel: Other Fuel','Meals':'Meals','Truck repair':'Maint & Repairs: Repairs & Parts','Truck parts':'Maint & Repairs: Repairs & Parts','Tires':'Maint & Repairs: Tires','Truck wash':'Maint & Repairs: Wash','Lodging':'Travel (Business): Hotel','Tolls':'Tolls & Parking','Parking':'Tolls & Parking','Scales':'Weight Ticket','Supplies':'Truck Supplies','Phone':'Communication: Cell Phone'};
+const RBCAT={'Fuel':'Fuel: Diesel','DEF':'Fuel: DEF','Meals':'Meals','Truck repair':'Maint & Repairs: Repairs & Parts','Truck parts':'Maint & Repairs: Repairs & Parts','Tires':'Maint & Repairs: Tires','Truck wash':'Maint & Repairs: Wash','Lodging':'Travel (Business): Hotel','Tolls':'Tolls & Parking','Parking':'Tolls & Parking','Scales':'Weight Ticket','Supplies':'Truck Supplies','Phone':'Communication: Cell Phone'};
 async function loadReceipts(){
  try{RCPTS=await rpc('books_receipts')||[]}catch(e){RCPTS=[]}
  if(TAB==='review'&&$('main')&&!$('rbBan')&&RCPTS.length)drawReview();
