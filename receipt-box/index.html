@@ -92,6 +92,8 @@ input[type=file]{display:none}
 .f label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
 .f input,.f select{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
 .f input:focus,.f select:focus{outline:none;border-color:var(--gold)}
+.newcat{border:2px dashed var(--gold);border-radius:12px;padding:4px 12px 12px;margin:6px 0 10px}
+.newcat .btn2{width:100%;padding:12px;border-radius:10px;border:2px solid var(--gold);background:var(--paper);color:var(--ink);font-weight:700}
 .two{display:flex;gap:10px}.two .f{flex:1;min-width:0}
 .save{width:100%;padding:16px;border:0;border-radius:14px;background:var(--ok);color:#fff;font-size:20px;font-weight:800;margin-top:14px;box-shadow:0 4px 0 #1f5527;transition:transform .08s,box-shadow .08s}
 .save:active{transform:translateY(3px);box-shadow:0 1px 0 #1f5527}
@@ -247,8 +249,12 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.8';
+const VERSION='0.1.9';
 const NEWS=[
+ {v:'0.1.9',d:'Dec 13, 2026',items:[
+  ['Same categories as Books.','Receipt Box now uses your Books category list, business and personal, instead of its own short list. When it reads a receipt it picks from that list, so a radiator for the generator comes in as Maint & Repairs: Repairs & Parts.'],
+  ['Add a new category right here.','Pick "+ New category…" at the bottom of the Category list, type the name, choose what it goes under, and tap Add. It shows up in Books too.'],
+  ['New Tag box.','Tag a receipt with something like Generator, Toyota truck or per diem. The tag goes over to Books with the receipt.']]},
  {v:'0.1.8',d:'Dec 12, 2026',items:[
   ['Delete a bunch of receipts at once.','Tap Select next to the search box. Tap each receipt you want gone and a red check shows up on it. Tap the red Delete button at the bottom, then tap it again to make sure. All picks every receipt showing in the list, so search first to narrow it down. Tap Select again (it says Cancel) to back out without deleting anything.'],
   ['One at a time still works.','Opening a receipt and tapping Delete works the same as before.']]},
@@ -288,7 +294,15 @@ const NEWS=[
   ['Search box.','Type a store, an amount or a city to find a receipt fast.']]}
 ];
 const SB='https://hxaulplnagqzbgdxamww.supabase.co', KEY='sb_publishable_D8V4KYgzPV-syy_ePVLCaQ_IL8nIDFd', BUCKET='receipt-box';
-const CATS=['Fuel','DEF','Meals','Truck repair','Truck parts','Tires','Truck wash','Lodging','Tolls','Scales','Parking','Supplies','Phone','Other'];
+let CATL=[],TAGL=[];/* the one category list Books and Receipt Box share */
+async function loadCats(){try{CATL=await rpc('cats_list')||[]}catch(e){}try{TAGL=await rpc('books_tags')||[]}catch(e){}}
+const catPath=id=>{const c=CATL.find(x=>x.id===id);return c?c.path:''};
+function catOptions(selId,selText){
+ const grp=(lab,arr)=>arr.length?'<optgroup label="'+lab+'">'+arr.map(c=>'<option value="'+c.id+'"'+(c.id===selId?' selected':'')+'>'+esc(c.path)+'</option>').join('')+'</optgroup>':'';
+ const exp=CATL.filter(c=>c.kind!=='income');
+ const missing=selText&&!selId?'<option value="" selected>'+esc(selText)+' (pick one)</option>':'';
+ return (missing||'<option value=""></option>')+grp('Business',exp.filter(c=>c.side==='business'))+grp('Personal',exp.filter(c=>c.side!=='business'))+grp('Income',CATL.filter(c=>c.kind==='income'))+'<option value="__new">+ New category…</option>';
+}
 const PAID=['Cash','Debit card','Credit card','Fuel card','Check'];
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -535,6 +549,7 @@ async function load(quiet){
  if(!S){showLogin();return}
  try{
   REC=await rpc('rb_list')||[];
+  if(!CATL.length)await loadCats();
   await signUrls(REC.map(r=>r.thumb_path));
   await draw();
  }catch(e){if(e.message!=='signed out'&&!quiet)$('list').innerHTML='<div class="empty">Couldn\'t load your receipts.<br><small>'+esc(e.message)+'</small></div>';if(!quiet&&!REC.length)await draw(true)}
@@ -609,7 +624,9 @@ async function openRec(id,refresh){
   (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
   fld('store','Store',r.store)+
   '<div class="two">'+fld('rdate','Date',r.rdate,'date')+fld('amount','Total',r.amount!=null?(+r.amount).toFixed(2):'','text','inputmode="decimal"')+'</div>'+
-  '<div class="two"><div class="f"><label for="f_category">Category</label><select id="f_category">'+opt(CATS,r.category)+'</select></div><div class="f"><label for="f_paid_with">Paid with</label><select id="f_paid_with">'+opt(PAID,r.paid_with)+'</select></div></div>'+
+  '<div class="f"><label for="f_category">Category</label><select id="f_category">'+catOptions(r.category_id||'',r.category||'')+'</select></div>'+
+  '<div class="newcat" id="newCat" hidden><div class="two"><div class="f"><label for="nc_name">New category name</label><input id="nc_name" autocomplete="off"></div><div class="f"><label for="nc_parent">Goes under</label><select id="nc_parent"><option value="">(its own main category)</option>'+CATL.filter(c=>!c.parent&&c.kind!=='income').map(c=>'<option value="'+c.id+'">'+esc(c.path)+'</option>').join('')+'</select></div></div><button class="btn2" id="nc_add" type="button">Add it to Books and Receipt Box</button></div>'+
+  '<div class="two"><div class="f"><label for="f_tag">Tag</label><input id="f_tag" list="tagList" autocomplete="off" value="'+esc(r.tag||'')+'"><datalist id="tagList">'+[...new Set(TAGL.concat(['Generator','Toyota truck','per diem']))].map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist></div><div class="f"><label for="f_paid_with">Paid with</label><select id="f_paid_with">'+opt(PAID,r.paid_with)+'</select></div></div>'+
   '<div class="two">'+fld('card_last4','Card last 4',r.card_last4,'text','inputmode="numeric" maxlength="4"')+fld('gallons','Gallons',r.gallons,'text','inputmode="decimal"')+'</div>'+
   '<div class="two">'+fld('city','City',r.city)+fld('state','State',r.state,'text','maxlength="2" style="text-transform:uppercase"')+'</div>'+
   fld('receipt_no','Receipt #',r.receipt_no)+
@@ -617,6 +634,9 @@ async function openRec(id,refresh){
   '<button class="save" id="recSave">Save</button>'+
   '<div class="row"><button id="recRead">Read again</button><button class="del" id="recDel">Delete</button></div>';
  if($('recImg'))$('recImg').onclick=()=>{$('zoomImg').src=src;$('zoom').classList.add('show');history.pushState({z:1},'')};
+ $('f_category').onchange=()=>{const n=$('f_category').value==='__new';$('newCat').hidden=!n;if(n)$('nc_name').focus()};
+ $('nc_add').onclick=async()=>{const nm=$('nc_name').value.trim();if(!nm){toast('Type a name for the new category');return}
+  try{const id=await rpc('cats_add',{p_name:nm,p_parent:$('nc_parent').value||null,p_side:''});await loadCats();$('f_category').innerHTML=catOptions(id,'');$('newCat').hidden=true;toast('Added '+catPath(id)+' — it\'s in Books too')}catch(e){toast('Couldn\'t add it: '+e.message)}};
  $('recSave').onclick=()=>saveRec(r);
  $('recRead').onclick=async()=>{
   $('recRead').disabled=true;$('recRead').textContent='Reading…';
@@ -635,7 +655,8 @@ async function saveRec(r){
  const amt=v('amount').replace(/[$,\s]/g,''),gal=v('gallons').replace(/[,\s]/g,'');
  if(amt&&!isFinite(+amt)){toast('The total should be a number, like 412.37');b.disabled=false;b.textContent='Save';return}
  if(gal&&!isFinite(+gal)){toast('Gallons should be a number');b.disabled=false;b.textContent='Save';return}
- const f={store:v('store'),rdate:v('rdate'),amount:amt,category:v('category'),paid_with:v('paid_with'),card_last4:v('card_last4').replace(/\D/g,''),gallons:gal,city:v('city'),state:v('state').toUpperCase(),receipt_no:v('receipt_no'),memo:v('memo')};
+ const cid=$('f_category').value==='__new'?'':$('f_category').value;
+ const f={store:v('store'),rdate:v('rdate'),amount:amt,category_id:cid,category:cid?catPath(cid):'',tag:v('tag'),paid_with:v('paid_with'),card_last4:v('card_last4').replace(/\D/g,''),gallons:gal,city:v('city'),state:v('state').toUpperCase(),receipt_no:v('receipt_no'),memo:v('memo')};
  if(r.status!=='reading')f.status='checked';
  try{
   const s=await rpc('rb_save',{p_id:r.id,f});

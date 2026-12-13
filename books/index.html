@@ -298,8 +298,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.33';
+const VERSION='0.1.34';
 const HISTORY=[
+ {v:'0.1.34',d:'Dec 13, 2026',items:[
+  ['Books and Receipt Box share one category list.','A category picked in Receipt Box comes straight into Books, and a new category added in Receipt Box shows up here right away.'],
+  ['Receipt tags come over too.','A tag on a receipt, like Generator, is copied onto the register line it\'s attached to.']]},
  {v:'0.1.33',d:'Dec 12, 2026',items:[
   ['Receipts from Receipt Box show up here.','When you have receipts waiting, a banner at the top of Review says how many. Click it to look them over.'],
   ['Books finds the bank line for you.','If a register line has the same amount within a few days of the receipt, Books shows it. Click ✓ Attach and the receipt is hooked to that line, so nothing gets entered twice.'],
@@ -584,7 +587,7 @@ function rcGuess(x){
  if(!acct&&x.l4){const a=accts.find(a=>a.name.includes(x.l4));if(a)acct=a.id}
  if(!acct&&x.pw==='Cash'){const a=accts.find(a=>/cash business/i.test(a.name));if(a)acct=a.id}
  if(!acct&&hist&&ACCTS[hist.acct])acct=hist.acct;
- return {acct,payee:hist?hist.p:(x.store||''),cat:(hist&&hist.c)||catByPath(RBCAT[x.cat]||'')||null};
+ return {acct,payee:hist?hist.p:(x.store||''),cat:x.cid||(hist&&hist.c)||catByPath(x.cat||'')||catByPath(RBCAT[x.cat]||'')||null};
 }
 function openReceipts(){
  RCX={};RCPTS.forEach(x=>{const g=rcGuess(x),m=x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':''].filter(Boolean).join(' · ')}});
