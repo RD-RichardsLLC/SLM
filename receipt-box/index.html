@@ -46,6 +46,26 @@ header h1 small{display:block;font:500 12px system-ui,sans-serif;color:#e9d7ae;l
 .done:disabled{opacity:.75}
 .batch .from{margin:6px 0 0;color:var(--mute)}
 .batch .from.sure{color:var(--red)}
+.tot{text-align:center;font:700 15px Georgia,serif;color:var(--wood);margin:6px 0 0}
+.cam{position:fixed;inset:0;z-index:45;background:#000;display:none}
+.cam.show{display:block}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.flash.on{opacity:.85;transition:none}
+.ctop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.ctop button{background:rgba(0,0,0,.45);color:#fff;border:2px solid #fff;border-radius:10px;padding:8px 14px;font-weight:700}
+.ctop button.on{background:#f2c94c;color:#000;border-color:#f2c94c}
+.ctop span{color:#fff;font:700 20px Georgia,serif;text-shadow:0 1px 3px #000}
+.cpage{position:absolute;left:16px;right:16px;bottom:calc(140px + env(safe-area-inset-bottom));text-align:center;background:var(--gold);color:#000;font-weight:800;padding:10px;border-radius:12px;display:none}
+.cpage.show{display:block}
+.cbot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:20px 16px calc(26px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.cbtn{width:96px;padding:13px 6px;border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-size:17px;font-weight:800}
+.cbtn.on{background:var(--gold);color:#000;border-color:var(--gold)}
+.cdone{background:var(--ok);border-color:var(--ok)}
+.shut{width:84px;height:84px;border-radius:50%;border:6px solid #fff;background:var(--red);box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.shut:active{transform:scale(.92)}
+.shut:disabled{opacity:.6}
+.cam.show~.toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .from{display:block;width:100%;background:none;border:0;color:var(--wood);font-weight:700;text-decoration:underline;padding:8px;margin-bottom:6px}
 input[type=file]{display:none}
 .search{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);margin:8px 0 4px}
@@ -132,6 +152,7 @@ input[type=file]{display:none}
  </div>
  <button class="from" id="fromBtn">Add a picture or PDF already on the phone</button>
  <input type="file" id="pick" accept="image/*,application/pdf" multiple>
+ <div class="tot" id="tot"></div>
  <input class="search" id="q" type="search" placeholder="Search store, amount, city…" autocomplete="off">
  <div id="list"><div class="empty">Loading…</div></div>
 </div>
@@ -161,6 +182,18 @@ input[type=file]{display:none}
  </div>
 </div>
 
+<!-- camera inside the app: stays open, one tap per receipt -->
+<div class="cam" id="camv">
+ <video id="vid" playsinline muted autoplay></video>
+ <div class="flash" id="flash"></div>
+ <div class="ctop"><button id="camBack">‹ Back</button><span id="camCount">0 ready</span><button id="torch" hidden>Light</button></div>
+ <div class="cpage" id="cpageMsg">Next picture is a page of the last receipt</div>
+ <div class="cbot">
+  <button class="cbtn" id="camPage">＋ Page</button>
+  <button class="shut" id="shut" aria-label="Take picture"></button>
+  <button class="cbtn cdone" id="camDone">Done</button>
+ </div>
+</div>
 <div class="zoom" id="zoom"><button id="zoomX">✕ Close</button><img id="zoomImg" alt="Receipt"></div>
 <!-- cigar box: plays every time receipts are saved -->
 <div class="cbox" id="cbox" role="status" aria-live="polite">
@@ -230,8 +263,16 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.5';
+const VERSION='0.1.6';
 const NEWS=[
+ {v:'0.1.6',d:'Dec 12, 2026',items:[
+  ['The camera stays open.','Take photo now opens a camera right inside Receipt Box. Tap the big round button for each receipt, and it\'s ready for the next one right away. No more going back to the red button every time.'],
+  ['It counts as you go.','The top of the camera shows how many receipts are ready.'],
+  ['Done saves them all.','Tap the green Done button and they all go in the cigar box together. Back takes you out of the camera and keeps them in the tray, not saved yet.'],
+  ['＋ Page for long receipts.','Tap ＋ Page and the next picture becomes another page of the last receipt.'],
+  ['Light button.','If your phone has a flashlight, a Light button shows at the top for dark cabs at night.'],
+  ['Running total.','The main screen shows how many receipts are in the box in all, and the cigar box tells you the total every time you save.'],
+  ['Food goes under Meals.','Water, drinks, groceries and hot bar food from places like a health food store now get filed as Meals instead of Supplies.']]},
  {v:'0.1.5',d:'Dec 12, 2026',items:[
   ['Take a whole stack, then hit Done.','Take photo no longer saves each receipt right away. Every picture goes into a "ready" tray under the button, and you keep tapping Take next photo for the next one. 10, 20, 30, as many as you have.'],
   ['Done puts them all in the box at once.','When you tap the green Done button, they all get saved together, and the cigar box opens with the receipts floating in.'],
@@ -328,6 +369,7 @@ $('newsBack').onclick=()=>history.back();
 /* screens use the phone's Back button */
 function openOv(id){$(id).classList.add('show');history.pushState({ov:id},'')}
 addEventListener('popstate',()=>{
+ if($('camv').classList.contains('show')){camStop();return}
  if($('zoom').classList.contains('show')){$('zoom').classList.remove('show','big');return}
  ['ovRec','ovNews'].forEach(id=>$(id).classList.remove('show'));OPENID=null;
 });
@@ -397,9 +439,60 @@ async function batchDone(){
   }catch(e){toast(e.message)}
  }
  await drawBatch();
- if(n)cigarBox(n,n+' receipt'+(n>1?'s':'')+' in the box');
+ if(n)cigarBox(n,n+' receipt'+(n>1?'s':'')+' in the box · '+await boxTotal()+' in all');
  await draw();sendQueue();
 }
+async function boxTotal(){const q=await qAll();return REC.length+q.filter(w=>!REC.some(r=>r.id===w.id)).length}
+
+/* ---------- camera inside the app ---------- */
+let STREAM=null,IC=null,PAGE_NEXT=false,TORCH=false,NOCAM=false,SHOOTING=false;
+async function camOpen(){
+ if(NOCAM||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
+ try{STREAM=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
+ catch(e){NOCAM=true;toast('Using the phone\'s camera instead');return false}
+ const tr=STREAM.getVideoTracks()[0];
+ $('vid').srcObject=STREAM;$('camv').classList.add('show');history.pushState({cam:1},'');
+ IC=null;try{if('ImageCapture' in window)IC=new ImageCapture(tr)}catch(e){}
+ let torch=false;try{const c=tr.getCapabilities&&tr.getCapabilities();torch=!!(c&&c.torch)}catch(e){}
+ $('torch').hidden=!torch;TORCH=false;$('torch').classList.remove('on');
+ setPageNext(false);await camCount();return true;
+}
+function camStop(){
+ if(STREAM)STREAM.getTracks().forEach(t=>t.stop());STREAM=null;IC=null;
+ $('vid').srcObject=null;$('camv').classList.remove('show');setPageNext(false);
+}
+function setPageNext(on){PAGE_NEXT=on;$('camPage').classList.toggle('on',on);$('cpageMsg').classList.toggle('show',on)}
+async function camCount(){const n=(await bAll()).length;$('camCount').textContent=n+(n===1?' receipt':' receipts')+' ready';$('camDone').textContent=n?'Done ('+n+')':'Done'}
+const toJpeg=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Couldn\'t take that picture')),'image/jpeg',.92));
+async function grab(){
+ const v=$('vid'),portrait=v.videoHeight>v.videoWidth;
+ if(IC){
+  try{
+   const b=await IC.takePhoto(),bm=await createImageBitmap(b);
+   if(portrait&&bm.width>bm.height){ /* turn it upright to match what's on screen */
+    const c=document.createElement('canvas');c.width=bm.height;c.height=bm.width;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(bm,0,0);bm.close&&bm.close();return toJpeg(c);
+   }
+   bm.close&&bm.close();return b;
+  }catch(e){}
+ }
+ const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return toJpeg(c);
+}
+$('shut').onclick=async()=>{
+ if(SHOOTING||!STREAM)return;SHOOTING=true;$('shut').disabled=true;
+ const fl=$('flash');fl.classList.add('on');setTimeout(()=>fl.classList.remove('on'),60);
+ try{const b=await grab();if(PAGE_NEXT){setPageNext(false);await batchPage(b)}else await batchAdd(b)}catch(e){toast(e.message)}
+ await camCount();SHOOTING=false;$('shut').disabled=false;
+};
+$('camPage').onclick=async()=>{
+ if(!PAGE_NEXT&&!(await bAll()).length){toast('Take the first page first');return}
+ setPageNext(!PAGE_NEXT);
+};
+$('camBack').onclick=()=>history.back();
+$('camDone').onclick=async()=>{soundOn();const n=(await bAll()).length;history.back();if(n)setTimeout(batchDone,150)};
+$('torch').onclick=async()=>{
+ try{const tr=STREAM&&STREAM.getVideoTracks()[0];TORCH=!TORCH;await tr.applyConstraints({advanced:[{torch:TORCH}]});$('torch').classList.toggle('on',TORCH)}
+ catch(e){TORCH=false;$('torch').classList.remove('on');toast('The light won\'t turn on')}
+};
 $('bDone').onclick=()=>{soundOn();batchDone()};
 $('bToss').onclick=async()=>{
  const b=$('bToss');
@@ -457,13 +550,13 @@ async function addFiles(files){
    added++;
   }catch(e){toast(e.message)}
  }
- if(added)cigarBox(added,added+' receipt'+(added>1?'s':'')+' in the box');
+ if(added)cigarBox(added,added+' receipt'+(added>1?'s':'')+' in the box · '+await boxTotal()+' in all');
  await draw();sendQueue();
 }
-$('snap').onclick=()=>{soundOn();ADDING=false;$('cam').click()};
+$('snap').onclick=async()=>{soundOn();ADDING=false;if(await camOpen())return;$('cam').click()};
 $('fromBtn').onclick=()=>{soundOn();$('pick').click()};
 $('cam').onchange=e=>{const f=[...e.target.files];e.target.value='';const add=ADDING;ADDING=false;if(f.length)(add?batchPage(f[0]):batchAdd(f[0]))};
-$('addPg').onclick=()=>{soundOn();ADDING=true;$('cam').click()};
+$('addPg').onclick=async()=>{soundOn();if(await camOpen()){setPageNext(true);return}ADDING=true;$('cam').click()};
 lastClear();drawBatch();
 $('pick').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addFiles(f)};
 
@@ -541,6 +634,8 @@ async function draw(keepErr){
  });
  if(!h&&!keepErr)h='<div class="empty">'+(q?'No receipts match "'+esc(q)+'".':'Your Receipt Box is empty.<br>Tap <b>Take photo</b> the next time you pay for something.')+'</div>';
  if(h)$('list').innerHTML=h;
+ const tot=REC.length+WAIT.filter(w=>!REC.some(r=>r.id===w.id)).length;
+ $('tot').textContent=tot?tot+(tot===1?' receipt':' receipts')+' in the box':'';
  $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openRec(b.dataset.id));
 }
 $('q').oninput=()=>draw();
@@ -592,7 +687,7 @@ async function saveRec(r){
  try{
   const s=await rpc('rb_save',{p_id:r.id,f});
   const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...s};
-  await cigarBox(1,'Back in the box');history.back();draw();
+  await cigarBox(1,'Back in the box · '+await boxTotal()+' in all');history.back();draw();
  }catch(e){toast('Didn\'t save: '+e.message);b.disabled=false;b.textContent='Save'}
 }
 $('recBack').onclick=()=>history.back();
@@ -710,7 +805,10 @@ const cigarBox=(()=>{
 
 /* ---------- start ---------- */
 if(!S)showLogin();else{load();sendQueue()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){sendQueue()}});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&STREAM){history.back();return} /* phone call or app switch: shut the camera, the tray keeps the pictures */
+ if(!document.hidden&&S){sendQueue();drawBatch()}
+});
 </script>
 </body>
 </html>
