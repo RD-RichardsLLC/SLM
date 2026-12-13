@@ -249,8 +249,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.9';
+const VERSION='0.1.10';
 const NEWS=[
+ {v:'0.1.10',d:'Dec 13, 2026',items:[
+  ['New drivers get a category list right away.','The first time a new driver signs in, Receipt Box sets up their books with the main business and personal categories, so the Category list isn\'t empty. It\'s their own copy.']]},
  {v:'0.1.9',d:'Dec 13, 2026',items:[
   ['Same categories as Books.','Receipt Box now uses your Books category list, business and personal, instead of its own short list. When it reads a receipt it picks from that list, so a radiator for the generator comes in as Maint & Repairs: Repairs & Parts.'],
   ['Add a new category right here.','Pick "+ New category…" at the bottom of the Category list, type the name, choose what it goes under, and tap Add. It shows up in Books too.'],
@@ -295,7 +297,7 @@ const NEWS=[
 ];
 const SB='https://hxaulplnagqzbgdxamww.supabase.co', KEY='sb_publishable_D8V4KYgzPV-syy_ePVLCaQ_IL8nIDFd', BUCKET='receipt-box';
 let CATL=[],TAGL=[];/* the one category list Books and Receipt Box share */
-async function loadCats(){try{CATL=await rpc('cats_list')||[]}catch(e){}try{TAGL=await rpc('books_tags')||[]}catch(e){}}
+async function loadCats(){try{await rpc('books_setup')}catch(e){}try{CATL=await rpc('cats_list')||[]}catch(e){}try{TAGL=await rpc('books_tags')||[]}catch(e){}}
 const catPath=id=>{const c=CATL.find(x=>x.id===id);return c?c.path:''};
 function catOptions(selId,selText){
  const grp=(lab,arr)=>arr.length?'<optgroup label="'+lab+'">'+arr.map(c=>'<option value="'+c.id+'"'+(c.id===selId?' selected':'')+'>'+esc(c.path)+'</option>').join('')+'</optgroup>':'';

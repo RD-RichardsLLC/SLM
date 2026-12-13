@@ -318,8 +318,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.36';
+const VERSION='0.1.37';
 const HISTORY=[
+ {v:'0.1.37',d:'Dec 13, 2026',items:[
+  ['New drivers start with a category list.','The first time a new driver signs in, Books makes their own book and fills it with the main business and personal categories (Fuel, Maint & Repairs, Insurance, Meals, Utilities, Rent and so on). No tags and nothing personal to anyone else. It\'s their own copy, so what they add or change never touches anyone else\'s list.']]},
  {v:'0.1.36',d:'Dec 13, 2026',items:[
   ['Fuel is set up the new way.','Fuel now has Diesel, Gasoline, DEF and Additives under it. Other Fuel is now Gasoline, and Maint & Repairs: Oil & Additives is now just Oil.'],
   ['Settlements added under Business Income.','For drivers who enter a whole settlement as one amount. Kevin Rutherford\'s Fees & Commissions, Loading & Unloading and Truck Rent or Lease are in too, plus 27 of your Quicken tags.'],
@@ -485,6 +487,7 @@ const catName=id=>id&&CATS[id]?CATS[id].path:null;
 async function load(){
  $('main').innerHTML='<div class="loading">Loading…</div>';
  try{
+  try{await rpc('books_setup')}catch(e){}
   const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
   META=m;CATS={};ACCTS={};(m.cats||[]).forEach(c=>CATS[c.id]=c);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);
   REVIEW=r||[];PAYEES=p||[];loadReceipts();
