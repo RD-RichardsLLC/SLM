@@ -67,10 +67,12 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .regwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
  .regside{position:sticky;top:70px}
  .regside #regAcct{font-size:15px;padding-right:30px}
- .badge{position:relative;height:132px;border-radius:14px;margin-bottom:12px;overflow:hidden;background:#1d3557 center/cover no-repeat;border:1px solid var(--line)}
+ .badge{position:relative;border-radius:14px;margin-bottom:12px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+ .badge .bphoto{position:relative;height:132px;background:#1d3557 center/cover no-repeat}
  .badge.empty{background:#fff;border:1.5px dashed #9fbbd6;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px}
- .badge .bname{position:absolute;left:0;right:0;bottom:0;border:0;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-family:inherit;font-size:17px;font-weight:700;padding:22px 12px 10px;text-shadow:0 1px 3px rgba(0,0,0,.6);outline:none;width:100%;box-sizing:border-box}
- .badge .bname::placeholder{color:rgba(255,255,255,.8)}
+ .badge .bname{display:block;border:0;background:#fff;color:#111;font-family:inherit;font-size:17px;font-weight:700;padding:9px 12px;outline:none;width:100%;box-sizing:border-box;text-align:center}
+ .badge .bname:focus{background:#f4f8fc}
+ .badge .bname::placeholder{color:#a0a8b4;font-weight:500}
  .badge.empty .bname{position:static;background:#fff;color:var(--txt);text-shadow:none;border:1px solid #c9d2e0;border-radius:8px;padding:8px 10px;font-size:15px}
  .badge.empty .bname::placeholder{color:#a0a8b4;font-weight:400}
  .badge .btools{position:absolute;top:6px;right:6px;display:flex;gap:4px;opacity:0;transition:opacity .15s}.badge:hover .btools,.badge:focus-within .btools{opacity:1}
@@ -419,8 +421,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.46';
+const VERSION='0.1.47';
 const HISTORY=[
+ {v:'0.1.47',d:'Dec 14, 2026',items:[
+  ['Company name moved below the photo.','The company name now shows under the truck photo in black letters, the same size as before, instead of in white across the picture. Click it to change it.']]},
  {v:'0.1.46',d:'Dec 14, 2026',items:[
   ['Lighter "miles" hint in the Odometer box.','The gray word "miles" inside the empty Odometer box is now about half as dark, so it doesn\'t look like a reading that\'s already filled in.']]},
  {v:'0.1.45',d:'Dec 14, 2026',items:[
@@ -860,7 +864,7 @@ function doneReceipt(id,msg){
 let BADGE=null;
 function drawBadge(){const box=$('badgeBox');if(!box)return;if(!BADGE||!BADGE.on){box.innerHTML='';return}
  const nm='<input class="bname" id="bName" maxlength="40" autocomplete="off" placeholder="Type your company name" value="'+esc(BADGE.name||'')+'">';
- if(BADGE.photo)box.innerHTML='<div class="badge" id="badgeEl" style="background-image:url(\''+BADGE.photo+'\')"><div class="btools"><button id="bPic" title="Pick a different photo">Change photo</button><button id="bDel" title="Take the photo out">Remove</button></div>'+nm+'</div>';
+ if(BADGE.photo)box.innerHTML='<div class="badge" id="badgeEl"><div class="bphoto" style="background-image:url(\''+BADGE.photo+'\')"><div class="btools"><button id="bPic" title="Pick a different photo">Change photo</button><button id="bDel" title="Take the photo out">Remove</button></div></div>'+nm+'</div>';
  else box.innerHTML='<div class="badge empty" id="badgeEl">'+nm+'<div class="brow"><button id="bPic">Import photo</button><button class="no" id="bOff">Don\'t use</button></div></div>';
  const n=$('bName');n.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();if(e.key==='Escape')n.value=BADGE.name||'';n.blur()}};
  n.onchange=async()=>{const v=n.value.trim();BADGE.name=v;try{await rpc('books_badge_set',{p:{name:v}});toast('Company name saved')}catch(e){toast(e.message)}};
