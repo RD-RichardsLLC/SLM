@@ -77,6 +77,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .wl .clr{text-align:center;font-weight:700;color:#1f8a3a}.wl .out{text-align:right;color:#9b1209;font-weight:600}.wl .inb{text-align:right}.wl .in{color:#16692a;font-weight:600}
  .iline .iclr{text-align:center;font-weight:700;color:#1f8a3a;padding:0;cursor:pointer}
  .iline .ibal{align-self:end;text-align:right;font-size:13px;color:var(--sub);padding-bottom:9px}.iline .ibal b{color:var(--txt);font-size:15px}.iline .ibal .hint{font-size:12px}
+ .iline .iodo input{text-align:right}.iline .ibal.two{line-height:1.25;flex-direction:column;align-items:flex-end;justify-content:flex-end;font-size:12px}.iline .ibal.two b{display:block}.wl .out .sub{color:var(--sub);font-weight:400}
  .iline input{height:38px;border:1px solid #c9d2e0;border-radius:7px;padding:0 8px;font:inherit;font-size:15px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
  .iline input:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 2px #cfe3f5}
  .iline .iout{background:#f7cfcb;border-color:#d9776e;color:#9b1209;font-weight:600}.iline .iin{background:#c8ebd1;border-color:#6dbb83;color:#16692a;font-weight:600}
@@ -408,8 +409,12 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.43';
+const VERSION='0.1.44';
 const HISTORY=[
+ {v:'0.1.44',d:'Dec 14, 2026',items:[
+  ['Odometer box for fuel and repairs.','When the category is Fuel or Maint & Repairs (or anything under them, or a split that has one), an Odometer box shows on the second line, just before the balance. For any other category it stays hidden.'],
+  ['Readings show on the saved line.','After you save, the reading shows in gray under the Out amount, like Odo 512,345.'],
+  ['This starts the miles for the truck dashboard.','Every reading is kept with its date, so cost per mile, MPG and repairs by mileage can be worked out later.']]},
  {v:'0.1.43',d:'Dec 14, 2026',items:[
   ['Pick what to memorize.','Ctrl+M now opens a Memorize window listing everything on the line that has something in it (Ref, Category or Split, Tag, Memo, Amount), all checked. Uncheck what changes, like the amount, and click OK. Next time you type that payee, only the checked items fill in.'],
   ['Two ways to use it.','Fill in just what you want remembered and press Ctrl+M, or fill in the whole line and uncheck what you don\'t want.'],
@@ -601,7 +606,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey&&e.altKey&&k==='n'){e.preventDefault();$('fab').click();return}
  if(e.ctrlKey&&e.altKey&&k==='t'){e.preventDefault();openMemo();return}
  if(e.key==='Escape'&&SEL.size&&!row){SEL.clear();SELA=null;drawReg(false);return}
- if(!e.ctrlKey&&!e.altKey&&inRow&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&ae&&['iD','iN','iM','iClr','iOut','iIn'].includes(ae.id)){e.preventDefault();moveLine(e.key==='ArrowDown'?1:-1);return}
+ if(!e.ctrlKey&&!e.altKey&&inRow&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&ae&&['iD','iN','iM','iClr','iOut','iIn','iO'].includes(ae.id)){e.preventDefault();moveLine(e.key==='ArrowDown'?1:-1);return}
  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
  if(e.shiftKey&&k==='c'){e.preventDefault();$('hcOpen').click();return}
  if(e.key==='PageDown'){e.preventDefault();regMonth(1);return}
@@ -627,6 +632,8 @@ try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||n
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
 const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').replace(/^PenFed\b/i,'PenFed Credit Union');
 const catName=id=>id&&CATN[id]?CATN[id].path:null;
+const isOdoCat=id=>{const n=catName(id);return !!n&&/^(Fuel|Maint & Repairs)(:|$)/.test(n)};
+const odoTxt=o=>o==null||o===''?'':Number(o).toLocaleString('en-US');
 function setCats(list){CATS={};CATN={};(list||[]).forEach(c=>{CATN[c.id]=c;if(!c.h)CATS[c.id]=c})}
 
 async function load(){
@@ -1019,11 +1026,11 @@ function wideLineHTML(r){
   '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+'">'+esc(cl.t)+'</div></div>'+
   '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub">'+esc(r.g||'')+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
-  '<div class="out">'+(r.a<0?money(-r.a):'')+'</div>'+
+  '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null?'<div class="sub" title="Odometer">Odo '+odoTxt(r.o)+'</div>':'')+'</div>'+
   '<div class="inb"><div class="in">'+(r.a>0?money(+r.a):'&nbsp;')+'</div><div class="sub">'+money(r.bal)+'</div></div></div>';
 }
 function inlineHTML(r){
- const v=r?{d:r.d,n:r.n||'',p:r.p||'',c:r.t?'acct:'+r.t:(r.c||''),m:r.m||'',g:r.g||'',cl:r.cl||'',a:+r.a}:{d:INLDATE||today(),n:'',p:'',c:'',m:'',g:'',cl:'',a:0};
+ const v=r?{d:r.d,n:r.n||'',p:r.p||'',c:r.t?'acct:'+r.t:(r.c||''),m:r.m||'',g:r.g||'',cl:r.cl||'',a:+r.a,o:r.o}:{d:INLDATE||today(),n:'',p:'',c:'',m:'',g:'',cl:'',a:0,o:null};
  const amt=x=>x?Math.abs(x).toFixed(2):'';
  const at=(row,col)=>' style="grid-row:'+row+';grid-column:'+col+'"';
  const isSp=r&&r.s&&r.s.length;
@@ -1034,11 +1041,12 @@ function inlineHTML(r){
   '<div'+at(1,4)+'><div class="ilab">Memo</div><input id="iM" autocomplete="off" value="'+esc(v.m)+'"></div>'+
   '<div class="icat"'+at(2,3)+'><div class="ilab">Category</div>'+(isSp?'<input id="iC" class="issplit" readonly value="'+esc('⑂ Split ('+r.s.length+')')+'" title="Click to change the split">':'<input id="iC" autocomplete="off" value="'+esc(inlCatLabel(v.c))+'">')+'<div class="clistbox" id="iCDrop"></div></div>'+
   '<div'+at(2,4)+'><div class="ilab">Tag</div><input id="iT" list="iTList" autocomplete="off" value="'+esc(v.g)+'"></div>'+
+  '<div class="iodo" id="iOdoBox" style="grid-row:2;grid-column:5 / 7;display:none"><div class="ilab" style="text-align:right">Odometer</div><input id="iO" inputmode="numeric" autocomplete="off" value="'+esc(odoTxt(v.o))+'" placeholder="miles" title="Truck odometer for this fuel or repair stop. It shows up when the category is Fuel or Maint &amp; Repairs."></div>'+
   '<div'+at(1,5)+'><div class="ilab" style="text-align:center">Clr</div><input id="iClr" class="iclr" maxlength="1" autocomplete="off" value="'+esc(v.cl)+'" title="c = cleared, R = reconciled. Click to change."></div>'+
   '<div'+at(1,6)+'><div class="ilab" style="text-align:right">Out</div><input id="iOut" class="iout" inputmode="decimal" autocomplete="off" value="'+(v.a<0?amt(v.a):'')+'"></div>'+
   '<div'+at(1,7)+'><div class="ilab" style="text-align:right">In</div><input id="iIn" class="iin" inputmode="decimal" autocomplete="off" value="'+(v.a>0?amt(v.a):'')+'"></div>'+
   '<div class="ibtns"'+at(2,'1 / 3')+'>'+INLBTNS(r)+'</div>'+
-  '<div class="ibal"'+at(2,'5 / 8')+'>'+(r?'Balance <b>'+money(r.bal)+'</b>':'<span class="hint">Tab to move · Enter to save · Esc to cancel</span>')+'</div>'+
+  '<div class="ibal" id="iBal"'+at(2,'5 / 8')+'>'+(r?'Balance <b>'+money(r.bal)+'</b>':'<span class="hint">Tab to move · Enter to save · Esc to cancel</span>')+'</div>'+
   '<div class="ierr" id="iErr"'+at(3,'1 / 8')+'></div>'+
   '<datalist id="iPList">'+PAYEES.slice(0,400).map(x=>'<option value="'+esc(x.p)+'">').join('')+'</datalist><datalist id="iTList"></datalist></div>';
 }
@@ -1047,6 +1055,11 @@ function bindInline(r,focusId){
  let catVal=row.dataset.c||'',hi=0,items=[],dirtyCat=false;
  const ci=$('iC'),drop=$('iCDrop');
  const isSplit=!!(r&&r.s&&r.s.length);
+ const odoOn=()=>isSplit?r.s.some(x=>isOdoCat(x.c)):isOdoCat(catVal);
+ function updOdo(){const on=odoOn(),b=$('iBal');$('iOdoBox').style.display=on?'':'none';b.style.gridColumn=on?'7':'5 / 8';b.classList.toggle('two',on);
+  if(r)b.innerHTML=on?'Balance<b>'+money(r.bal)+'</b>':'Balance <b>'+money(r.bal)+'</b>';else b.innerHTML=on?'':'<span class="hint">Tab to move · Enter to save · Esc to cancel</span>'}
+ row._updOdo=updOdo;
+ $('iO').addEventListener('input',()=>{const t=$('iO'),v=t.value.replace(/[^\d]/g,'').slice(0,7);t.value=v?Number(v).toLocaleString('en-US'):''});
  function inlCtx(){const err=$('iErr');err.textContent='';const num=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0;const o=num($('iOut').value),n=num($('iIn').value);
   const d=usToISO($('iD').value,r?r.d:INLDATE);if(!d){err.textContent='That date doesn\'t look right. Type it like 12/05/2026.';return null}
   if(!o&&!n){err.textContent='Type the amount in Out or In first.';return null}if(o&&n){err.textContent='Use Out or In, not both.';return null}
@@ -1077,9 +1090,9 @@ function bindInline(r,focusId){
   drop.innerHTML=items.length?items.map((x,i)=>'<button data-i="'+i+'" class="'+(i===hi?'hi ':'')+(x.acc?'acc':'')+'">'+esc(x.label)+'</button>').join(''):'<div class="none">Nothing matches.</div>';
   drop.style.display='block';drop.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pickCatI(items[+b.dataset.i]);$('iM').focus()});}
  function markHi(){drop.querySelectorAll('[data-i]').forEach((b,i)=>b.classList.toggle('hi',i===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})}
- function pickCatI(x){if(x){catVal=x.v;ci.value=x.label}drop.style.display='none';dirtyCat=false}
+ function pickCatI(x){if(x){catVal=x.v;ci.value=x.label}drop.style.display='none';dirtyCat=false;updOdo()}
  function settleCat(){if(!dirtyCat){ci.value=inlCatLabel(catVal);return}
-  if(!ci.value.trim()){catVal='';dirtyCat=false;return}
+  if(!ci.value.trim()){catVal='';dirtyCat=false;updOdo();return}
   pickCatI(items[hi]||null);if(!items.length)ci.value=inlCatLabel(catVal)}
  if(isSplit){ci.onclick=goSplit;ci.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();goSplit()}else if(e.key==='Escape'){e.stopPropagation();cancel()}}}
  else{
@@ -1095,7 +1108,7 @@ function bindInline(r,focusId){
  }
  // payee memory for new lines
  if(!r)$('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);if(!m)return;
-  if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal)}
+  if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
   if(!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}
   if(m.mm&&!$('iM').value)$('iM').value=m.mm;if(m.rf&&!$('iN').value)$('iN').value=m.rf;if(m.tg&&!$('iT').value)$('iT').value=m.tg});
  // typing in one money box clears the other
@@ -1123,6 +1136,7 @@ function bindInline(r,focusId){
   if(!p)return err.textContent='Type who you paid (or who paid you).';
   if(!o&&!n)return err.textContent='Type an amount in Out or In.';
   if(o&&n)return err.textContent='Use Out or In, not both.';
+  if(odoOn()&&$('iO').value&&+$('iO').value.replace(/[^\d]/g,'')<1)return err.textContent='The odometer reading doesn\'t look right.';
   const amt=Math.round((n||-o)*100)/100,xa=isSplit?null:(String(catVal).startsWith('acct:')?catVal.slice(5):null),cat=(xa||isSplit)?null:(catVal||null),memo=$('iM').value;
   if(isSplit&&Math.abs(amt-(+r.a))>0.004)return err.textContent='The amount changed, so the split lines no longer add up. Click Split… to fix them.';
   busy=true;$('iSave').disabled=true;const y=window.scrollY;
@@ -1131,11 +1145,13 @@ function bindInline(r,focusId){
    if(r&&r.t&&!xa)await rpc('books_link',{p_id:id,p_to:null});
    id=await rpc('books_save',{p_id:id,p_acct:REGACCT,p_date:d,p_num:$('iN').value,p_payee:p,p_memo:memo,p_amount:amt,p_cat:cat,p_tag:$('iT').value,p_cleared:$('iClr').value})||id;
    if(xa&&xa!==(r&&r.t))await rpc('books_link',{p_id:id,p_to:xa});
+   if(odoOn()){const ov=$('iO').value.replace(/[^\d]/g,''),on=ov?+ov:null;if(on!==((r&&r.o!=null)?+r.o:null))await rpc('books_set_odo',{p_id:id,p_odo:on})}
    toast(r?'Saved':'Added');
    if(r)INL=null;else{INL='new';INLDATE=d;INLFOCUS='iP'}
    await reloadQuiet();window.scrollTo(0,r?y:0);
   }catch(e){err.textContent=e.message;busy=false;if($('iSave'))$('iSave').disabled=false}
  }
+ updOdo();
  $('iSave').onclick=save;$('iCancel').onclick=cancel;
  if($('iSplit'))$('iSplit').onclick=goSplit;
  if($('iDel'))$('iDel').onclick=async()=>{const b=$('iDel');if(!b.dataset.arm){b.dataset.arm='1';b.classList.add('armed');b.title='Click again to delete';$('iErr').textContent='Click the trash can again to delete this entry.';return}
