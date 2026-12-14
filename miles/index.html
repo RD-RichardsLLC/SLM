@@ -105,6 +105,8 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 .ratetbl input{font-size:15px;padding:6px;text-align:right}
 @media(min-width:900px){.wrap,.bar .in,.tabs{max-width:720px}}
 @media(orientation:landscape) and (max-height:600px){.wrap,.bar .in,.tabs{max-width:none}.bar .in{padding-top:0}.bar h1,#verTop{display:none}.tabs{margin-top:0;padding-right:52px}#gear{top:0}.tabs button{min-height:40px}}
+#fsheet table{width:100%;border-collapse:collapse;font-size:16px}#fsheet th{font-size:12.5px;text-align:right;padding:6px 4px;border-bottom:2px solid #d5dbe3;line-height:1.2;vertical-align:bottom}#fsheet th:first-child,#fsheet th:nth-child(2){text-align:left}#fsheet td{padding:9px 4px;text-align:right;border-bottom:1px solid #e6eaef;font-variant-numeric:tabular-nums}#fsheet td:first-child,#fsheet td:nth-child(2){text-align:left}#fsheet tr.done td{color:#8a949e;text-decoration:line-through}#fsheet tr.done td:first-child,#fsheet tr.done td:nth-child(2){text-decoration:none}#fsheet input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#1f9a44}#fsheet tfoot td{font-weight:800;border-top:2px solid #333;border-bottom:0}.fstop{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}.fstop div{flex:1;min-width:110px;border:1px solid #e1e6ec;border-radius:10px;padding:8px 10px}.fstop small{display:block;font-size:12px;color:#5b6573}.fstop b{font-size:19px}
+@media print{body.prtfs *{visibility:hidden}body.prtfs #fileCard,body.prtfs #fileCard *{visibility:visible}body.prtfs #fileCard{position:absolute;left:0;top:0;width:100%;box-shadow:none}body.prtfs #fsPrint{display:none}}
 </style>
 </head>
 <body>
@@ -161,6 +163,11 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
     <div class="card">
       <h2>IFTA report</h2>
       <div id="ifta"></div>
+    </div>
+    <div class="card" id="fileCard">
+      <h2>Filing sheet for Florida's website</h2>
+      <div id="fsheet"></div>
+      <button class="btn alt" id="fsPrint" style="margin-top:10px">Print this sheet</button>
     </div>
     <div class="card">
       <h2>Fuel mileage (average MPG)</h2>
@@ -360,9 +367,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.29';
+var VERSION='0.2.30';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.30',d:'2026-12-14',items:[
+    '<b>New filing sheet for Florida\u2019s IFTA website,</b> under the IFTA report on Reports. For each state it shows total miles, taxable miles and tax-paid gallons in whole numbers, the way the website asks, with the totals at the top.',
+    '<b>Check off each state</b> after you enter it on the website. It counts how many are done and remembers your checks for that quarter.',
+    '<b>Print this sheet</b> prints just the filing sheet.']},
   {v:'0.2.29',d:'2026-12-12',items:[
     '<b>SLM has its own home on the site now,</b> next to APUG and Receipt Box instead of over them. The old link still works and brings you here. If the SLM icon is missing from your phone, open SLM in Chrome and add it to your home screen again.']},
   {v:'0.2.28',d:'2026-12-11',items:[
@@ -1086,6 +1097,24 @@ $('multiDel').onclick=function(){ var b=this, n=Object.keys(MULTI.pick).length; 
   if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Tap again to delete '+n; setTimeout(function(){ if(b.dataset.sure) multiBtn(); },4000); return; }
   DB.entries=DB.entries.filter(function(x){ return !MULTI.pick[x.id]; }); save(); $('ovMulti').classList.remove('on'); MULTI=null; EDIT=null; render(); toast('Deleted '+n+(n===1?' entry':' entries')); };
 
+/* ---- v0.2.30: filing sheet to copy onto Florida's IFTA website, with a check box per state ---- */
+function fileSheet(from,to,miles,gal,qk){
+  var key=from+'_'+to; DB.set.filed=DB.set.filed||{}; var done=DB.set.filed[key]||{};
+  var sts={}; Object.keys(miles).forEach(function(k){ sts[k]=1; }); Object.keys(gal).forEach(function(k){ sts[k]=1; });
+  var list=Object.keys(sts).sort(), tM=0, tG=0, n=0;
+  list.forEach(function(k){ tM+=Math.round(miles[k]||0); tG+=Math.round(gal[k]||0); if(done[k]) n++; });
+  var h='<div class="note" style="margin-top:0">'+qName(qk)+' ('+from.slice(5).replace('-','/')+' to '+to.slice(5).replace('-','/')+'). Whole miles and whole gallons, the way the website asks. Check off each state after you enter it.</div>'+
+    '<div class="fstop"><div><small>Total miles</small><b>'+fmtN(tM)+'</b></div><div><small>Total gallons bought</small><b>'+fmtN(tG)+'</b></div><div><small>States entered</small><b id="fsDone">'+n+' of '+list.length+'</b></div></div>'+
+    '<div class="scroll"><table><thead><tr><th>Done</th><th>State</th><th>Total<br>miles</th><th>Taxable<br>miles</th><th>Tax-paid<br>gallons</th></tr></thead><tbody>'+
+    list.map(function(k){ var mi=Math.round(miles[k]||0), g=Math.round(gal[k]||0);
+      return '<tr'+(done[k]?' class="done"':'')+'><td><input type="checkbox" data-fs="'+k+'"'+(done[k]?' checked':'')+' aria-label="'+k+' entered"></td><td><b>'+k+'</b></td><td>'+fmtN(mi)+'</td><td>'+fmtN(mi)+'</td><td>'+fmtN(g)+'</td></tr>'; }).join('')+
+    '</tbody><tfoot><tr><td></td><td>Total</td><td>'+fmtN(tM)+'</td><td>'+fmtN(tM)+'</td><td>'+fmtN(tG)+'</td></tr></tfoot></table></div>'+
+    '<div class="note">Tax-paid gallons are the diesel you bought in that state. Reefer, APU and DEF aren\u2019t counted. If a total is off by one, it\u2019s from rounding each state.</div>';
+  $('fsheet').innerHTML=h;
+  $('fsheet').querySelectorAll('[data-fs]').forEach(function(c){ c.onchange=function(){ var d=DB.set.filed[key]=DB.set.filed[key]||{}; if(c.checked) d[c.dataset.fs]=1; else delete d[c.dataset.fs]; save();
+    c.closest('tr').classList.toggle('done',c.checked); var m=Object.keys(d).filter(function(k){ return sts[k]; }).length; $('fsDone').textContent=m+' of '+list.length; if(m===list.length) toast('All states entered'); }; });
+}
+$('fsPrint').onclick=function(){ document.body.classList.add('prtfs'); setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove('prtfs'); },300); },30); };
 /* ---- reports ---- */
 function quarters(){ var d=new Date(), y=d.getFullYear(), q=Math.floor(d.getMonth()/3)+1, out=[];
   for(var i=0;i<8;i++){ out.push({y:y,q:q}); q--; if(!q){ q=4; y--; } } return out; }
@@ -1101,7 +1130,7 @@ function report(){
   var sts={}; Object.keys(M.miles).forEach(function(k){ sts[k]=1; }); Object.keys(gal).forEach(function(k){ sts[k]=1; });
   var totM=0; Object.keys(M.miles).forEach(function(k){ totM+=M.miles[k]; });
   var mpg=totG>0?totM/totG:null, h='';
-  if(!Object.keys(sts).length){ $('ifta').innerHTML='<div class="empty">Nothing logged for these dates.</div>'; $('mpg').innerHTML=''; return; }
+  if(!Object.keys(sts).length){ $('fsheet').innerHTML='<div class="empty">Nothing logged for these dates.</div>'; $('ifta').innerHTML='<div class="empty">Nothing logged for these dates.</div>'; $('mpg').innerHTML=''; return; }
   h+='<div class="note" style="margin-top:0">Miles count up to your last state call in these dates. Fleet MPG: <b>'+(mpg?mpg.toFixed(2):'—')+'</b> ('+fmtN(totM)+' miles ÷ '+fmtN(totG,1)+' gallons). Taxable gallons in each state = miles there ÷ that MPG.</div>';
   h+='<div class="scroll" style="margin-top:8px"><table><thead><tr><th>State</th><th>Miles</th><th>Taxable<br>gal</th><th>Gal<br>bought</th><th>Net<br>gal</th><th>Rate</th><th>Owed /<br>(credit)</th></tr></thead><tbody>';
   var tTax=0, tNet=0, tTaxG=0;
@@ -1122,6 +1151,7 @@ function report(){
   h+='<div class="note">'+(tTax>=0?'You owe about <b>'+money(tTax)+'</b> for this period.':'You’re due a credit of about <b>'+money(-tTax)+'</b> for this period.')+(R?(R.stale?' The '+qName(qk)+' rates aren\u2019t posted yet, so this uses the '+qName(R.k)+' rates from IFTA, Inc.':' Rates are the official '+qName(qk)+' rates from IFTA, Inc.'):' The official rates couldn\u2019t be loaded, so this uses your own rates from Settings.')+' Surcharges are charged on taxable gallons, with no credit for fuel bought.</div>';
   if(M.warn.length) h+='<div class="warn">'+M.warn.map(esc).join('<br>')+'</div>';
   $('ifta').innerHTML=h;
+  fileSheet(from,to,M.miles,gal,qk);
   /* v0.1.8: MPG fill-up to fill-up */
   var FMr=fillMpg(), rows='', fMi=0, fGal=0;
   sorted().forEach(function(e){ var f=FMr[e.id]; if(e.type!=='fuel'||!f||!f.mpg||e.date<from||e.date>to) return; fMi+=f.mi; fGal+=f.gal;
