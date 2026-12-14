@@ -277,12 +277,21 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #recFoot .nums{display:grid;grid-template-columns:repeat(4,auto);gap:4px 22px;font-size:14px}#recFoot .nums b{font-size:16px}
 #recFoot .diff b{color:#b42318}#recFoot .diff.zero b{color:#15803d}
 #recFoot .btns{display:flex;gap:8px}#recFoot .btns .btn,#recFoot .btns .btn2{width:auto;margin:0;padding:10px 16px}
+#ovAsk{z-index:200}
+.ks h3{margin:16px 0 6px;font-size:15px}.ks h3:first-child{margin-top:0}
+.ks .kr{display:grid;grid-template-columns:1fr 170px 150px;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.ks .kh{font-size:12px;color:var(--sub);text-transform:uppercase}.ks kbd{display:inline-block;background:#f1f4f8;border:1px solid #d5dce4;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font:13px/1.5 ui-monospace,monospace;color:var(--txt)}
+.ks .q{color:var(--sub);font-size:13px}.ks .dif{color:#b45309}
+.fr{display:grid;grid-template-columns:96px minmax(0,1fr) 110px;gap:8px;padding:8px 6px;border-bottom:1px solid #eef0f4;cursor:pointer;font-size:14px}.fr:hover{background:#f1f6fb}.fr .s{color:var(--sub);font-size:12px}.fr .a{text-align:right}
+.lsr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid #eef0f4;font-size:14px}.lsr .s{color:var(--sub);font-size:12px}
+.lsr button{border:1px solid #f0c2b5;background:#fff;color:#b42318;border-radius:8px;padding:4px 10px;cursor:pointer}
+.wl.flash{animation:flash 1.6s ease-out}@keyframes flash{from{background:#fff3bf}to{background:transparent}}
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New entry<span>Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><button data-act="hide">Show or hide categories…</button><button data-act="crev">Category review (Quicken list)…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts</button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
-<nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New entry (Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
+<nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
 
 <!-- sign in -->
@@ -367,19 +376,41 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  <div id="recFoot"><div class="nums" id="recNums"></div><div class="btns"><button class="btn2" id="recAll">Mark all</button><button class="btn2" id="recLater">Finish later</button><button class="btn" id="recDone">Finish</button></div></div>
 </div></div>
 
+<!-- ask (OK / Cancel) -->
+<div class="ov" id="ovAsk"><div class="sheet" style="max-width:430px"><div class="sh"><h2 id="askT">Are you sure?</h2><button class="x" id="askX">×</button></div>
+ <div class="sb"><p id="askM" style="margin-top:0;line-height:1.5"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn2" id="askNo" style="width:auto;margin:0;padding:10px 18px">Cancel</button><button class="btn" id="askOk" style="width:auto;margin:0;padding:10px 22px">OK</button></div></div>
+</div></div>
+<!-- keyboard shortcuts -->
+<div class="ov" id="ovKeys"><div class="sheet" style="max-width:720px"><div class="sh"><h2>Keyboard shortcuts</h2><button class="x" data-close="ovKeys">×</button></div><div class="sb ks" id="keysBody"></div></div></div>
+<!-- find -->
+<div class="ov" id="ovFind"><div class="sheet" style="max-width:720px;height:86vh"><div class="sh"><h2>Find in this account</h2><button class="x" data-close="ovFind">×</button></div>
+ <div class="sb"><input class="inp" id="fq" autocomplete="off" placeholder="Payee, memo, category, tag, amount or ref…"><div class="us" id="fn" style="margin:8px 0"></div><div id="fres"></div></div></div></div>
+<!-- go to date -->
+<div class="ov" id="ovGo"><div class="sheet" style="max-width:380px"><div class="sh"><h2>Go to date</h2><button class="x" data-close="ovGo">×</button></div>
+ <div class="sb"><input class="inp" id="goD" autocomplete="off" placeholder="12/05/2026"><div class="err" id="goErr"></div><button class="btn" id="goOk" style="margin-top:12px">Go</button></div></div></div>
+<!-- simple lists: tags / memorized payees -->
+<div class="ov" id="ovList"><div class="sheet" style="max-width:560px;height:86vh"><div class="sh"><h2 id="lsT"></h2><button class="x" data-close="ovList">×</button></div><div class="sb" id="lsBody"></div></div></div>
+
 <!-- settings / history -->
 <div class="ov" id="ovGear"><div class="sheet"><div class="sh"><h2>Settings</h2><button class="x" data-close="ovGear">×</button></div><div class="sb">
  <p id="who" style="color:var(--sub);margin-top:0"></p>
  <button class="btn2" id="crOpen" style="margin:0 0 14px">Category review (Quicken list)</button>
  <button class="btn2" id="hcOpen" style="margin:0 0 14px">Show or hide categories</button>
- <div style="color:var(--sub);font-size:13px;margin:0 0 14px;line-height:1.6"><b>Register shortcuts (laptop):</b> Alt+N new entry · Ctrl+S split · Ctrl+C category list · Ctrl+M memorize payee · Ctrl+D delete · Ctrl+R reconcile · Enter save · Esc cancel · Ctrl+click / Shift+click pick several lines</div>
+ <button class="btn2" id="keysOpen" style="margin:0 0 14px">Keyboard shortcuts (F1)</button>
  <div class="hist" id="hist"></div>
  <button class="btn2" id="logout" style="color:var(--sub);border-color:var(--line)">Sign out</button>
 </div></div></div>
 
 <script>
-const VERSION='0.1.41';
+const VERSION='0.1.42';
 const HISTORY=[
+ {v:'0.1.42',d:'Dec 14, 2026',items:[
+  ['Quicken\'s keyboard shortcuts.','Books now uses Quicken\'s keys wherever the browser allows: Ctrl+I insert, Ctrl+A account list, Ctrl+Shift+C category list, Ctrl+L tag list, Ctrl+F find, Ctrl+G go to date, Ctrl+X go to the other side of a transfer, Ctrl+V void, Ctrl+Page Up/Down change month, Ctrl+Home/End top or bottom, Up/Down arrow move the open line, Alt+Down open a dropdown, and t, m, h, y, r in the date box. Ctrl+S, Ctrl+M, Ctrl+D, Ctrl+R and Enter were already there.'],
+  ['Keys the browser keeps get Alt added.','New transaction is Ctrl+Alt+N (Alt+N still works). Memorized payee list is Ctrl+Alt+T.'],
+  ['Keyboard shortcuts panel.','Press F1, or pick Help, then Keyboard shortcuts. It lists every key next to Quicken\'s.'],
+  ['Asks before it acts.','Memorize (Ctrl+M) and Void (Ctrl+V) now pop up OK / Cancel first.'],
+  ['New lists.','Memorized payees (see and remove them) and a Tag list, both under Tools.'],
+  ['Split window copies from above.','Type an apostrophe in an empty box and it copies that box from the line above.']]},
  {v:'0.1.41',d:'Dec 14, 2026',items:[
   ['New Split button picture again.','One long line across the top with shorter lines stacked under it, like one amount split into several.']]},
  {v:'0.1.40',d:'Dec 14, 2026',items:[
@@ -553,16 +584,33 @@ $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()}
 let INL=null,INLDATE=null,INLFOCUS=null;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INL&&$('iRow')&&!document.querySelector('.ov.show')&&!$('iRow').contains(document.activeElement)){INL=null;drawReg(false)}});const WIDE=()=>matchMedia('(min-width:900px)').matches;
 document.addEventListener('keydown',e=>{
+ if(e.key==='F1'){e.preventDefault();if(!document.querySelector('.ov.show'))openKeys();return}
  if(TAB!=='reg'||!WIDE()||document.querySelector('.ov.show'))return;
- const k=e.key.toLowerCase(),row=$('iRow'),inRow=row&&row.contains(document.activeElement);
+ const k=e.key.toLowerCase(),row=$('iRow'),inRow=row&&row.contains(document.activeElement),ae=document.activeElement;
  if(e.altKey&&!e.ctrlKey&&k==='n'){e.preventDefault();$('fab').click();return}
+ if(e.ctrlKey&&e.altKey&&k==='n'){e.preventDefault();$('fab').click();return}
+ if(e.ctrlKey&&e.altKey&&k==='t'){e.preventDefault();openMemo();return}
  if(e.key==='Escape'&&SEL.size&&!row){SEL.clear();SELA=null;drawReg(false);return}
+ if(!e.ctrlKey&&!e.altKey&&inRow&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&ae&&['iD','iN','iM','iClr','iOut','iIn'].includes(ae.id)){e.preventDefault();moveLine(e.key==='ArrowDown'?1:-1);return}
  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ if(e.shiftKey&&k==='c'){e.preventDefault();$('hcOpen').click();return}
+ if(e.key==='PageDown'){e.preventDefault();regMonth(1);return}
+ if(e.key==='PageUp'){e.preventDefault();regMonth(-1);return}
+ if(e.key==='Home'&&!inRow){e.preventDefault();window.scrollTo(0,0);return}
+ if(e.key==='End'&&!inRow){e.preventDefault();window.scrollTo(0,document.body.scrollHeight);return}
  if(k==='r'){e.preventDefault();openRec();return}
+ if(k==='i'){e.preventDefault();$('fab').click();return}
+ if(k==='a'&&!inRow){e.preventDefault();const a=$('regAcct');a&&a.focus();return}
+ if(k==='l'){e.preventDefault();openTags();return}
+ if(k==='f'){e.preventDefault();openFind();return}
+ if(k==='g'){e.preventDefault();openGo();return}
  if(k==='s'){e.preventDefault();if(row&&$('iSplit'))$('iSplit').click();return}
  if(k==='d'){e.preventDefault();if(row&&$('iDel'))$('iDel').click();return}
  if(k==='m'){e.preventDefault();if(row&&row._mem)row._mem();return}
- if(k==='c'&&inRow){const a=document.activeElement;if(a&&a.selectionStart!==a.selectionEnd)return;e.preventDefault();row._cat&&row._cat()}
+ if(k==='x'&&row&&!(ae&&ae.selectionStart!==ae.selectionEnd)){e.preventDefault();row._xfer&&row._xfer();return}
+ if(k==='v'&&row&&!inRow){e.preventDefault();row._void&&row._void();return}
+ if(k==='v'&&inRow&&e.shiftKey){e.preventDefault();row._void&&row._void();return}
+ if(k==='c'&&inRow){if(ae&&ae.selectionStart!==ae.selectionEnd)return;e.preventDefault();row._cat&&row._cat()}
 });
 let JUST=-1,META=null,CATS={},CATN={},SEL=new Set(),SELA=null,ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
 try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
@@ -897,6 +945,11 @@ function spRowEl(i){
   else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);mark()}
   else if(e.key==='Tab'){settle();drop.style.display='none'}
   else if(e.key==='Enter'&&drop.style.display==='block'){e.preventDefault();e.stopPropagation();pick(items[hi]||null);d.querySelector('[data-pg]').focus()}};
+ d.addEventListener('keydown',e=>{if(e.key!=="'"||e.target.tagName!=='INPUT'||e.target.value)return;const i=+d.dataset.i;if(!i)return;const up=SP.rows[i-1],t=e.target;e.preventDefault();
+  if(t.hasAttribute('data-pc')){row().c=up.c;t.value=catName(up.c)||'';dirty=false;drop.style.display='none'}
+  else if(t.hasAttribute('data-pg')){row().g=up.g;t.value=up.g}
+  else if(t.hasAttribute('data-pm')){row().m=up.m;t.value=up.m}
+  else if(t.hasAttribute('data-pa')){row().a=up.a;t.value=up.a;spTotals()}},true);
  d.querySelector('[data-pg]').oninput=e=>{row().g=e.target.value};
  d.querySelector('[data-pm]').oninput=e=>{row().m=e.target.value};
  const ai=d.querySelector('[data-pa]');
@@ -945,7 +998,7 @@ function usToISO(t,base){t=String(t||'').trim();if(!t)return null;let m=t.match(
  const dt=new Date(+y,mo-1,da);if(dt.getMonth()!==mo-1)return null;return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0')}
 function inlCatLabel(v){if(!v)return '';if(String(v).startsWith('acct:'))return '['+acctName(v.slice(5))+']';return catName(v)||''}
 const INLBTNS=r=>'<button class="ib save" id="iSave" title="Save (Enter)" aria-label="Save"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="#1f8a3a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="iSplit" title="Split into more than one category (Ctrl+S)" aria-label="Split"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1471b3" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 4.5h19" stroke-width="2.8"/><path d="M5 4.5v15" stroke-width="1.6"/><path d="M5 10h4M5 14.5h4M5 19h4" stroke-width="1.6"/><path d="M10.5 10h9M10.5 14.5h9M10.5 19h9" stroke-width="2.4"/></svg></button>'+
-  '<button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#c9302c" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry (Ctrl+D)" aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'');
+  '<button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#c9302c" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry (Ctrl+D). Void is Ctrl+V." aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'');
 const isRel=()=>{const a=ACCTS[REGACCT];return !!(a&&/reliable/i.test(a.name))};
 function numLabel(){return isRel()?'Invoice #':'Ref'}
 function autoRef(r){if(!r||isRel())return '';return r.t?'TXFR':(+r.a>0?'DEP':'')}
@@ -990,9 +1043,16 @@ function bindInline(r,focusId){
   return {id:r?r.id:null,acct:REGACCT,d,p:$('iP').value.trim(),a:Math.round((n||-o)*100)/100,m:$('iM').value,s:r&&r.s,t:r&&r.t,first:(catVal&&!String(catVal).startsWith('acct:'))?catVal:null,from:'reg'}}
  const goSplit=()=>{const c=inlCtx();if(c)openSplit(c)};
  row._cat=()=>{if(isSplit){goSplit();return}ci.focus();showCats()};
+ row._snap=()=>[...row.querySelectorAll('input')].map(x=>x.value).join('\u0001');row._snap0=null;setTimeout(()=>{row._snap0=row._snap()},30);
+ row._dirty=()=>row._snap0!==null&&row._snap()!==row._snap0;
+ row._void=async()=>{if(!r)return;if(!(await ask('Void "'+(r.p||'this entry')+'"?','The amount becomes $0.00 and the payee is marked **VOID**. '+(r.t?'The other side of the transfer is voided too. ':'')+'This can\'t be undone.','Void')))return;
+  try{await rpc('books_void',{p_id:r.id});INL=null;toast('Voided');await reloadQuiet()}catch(e){$('iErr').textContent=e.message}};
+ row._xfer=()=>{if(!r||!r.t||!r.x){$('iErr').textContent='This line isn\'t a transfer.';return}goToTxn(r.t,r.x)};
+ row.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowDown'&&e.target===ci&&!isSplit){e.preventDefault();e.stopPropagation();showCats()}},true);
  row._mem=async()=>{const p=$('iP').value.trim();if(!p){$('iErr').textContent='Type the payee first, then Ctrl+M to memorize it.';return}
   const num=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0,o=num($('iOut').value),n=num($('iIn').value),a=n||-o||null;
   const cat=String(catVal).startsWith('acct:')?null:(catVal||null),sp=isSplit?JSON.stringify(r.s):null;
+  if(!(await ask('Memorize '+p+'?','Next time you type '+p+', its category'+(a?', amount':'')+($('iM').value?' and memo':'')+' fill in for you. If '+p+' is already memorized, this replaces it.','Memorize')))return;
   try{await rpc('books_memorize',{p_name:p,p_cat:cat,p_amount:a,p_memo:$('iM').value,p_splits:sp?JSON.parse(sp):null});PAYEES=await rpc('books_payees')||PAYEES;toast('Memorized: '+p)}catch(e){$('iErr').textContent=e.message}};
  const allItems=()=>{const own=REGACCT;const a=Object.values(ACCTS).filter(x=>x.id!==own).map(x=>({v:'acct:'+x.id,label:'['+x.name+']',acc:1}));
   return a.concat(Object.values(CATS).map(c=>({v:c.id,label:c.path})))};
@@ -1030,7 +1090,10 @@ function bindInline(r,focusId){
  row.addEventListener('keydown',e=>{if(e.target===ci)return;
   if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();save()}
   else if(e.key==='Escape'){e.preventDefault();cancel()}});
- $('iD').addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='||e.key==='-'){e.preventDefault();const d=usToISO($('iD').value,r?r.d:INLDATE)||today();const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+(e.key==='-'?-1:1));$('iD').value=isoToUS(x.toISOString().slice(0,10))}});
+ $('iD').addEventListener('keydown',e=>{const dk=e.key.toLowerCase();if(!e.ctrlKey&&!e.altKey&&'tmhyr'.includes(dk)&&dk.length===1){e.preventDefault();const b=usToISO($('iD').value,r?r.d:INLDATE)||today(),y=+b.slice(0,4),mo=+b.slice(5,7),T=new Date();
+   const f=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+   $('iD').value=isoToUS(dk==='t'?f(T):dk==='m'?f(new Date(y,mo-1,1)):dk==='h'?f(new Date(y,mo,0)):dk==='y'?f(new Date(y,0,1)):f(new Date(y,11,31)));return}
+  if(e.key==='+'||e.key==='='||e.key==='-'){e.preventDefault();const d=usToISO($('iD').value,r?r.d:INLDATE)||today();const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+(e.key==='-'?-1:1));$('iD').value=isoToUS(x.toISOString().slice(0,10))}});
  $('iD').addEventListener('focus',()=>$('iD').select());
  $('iD').addEventListener('blur',()=>{const d=usToISO($('iD').value,r?r.d:INLDATE);if(d)$('iD').value=isoToUS(d)});
  const clr=$('iClr');clr.onclick=()=>{clr.value=clr.value===''?'c':clr.value.toLowerCase()==='c'?'R':''};
@@ -1303,7 +1366,7 @@ document.querySelectorAll('#menubar .mnu').forEach(m=>{const t=m.querySelector('
 document.addEventListener('click',()=>document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open')));
 function menuState(){const row=$('iRow'),reg=TAB==='reg';
  const set=(a,on)=>{const b=document.querySelector('#menubar [data-act="'+a+'"]');if(b)b.disabled=!on};
- set('split',!!(row&&$('iSplit')));set('cat',!!row);set('mem',!!row);set('del',!!(row&&$('iDel')));set('move',reg&&SEL.size>0);set('rec',reg&&!!REGACCT);set('import',reg&&!!REGACCT)}
+ set('split',!!(row&&$('iSplit')));set('void',!!(row&&$('iDel')));set('xfer',!!(row&&$('iDel')));set('find',reg);set('goto',reg);set('cat',!!row);set('mem',!!row);set('del',!!(row&&$('iDel')));set('move',reg&&SEL.size>0);set('rec',reg&&!!REGACCT);set('import',reg&&!!REGACCT)}
 document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));const row=$('iRow');
  switch(b.dataset.act){
   case 'new':$('fab').click();break;
@@ -1317,8 +1380,80 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'rec':openRec();break;
   case 'hide':$('hcOpen').click();break;
   case 'crev':$('crOpen').click();break;
-  case 'keys':case 'hist':$('gear').click();break;
+  case 'keys':openKeys();break;case 'hist':$('gear').click();break;
+  case 'find':openFind();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
+  case 'acct':{const a=$('regAcct');a&&a.focus();break}case 'tags':openTags();break;case 'memo':openMemo();break;
  }});
+/* ---------- shortcuts panel, ask, find, go to, lists ---------- */
+const KEYLIST=[
+ ['Entering transactions',[
+  ['New transaction','Ctrl+Alt+N  or  Alt+N','Ctrl+N'],
+  ['Insert a transaction','Ctrl+I','Ctrl+I'],
+  ['Record (save) the line','Enter  or  Ctrl+Enter','Enter / Ctrl+Enter'],
+  ['Cancel changes','Esc','Esc'],
+  ['Split the line','Ctrl+S','Ctrl+S'],
+  ['Category list for the line','Ctrl+C','Ctrl+C (Quicken mapping)'],
+  ['Open a dropdown (payee, category, tag)','Alt+Down arrow','Alt+Down arrow'],
+  ['Memorize the payee','Ctrl+M','Ctrl+M'],
+  ['Delete the line','Ctrl+D (press twice)','Ctrl+D'],
+  ['Void the line (Ctrl+V pastes while you\'re typing in a box)','Ctrl+V  or  Ctrl+Shift+V','Ctrl+V'],
+  ['Jump to the other side of a transfer','Ctrl+X','Ctrl+X'],
+  ['Copy the field from the line above (split window)',"' (apostrophe, in an empty box)","' (apostrophe)"]]],
+ ['Dates (in the date box)',[
+  ['Today','t','t'],['First day of the month','m','m'],['Last day of the month','h','h'],['First day of the year','y','y'],['Last day of the year','r','r'],['One day later / earlier','+  /  −','+ / −'],['Go to a date','Ctrl+G','Ctrl+G']]],
+ ['Moving around the register',[
+  ['Next / previous month','Ctrl+Page Down / Ctrl+Page Up','Ctrl+Page Down / Up'],
+  ['Top / bottom of the register','Ctrl+Home / Ctrl+End','Ctrl+Home / Ctrl+End'],
+  ['Open line up or down one row','Up / Down arrow','Up / Down arrow'],
+  ['Next / previous box','Tab / Shift+Tab','Tab / Shift+Tab'],
+  ['Pick several lines','Ctrl+click, Shift+click','—'],
+  ['Clear picked lines','Esc','—'],
+  ['Find a transaction','Ctrl+F','Ctrl+F']]],
+ ['Lists and tools',[
+  ['Account list (when you\'re not in a box)','Ctrl+A','Ctrl+A'],
+  ['Category list (show or hide)','Ctrl+Shift+C','Ctrl+Shift+C'],
+  ['Tag list','Ctrl+L','Ctrl+L'],
+  ['Memorized payee list','Ctrl+Alt+T','Ctrl+T'],
+  ['Reconcile','Ctrl+R','Ctrl+R'],
+  ['This list of shortcuts','F1','F1 (Help)']]]
+];
+function openKeys(){$('keysBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Books uses Quicken\'s keys wherever the web browser allows. Where the browser keeps a key for itself (like Ctrl+N), Books adds Alt to it. Those are marked in orange.</p>'+
+ KEYLIST.map(g=>'<h3>'+g[0]+'</h3><div class="kr kh"><div>To do this</div><div>Books</div><div>Quicken</div></div>'+g[1].map(k=>{const same=k[1].replace(/\s/g,'').split(/or|\//)[0]===k[2].replace(/\s/g,'').split(/\(|\//)[0];
+  return '<div class="kr"><div>'+esc(k[0])+'</div><div>'+k[1].split(/\s{2}or\s{2}|\s{2}\/\s{2}/).map(x=>'<kbd>'+esc(x)+'</kbd>').join(' ')+'</div><div class="q'+(k[2]!=='—'&&!same&&!/Alt\+N|Ctrl\+N/.test(k[2]+k[1])?'':'')+(k[1].includes('Alt+')&&!k[2].includes('Alt')&&k[2]!=='—'?' dif':'')+'">'+esc(k[2])+'</div></div>'}).join('')).join('');
+ $('ovKeys').classList.add('show')}
+let ASKR=null;
+function ask(title,msg,ok){return new Promise(res=>{ASKR=res;$('askT').textContent=title;$('askM').textContent=msg||'';$('askOk').textContent=ok||'OK';$('ovAsk').classList.add('show');setTimeout(()=>$('askOk').focus(),30)})}
+function askDone(v){$('ovAsk').classList.remove('show');const f=ASKR;ASKR=null;f&&f(v)}
+$('askOk').onclick=()=>askDone(true);$('askNo').onclick=()=>askDone(false);$('askX').onclick=()=>askDone(false);
+$('ovAsk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();askDone(false)}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();askDone(document.activeElement!==$('askNo'))}},true);
+function goToTxn(acct,id){const go=async()=>{const r=REGROWS.find(x=>x.id===id);if(!r){toast('Couldn\'t find that line.');return}REGMON=r.d.slice(0,7);INL=WIDE()?id:null;INLFOCUS='iP';drawReg(false);
+  setTimeout(()=>{const el=$('iRow')||document.querySelector('[data-r="'+id+'"]');if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}if(!WIDE())openEntry(r)},40)};
+ if(acct!==REGACCT){REGACCT=acct;REGMON=null;INL=null;saveUI();if(TAB!=='reg'){TAB='reg';document.body.classList.add('onreg');$('tReview').classList.remove('on');$('tReg').classList.add('on')}
+  rpc('books_register',{p_acct:acct}).then(rows=>{REGROWS=rows||[];go()}).catch(e=>toast(e.message))}else go()}
+function openFind(){$('fq').value='';$('fres').innerHTML='';$('fn').textContent='Type to search every line in '+(ACCTS[REGACCT]?ACCTS[REGACCT].name:'this account')+'.';$('ovFind').classList.add('show');setTimeout(()=>$('fq').focus(),30)}
+$('fq').oninput=()=>{const q=$('fq').value.trim().toLowerCase();if(!q){$('fres').innerHTML='';return}
+ const hits=REGROWS.filter(r=>[r.p,r.m,r.n,r.g,catName(r.c),r.t?acctName(r.t):'',Math.abs(r.a).toFixed(2),money(r.a)].concat((r.s||[]).map(x=>catName(x.c)+' '+(x.m||''))).join(' \u0001 ').toLowerCase().includes(q)).slice().reverse();
+ $('fn').textContent=hits.length+' found'+(hits.length>200?' (showing the newest 200)':'');
+ $('fres').innerHTML=hits.slice(0,200).map(r=>'<div class="fr" data-f="'+r.id+'"><div>'+isoToUS(r.d)+'</div><div><div>'+esc(r.p||'')+'</div><div class="s">'+esc(catLabelOf(r).t)+(r.m?' · '+esc(r.m):'')+'</div></div><div class="a">'+money(r.a,true)+'</div></div>').join('');
+ $('fres').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{$('ovFind').classList.remove('show');goToTxn(REGACCT,x.dataset.f)})};
+$('fq').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('fres').querySelector('[data-f]');if(f)f.click()}});
+function openGo(){$('goErr').textContent='';$('goD').value=isoToUS(today());$('ovGo').classList.add('show');setTimeout(()=>{$('goD').focus();$('goD').select()},30)}
+$('goOk').onclick=()=>{const d=usToISO($('goD').value);if(!d)return $('goErr').textContent='Type a date like 12/05/2026.';
+ const r=REGROWS.filter(x=>x.d>=d).sort((a,b)=>a.d<b.d?-1:1)[0]||REGROWS[REGROWS.length-1];$('ovGo').classList.remove('show');if(!r)return toast('No lines in this account.');
+ REGMON=r.d.slice(0,7);INL=null;drawReg(false);setTimeout(()=>{const el=document.querySelector('[data-r="'+r.id+'"]');if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}},40)};
+$('goD').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('goOk').click()}});
+async function openTags(){$('lsT').textContent='Tag list';$('lsBody').innerHTML='<div class="loading">Loading…</div>';$('ovList').classList.add('show');
+ try{const t=await rpc('books_tags')||[];$('lsBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Tags you\'ve used or kept. Type a new tag on any line to add one.</p>'+(t.length?t.map(x=>'<div class="lsr"><div>'+esc(x)+'</div><div></div></div>').join(''):'<div class="empty">No tags yet.</div>')}catch(e){$('lsBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
+async function openMemo(){$('lsT').textContent='Memorized payees';$('lsBody').innerHTML='<div class="loading">Loading…</div>';$('ovList').classList.add('show');
+ try{const t=await rpc('books_memorized')||[];
+  $('lsBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Payees you memorized with Ctrl+M. When you type one of these on a line, its category, amount and memo fill in.</p>'+(t.length?t.map(x=>'<div class="lsr"><div><div>'+esc(x.p)+'</div><div class="s">'+esc((x.s&&x.s.length?'Split ('+x.s.length+')':catName(x.c)||'No category')+(x.a?' · '+money(x.a,true):'')+(x.m?' · '+x.m:''))+'</div></div><button data-md="'+x.id+'">Remove</button></div>').join(''):'<div class="empty">Nothing memorized yet. Open a line and press Ctrl+M.</div>');
+  $('lsBody').querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{const x=t.find(y=>y.id===b.dataset.md);if(!(await ask('Remove '+x.p+'?','It won\'t fill in from the memorized list anymore. Your past lines aren\'t changed.','Remove')))return;
+   try{await rpc('books_memorized_del',{p_id:x.id});PAYEES=await rpc('books_payees')||PAYEES;openMemo()}catch(e){toast(e.message)}})}
+ catch(e){$('lsBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
+function regMonth(step){const months=[...new Set(REGROWS.map(r=>r.d.slice(0,7)))];if(!months.length)return;let i=months.indexOf(REGMON);if(i<0)i=months.length-1;const j=Math.min(months.length-1,Math.max(0,i+step));if(j===i)return toast(step>0?'That\'s the newest month.':'That\'s the oldest month.');REGMON=months[j];INL=null;drawReg(false);window.scrollTo(0,0)}
+function moveLine(step){const row=$('iRow');if(!row)return;if(row._dirty&&row._dirty()){$('iErr').textContent='Press Enter to save this line first, or Esc to cancel.';return}
+ const ids=[...$('main').querySelectorAll('.wl[data-r], #iRow')].map(x=>x.id==='iRow'?INL:x.dataset.r),i=ids.indexOf(INL),j=i+step;if(INL==='new'||i<0||j<0||j>=ids.length)return;
+ const f=document.activeElement&&document.activeElement.id;INL=ids[j];INLFOCUS=f||'iP';drawReg(false);setTimeout(()=>{const el=$('iRow');el&&el.scrollIntoView({block:'nearest'})},30)}
 /* ---------- settings ---------- */
 $('gear').onclick=()=>{
  $('who').textContent=S&&S.email?('Signed in as '+S.email):'';
@@ -1357,6 +1492,7 @@ function crDraw(){
  crCount();}
 function crKeep(){document.querySelectorAll('#crBody .row').forEach(d=>{const r=CR.find(x=>x.id===d.dataset.id);const c=d.querySelector('[data-ck]'),sd=d.querySelector('[data-sd]');if(c)r.keep=c.checked;if(sd)r.side=sd.value})}
 function crCount(){const n=CR.filter(r=>r.keep&&!r.inb&&!r.added).length;$('crGo').textContent=n?('Add '+n+' checked to Books'):'Nothing checked';$('crGo').disabled=!n;$('crMsg').textContent=''}
+$('keysOpen').onclick=()=>{$('ovGear').classList.remove('show');openKeys()};
 $('hcOpen').onclick=async()=>{$('ovGear').classList.remove('show');$('hcBody').innerHTML='<div class="loading">Loading…</div>';$('ovHide').classList.add('show');try{HC=await rpc('cats_all')||[];hcDraw()}catch(e){$('hcBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}};
 $('crOpen').onclick=async()=>{$('ovGear').classList.remove('show');$('crBody').innerHTML='<div class="loading">Loading…</div>';$('ovCR').classList.add('show');
  try{CR=await rpc('cat_review_list')||[];if(!CR.length){$('crBody').innerHTML='<p>No Quicken list loaded yet.</p>';$('crGo').disabled=true;return}crDraw()}catch(e){$('crBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}};
