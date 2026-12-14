@@ -310,7 +310,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #rpCtl label.ck{display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px;margin:7px 0}
 #rpCtl details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}#rpCtl summary{cursor:pointer;font-weight:600;font-size:14px}
 #rpCtl .rpck{max-height:240px;overflow-y:auto}#rpCtl .rpck .ck{margin:5px 0}#rpCtl .rpck .cg{font-size:12px;color:var(--sub);margin:8px 0 2px;font-weight:600}
-.rp2{display:flex;gap:6px;margin-top:6px}
+.rp2{display:flex;gap:6px;margin-top:6px}.rp2>div{flex:1;min-width:0}.rp2 label{margin-top:4px}
 .rpall{display:flex;gap:6px;margin:6px 0}.rpall button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font-size:13px}
 .rpmem{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}.rpb{display:flex;gap:6px;margin-top:8px}.rpb .btn{height:40px;font-size:15px;margin:0}.rpb .btn2{width:auto;margin:0;padding:0 14px}
 #rpOut{flex:1;overflow:auto;padding:12px 22px 30px}
@@ -328,6 +328,12 @@ table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
 .rpt tr[data-k]{cursor:pointer}.rpt tr[data-k]:hover td{background:#eef5fb}
 .rpt .neg{color:var(--red)}.rpt td.pm{color:var(--sub)}
 .rdl .rdc{height:34px;font-size:14px;margin-top:6px;max-width:380px}
+.rp4{margin:16px 0 2px;font-size:12px;color:var(--blue2);text-transform:uppercase;letter-spacing:.04em}
+.rph2{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.45}
+.dtbig{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.dtb{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.dtb .l{font-size:12px;color:var(--sub)}.dtb .v{font-size:22px;font-weight:700}.dtb.main{background:#eef6fc;border-color:#bcd8ee}.dtb.main .v{color:var(--blue2)}
+.ctp{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;border:0;font-family:inherit;line-height:1.5}.ctp.fx{background:#e8eefc;color:#3346a8}.ctp.vr{background:#fff1e0;color:var(--orange)}button.ctp{cursor:pointer}button.ctp:hover{outline:1.5px solid currentColor}
+@media print{body.prt button.ctp{outline:0}}
+@media(max-width:899px){.dtbig{grid-template-columns:1fr}}
 .rpnote{color:var(--sub);font-size:13px;margin-top:14px}
 @media(max-width:899px){.rpbody{flex-direction:column;overflow-y:auto}#rpCtl{width:auto;border-right:0;border-bottom:1px solid var(--line);overflow:visible}#rpOut{overflow:visible}}
 @media print{body.prt>*{display:none!important}body.prt>#ovRpt{display:block!important;position:static;background:none}
@@ -337,7 +343,7 @@ table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -460,8 +466,16 @@ table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.49';
+const VERSION='0.1.50';
 const HISTORY=[
+ {v:'0.1.50',d:'Dec 14, 2026',items:[
+  ['New Downtime claim report.','Reports, then Downtime claim. Type the accident date and the back-on-the-road date, and it figures the days down, the lost profit per day and the total claim from your own books.'],
+  ['How it figures it.','What the truck earns per mile, minus the variable costs that stop when it\'s parked, times the miles it normally runs per day, times the days down. The fixed bills that keep coming are listed as proof.'],
+  ['Look-back period.','Use the last 3, 6 or 12 months before the accident. Six is the default.'],
+  ['Days worked and miles.','Days worked is estimated at 5 days a week until you type your real number. Miles come from your mileage records, or you type them in.'],
+  ['Extra costs.','Boxes for towing, a rental, a hotel while waiting on repairs, and anything else, with a line to say what it\'s for.'],
+  ['Fixed or Variable tags.','Every business category now has a Fixed or Variable tag. Books starts with a best guess, like Fuel is Variable and Insurance is Fixed. Click a tag on the report to switch it, and it stays that way.'],
+  ['Memorize, print and export.','Memorize a claim under a name, print it or save it as a PDF for the adjuster, or export it to a spreadsheet.']]},
  {v:'0.1.49',d:'Dec 14, 2026',items:[
   ['Fix categories right from a report.','Click a line on a report and the list of transactions now has a category box on each one. Type or pick a category and it saves right away. No need to go to each account in the register.'],
   ['Clean up Uncategorized in one pass.','Click the Uncategorized line and give each one a category. Each line drops off the list as you go, and the report updates behind it.'],
@@ -1510,6 +1524,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'crev':$('crOpen').click();break;
   case 'badge':badgeToggle();break;
   case 'rpt':openRpt();break;
+  case 'dt':openRpt(null,'dt');break;
   case 'keys':openKeys();break;case 'hist':$('gear').click();break;
   case 'find':openFind();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
   case 'acct':{const a=$('regAcct');a&&a.focus();break}case 'tags':openTags();break;case 'memo':openMemo();break;
@@ -1535,17 +1550,20 @@ async function loadRpts(){try{RPTS=await rpc('books_reports')||[]}catch(e){if(!R
 function rptMenu(){const m=$('rpMenu');if(!m)return;if(RPTS===null){RPTS=[];loadRpts().then(rptMenu);return}
  m.innerHTML=RPTS.length?'<hr>'+RPTS.map(r=>'<button data-rid="'+r.id+'">'+esc(r.name)+'</button>').join(''):'';
  m.querySelectorAll('[data-rid]').forEach(b=>b.onclick=e=>{e.stopPropagation();document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));openRpt(b.dataset.rid)})}
-async function openRpt(id){if(RPTS===null)await loadRpts();RPID=null;RPNAME='';RP=rptDefault();
- if(id){const r=(RPTS||[]).find(x=>x.id===id);if(r){RPID=r.id;RPNAME=r.name;RP=Object.assign(rptDefault(),r.s||{})}}
+async function openRpt(id,type){if(RPTS===null)await loadRpts();RPID=null;RPNAME='';RP=type==='dt'?dtDefault():rptDefault();RKEY='';
+ if(id){const r=(RPTS||[]).find(x=>x.id===id);if(r){RPID=r.id;RPNAME=r.name;RP=Object.assign(r.s&&r.s.type==='dt'?dtDefault():rptDefault(),r.s||{})}}
  $('ovRpt').classList.add('show');rptCtl();await rptRun()}
-function rptCtl(){const s=RP,ac=Object.values(ACCTS),cats=(META&&META.cats||[]).filter(c=>!c.h||s.xc.includes(c.id));
+function rptPickHtml(){const cur=RPID||(RP.type==='dt'?'_dt':''),o=(v,l)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+l+'</option>';
+ return '<label for="rpPick">Report</label><select class="inp" id="rpPick">'+o('','Profit and loss (new)')+o('_dt','Downtime claim (new)')+(RPTS||[]).map(r=>o(r.id,esc(r.name))).join('')+'</select>'}
+function rptPickWire(){$('rpPick').onchange=()=>{const v=$('rpPick').value;v==='_dt'?openRpt(null,'dt'):openRpt(v||null)}}
+function rptCtl(){if(RP.type==='dt')return dtCtl();const s=RP,ac=Object.values(ACCTS),cats=(META&&META.cats||[]).filter(c=>!c.h||s.xc.includes(c.id));
  const opt=(v,l,cur)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+l+'</option>';
  let cg='';['business','personal'].forEach(sd=>{const l=cats.filter(c=>c.side===sd);if(!l.length)return;
   cg+='<div class="cg">'+(sd==='business'?'Business':'Personal')+'</div>'+l.map(c=>'<label class="ck"><input type="checkbox" data-xc="'+c.id+'"'+(s.xc.includes(c.id)?'':' checked')+'> '+esc(c.path)+'</label>').join('')});
  cg+='<div class="cg">Other</div><label class="ck"><input type="checkbox" data-xc="_none"'+(s.xc.includes('_none')?'':' checked')+'> Uncategorized</label>';
  const na=ac.filter(a=>!s.xa.includes(a.id)).length,nc=cats.length+1-s.xc.filter(x=>x==='_none'||cats.some(c=>c.id===x)).length;
  $('rpCtl').innerHTML=
-  '<label for="rpPick">Report</label><select class="inp" id="rpPick">'+opt('','Profit and loss (new)',RPID||'')+(RPTS||[]).map(r=>opt(r.id,esc(r.name),RPID)).join('')+'</select>'+
+  rptPickHtml()+
   '<label for="rpRange">Dates</label><select class="inp" id="rpRange">'+RANGES.map(r=>opt(r[0],r[1],s.range)).join('')+'</select>'+
   '<div class="rp2" id="rpCust"'+(s.range==='custom'?'':' hidden')+'><input class="inp" id="rpFrom" placeholder="From 1/1/2026" autocomplete="off" value="'+esc(isoToUS(s.from))+'"><input class="inp" id="rpTo" placeholder="To 12/31/2026" autocomplete="off" value="'+esc(isoToUS(s.to))+'"></div>'+
   '<label for="rpCmp">Compare with</label><select class="inp" id="rpCmp">'+opt('none','Nothing',s.cmp)+opt('prev','The period before',s.cmp)+opt('ly','Same dates last year',s.cmp)+'</select>'+
@@ -1561,20 +1579,20 @@ function rptCtl(){const s=RP,ac=Object.values(ACCTS),cats=(META&&META.cats||[]).
   '<div class="rpmem"><label for="rpName">Memorize this report as</label><input class="inp" id="rpName" autocomplete="off" placeholder="Like Monthly business P&amp;L" value="'+esc(RPNAME)+'">'+
   '<div class="rpb"><button class="btn" id="rpSave">'+(RPID?'Save changes':'Memorize')+'</button>'+(RPID?'<button class="btn2" id="rpDel">Delete</button>':'')+'</div></div>';
  const c=$('rpCtl');
- $('rpPick').onchange=()=>openRpt($('rpPick').value||null);
+ rptPickWire();
  c.querySelectorAll('select:not(#rpPick),input[type=checkbox]').forEach(x=>x.onchange=()=>{if(x.id==='rpRange')$('rpCust').hidden=x.value!=='custom';if(x.id==='rpPm')$('rpMiW').hidden=!x.checked;rptRun();rptCounts()});
- ['rpFrom','rpTo','rpMi','rpPay','rpTag'].forEach(i=>{const x=$(i);x.onchange=()=>rptRun();x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rptRun()}}});
+ ['rpFrom','rpTo','rpMi','rpPay','rpTag'].forEach(i=>{const x=$(i);x.onchange=()=>{const b=JSON.stringify(RP);rptRead();if(JSON.stringify(RP)!==b)rptRun()};x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rptRun()}}});
  c.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const k=b.dataset.all.slice(0,2),on=b.dataset.all.endsWith('1');c.querySelectorAll('[data-'+k+']').forEach(x=>x.checked=on);rptRun();rptCounts()});
  $('rpSave').onclick=rptSave;if($('rpDel'))$('rpDel').onclick=rptDel;
  $('rpName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rptSave()}}}
 function rptCounts(){const a=[...document.querySelectorAll('#rpCtl [data-xa]')],k=[...document.querySelectorAll('#rpCtl [data-xc]')];
  $('rpDA').querySelector('summary').textContent='Accounts ('+a.filter(x=>x.checked).length+' of '+a.length+')';
  $('rpDC').querySelector('summary').textContent='Categories ('+k.filter(x=>x.checked).length+' of '+k.length+')'}
-function rptRead(){const s=RP;s.range=$('rpRange').value;s.from=usToISO($('rpFrom').value)||'';s.to=usToISO($('rpTo').value)||'';s.cmp=$('rpCmp').value;s.grp=$('rpGrp').value;s.side=$('rpSide').value;
+function rptRead(){if(RP.type==='dt')return dtRead();const s=RP;s.range=$('rpRange').value;s.from=usToISO($('rpFrom').value)||'';s.to=usToISO($('rpTo').value)||'';s.cmp=$('rpCmp').value;s.grp=$('rpGrp').value;s.side=$('rpSide').value;
  s.sub=$('rpSub').checked;s.pm=$('rpPm').checked;s.miles=String($('rpMi').value||'').replace(/[^\d.]/g,'');s.payee=$('rpPay').value.trim();s.tag=$('rpTag').value.trim();
  s.xa=[...document.querySelectorAll('#rpCtl [data-xa]')].filter(x=>!x.checked).map(x=>x.dataset.xa);
  s.xc=[...document.querySelectorAll('#rpCtl [data-xc]')].filter(x=>!x.checked).map(x=>x.dataset.xc)}
-async function rptRun(){rptRead();const [f,t]=rptDates(RP),c=RP.cmp!=='none'?cmpDates(f,t,RP.cmp):null,key=f+'|'+t+'|'+(c?c.join('|'):''),q=++RSEQ;
+async function rptRun(){if(RP.type==='dt')return dtRun();rptRead();const [f,t]=rptDates(RP),c=RP.cmp!=='none'?cmpDates(f,t,RP.cmp):null,key=f+'|'+t+'|'+(c?c.join('|'):''),q=++RSEQ;
  if(key!==RKEY){$('rpOut').innerHTML='<div class="loading">Loading…</div>';
   try{const [a,b,mi]=await Promise.all([rpc('books_report_rows',{p_from:f,p_to:t,p_accts:null}),c?rpc('books_report_rows',{p_from:c[0],p_to:c[1],p_accts:null}):null,rpc('books_report_miles',{p_from:f,p_to:t})]);
    if(q!==RSEQ)return;RROWS=a||[];RCMP=b;RMILES=mi;RKEY=key}catch(e){if(q===RSEQ)$('rpOut').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}}
@@ -1644,7 +1662,7 @@ function rptDrill(i){const d=RDRILL[i];if(!d)return;const unc=d.unc,rows=d.rows.
    const save=async()=>{if(inp._busy)return;const v=inp.value.trim();if(v===(catName(r.c)||''))return;const c=Object.values(CATS).find(x=>x.path.toLowerCase()===v.toLowerCase());
     if(!c){if(v)toast('Pick a category from the list.');inp.value=catName(r.c)||'';return}
     inp.disabled=true;inp._busy=true;try{await rpc('books_set',{p_ids:[r.id],p_cat:c.id,p_set_cat:true,p_reviewed:null});RROWS.forEach(x=>{if(x.id===r.id&&!x.sp)x.c=c.id});(RCMP||[]).forEach(x=>{if(x.id===r.id&&!x.sp)x.c=c.id});r.c=c.id;RDIRTY=true;
-     toast('Saved: '+c.path);if(RLAST)rptDraw(...RLAST);draw()}catch(e){toast(e.message);inp.disabled=false;inp._busy=false}};
+     toast('Saved: '+c.path);if(RP.type==='dt'){if(DTLAST)dtDraw(...DTLAST)}else if(RLAST)rptDraw(...RLAST);draw()}catch(e){toast(e.message);inp.disabled=false;inp._busy=false}};
    inp.addEventListener('change',save);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}})})};
  draw();$('ovList').classList.add('show')}
 function rptCsv(title,sub){const q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},n=x=>(Math.round(x*100)/100).toFixed(2),c=RCOLS.length>2&&RCOLS.includes('Difference'),miles=RCOLS.includes('Per mile')?rptMiles():0;
@@ -1660,6 +1678,80 @@ async function rptSave(){rptRead();const n=$('rpName').value.trim();if(!n){$('rp
 async function rptDel(){if(!RPID)return;if(!(await ask('Delete '+RPNAME+'?','The memorized report goes away. Your transactions aren\'t touched.','Delete')))return;
  try{await rpc('books_report_del',{p_id:RPID});await loadRpts();toast('Deleted '+RPNAME);openRpt(null)}catch(e){toast(e.message)}}
 document.querySelector('[data-close="ovRpt"]').addEventListener('click',()=>{if(RDIRTY){RDIRTY=false;if(TAB==='reg'&&REGACCT)drawReg(true)}});
+/* ---------- downtime claim report ---------- */
+function dtDefault(){return {type:'dt',acc:'',back:'',lb:6,wd:'',mi:'',tow:'',rent:'',hot:'',oth:'',othd:''}}
+const dtNum=v=>+String(v||'').replace(/[^\d.]/g,'')||0;
+function dtCtl(){const s=RP,f=(id,l,v,ph,h)=>'<label for="'+id+'">'+l+'</label><input class="inp" id="'+id+'" autocomplete="off" placeholder="'+(ph||'')+'" value="'+esc(v)+'">'+(h?'<div class="rph2" id="'+id+'H">'+h+'</div>':'');
+ $('rpCtl').innerHTML=rptPickHtml()+
+  '<h4 class="rp4">The downtime</h4><div class="rp2"><div>'+f('dtAcc','Accident date',isoToUS(s.acc),'12/01/2026')+'</div><div>'+f('dtBack','Back on the road',isoToUS(s.back),'Still down')+'</div></div><div class="rph2" id="dtDays"></div>'+
+  '<h4 class="rp4">Look-back period</h4><label for="dtLb">Use earnings from</label><select class="inp" id="dtLb">'+[3,6,12].map(n=>'<option value="'+n+'"'+(+s.lb===n?' selected':'')+'>Last '+n+' months before the accident</option>').join('')+'</select>'+
+  f('dtWd','Days worked in that period',s.wd,'','<span id="dtWdH"></span>')+f('dtMi','Miles in that period',s.mi,'','<span id="dtMiH"></span>')+
+  '<h4 class="rp4">Extra costs from the accident</h4>'+f('dtTow','Towing',s.tow,'0')+f('dtRent','Rental car or truck',s.rent,'0')+f('dtHot','Hotel while waiting on repairs',s.hot,'0')+f('dtOth','Other',s.oth,'0')+f('dtOthd','What the other is for',s.othd,'Like a phone replaced in the wreck')+
+  '<h4 class="rp4">Fixed or variable</h4><div class="rph2">Each business category is <span class="ctp fx">Fixed</span> (still paid with the truck parked) or <span class="ctp vr">Variable</span> (only when rolling). Books starts with a best guess. Click the tag on any line in the report to switch it. It\'s remembered from then on.</div>'+
+  '<div class="rpmem"><label for="rpName">Memorize this report as</label><input class="inp" id="rpName" autocomplete="off" placeholder="Like Wreck in Joplin" value="'+esc(RPNAME)+'">'+
+  '<div class="rpb"><button class="btn" id="rpSave">'+(RPID?'Save changes':'Memorize')+'</button>'+(RPID?'<button class="btn2" id="rpDel">Delete</button>':'')+'</div></div>';
+ rptPickWire();
+ ['dtAcc','dtBack','dtWd','dtMi','dtTow','dtRent','dtHot','dtOth','dtOthd'].forEach(i=>{const x=$(i);x.onchange=()=>{const b=JSON.stringify(RP);dtRead();if(JSON.stringify(RP)!==b)rptRun()};x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rptRun()}}});
+ $('dtLb').onchange=()=>rptRun();
+ $('rpSave').onclick=rptSave;if($('rpDel'))$('rpDel').onclick=rptDel;$('rpName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rptSave()}}}
+function dtRead(){const s=RP;s.acc=usToISO($('dtAcc').value)||'';s.back=usToISO($('dtBack').value)||'';s.lb=+$('dtLb').value;
+ ['wd','mi','tow','rent','hot','oth'].forEach(k=>{const x=$('dt'+k[0].toUpperCase()+k.slice(1));s[k]=String(x.value||'').replace(/[^\d.]/g,'')});s.othd=$('dtOthd').value.trim()}
+let DTLAST=null;
+async function dtRun(){dtRead();const s=RP,q=++RSEQ;
+ if(!s.acc){$('dtDays').textContent='';$('rpOut').innerHTML='<div class="empty">Type the accident date on the left to start.</div>';return}
+ const A=new Date(s.acc+'T12:00'),F=new Date(A.getFullYear(),A.getMonth()-s.lb,A.getDate()),E=new Date(A);E.setDate(E.getDate()-1);
+ const f=isoD(F),t=isoD(E),key='dt|'+f+'|'+t;
+ if(key!==RKEY){$('rpOut').innerHTML='<div class="loading">Loading…</div>';
+  try{const [a,mi]=await Promise.all([rpc('books_report_rows',{p_from:f,p_to:t,p_accts:null}),rpc('books_report_miles',{p_from:f,p_to:t})]);if(q!==RSEQ)return;RROWS=a||[];RMILES=mi;RKEY=key}
+  catch(e){if(q===RSEQ)$('rpOut').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}}
+ if(q!==RSEQ)return;dtDraw(f,t)}
+function dtDraw(f,t){const s=RP;DTLAST=[f,t];
+ const A=new Date(s.acc+'T12:00'),B=s.back?new Date(s.back+'T12:00'):new Date(new Date().toDateString()+' 12:00'),down=Math.max(0,Math.round((B-A)/864e5));
+ $('dtDays').textContent=down+' days down'+(s.back?'':' so far (no back-on-the-road date yet)');
+ const cal=Math.round((new Date(t+'T12:00')-new Date(f+'T12:00'))/864e5)+1,wd=dtNum(s.wd)||Math.round(cal*5/7);
+ $('dtWdH').textContent=dtNum(s.wd)?'Typed in.':'Estimated at 5 days a week ('+cal+' calendar days). Type your real number.';
+ const mm=RMILES||{},bookMi=+mm.months>0?+mm.months:(mm.hi!=null&&mm.lo!=null&&mm.hi>mm.lo?mm.hi-mm.lo:0),mi=dtNum(s.mi)||bookMi;
+ $('dtMiH').textContent=dtNum(s.mi)?'Typed in.':bookMi?'From your mileage records.':'No miles in your books for these dates yet. Type them in.';
+ const rows=RROWS.filter(r=>{const c=CATN[r.c];return c&&c.side==='business'}),inc=new Map(),exp=new Map();
+ rows.forEach(r=>{const c=CATN[r.c],m=c.kind==='income'?inc:exp;if(!m.has(r.c))m.set(r.c,{v:0,rows:[]});const g=m.get(r.c);g.v+= +r.a;g.rows.push(r)});
+ const ord={};(META.cats||[]).forEach((c,i)=>ord[c.id]=i);const srt=m=>[...m.entries()].sort((a,b)=>(ord[a[0]]??0)-(ord[b[0]]??0));
+ const rev=[...inc.values()].reduce((x,g)=>x+g.v,0),vars=srt(exp).filter(([id])=>CATN[id].ct!=='fixed'),fixs=srt(exp).filter(([id])=>CATN[id].ct==='fixed');
+ const vt=-vars.reduce((x,[,g])=>x+g.v,0),ft=-fixs.reduce((x,[,g])=>x+g.v,0);
+ const rpm=mi?rev/mi:0,vpm=mi?vt/mi:0,mpd=wd?mi/wd:0,lpd=(rpm-vpm)*mpd,ext=[dtNum(s.tow),dtNum(s.rent),dtNum(s.hot),dtNum(s.oth)],et=ext.reduce((a,b)=>a+b,0),tot=lpd*down+et;
+ const who=(META.book&&(META.book.bn||META.book.name))||'',title='Downtime claim'+(who?': '+who:''),sub='Accident '+isoToUS(s.acc)+' · '+(s.back?'back on the road '+isoToUS(s.back):'still down')+' · earnings from '+isoToUS(f)+' to '+isoToUS(t);
+ RDRILL=[];const dr=(l,r)=>{RDRILL.push({title:l,rows:r});return RDRILL.length-1};
+ const L=[];const row=(cls,l,a,b,k,tag)=>{L.push({cls,l,a,b,k,tag})};
+ row('sec','What the truck normally earns');
+ srt(inc).forEach(([id,g])=>row('kid',catName(id),money(g.v),mi?money3(g.v/mi):'',dr(catName(id),g.rows)));
+ row('tot','Total earnings',money(rev),mi?money3(rpm):'');
+ row('kid','Miles',mi?Math.round(mi).toLocaleString('en-US'):'Not entered','');row('kid','Days worked',wd+' days'+(mi?' ('+Math.round(mpd).toLocaleString('en-US')+' miles a day)':''),'');
+ row('sec','Costs that stop when the truck is parked');
+ vars.forEach(([id,g])=>row('kid',catName(id),money(-g.v),mi?money3(-g.v/mi):'',dr(catName(id),g.rows),id));
+ if(!vars.length)row('kid','None in these dates','','');row('tot','Total variable costs',money(vt),mi?money3(vpm):'');
+ row('sec','Costs that keep coming (shown for proof)');
+ fixs.forEach(([id,g])=>row('kid',catName(id),money(-g.v),money(-g.v/wd)+' a day',dr(catName(id),g.rows),id));
+ if(!fixs.length)row('kid','None in these dates','','');row('tot','Total fixed costs',money(ft),money(ft/wd)+' a day');
+ row('sec','The claim');
+ if(mi){row('kid','Earns per mile, less variable cost per mile',money3(rpm)+' − '+money3(vpm),money3(rpm-vpm));row('kid','× '+Math.round(mpd).toLocaleString('en-US')+' miles a day = lost profit per day',money(lpd),'');row('kid','× '+down+' days down',money(lpd*down),'')}
+ else row('kid','Type the miles for the look-back period to figure lost profit per day','','');
+ [['Towing',0],['Rental',1],['Hotel while waiting',2],['Other'+(s.othd?': '+s.othd:''),3]].forEach(([l,i])=>row('kid',l,money(ext[i]),''));
+ row('net','Total claim',mi?money(tot):money(et)+' + lost profit','');
+ DTLINES=L;DTSUB=sub;DTTITLE=title;
+ const tagH=id=>{if(!id)return '';const c=CATN[id];return ' <button class="ctp '+(c.ct==='fixed'?'fx':'vr')+'" data-ct="'+id+'" title="Click to switch">'+(c.ct==='fixed'?'Fixed':'Variable')+'</button>'};
+ $('rpOut').innerHTML='<div class="rptools"><button id="rpPrint">Print or save as PDF</button><button id="rpCsv">Export to spreadsheet</button></div>'+
+  '<div class="rph"><h3>'+esc(title)+'</h3><div>'+esc(sub)+'</div></div>'+
+  '<div class="dtbig"><div class="dtb"><div class="l">Days down</div><div class="v">'+down+'</div></div><div class="dtb"><div class="l">Lost profit per day</div><div class="v">'+(mi?money(lpd):'—')+'</div></div><div class="dtb main"><div class="l">Total claim</div><div class="v">'+(mi?money(tot):'—')+'</div></div></div>'+
+  '<table class="rpt"><thead><tr><th></th><th>Look-back total</th><th>Per mile</th></tr></thead><tbody>'+
+  L.map(e=>e.cls==='sec'?'<tr class="sec"><td colspan="3">'+esc(e.l)+'</td></tr>':'<tr class="'+e.cls+'"'+(e.k!=null?' data-k="'+e.k+'" title="Click to see the lines"':'')+'><td>'+esc(e.l)+tagH(e.tag)+'</td><td>'+esc(e.a||'')+'</td><td'+(e.cls==='kid'?' class="pm"':'')+'>'+esc(e.b||'')+'</td></tr>').join('')+'</tbody></table>'+
+  '<p class="rpnote">How it\'s figured: what the truck normally earns per mile, minus the variable costs that stop when it\'s parked, times the miles it normally runs per day. That covers the fixed bills that kept coming plus the normal profit. Only business categories are used, and transfers are left out. Attach the settlement statements, repair invoice and tow bill behind this sheet. Every claim is different, so check with the adjuster or an attorney.</p>';
+ $('rpOut').querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=()=>rptDrill(+tr.dataset.k));
+ $('rpOut').querySelectorAll('[data-ct]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.ct,c=CATN[id],nv=c.ct==='fixed'?'variable':'fixed';b.disabled=true;
+  try{await rpc('books_cost_type',{p_ids:[id],p_val:nv});c.ct=nv;c.cts=true;const m=(META.cats||[]).find(x=>x.id===id);if(m){m.ct=nv;m.cts=true}toast(catName(id)+' is now '+nv);dtDraw(...DTLAST)}catch(er){toast(er.message);b.disabled=false}});
+ $('rpPrint').onclick=()=>{document.body.classList.add('prt');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prt'),300)},30)};
+ $('rpCsv').onclick=()=>{const q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  const out=[[DTTITLE],[DTSUB],[],['','Look-back total','Per mile']].concat(DTLINES.map(e=>[(e.cls==='kid'?'    ':'')+e.l+(e.tag?' ('+(CATN[e.tag].ct==='fixed'?'Fixed':'Variable')+')':''),e.a||'',e.b||'']));
+  const blob=new Blob(['﻿'+out.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(DTTITLE.replace(/[^\w\s.-]/g,'').trim()||'Downtime claim')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}}
+let DTLINES=[],DTSUB='',DTTITLE='';
 /* ---------- shortcuts panel, ask, find, go to, lists ---------- */
 const KEYLIST=[
  ['Entering transactions',[
