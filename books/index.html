@@ -506,8 +506,11 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.57';
+const VERSION='0.1.58';
 const HISTORY=[
+ {v:'0.1.58',d:'Dec 14, 2026',items:[
+  ['Quit without saving?','If you change or type anything in a register line and press Escape, Books asks "Quit without saving?" first, like Quicken. Yes throws the changes away. No takes you back to where you were typing. If nothing changed, Escape just leaves the line.'],
+  ['Same for the entry window.','Closing the entry window with Escape or the × after typing something asks the same question first.']]},
  {v:'0.1.57',d:'Dec 14, 2026',items:[
   ['Escape closes windows.','On the laptop, pressing Escape now closes whatever window is on top, the same as clicking its ×, like Quicken. Only the top window closes, so a list opened inside a window closes first and the window behind it stays.']]},
  {v:'0.1.56',d:'Dec 14, 2026',items:[
@@ -755,8 +758,8 @@ $('loginBtn').onclick=async()=>{
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
 
 /* ---------- state ---------- */
-let INL=null,INLDATE=null,INLFOCUS=null;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INL&&$('iRow')&&!document.querySelector('.ov.show')&&!$('iRow').contains(document.activeElement)){INL=null;drawReg(false)}});const WIDE=()=>matchMedia('(min-width:900px)').matches;
+let INL=null,INLDATE=null,INLFOCUS=null,INLCANCEL=null;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INL&&$('iRow')&&!document.querySelector('.ov.show')&&!$('iRow').contains(document.activeElement)){if(INLCANCEL)INLCANCEL();else{INL=null;drawReg(false)}}});const WIDE=()=>matchMedia('(min-width:900px)').matches;
 document.addEventListener('keydown',e=>{
  if(e.key==='F1'){e.preventDefault();if(!document.querySelector('.ov.show'))openKeys();return}
  if(TAB!=='reg'||!WIDE()||document.querySelector('.ov.show'))return;
@@ -1335,7 +1338,10 @@ function bindInline(r,focusId){
  const clr=$('iClr');clr.onclick=()=>{clr.value=clr.value===''?'c':clr.value.toLowerCase()==='c'?'R':''};
  clr.onkeydown=e=>{if(e.key.length===1){e.preventDefault();const k=e.key.toLowerCase();clr.value=k==='c'?'c':k==='r'?'R':(k===' '||k==='x'?'':clr.value)}};
  rpc('books_tags').then(t=>{const L=$('iTList');if(L)L.innerHTML=(t||[]).map(x=>'<option value="'+esc(x)+'">').join('')}).catch(()=>{});
- function cancel(){INL=null;drawReg(false)}
+ const rowSnap=()=>{const w=$('iRow');return w?[...w.querySelectorAll('input,select,textarea')].map(x=>x.id+'='+x.value).join('\u0001'):''};
+ let SNAP0=null;setTimeout(()=>{SNAP0=rowSnap()},0);
+ function cancel(){if(SNAP0!==null&&rowSnap()!==SNAP0){const back=document.activeElement;ask('Quit without saving?','You changed this line. Leave it without saving your changes?','Yes, quit').then(y=>{if(y){INL=null;drawReg(false)}else if(back&&document.body.contains(back))back.focus()});return}INL=null;drawReg(false)}
+ INLCANCEL=cancel;
  let busy=false;
  async function save(){
   if(busy)return;const err=$('iErr');err.textContent='';
@@ -1401,7 +1407,10 @@ function openEntry(row){
  $('eP').value=row?row.p:'';$('eA').value=row?Math.abs(row.a).toFixed(2):'';$('eD').value=row?row.d:today();$('eM').value=row?(row.m||''):'';
  $('eErr').textContent='';$('eSugg').style.display='none';$('eDel').style.display=row?'block':'none';$('eDel').textContent='Delete';$('eDel').dataset.arm='';
  drawEntryBits();$('ovEntry').classList.add('show');if(!row)setTimeout(()=>$('eP').focus(),150);
+ ESNAP=entSnap();
 }
+let ESNAP=null;
+function entSnap(){return JSON.stringify([$('eP').value,$('eA').value,$('eD').value,$('eM').value,E&&E.acct,E&&E.cat,E&&E.xa,E&&E.sign,E&&E.sp])}
 function drawEntryBits(){
  $('eAcct').textContent=ACCTS[E.acct]?ACCTS[E.acct].name:'Pick an account';
  $('eCat').textContent=E.xa?'Transfer: ['+acctName(E.xa)+']':(catName(E.cat)||'Pick a category');
@@ -2175,6 +2184,7 @@ $('crGo').onclick=async()=>{crKeep();$('crGo').disabled=true;
   toast('Added to Books');await reloadQuiet()}
  catch(e){$('crMsg').textContent=e.message;$('crGo').disabled=false}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
+$('ovEntry').querySelector('[data-close]').onclick=()=>{if(ESNAP!==null&&entSnap()!==ESNAP){ask('Quit without saving?','You typed in this entry. Close it without saving?','Yes, quit').then(y=>{if(y){ESNAP=null;$('ovEntry').classList.remove('show')}});return}$('ovEntry').classList.remove('show')};
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='ovLogin')o.classList.remove('show')}));
 
 if(S)load();else showLogin();
