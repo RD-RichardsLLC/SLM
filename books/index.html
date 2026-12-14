@@ -340,10 +340,37 @@ table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
  body.prt #rpCtl,body.prt #ovRpt .sh,body.prt .rptools{display:none!important}
  body.prt #ovRpt .sheet{max-height:none;height:auto;max-width:none;border-radius:0}body.prt .rpbody{display:block;border:0}body.prt #rpOut{overflow:visible;padding:0}
  body.prt .rpt tr[data-k]:hover td{background:none}}
+
+/* reimbursables + forms */
+#ovRbl .sheet,#ovFb .sheet,#ovFf .sheet{max-width:1100px;height:94vh}
+#rblBody,#fbBody,#ffBody{overflow:auto}
+.rbp{color:var(--sub);font-size:14px;margin:0 0 10px}
+.rbtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.rbtop .sp{flex:1}
+.rbpill{border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 14px;font-size:14px}.rbpill.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rbsum{font-size:15px;margin:4px 0 12px}.rbsum b{color:var(--blue2)}
+.rbbtns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.rbbtns button,.fbbtn{border:1px solid #c9d2e0;background:#fff;border-radius:8px;padding:7px 12px;font-size:14px;color:var(--blue2)}.rbbtns button:disabled{opacity:.45}
+.rbbtns .pri,.fbbtn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+table.rbt{width:100%;border-collapse:collapse;font-size:14px}.rbt th{font-size:12px;color:var(--sub);text-align:left;padding:6px;border-bottom:2px solid var(--line)}.rbt td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rbt td.r,.rbt th.r{text-align:right}.rbt input.rg{width:110px;height:30px;border:1px solid #c9d2e0;border-radius:6px;padding:0 6px;font:inherit}
+.rbst{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px}.rbst.unclaimed{background:#fff1e0;color:var(--orange)}.rbst.submitted{background:#e8eefc;color:#3346a8}.rbst.paid{background:#e3f5e9;color:#13803d}
+.fbl{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}.fbl b{flex:1}
+.fbdrop{border:2px dashed #bcd0e6;border-radius:12px;padding:20px;text-align:center;color:var(--sub);margin:10px 0 16px}
+.fform{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto}
+.fform h3{margin:0 0 10px;font-size:19px}
+.ffhdr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}.ffhdr label{font-size:12px;font-weight:700;color:var(--sub);display:block;margin-bottom:3px}
+.ffhdr input{width:100%;height:34px;border:1px solid #c9d2e0;border-radius:8px;padding:0 8px;font:inherit}
+table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px}.fft th{background:#f1f4f9;font-size:11.5px;font-weight:700;color:#334;padding:6px 4px;border:1px solid #d9dee7;text-align:center}
+.fft td{border:1px solid #d9dee7;padding:1px}.fft td input{border:0;width:100%;padding:6px;text-align:right;font:inherit;background:transparent}.fft td.inv input{text-align:left}
+.fft tr.fl td{background:#f7fbff}.fft tr.tt td{background:#f1f4f9;font-weight:700;text-align:right;padding:6px 8px;font-variant-numeric:tabular-nums}.fft tr.tt td:first-child{text-align:left}
+.ffgrand{display:flex;justify-content:flex-end;gap:14px;font-size:18px;font-weight:800;border-top:3px double var(--txt);padding-top:8px}.ffgrand span{color:var(--blue2)}
+.ffchk{text-align:right;font-size:13px;font-weight:600;color:#13803d;margin-top:4px}.ffchk.bad{color:var(--red)}
+.ffitems{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:#f8fafc}.ffitems .it{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 0;flex-wrap:wrap}.ffitems .it span{flex:1;min-width:180px}.ffitems select{height:30px;border:1px solid #c9d2e0;border-radius:6px;font:inherit}
+.ffnote{color:var(--sub);font-size:13px;margin-top:8px}
+@media print{body.prtf>*{display:none!important}body.prtf>#ovFf{display:block!important;position:static;background:none}body.prtf #ovFf .sh,body.prtf .ffitems,body.prtf .rbbtns,body.prtf .ffnote.np{display:none!important}body.prtf #ovFf .sheet{height:auto;max-height:none;box-shadow:none;max-width:none}body.prtf .fform{border:0;padding:0}}
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -435,6 +462,15 @@ table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
  <div class="rpbody"><div id="rpCtl"></div><div id="rpOut"></div></div>
 </div></div>
 
+<!-- reimbursables -->
+<div class="ov" id="ovRbMark"><div class="sheet" style="max-width:460px"><div class="sh"><h2 id="rbmT">Mark as reimbursable</h2><button class="x" data-close="ovRbMark">×</button></div>
+ <div class="sb"><p class="rbp">Each line gets its own number like R-0001 in the Ref column and goes in the Reimbursable category, so it isn't counted as an expense or as income when you're paid back.</p>
+  <label for="rbmReg">Reg # (order number) for the carrier's form</label><input class="inp" id="rbmReg" autocomplete="off" placeholder="Optional, you can add it later">
+  <div class="err" id="rbmErr"></div><button class="btn" id="rbmGo" style="margin-top:14px">Mark reimbursable</button></div></div></div>
+<div class="ov" id="ovRbl"><div class="sheet"><div class="sh"><h2>Reimbursables</h2><button class="x" data-close="ovRbl">×</button></div><div class="sb" id="rblBody" style="padding-top:6px"></div></div></div>
+<div class="ov" id="ovFb"><div class="sheet"><div class="sh"><h2 id="fbT">Form builder</h2><button class="x" data-close="ovFb">×</button></div><div class="sb" id="fbBody"></div></div></div>
+<div class="ov" id="ovFf"><div class="sheet"><div class="sh"><h2 id="ffT">Fill a form</h2><button class="x" data-close="ovFf">×</button></div><div class="sb" id="ffBody"></div></div></div>
+
 <!-- ask (OK / Cancel) -->
 <div class="ov" id="ovAsk"><div class="sheet" style="max-width:430px"><div class="sh"><h2 id="askT">Are you sure?</h2><button class="x" id="askX">×</button></div>
  <div class="sb"><p id="askM" style="margin-top:0;line-height:1.5"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn2" id="askNo" style="width:auto;margin:0;padding:10px 18px">Cancel</button><button class="btn" id="askOk" style="width:auto;margin:0;padding:10px 22px">OK</button></div></div>
@@ -466,8 +502,15 @@ table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.50';
+const VERSION='0.1.51';
 const HISTORY=[
+ {v:'0.1.51',d:'Dec 14, 2026',items:[
+  ['Mark lines as reimbursable.','In the register, pick the lines (or open one), then Edit, then Mark as reimbursable. Each gets its own number like R-0001 in the Ref column and an optional reg #, and goes in the new Reimbursable category.'],
+  ['Reimbursables aren\'t expenses or income.','The Profit and loss and Downtime claim reports leave them out, and the P&L notes what\'s still owed to you.'],
+  ['New Reimbursables page.','Tools, then Reimbursables (also under Reports). See everything Unclaimed, Submitted or Paid, what\'s still owed to you and how old it is. Add a reg #, mark items submitted or paid, or take them off.'],
+  ['New Form builder.','Take a picture of a carrier\'s form, or use a PDF. Books rebuilds it as a blank form with the same boxes and columns, even if the one you snap is filled in. Check it, name it and save it.'],
+  ['Fill a form in one click.','Check the items on the Reimbursables page, then Fill a form. Your name, the date, the reg # and each item drop into the right column, and every total adds up. Change a column if Books guessed wrong.'],
+  ['Print, PDF or share.','Print the form, save it as a PDF, or share it from your phone. Then Mark submitted. Sending straight to the carrier by email comes later.']]},
  {v:'0.1.50',d:'Dec 14, 2026',items:[
   ['New Downtime claim report.','Reports, then Downtime claim. Type the accident date and the back-on-the-road date, and it figures the days down, the lost profit per day and the total claim from your own books.'],
   ['How it figures it.','What the truck earns per mile, minus the variable costs that stop when it\'s parked, times the miles it normally runs per day, times the days down. The fixed bills that keep coming are listed as proof.'],
@@ -1508,7 +1551,7 @@ document.addEventListener('click',()=>document.querySelectorAll('#menubar .mnu.o
 function menuState(){const row=$('iRow'),reg=TAB==='reg';rptMenu();
  const set=(a,on)=>{const b=document.querySelector('#menubar [data-act="'+a+'"]');if(b)b.disabled=!on};
  {const mb=$('mBadge');if(mb)mb.textContent='Company badge ('+(BADGE&&BADGE.on===false?'show':'hide')+')'}
- set('split',!!(row&&$('iSplit')));set('void',!!(row&&$('iDel')));set('xfer',!!(row&&$('iDel')));set('find',reg);set('goto',reg);set('cat',!!row);set('mem',!!row);set('del',!!(row&&$('iDel')));set('move',reg&&SEL.size>0);set('rec',reg&&!!REGACCT);set('import',reg&&!!REGACCT)}
+ set('split',!!(row&&$('iSplit')));set('void',!!(row&&$('iDel')));set('xfer',!!(row&&$('iDel')));set('find',reg);set('goto',reg);set('cat',!!row);set('mem',!!row);set('del',!!(row&&$('iDel')));set('move',reg&&SEL.size>0);set('rbm',reg&&(SEL.size>0||(!!INL&&INL!=='new')));set('rec',reg&&!!REGACCT);set('import',reg&&!!REGACCT)}
 document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));const row=$('iRow');
  switch(b.dataset.act){
   case 'new':$('fab').click();break;
@@ -1525,6 +1568,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'badge':badgeToggle();break;
   case 'rpt':openRpt();break;
   case 'dt':openRpt(null,'dt');break;
+  case 'rbm':openRbMark();break;case 'rbl':openRbl();break;case 'fb':openFb();break;
   case 'keys':openKeys();break;case 'hist':$('gear').click();break;
   case 'find':openFind();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
   case 'acct':{const a=$('regAcct');a&&a.focus();break}case 'tags':openTags();break;case 'memo':openMemo();break;
@@ -1597,7 +1641,7 @@ async function rptRun(){if(RP.type==='dt')return dtRun();rptRead();const [f,t]=r
   try{const [a,b,mi]=await Promise.all([rpc('books_report_rows',{p_from:f,p_to:t,p_accts:null}),c?rpc('books_report_rows',{p_from:c[0],p_to:c[1],p_accts:null}):null,rpc('books_report_miles',{p_from:f,p_to:t})]);
    if(q!==RSEQ)return;RROWS=a||[];RCMP=b;RMILES=mi;RKEY=key}catch(e){if(q===RSEQ)$('rpOut').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}}
  if(q!==RSEQ)return;rptDraw(f,t,c)}
-function rptKeep(r){const s=RP,c=CATN[r.c],sd=c?c.side:(ACCTS[r.ac]||{}).side,p=s.payee.toLowerCase(),g=s.tag.toLowerCase();
+function rptKeep(r){const s=RP,c=CATN[r.c];if(c&&c.rb)return false;const sd=c?c.side:(ACCTS[r.ac]||{}).side,p=s.payee.toLowerCase(),g=s.tag.toLowerCase();
  if(s.xa.includes(r.ac))return false;if(s.xc.includes(r.c||'_none'))return false;if(s.side!=='all'&&sd!==s.side)return false;
  if(p&&!String(r.p||'').toLowerCase().includes(p))return false;if(g&&String(r.g||'').toLowerCase()!==g)return false;return true}
 function rptMiles(){const s=RP;if(+s.miles>0)return +s.miles;const m=RMILES||{};if(+m.months>0)return +m.months;if(m.hi!=null&&m.lo!=null&&m.hi>m.lo)return m.hi-m.lo;return 0}
@@ -1642,6 +1686,7 @@ function rptDraw(f,t,c){RLAST=[f,t,c];const s=RP,ord={};(META&&META.cats||[]).fo
    :'<div class="empty">Nothing in these dates with these settings.</div>')+
   (s.pm&&!miles?'<p class="rpnote">Type the miles for these dates in the left column to see cost per mile. Once odometer readings are on your fuel and repair lines, they\'ll fill this in.</p>':'')+
   (s.pm&&miles?'<p class="rpnote">Cost per mile uses '+Math.round(miles).toLocaleString('en-US')+' miles'+(+s.miles>0?' (typed in).':' (from your mileage records).')+'</p>':'')+
+  (()=>{const rb=RROWS.filter(r=>{const c=CATN[r.c];return c&&c.rb&&!RP.xa.includes(r.ac)}).reduce((a,r)=>a+ +r.a,0);return Math.abs(rb)>=.005?'<p class="rpnote"><b>Reimbursables not counted here:</b> '+money(-rb)+(rb<0?' still owed to you':' more paid back than spent')+' for these dates. See Reports, Reimbursables owed.</p>':''})()+
   '<p class="rpnote">Transfers between your own accounts aren\'t income or expenses, so they\'re left out. Click any line to see what\'s in it.</p>';
  $('rpOut').querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=()=>rptDrill(+tr.dataset.k));
  $('rpPrint').onclick=()=>{document.body.classList.add('prt');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prt'),300)},30)};
@@ -1712,7 +1757,7 @@ function dtDraw(f,t){const s=RP;DTLAST=[f,t];
  $('dtWdH').textContent=dtNum(s.wd)?'Typed in.':'Estimated at 5 days a week ('+cal+' calendar days). Type your real number.';
  const mm=RMILES||{},bookMi=+mm.months>0?+mm.months:(mm.hi!=null&&mm.lo!=null&&mm.hi>mm.lo?mm.hi-mm.lo:0),mi=dtNum(s.mi)||bookMi;
  $('dtMiH').textContent=dtNum(s.mi)?'Typed in.':bookMi?'From your mileage records.':'No miles in your books for these dates yet. Type them in.';
- const rows=RROWS.filter(r=>{const c=CATN[r.c];return c&&c.side==='business'}),inc=new Map(),exp=new Map();
+ const rows=RROWS.filter(r=>{const c=CATN[r.c];return c&&c.side==='business'&&!c.rb}),inc=new Map(),exp=new Map();
  rows.forEach(r=>{const c=CATN[r.c],m=c.kind==='income'?inc:exp;if(!m.has(r.c))m.set(r.c,{v:0,rows:[]});const g=m.get(r.c);g.v+= +r.a;g.rows.push(r)});
  const ord={};(META.cats||[]).forEach((c,i)=>ord[c.id]=i);const srt=m=>[...m.entries()].sort((a,b)=>(ord[a[0]]??0)-(ord[b[0]]??0));
  const rev=[...inc.values()].reduce((x,g)=>x+g.v,0),vars=srt(exp).filter(([id])=>CATN[id].ct!=='fixed'),fixs=srt(exp).filter(([id])=>CATN[id].ct==='fixed');
@@ -1752,6 +1797,113 @@ function dtDraw(f,t){const s=RP;DTLAST=[f,t];
   const out=[[DTTITLE],[DTSUB],[],['','Look-back total','Per mile']].concat(DTLINES.map(e=>[(e.cls==='kid'?'    ':'')+e.l+(e.tag?' ('+(CATN[e.tag].ct==='fixed'?'Fixed':'Variable')+')':''),e.a||'',e.b||'']));
   const blob=new Blob(['﻿'+out.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(DTTITLE.replace(/[^\w\s.-]/g,'').trim()||'Downtime claim')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}}
 let DTLINES=[],DTSUB='',DTTITLE='';
+/* ---------- reimbursables + form builder ---------- */
+let RBL=[],RBF='unclaimed',FORMS=null,RBSEL=new Set(),FFST=null;
+function rbTargets(){return SEL.size?[...SEL]:(INL&&INL!=='new'?[INL]:[])}
+function openRbMark(){const ids=rbTargets();if(!ids.length){toast('Pick the lines first (Ctrl+click), or open one.');return}
+ $('rbmT').textContent='Mark '+ids.length+' line'+(ids.length>1?'s':'')+' as reimbursable';$('rbmErr').textContent='';$('rbmReg').value='';$('ovRbMark').classList.add('show');setTimeout(()=>$('rbmReg').focus(),30)}
+$('rbmGo').onclick=async()=>{const ids=rbTargets();$('rbmGo').disabled=true;
+ try{const r=await rpc('books_reimb_mark',{p_ids:ids,p_reg:$('rbmReg').value});$('ovRbMark').classList.remove('show');SEL.clear();SELA=null;
+  toast(r.made?'Marked '+r.made+' reimbursable':'Those were already reimbursable or are transfers');await reloadQuiet();if(TAB==='reg'&&REGACCT)drawReg(true)}
+ catch(e){$('rbmErr').textContent=e.message}finally{$('rbmGo').disabled=false}};
+$('rbmReg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rbmGo').click()}});
+async function loadForms(){try{FORMS=await rpc('books_forms')||[]}catch(e){FORMS=FORMS||[]}}
+async function openRbl(){$('ovRbl').classList.add('show');$('rblBody').innerHTML='<div class="loading">Loading…</div>';
+ try{const [l]=await Promise.all([rpc('books_reimb_list'),loadForms()]);RBL=l||[]}catch(e){$('rblBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}RBSEL.clear();rblDraw()}
+const daysAgo=d=>Math.max(0,Math.round((new Date(today()+'T12:00')-new Date(d+'T12:00'))/864e5));
+function rblDraw(){const list=RBL.filter(x=>RBF==='all'||x.st===RBF),owed=RBL.filter(x=>x.st!=='paid'),ot=-owed.reduce((a,x)=>a+ +x.a,0),old=owed.length?Math.max(...owed.map(x=>daysAgo(x.d))):0;
+ const cnt=k=>RBL.filter(x=>k==='all'||x.st===k).length,pill=(k,l)=>'<button class="rbpill'+(RBF===k?' on':'')+'" data-f="'+k+'">'+l+' ('+cnt(k)+')</button>';
+ $('rblBody').innerHTML='<div class="rbtop">'+pill('unclaimed','Unclaimed')+pill('submitted','Submitted')+pill('paid','Paid')+pill('all','All')+'<span class="sp"></span><button class="fbbtn" id="rbFb">Form builder…</button></div>'+
+  '<div class="rbsum">Still owed to you: <b>'+money(ot)+'</b> on '+owed.length+' item'+(owed.length===1?'':'s')+(owed.length?' · oldest '+old+' day'+(old===1?'':'s'):'')+'</div>'+
+  '<div class="rbbtns"><button class="pri" id="rbFill">Fill a form…</button><button id="rbSub">Mark submitted</button><button id="rbPaid">Mark paid</button><button id="rbUn">Back to unclaimed</button><button id="rbRm">Not reimbursable</button></div>'+
+  (list.length?'<table class="rbt"><thead><tr><th><input type="checkbox" id="rbAll"></th><th>Ref</th><th>Date</th><th>Payee</th><th>Reg #</th><th class="r">Amount</th><th>Status</th><th class="r">Age</th></tr></thead><tbody>'+
+   list.map(x=>'<tr><td><input type="checkbox" data-s="'+x.id+'"'+(RBSEL.has(x.id)?' checked':'')+'></td><td>'+esc(x.rid)+'</td><td>'+isoToUS(x.d)+'</td><td>'+esc(x.p||'')+(x.rc?' 📎':'')+(x.m?'<div style="font-size:12px;color:var(--sub)">'+esc(x.m)+'</div>':'')+'</td><td><input class="rg" data-rg="'+x.id+'" value="'+esc(x.reg||'')+'" placeholder="Add"></td><td class="r">'+money(-x.a)+'</td><td><span class="rbst '+x.st+'">'+x.st[0].toUpperCase()+x.st.slice(1)+'</span>'+(x.st==='submitted'&&x.sub?'<div style="font-size:11px;color:var(--sub)">'+isoToUS(x.sub)+'</div>':x.st==='paid'&&x.paid?'<div style="font-size:11px;color:var(--sub)">'+isoToUS(x.paid)+'</div>':'')+'</td><td class="r">'+(x.st==='paid'?'':daysAgo(x.d)+'d')+'</td></tr>').join('')+'</tbody></table>'
+   :'<div class="empty">'+(RBL.length?'Nothing here.':'No reimbursables yet. In the register, pick the lines, then Edit, then Mark as reimbursable.')+'</div>')+
+  '<p class="ffnote">Mark paid when the credit shows on your settlement statement. 📎 means a receipt photo is clipped to it.</p>';
+ const B=$('rblBody');B.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{RBF=b.dataset.f;RBSEL.clear();rblDraw()});
+ B.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{c.checked?RBSEL.add(c.dataset.s):RBSEL.delete(c.dataset.s);rblBtns()});
+ if($('rbAll'))$('rbAll').onchange=()=>{list.forEach(x=>$('rbAll').checked?RBSEL.add(x.id):RBSEL.delete(x.id));rblDraw()};
+ B.querySelectorAll('[data-rg]').forEach(i=>i.onchange=async()=>{try{await rpc('books_reimb_set',{p_ids:[i.dataset.rg],p_status:null,p_reg:i.value,p_set_reg:true});const x=RBL.find(y=>y.id===i.dataset.rg);if(x)x.reg=i.value.trim();toast('Reg # saved')}catch(e){toast(e.message)}});
+ $('rbFb').onclick=openFb;$('rbFill').onclick=()=>openFf([...RBSEL]);
+ const st=k=>async()=>{if(!RBSEL.size)return;try{await rpc('books_reimb_set',{p_ids:[...RBSEL],p_status:k});RBL.forEach(x=>{if(RBSEL.has(x.id)){x.st=k;if(k==='paid')x.paid=today();if(k==='submitted')x.sub=today()}});toast('Marked '+RBSEL.size+' '+k);RBSEL.clear();rblDraw()}catch(e){toast(e.message)}};
+ $('rbSub').onclick=st('submitted');$('rbPaid').onclick=st('paid');$('rbUn').onclick=st('unclaimed');
+ $('rbRm').onclick=async()=>{if(!RBSEL.size)return;if(!(await ask('Take '+RBSEL.size+' off reimbursables?','They stay in the register in the Reimbursable category. Give them their real category afterward, like Trailer Repair, if you won\'t be paid back.','Take off')))return;
+  try{await rpc('books_reimb_unmark',{p_ids:[...RBSEL]});RBL=RBL.filter(x=>!RBSEL.has(x.id));RBSEL.clear();rblDraw();RDIRTY=true}catch(e){toast(e.message)}};
+ rblBtns()}
+function rblBtns(){const n=RBSEL.size;['rbFill','rbSub','rbPaid','rbUn','rbRm'].forEach(i=>{if($(i))$(i).disabled=!n});if($('rbFill'))$('rbFill').textContent=n?'Fill a form with '+n+'…':'Fill a form…'}
+$('ovRbl').querySelector('[data-close]').addEventListener('click',()=>{if(TAB==='reg'&&REGACCT)drawReg(true)});
+/* form builder */
+let FBTPL=null,FBID=null;
+async function openFb(){$('ovFb').classList.add('show');FBTPL=null;FBID=null;if(FORMS===null)await loadForms();fbDraw()}
+function fbDraw(){$('fbT').textContent='Form builder';
+ $('fbBody').innerHTML='<p class="rbp">Take a picture of a carrier\'s form, or use a PDF of it. Books rebuilds it as a blank form with the same boxes and columns, even if the one you snap is already filled in. Then it fills in by itself from your reimbursables.</p>'+
+  '<div class="fbdrop"><button class="fbbtn pri" id="fbPick">Pick a photo or PDF of the form</button><div style="margin-top:8px;font-size:13px">A straight, flat, well-lit picture reads best.</div></div>'+
+  '<h4 class="rp4">Your forms</h4>'+((FORMS||[]).length?FORMS.map(f=>'<div class="fbl"><b>'+esc(f.name)+'</b><span style="color:var(--sub);font-size:13px">'+f.tpl.blocks.reduce((a,b)=>a+b.columns.length,0)+' columns</span><button class="fbbtn" data-fo="'+f.id+'">Look at it</button><button class="fbbtn" data-fd="'+f.id+'">Delete</button></div>').join(''):'<div class="empty">No forms yet.</div>');
+ $('fbPick').onclick=fbPick;
+ $('fbBody').querySelectorAll('[data-fo]').forEach(b=>b.onclick=()=>{const f=FORMS.find(x=>x.id===b.dataset.fo);FBTPL=f.tpl;FBID=f.id;fbPreview(f.name)});
+ $('fbBody').querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const f=FORMS.find(x=>x.id===b.dataset.fd);if(!(await ask('Delete '+f.name+'?','Your reimbursables aren\'t touched. You can build it again from a picture.','Delete')))return;
+  try{await rpc('books_form_del',{p_id:f.id});await loadForms();fbDraw();toast('Deleted '+f.name)}catch(e){toast(e.message)}})}
+function fbPick(){const f=document.createElement('input');f.type='file';f.accept='image/*,application/pdf';f.onchange=async()=>{const file=f.files[0];if(!file)return;
+ $('fbBody').innerHTML='<div class="loading">Reading the form… this takes about 20 seconds.</div>';
+ try{const {data,type}=await fbPrep(file);const r=await fnCall('books-form-build',{data,type});if(!r.ok)throw new Error(r.error||'Couldn\'t read that form');FBTPL=r.tpl;FBID=null;fbPreview(r.tpl.title)}
+ catch(e){fbDraw();toast(e.message)}};f.click()}
+async function fnCall(name,body){if(!S){showLogin();throw new Error('signed out')}
+ if(Date.now()>S.exp){await auth({refresh_token:S.rt},'refresh_token')}
+ const r=await fetch(SB+'/functions/v1/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>null);if(!j)throw new Error('Error '+r.status);return j}
+function fbPrep(file){return new Promise((res,rej)=>{const rd=new FileReader();
+ if(file.type==='application/pdf'){rd.onload=()=>res({data:String(rd.result).split(',')[1],type:'application/pdf'});rd.onerror=rej;rd.readAsDataURL(file);return}
+ rd.onload=()=>{const im=new Image();im.onload=()=>{const m=2000,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({data:c.toDataURL('image/jpeg',.88).split(',')[1],type:'image/jpeg'})};im.onerror=()=>rej(new Error('That picture couldn\'t be opened'));im.src=rd.result};rd.onerror=rej;rd.readAsDataURL(file)})}
+function fbPreview(name){$('fbT').textContent='Check the form';
+ $('fbBody').innerHTML='<p class="rbp">Here\'s the blank form. Check that the boxes and columns match the paper one, give it a name, and save it.</p>'+formHTML(FBTPL,null)+
+  '<div class="rp2" style="margin-top:12px;align-items:flex-end"><div><label for="fbName" style="font-size:13px;color:var(--sub)">Name this form</label><input class="inp" id="fbName" value="'+esc(name||'')+'" placeholder="Like Reliable reimbursement"></div><div style="flex:none;display:flex;gap:6px"><button class="fbbtn" id="fbBack">Back</button><button class="fbbtn pri" id="fbSave">Save form</button></div></div>';
+ $('fbBack').onclick=fbDraw;
+ $('fbSave').onclick=async()=>{const n=$('fbName').value.trim();if(!n){toast('Give the form a name.');return}
+  try{await rpc('books_form_save',{p_id:FBID,p_name:n,p_tpl:FBTPL});await loadForms();toast('Saved '+n);fbDraw()}catch(e){toast(e.message)}}}
+/* render a form template; st = fill state or null for blank */
+function formHTML(t,st){const hv=k=>st?esc(st.hdr[k]||''):'';
+ let h='<div class="fform" id="ffForm"><h3>'+esc(t.title||'Form')+'</h3><div class="ffhdr">'+t.header.map((x,i)=>'<div><label>'+esc(x.label)+'</label><input data-h="'+i+'" value="'+hv(i)+'"></div>').join('')+'</div>';
+ t.blocks.forEach((b,bi)=>{const lines=st?st.lines.filter(l=>l.b===bi):[],rows=Math.max(b.rows,lines.length);
+  h+='<table class="fft"><tr>'+(b.id_label?'<th style="width:140px">'+esc(b.id_label)+'</th>':'')+b.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';
+  for(let r=0;r<rows;r++){const l=lines[r];h+='<tr'+(l?' class="fl"':'')+'>'+(b.id_label?'<td class="inv"><input value="'+(l?esc(l.inv):'')+'"></td>':'')+b.columns.map((c,ci)=>'<td><input inputmode="decimal" data-b="'+bi+'" data-c="'+ci+'" value="'+(l&&l.c===ci?l.v.toFixed(2):'')+'"></td>').join('')+'</tr>'}
+  if(b.totals_label)h+='<tr class="tt">'+(b.id_label?'<td>'+esc(b.totals_label)+'</td>':'')+b.columns.map((c,ci)=>'<td data-t="'+bi+'-'+ci+'"></td>').join('')+'</tr>';
+  h+='</table>'});
+ h+='<div class="ffgrand">'+esc(t.grand_label||'GRAND TOTAL')+': <span id="ffGT">$0.00</span></div><div class="ffchk" id="ffChk"></div>'+(t.notes?'<p class="ffnote">'+esc(t.notes)+'</p>':'')+'</div>';return h}
+function ffCalc(){const F=$('ffForm');if(!F)return;let g=0;const tot={};
+ F.querySelectorAll('input[data-b]').forEach(i=>{const v=parseFloat(String(i.value).replace(/[$,\s]/g,''));if(isFinite(v)){const k=i.dataset.b+'-'+i.dataset.c;tot[k]=(tot[k]||0)+v;g+=v}});
+ F.querySelectorAll('[data-t]').forEach(td=>{const v=tot[td.dataset.t];td.textContent=v?money(v):''});
+ let blk=0,bg=0;F.querySelectorAll('[data-t]').forEach(td=>{const v=parseFloat(td.textContent.replace(/[$,\s]/g,''));if(isFinite(v))blk+=v});F.querySelectorAll('table.fft').forEach(tb=>{if(tb.querySelector('[data-t]'))tb.querySelectorAll('input[data-b]').forEach(i=>{const v=parseFloat(String(i.value).replace(/[$,\s]/g,''));if(isFinite(v))bg+=v})});
+ $('ffGT').textContent=money(g);const ok=Math.abs(Math.round(blk*100)-Math.round(bg*100))<1||!F.querySelector('[data-t]'),c=$('ffChk');c.className='ffchk'+(ok?'':' bad');c.textContent=ok?'✓ Columns, totals and grand total all add up':'Totals don\'t match. Check the lines.'}
+const COLWORDS=[['wash',/wash|blue beacon/],['reefer',/reefer/],['oil',/\boil\b|lube/],['tire',/tire/],['permit',/permit|license/],['toll',/toll|turnpike|pike|bridge|tunnel|ezpass|e-zpass|prepass/],['hotel',/hotel|motel|inn\b|lodg|suites/],['tractor',/tractor|truck repair/],['trailer',/trailer|car cover|strap|chain|ramp|tie.?down/],['part',/part|napa|autozone|o'?reilly|advance/]];
+function ffGuess(t,x){const all=[];t.blocks.forEach((b,bi)=>b.columns.forEach((c,ci)=>all.push({bi,ci,l:c.toLowerCase()})));
+ if(x.col){const m=all.find(a=>a.l===String(x.col).toLowerCase());if(m)return m}
+ const txt=((x.p||'')+' '+(x.m||'')).toLowerCase();
+ for(const [w,re] of COLWORDS){if(re.test(txt)){const m=all.find(a=>a.l.includes(w));if(m)return m}}
+ return all.find(a=>/other|misc/.test(a.l))||all[all.length-1]}
+async function openFf(ids){if(!ids.length)return;if(FORMS===null)await loadForms();
+ if(!FORMS.length){toast('Build the form first. Opening the form builder.');openFb();return}
+ const items=RBL.filter(x=>ids.includes(x.id));FFST={items,fid:(FORMS.find(f=>f.id===localStorage.getItem('books_lastform'))||FORMS[0]).id,col:{}};
+ $('ovFf').classList.add('show');ffDraw()}
+function ffDraw(){const f=FORMS.find(x=>x.id===FFST.fid)||FORMS[0],t=f.tpl,items=FFST.items;
+ const cols=[];t.blocks.forEach((b,bi)=>b.columns.forEach((c,ci)=>cols.push({bi,ci,l:c})));
+ items.forEach(x=>{if(!FFST.col[x.id]){const g=ffGuess(t,x);FFST.col[x.id]=g.bi+'-'+g.ci}});
+ const regs=[...new Set(items.map(x=>x.reg).filter(Boolean))],who=(META.book&&(META.book.bn||META.book.name))||'';
+ const hdr=t.header.map(h=>h.fill==='name'?who:h.fill==='date'?isoToUS(today()):h.fill==='reg'?regs.join(', '):'');
+ const lines=items.map(x=>{const [bi,ci]=FFST.col[x.id].split('-').map(Number);return {b:bi,c:ci,v:-(+x.a),inv:(x.rc&&x.rc.no)||x.rid}});
+ $('ffT').textContent='Fill a form: '+f.name;
+ $('ffBody').innerHTML='<div class="rbbtns"><select id="ffForm1" class="inp" style="width:auto;height:36px">'+FORMS.map(x=>'<option value="'+x.id+'"'+(x.id===f.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><span style="flex:1"></span><button id="ffPrint">Print or save as PDF</button><button id="ffShare">Share…</button><button class="pri" id="ffSub">Mark submitted</button></div>'+
+  '<div class="ffitems"><div style="font-size:13px;color:var(--sub);margin-bottom:4px">Which column each one goes in (Books guessed from the payee):</div>'+items.map(x=>'<div class="it"><span><b>'+esc(x.rid)+'</b> '+isoToUS(x.d)+' '+esc(x.p||'')+' · '+money(-x.a)+'</span><select data-ic="'+x.id+'">'+cols.map(c=>'<option value="'+c.bi+'-'+c.ci+'"'+(FFST.col[x.id]===c.bi+'-'+c.ci?' selected':'')+'>'+esc(c.l)+'</option>').join('')+'</select></div>').join('')+'</div>'+
+  formHTML(t,{hdr,lines})+'<p class="ffnote np">Receipts clipped to these lines: '+(items.filter(x=>x.rc).length)+' of '+items.length+'. Sending straight to the carrier by email comes later. For now print it, save it as a PDF, or share it.</p>';
+ $('ffForm1').onchange=()=>{FFST.fid=$('ffForm1').value;FFST.col={};try{localStorage.setItem('books_lastform',FFST.fid)}catch(e){}ffDraw()};
+ $('ffBody').querySelectorAll('[data-ic]').forEach(sl=>sl.onchange=()=>{FFST.col[sl.dataset.ic]=sl.value;ffDraw()});
+ $('ffBody').querySelectorAll('#ffForm input').forEach(i=>i.addEventListener('input',ffCalc));ffCalc();
+ $('ffPrint').onclick=()=>{document.body.classList.add('prtf');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prtf'),300)},30)};
+ $('ffShare').onclick=async()=>{const txt=f.name+' from '+who+'\n'+items.map(x=>x.rid+' '+isoToUS(x.d)+' '+(x.p||'')+' '+money(-x.a)).join('\n')+'\nTotal '+$('ffGT').textContent;
+  try{if(navigator.share){await navigator.share({title:f.name,text:txt})}else{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into a text or email.')}}catch(e){}};
+ $('ffSub').onclick=async()=>{if(!(await ask('Mark '+items.length+' submitted?','Do this after you\'ve sent the form. They move to Submitted until the credit shows on your statement.','Mark submitted')))return;
+  try{for(const x of items){const [bi,ci]=FFST.col[x.id].split('-').map(Number);await rpc('books_reimb_set',{p_ids:[x.id],p_status:'submitted',p_col:t.blocks[bi].columns[ci],p_set_col:true});x.st='submitted';x.sub=today()}
+   toast('Marked '+items.length+' submitted');$('ovFf').classList.remove('show');RBSEL.clear();rblDraw()}catch(e){toast(e.message)}}}
 /* ---------- shortcuts panel, ask, find, go to, lists ---------- */
 const KEYLIST=[
  ['Entering transactions',[
