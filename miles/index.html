@@ -126,6 +126,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
       <button class="btn" id="startSave" style="background:#f26a21">Save starting odometer</button>
       <div class="note">The first state you call gets its miles from this number. You can change it later in Settings.</div>
     </div>
+    <div class="card" id="rbCard" style="display:none;border-color:#1f9a44;background:#f3fbf5"></div>
     <div class="card" style="border-color:var(--edge)">
       <div style="font-weight:800;color:var(--blue2);margin-bottom:4px">Say the state you’re leaving and the odometer</div>
       <style>#qSay::placeholder{color:#d3d7db;opacity:1}</style><textarea id="qSay" placeholder="Like: Indiana, 512,345" style="min-height:76px;font-size:18px"></textarea>
@@ -180,6 +181,10 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
   <section id="t-set" style="display:none">
     <div style="display:flex;justify-content:flex-end;margin:-4px 0 6px"><button id="setX" aria-label="Close Settings" style="width:40px;height:40px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
     <div class="card">
+      <h2>Fuel tickets from Receipt Box</h2>
+      <div id="rbSet"></div>
+    </div>
+    <div class="card">
       <h2>Your truck</h2>
       <div class="row">
         <div><label for="sTruck">Truck number</label><input id="sTruck" placeholder="e.g. 1042"></div>
@@ -219,6 +224,15 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 </div>
 
 <!-- State line form -->
+<div class="ov" id="ovRbIn"><div class="box">
+  <button class="x" aria-label="Close" data-close="ovRbIn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+  <h2>Sign in to bring in fuel tickets</h2>
+  <div class="note" style="margin-top:0">Use the same email and password as Books and Receipt Box. You only do this once on this phone.</div>
+  <label for="rbEm">Email</label><input id="rbEm" type="email" autocomplete="username">
+  <label for="rbPw">Password</label><input id="rbPw" type="password" autocomplete="current-password">
+  <div id="rbErr" class="warn" style="display:none"></div>
+  <button class="btn" id="rbGo">Sign in</button>
+</div></div>
 <div class="ov" id="ovLine"><div class="box">
   <button class="x" aria-label="Close" data-close="ovLine"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
   <h2 id="lineTitle">State line</h2>
@@ -367,9 +381,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.30';
+var VERSION='0.2.31';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.31',d:'2026-12-14',items:[
+    '<b>Fuel tickets from Receipt Box come into SLM.</b> Sign in once with your Books email (on the Log or in Settings). Diesel tickets you snap in Receipt Box then show up at the top of the Log. Tap Add, or Add all, or Skip.',
+    '<b>No doubles.</b> If you already logged that ticket by hand, SLM ties them together instead of adding it again.',
+    '<b>They come in without an odometer.</b> Open one afterward to add the odometer and fill-up if you want it in your MPG. Gas, meals and other receipts stay out.']},
   {v:'0.2.30',d:'2026-12-14',items:[
     '<b>New filing sheet for Florida\u2019s IFTA website,</b> under the IFTA report on Reports. For each state it shows total miles, taxable miles and tax-paid gallons in whole numbers, the way the website asks, with the totals at the top.',
     '<b>Check off each state</b> after you enter it on the website. It counts how many are done and remembers your checks for that quarter.',
@@ -1115,6 +1133,52 @@ function fileSheet(from,to,miles,gal,qk){
     c.closest('tr').classList.toggle('done',c.checked); var m=Object.keys(d).filter(function(k){ return sts[k]; }).length; $('fsDone').textContent=m+' of '+list.length; if(m===list.length) toast('All states entered'); }; });
 }
 $('fsPrint').onclick=function(){ document.body.classList.add('prtfs'); setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove('prtfs'); },300); },30); };
+/* ---- v0.2.31: fuel tickets saved in Receipt Box come into the fuel log ---- */
+var RBS=null; try{ RBS=JSON.parse(localStorage.getItem('slm_sess')||'null'); }catch(e){ RBS=null; }
+var RBNEW=[];
+function rbSave(x){ RBS=x; try{ x?localStorage.setItem('slm_sess',JSON.stringify(x)):localStorage.removeItem('slm_sess'); }catch(e){} }
+function rbAuth(body,grant){ return fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.error_description||j.msg||j.message||'Sign in failed');
+    rbSave({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,email:(j.user&&j.user.email)||(RBS&&RBS.email)||''}); return RBS; }); }); }
+function rbRpc(fn,args){ if(!RBS) return Promise.reject(new Error('signed out'));
+  var go=function(){ return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+RBS.at,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
+    .then(function(r){ return r.json().catch(function(){ return null; }).then(function(j){ if(!r.ok) throw new Error((j&&j.message)||('Error '+r.status)); return j; }); }); };
+  return (Date.now()>RBS.exp?rbAuth({refresh_token:RBS.rt},'refresh_token').catch(function(e){ rbSave(null); rbSetDraw(); throw e; }):Promise.resolve()).then(go); }
+function rbSetDraw(){ var b=$('rbSet'); if(!b) return;
+  b.innerHTML=RBS?'<div class="note" style="margin-top:0">Signed in as <b>'+esc(RBS.email||'you')+'</b>. Diesel tickets you save in Receipt Box show up on the Log so you can add them.</div><button class="btn alt" id="rbOut">Sign out</button>'
+    :'<div class="note" style="margin-top:0">Sign in once and the diesel tickets you save in Receipt Box show up here, so you don’t type them twice.</div><button class="btn" id="rbIn">Sign in</button>';
+  if($('rbOut')) $('rbOut').onclick=function(){ rbSave(null); RBNEW=[]; rbSetDraw(); rbCardDraw(); toast('Signed out'); };
+  if($('rbIn')) $('rbIn').onclick=rbOpenIn; }
+function rbOpenIn(){ $('rbErr').style.display='none'; $('ovRbIn').classList.add('on'); setTimeout(function(){ $('rbEm').focus(); },50); }
+$('rbGo').onclick=function(){ var b=this; b.disabled=true; $('rbErr').style.display='none';
+  rbAuth({email:$('rbEm').value.trim(),password:$('rbPw').value},'password').then(function(){ $('rbPw').value=''; $('ovRbIn').classList.remove('on'); toast('Signed in'); rbSetDraw(); rbCheck(); })
+  .catch(function(e){ $('rbErr').textContent=e.message; $('rbErr').style.display='block'; }).then(function(){ b.disabled=false; }); };
+$('rbPw').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('rbGo').click(); } });
+function rbMatch(t){ return DB.entries.find(function(e){ return e.type==='fuel'&&!e.rbid&&e.date===t.d&&e.state===t.st&&((e.inv&&t.inv&&String(e.inv).toUpperCase()===String(t.inv).toUpperCase())||Math.abs((e.gal||0)-(+t.gal||0))<0.06); }); }
+function rbCheck(){ if(!RBS){ rbCardDraw(); return; }
+  rbRpc('slm_fuel_tickets').then(function(list){ var have={}, skip=(DB.set.rbSkip||{}), linked=0;
+    DB.entries.forEach(function(e){ if(e.rbid) have[e.rbid]=1; });
+    RBNEW=(list||[]).filter(function(t){ if(have[t.id]||skip[t.id]) return false; var m=rbMatch(t); if(m){ m.rbid=t.id; linked++; return false; } return true; });
+    if(linked) save(); rbCardDraw(); }).catch(function(){ rbCardDraw(); }); }
+function rbCardDraw(){ var c=$('rbCard'); if(!c) return;
+  if(!RBS){ if(DB.set.rbAsked){ c.style.display='none'; return; }
+    c.style.display='block'; c.innerHTML='<div style="font-weight:800;color:#13803d;margin-bottom:4px">New: fuel tickets from Receipt Box can come in here</div><div class="note" style="margin-top:0">Sign in once with your Books email and the diesel tickets you snap in Receipt Box show up here to add.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="rbCIn" style="flex:1;background:#1f9a44">Sign in</button><button class="btn alt" id="rbCNo" style="flex:1">Not now</button></div>';
+    $('rbCIn').onclick=rbOpenIn; $('rbCNo').onclick=function(){ DB.set.rbAsked=1; save(); rbCardDraw(); toast('You can sign in later in Settings'); }; return; }
+  if(!RBNEW.length){ c.style.display='none'; return; }
+  c.style.display='block';
+  c.innerHTML='<div style="font-weight:800;color:#13803d;margin-bottom:6px">'+RBNEW.length+' fuel ticket'+(RBNEW.length>1?'s':'')+' from Receipt Box</div>'+
+    RBNEW.map(function(t,i){ return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #d6eedd"><div style="flex:1;font-size:15px"><b>'+esc(t.store||'Fuel')+'</b> '+esc(t.st||'??')+'<br><span style="color:var(--muted);font-size:13px">'+(t.d?(+t.d.slice(5,7))+'/'+(+t.d.slice(8)):'')+' · '+fmtN(+t.gal,3)+' gal'+(t.tot!=null?' · '+money(+t.tot):'')+(t.inv?' · #'+esc(t.inv):'')+'</span></div>'+
+      '<button class="btn" data-rba="'+i+'" style="width:auto;margin:0;padding:8px 14px;background:#1f9a44"'+(t.st?'':' disabled title="No state on this ticket"')+'>Add</button><button class="btn alt" data-rbs="'+i+'" style="width:auto;margin:0;padding:8px 12px">Skip</button></div>'; }).join('')+
+    (RBNEW.length>1?'<button class="btn" id="rbAll" style="background:#1f9a44;margin-top:8px">Add all '+RBNEW.filter(function(t){ return t.st; }).length+'</button>':'')+
+    '<div class="note">They come in without an odometer. Open one afterward to add the odometer and fill-up if you want it in your MPG.</div>';
+  c.querySelectorAll('[data-rba]').forEach(function(b){ b.onclick=function(){ rbAdd([RBNEW[+b.dataset.rba]]); }; });
+  c.querySelectorAll('[data-rbs]').forEach(function(b){ b.onclick=function(){ var t=RBNEW[+b.dataset.rbs]; DB.set.rbSkip=DB.set.rbSkip||{}; DB.set.rbSkip[t.id]=1; save(); RBNEW=RBNEW.filter(function(x){ return x!==t; }); rbCardDraw(); toast('Skipped'); }; });
+  if($('rbAll')) $('rbAll').onclick=function(){ rbAdd(RBNEW.filter(function(t){ return t.st; })); }; }
+function rbAdd(list){ list.forEach(function(t){ var g=+t.gal||0, tot=t.tot!=null?+t.tot:null, vend=t.store||'', cc=t.city||'';
+    DB.entries.push({id:uid(),type:'fuel',by:DB.set.driver||'',date:t.d||today(),time:'',state:t.st,vend:vend,city:vend+(vend&&cc?', ':'')+cc,gal:g,tot:tot,ppg:(tot&&g)?Math.round(tot/g*1000)/1000:null,inv:String(t.inv||'').toUpperCase(),fill:false,odo:null,img:null,rbid:t.id}); });
+  save(); var ids={}; list.forEach(function(t){ ids[t.id]=1; }); RBNEW=RBNEW.filter(function(t){ return !ids[t.id]; }); render(); rbCardDraw();
+  toast('Added '+list.length+' fuel ticket'+(list.length>1?'s':'')); }
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') rbCheck(); });
 /* ---- reports ---- */
 function quarters(){ var d=new Date(), y=d.getFullYear(), q=Math.floor(d.getMonth()/3)+1, out=[];
   for(var i=0;i<8;i++){ out.push({y:y,q:q}); q--; if(!q){ q=4; y--; } } return out; }
@@ -1221,7 +1285,7 @@ var WISPR='https://wisprflow.ai/r?ROBERT889958';   /* v0.1.4: Bob's referral lin
 $('wfGo').onclick=function(){ window.open(WISPR,'_blank','noopener'); };
 
 window.SLM_TEST={parseSay:parseSay,parseTicket:parseTicket,milesByState:milesByState};
-load(); migrate(); render();
+load(); migrate(); render(); rbSetDraw(); rbCheck();
 })();
 </script>
 </body>
