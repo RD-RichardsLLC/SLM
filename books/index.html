@@ -327,6 +327,7 @@ table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
 .rpt tr.net td{font-weight:800;font-size:16px;border-top:3px double var(--txt);padding-top:10px}
 .rpt tr[data-k]{cursor:pointer}.rpt tr[data-k]:hover td{background:#eef5fb}
 .rpt .neg{color:var(--red)}.rpt td.pm{color:var(--sub)}
+.rdl .rdc{height:34px;font-size:14px;margin-top:6px;max-width:380px}
 .rpnote{color:var(--sub);font-size:13px;margin-top:14px}
 @media(max-width:899px){.rpbody{flex-direction:column;overflow-y:auto}#rpCtl{width:auto;border-right:0;border-bottom:1px solid var(--line);overflow:visible}#rpOut{overflow:visible}}
 @media print{body.prt>*{display:none!important}body.prt>#ovRpt{display:block!important;position:static;background:none}
@@ -459,8 +460,12 @@ table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.48';
+const VERSION='0.1.49';
 const HISTORY=[
+ {v:'0.1.49',d:'Dec 14, 2026',items:[
+  ['Fix categories right from a report.','Click a line on a report and the list of transactions now has a category box on each one. Type or pick a category and it saves right away. No need to go to each account in the register.'],
+  ['Clean up Uncategorized in one pass.','Click the Uncategorized line and give each one a category. Each line drops off the list as you go, and the report updates behind it.'],
+  ['Split lines and transfers stay put.','Those show a note to change them in the register, so a transfer is never broken by accident.']]},
  {v:'0.1.48',d:'Dec 14, 2026',items:[
   ['New Reports menu with a Profit and loss report.','Reports, then Profit and loss, shows income and expenses by category for any dates, with Total income, Total expenses and Net (what\'s left) at the bottom. Transfers between your own accounts are left out.'],
   ['Pick the dates.','This month, Last month, This quarter, Year to date, This year, Last year, Last 12 months, or Custom dates.'],
@@ -1585,7 +1590,7 @@ function rptKeys(r){const s=RP,c=CATN[r.c];
  if(s.grp==='tag')return [r.g||'(no tag)',null];
  return [String(r.d).slice(0,7),null]}
 function rptLabel(k){if(RP.grp==='month'){return MON[+k.slice(5,7)-1]+' '+k.slice(0,4)}return k}
-function rptDraw(f,t,c){const s=RP,ord={};(META&&META.cats||[]).forEach((x,i)=>ord[x.id]=i);
+function rptDraw(f,t,c){RLAST=[f,t,c];const s=RP,ord={};(META&&META.cats||[]).forEach((x,i)=>ord[x.id]=i);
  const cur=RROWS.filter(rptKeep),old=c?(RCMP||[]).filter(rptKeep):[];
  const sec=r=>{const k=CATN[r.c];return !k?'unc':k.kind==='income'?'inc':'exp'};
  const T={inc:new Map(),exp:new Map(),unc:new Map()};
@@ -1594,7 +1599,7 @@ function rptDraw(f,t,c){const s=RP,ord={};(META&&META.cats||[]).forEach((x,i)=>o
  cur.forEach(r=>add(r,0));old.forEach(r=>add(r,1));
  const miles=s.pm?rptMiles():0;RMODEL=[];RDRILL=[];
  const sortK=m=>[...m.entries()].sort((a,b)=>s.grp==='cat'?(a[1].o-b[1].o||a[0].localeCompare(b[0])):s.grp==='month'?a[0].localeCompare(b[0]):a[0].localeCompare(b[0],undefined,{sensitivity:'base'}));
- const drill=(title,rows)=>{RDRILL.push({title,rows});return RDRILL.length-1};
+ const drill=(title,rows,unc)=>{RDRILL.push({title,rows,unc:!!unc});return RDRILL.length-1};
  const SEC=[['inc','Income',1],['exp','Expenses',-1],['unc','Uncategorized',1]],tot={};
  SEC.forEach(([k,name,sg])=>{const m=T[k];tot[k]=[0,0];if(!m.size)return;RMODEL.push({t:'sec',l:name});
   sortK(m).forEach(([k1,g])=>{const v=g.v.map(x=>x*sg);tot[k]=[tot[k][0]+g.v[0],tot[k][1]+g.v[1]];
@@ -1602,7 +1607,7 @@ function rptDraw(f,t,c){const s=RP,ord={};(META&&META.cats||[]).forEach((x,i)=>o
    if(kids.length>1||(kids.length===1&&kids[0][0]!==k1)){RMODEL.push({t:'par',l:rptLabel(k1)});
     kids.sort((a,b)=>a[1].o-b[1].o||a[0].localeCompare(b[0])).forEach(([k2,kk])=>RMODEL.push({t:'kid',l:k2===k1?k1+' (no subcategory)':k2.slice(k1.length+2),v:kk.v.map(x=>x*sg),k:drill(k2,kk.rows)}));
     RMODEL.push({t:'sub',l:'Total '+rptLabel(k1),v,k:drill(rptLabel(k1),g.rows)})}
-   else RMODEL.push({t:'row',l:rptLabel(k1),v,k:drill(rptLabel(k1),g.rows)})});
+   else RMODEL.push({t:'row',l:rptLabel(k1),v,k:drill(rptLabel(k1),g.rows,k==='unc')})});
   RMODEL.push({t:'tot',l:'Total '+name.toLowerCase(),v:tot[k].map(x=>x*sg)})});
  const net=[0,1].map(i=>tot.inc[i]+tot.exp[i]+tot.unc[i]);
  RMODEL.push({t:'net',l:'Net — what\'s left',v:net});
@@ -1624,11 +1629,24 @@ function rptDraw(f,t,c){const s=RP,ord={};(META&&META.cats||[]).forEach((x,i)=>o
  $('rpPrint').onclick=()=>{document.body.classList.add('prt');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prt'),300)},30)};
  $('rpCsv').onclick=()=>rptCsv(title,sub)}
 const money3=n=>(n<0?'-':'')+'$'+Math.abs(n).toFixed(3);
-function rptDrill(i){const d=RDRILL[i];if(!d)return;const rows=d.rows.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),t=rows.reduce((x,r)=>x+ +r.a,0);
- $('lsT').textContent=d.title+' ('+rows.length+')';
- $('lsBody').innerHTML=rows.length?rows.map(r=>'<div class="lsr"><div><div>'+esc(r.p||'(no payee)')+'</div><div class="s">'+esc([isoToUS(r.d),(ACCTS[r.ac]||{}).name,catName(r.c),r.g?'Tag '+r.g:'',r.m].filter(Boolean).join(' · '))+'</div></div><div'+(+r.a<0?' style="color:var(--red)"':'')+'>'+money(r.a)+'</div></div>').join('')+'<div class="lsr" style="font-weight:700"><div>Total</div><div>'+money(t)+'</div></div>'
-  :'<div class="empty">Nothing in the report dates. The amount is from the compare dates.</div>';
- $('ovList').classList.add('show')}
+let RDIRTY=false,RLAST=null;
+function rptCatOpts(){const l=Object.values(CATS).slice().sort((a,b)=>a.side===b.side?0:a.side==='business'?-1:1);return l.map(c=>'<option value="'+esc(c.path)+'">').join('')}
+function rptDrill(i){const d=RDRILL[i];if(!d)return;const unc=d.unc,rows=d.rows.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+ const draw=()=>{const live=unc?rows.filter(r=>!r.c):rows,t=live.reduce((x,r)=>x+ +r.a,0);
+  $('lsT').textContent=d.title+' ('+live.length+')';
+  $('lsBody').innerHTML=(live.length?'<p class="note" style="margin-top:0;color:var(--sub)">'+(unc?'Type or pick a category on any line. It saves right away and the line drops off this list.':'Type or pick a different category on any line to change it. It saves right away.')+'</p>'+
+   live.map(r=>{const k=rows.indexOf(r),lock=r.sp?'Split line: change it in the register':r.x?'Transfer: change it in the register':'';
+    return '<div class="lsr rdl" data-i="'+k+'"><div><div>'+esc(r.p||'(no payee)')+'</div><div class="s">'+esc([isoToUS(r.d),(ACCTS[r.ac]||{}).name,r.g?'Tag '+r.g:'',r.m].filter(Boolean).join(' · '))+'</div>'+
+     (lock?'<div class="s" style="color:var(--orange)">'+lock+(catName(r.c)?' · '+esc(catName(r.c)):'')+'</div>':'<input class="inp rdc" list="rdCats" autocomplete="off" placeholder="Type or pick a category" value="'+esc(catName(r.c)||'')+'">')+
+     '</div><div'+(+r.a<0?' style="color:var(--red)"':'')+'>'+money(r.a)+'</div></div>'}).join('')+'<div class="lsr" style="font-weight:700"><div>Total</div><div>'+money(t)+'</div></div>'
+   :'<div class="empty">'+(unc?'All done. Every line has a category now.':'Nothing in the report dates. The amount is from the compare dates.')+'</div>')+'<datalist id="rdCats">'+rptCatOpts()+'</datalist>';
+  $('lsBody').querySelectorAll('.rdl .rdc').forEach(inp=>{const r=rows[+inp.closest('.rdl').dataset.i];
+   const save=async()=>{if(inp._busy)return;const v=inp.value.trim();if(v===(catName(r.c)||''))return;const c=Object.values(CATS).find(x=>x.path.toLowerCase()===v.toLowerCase());
+    if(!c){if(v)toast('Pick a category from the list.');inp.value=catName(r.c)||'';return}
+    inp.disabled=true;inp._busy=true;try{await rpc('books_set',{p_ids:[r.id],p_cat:c.id,p_set_cat:true,p_reviewed:null});RROWS.forEach(x=>{if(x.id===r.id&&!x.sp)x.c=c.id});(RCMP||[]).forEach(x=>{if(x.id===r.id&&!x.sp)x.c=c.id});r.c=c.id;RDIRTY=true;
+     toast('Saved: '+c.path);if(RLAST)rptDraw(...RLAST);draw()}catch(e){toast(e.message);inp.disabled=false;inp._busy=false}};
+   inp.addEventListener('change',save);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}})})};
+ draw();$('ovList').classList.add('show')}
 function rptCsv(title,sub){const q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},n=x=>(Math.round(x*100)/100).toFixed(2),c=RCOLS.length>2&&RCOLS.includes('Difference'),miles=RCOLS.includes('Per mile')?rptMiles():0;
  const L=[[title],[sub],[],RCOLS.map((h,i)=>i?h:'')];
  RMODEL.forEach(e=>{const ind=e.t==='kid'?'    ':'';if(!e.v){L.push([ind+e.l]);return}const r=[ind+e.l,n(e.v[0])];if(c)r.push(n(e.v[1]),n(e.v[0]-e.v[1]));if(miles)r.push((e.v[0]/miles).toFixed(3));L.push(r)});
@@ -1641,6 +1659,7 @@ async function rptSave(){rptRead();const n=$('rpName').value.trim();if(!n){$('rp
  try{const id=await rpc('books_report_save',{p_id:same?same.id:RPID,p_name:n,p_settings:RP});const was=!!RPID;await loadRpts();RPID=id;RPNAME=n;rptCtl();rptRun();toast((was?'Saved ':'Memorized ')+n)}catch(e){toast(e.message)}}
 async function rptDel(){if(!RPID)return;if(!(await ask('Delete '+RPNAME+'?','The memorized report goes away. Your transactions aren\'t touched.','Delete')))return;
  try{await rpc('books_report_del',{p_id:RPID});await loadRpts();toast('Deleted '+RPNAME);openRpt(null)}catch(e){toast(e.message)}}
+document.querySelector('[data-close="ovRpt"]').addEventListener('click',()=>{if(RDIRTY){RDIRTY=false;if(TAB==='reg'&&REGACCT)drawReg(true)}});
 /* ---------- shortcuts panel, ask, find, go to, lists ---------- */
 const KEYLIST=[
  ['Entering transactions',[
