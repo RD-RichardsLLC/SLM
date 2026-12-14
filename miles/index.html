@@ -381,9 +381,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.31';
+var VERSION='0.2.32';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.32',d:'2026-12-14',items:[
+    '<b>Fuel tickets from Receipt Box now bring the odometer</b> when it’s printed on the ticket, so they count in your MPG with nothing to type.',
+    '<b>Tickets you already added</b> get their odometer filled in too, if Receipt Box reads it later.']},
   {v:'0.2.31',d:'2026-12-14',items:[
     '<b>Fuel tickets from Receipt Box come into SLM.</b> Sign in once with your Books email (on the Log or in Settings). Diesel tickets you snap in Receipt Box then show up at the top of the Log. Tap Add, or Add all, or Skip.',
     '<b>No doubles.</b> If you already logged that ticket by hand, SLM ties them together instead of adding it again.',
@@ -1157,7 +1160,9 @@ $('rbPw').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.prevent
 function rbMatch(t){ return DB.entries.find(function(e){ return e.type==='fuel'&&!e.rbid&&e.date===t.d&&e.state===t.st&&((e.inv&&t.inv&&String(e.inv).toUpperCase()===String(t.inv).toUpperCase())||Math.abs((e.gal||0)-(+t.gal||0))<0.06); }); }
 function rbCheck(){ if(!RBS){ rbCardDraw(); return; }
   rbRpc('slm_fuel_tickets').then(function(list){ var have={}, skip=(DB.set.rbSkip||{}), linked=0;
-    DB.entries.forEach(function(e){ if(e.rbid) have[e.rbid]=1; });
+    var byId={}, filled=0; DB.entries.forEach(function(e){ if(e.rbid){ have[e.rbid]=1; byId[e.rbid]=e; } });
+    (list||[]).forEach(function(t){ var e=byId[t.id]; if(e&&!e.odo&&t.odo){ e.odo=+t.odo; filled++; } });   /* v0.2.32: odometer read later fills in */
+    if(filled){ save(); render(); }
     RBNEW=(list||[]).filter(function(t){ if(have[t.id]||skip[t.id]) return false; var m=rbMatch(t); if(m){ m.rbid=t.id; linked++; return false; } return true; });
     if(linked) save(); rbCardDraw(); }).catch(function(){ rbCardDraw(); }); }
 function rbCardDraw(){ var c=$('rbCard'); if(!c) return;
@@ -1167,15 +1172,15 @@ function rbCardDraw(){ var c=$('rbCard'); if(!c) return;
   if(!RBNEW.length){ c.style.display='none'; return; }
   c.style.display='block';
   c.innerHTML='<div style="font-weight:800;color:#13803d;margin-bottom:6px">'+RBNEW.length+' fuel ticket'+(RBNEW.length>1?'s':'')+' from Receipt Box</div>'+
-    RBNEW.map(function(t,i){ return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #d6eedd"><div style="flex:1;font-size:15px"><b>'+esc(t.store||'Fuel')+'</b> '+esc(t.st||'??')+'<br><span style="color:var(--muted);font-size:13px">'+(t.d?(+t.d.slice(5,7))+'/'+(+t.d.slice(8)):'')+' · '+fmtN(+t.gal,3)+' gal'+(t.tot!=null?' · '+money(+t.tot):'')+(t.inv?' · #'+esc(t.inv):'')+'</span></div>'+
+    RBNEW.map(function(t,i){ return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #d6eedd"><div style="flex:1;font-size:15px"><b>'+esc(t.store||'Fuel')+'</b> '+esc(t.st||'??')+'<br><span style="color:var(--muted);font-size:13px">'+(t.d?(+t.d.slice(5,7))+'/'+(+t.d.slice(8)):'')+' · '+fmtN(+t.gal,3)+' gal'+(t.tot!=null?' · '+money(+t.tot):'')+(t.inv?' · #'+esc(t.inv):'')+(t.odo?' · odo '+fmtN(+t.odo):'')+'</span></div>'+
       '<button class="btn" data-rba="'+i+'" style="width:auto;margin:0;padding:8px 14px;background:#1f9a44"'+(t.st?'':' disabled title="No state on this ticket"')+'>Add</button><button class="btn alt" data-rbs="'+i+'" style="width:auto;margin:0;padding:8px 12px">Skip</button></div>'; }).join('')+
     (RBNEW.length>1?'<button class="btn" id="rbAll" style="background:#1f9a44;margin-top:8px">Add all '+RBNEW.filter(function(t){ return t.st; }).length+'</button>':'')+
-    '<div class="note">They come in without an odometer. Open one afterward to add the odometer and fill-up if you want it in your MPG.</div>';
+    '<div class="note">The odometer comes in when it’s printed on the ticket. If one says No odometer, open it and type it in.</div>';
   c.querySelectorAll('[data-rba]').forEach(function(b){ b.onclick=function(){ rbAdd([RBNEW[+b.dataset.rba]]); }; });
   c.querySelectorAll('[data-rbs]').forEach(function(b){ b.onclick=function(){ var t=RBNEW[+b.dataset.rbs]; DB.set.rbSkip=DB.set.rbSkip||{}; DB.set.rbSkip[t.id]=1; save(); RBNEW=RBNEW.filter(function(x){ return x!==t; }); rbCardDraw(); toast('Skipped'); }; });
   if($('rbAll')) $('rbAll').onclick=function(){ rbAdd(RBNEW.filter(function(t){ return t.st; })); }; }
 function rbAdd(list){ list.forEach(function(t){ var g=+t.gal||0, tot=t.tot!=null?+t.tot:null, vend=t.store||'', cc=t.city||'';
-    DB.entries.push({id:uid(),type:'fuel',by:DB.set.driver||'',date:t.d||today(),time:'',state:t.st,vend:vend,city:vend+(vend&&cc?', ':'')+cc,gal:g,tot:tot,ppg:(tot&&g)?Math.round(tot/g*1000)/1000:null,inv:String(t.inv||'').toUpperCase(),fill:false,odo:null,img:null,rbid:t.id}); });
+    DB.entries.push({id:uid(),type:'fuel',by:DB.set.driver||'',date:t.d||today(),time:'',state:t.st,vend:vend,city:vend+(vend&&cc?', ':'')+cc,gal:g,tot:tot,ppg:(tot&&g)?Math.round(tot/g*1000)/1000:null,inv:String(t.inv||'').toUpperCase(),fill:false,odo:t.odo?+t.odo:null,img:null,rbid:t.id}); });
   save(); var ids={}; list.forEach(function(t){ ids[t.id]=1; }); RBNEW=RBNEW.filter(function(t){ return !ids[t.id]; }); render(); rbCardDraw();
   toast('Added '+list.length+' fuel ticket'+(list.length>1?'s':'')); }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') rbCheck(); });
