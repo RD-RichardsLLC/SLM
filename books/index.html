@@ -300,10 +300,43 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .lsr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid #eef0f4;font-size:14px}.lsr .s{color:var(--sub);font-size:12px}
 .lsr button{border:1px solid #f0c2b5;background:#fff;color:#b42318;border-radius:8px;padding:4px 10px;cursor:pointer}
 .wl.flash{animation:flash 1.6s ease-out}@keyframes flash{from{background:#fff3bf}to{background:transparent}}
+
+/* reports */
+#ovRpt .sheet{max-width:1180px;height:94vh}
+.rpbody{display:flex;flex:1;min-height:0;border-top:1px solid var(--line)}
+#rpCtl{width:290px;flex:none;overflow-y:auto;padding:6px 14px 16px;border-right:1px solid var(--line);background:#f8fafc}
+#rpCtl label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+#rpCtl .inp{height:38px;font-size:15px;padding:0 10px}
+#rpCtl label.ck{display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px;margin:7px 0}
+#rpCtl details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}#rpCtl summary{cursor:pointer;font-weight:600;font-size:14px}
+#rpCtl .rpck{max-height:240px;overflow-y:auto}#rpCtl .rpck .ck{margin:5px 0}#rpCtl .rpck .cg{font-size:12px;color:var(--sub);margin:8px 0 2px;font-weight:600}
+.rp2{display:flex;gap:6px;margin-top:6px}
+.rpall{display:flex;gap:6px;margin:6px 0}.rpall button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font-size:13px}
+.rpmem{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}.rpb{display:flex;gap:6px;margin-top:8px}.rpb .btn{height:40px;font-size:15px;margin:0}.rpb .btn2{width:auto;margin:0;padding:0 14px}
+#rpOut{flex:1;overflow:auto;padding:12px 22px 30px}
+.rptools{display:flex;gap:8px;justify-content:flex-end;margin-bottom:4px}.rptools button{border:1px solid #c9d2e0;background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;color:var(--blue2)}
+.rph h3{margin:0;font-size:20px}.rph div{color:var(--sub);font-size:13px;margin:2px 0 12px}
+table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
+.rpt th{text-align:right;font-size:12px;color:var(--sub);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap;vertical-align:bottom}.rpt th:first-child{text-align:left}
+.rpt td{padding:5px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.rpt td:first-child{text-align:left;white-space:normal}
+.rpt tr.sec td{font-weight:700;color:var(--blue2);padding-top:16px;font-size:15px;border-bottom:1px solid var(--line)}
+.rpt tr.par td{font-weight:600}
+.rpt tr.kid td:first-child{padding-left:26px}
+.rpt tr.sub td{font-weight:600;border-top:1px solid var(--line)}
+.rpt tr.tot td{font-weight:700;border-top:2px solid var(--txt)}
+.rpt tr.net td{font-weight:800;font-size:16px;border-top:3px double var(--txt);padding-top:10px}
+.rpt tr[data-k]{cursor:pointer}.rpt tr[data-k]:hover td{background:#eef5fb}
+.rpt .neg{color:var(--red)}.rpt td.pm{color:var(--sub)}
+.rpnote{color:var(--sub);font-size:13px;margin-top:14px}
+@media(max-width:899px){.rpbody{flex-direction:column;overflow-y:auto}#rpCtl{width:auto;border-right:0;border-bottom:1px solid var(--line);overflow:visible}#rpOut{overflow:visible}}
+@media print{body.prt>*{display:none!important}body.prt>#ovRpt{display:block!important;position:static;background:none}
+ body.prt #rpCtl,body.prt #ovRpt .sh,body.prt .rptools{display:none!important}
+ body.prt #ovRpt .sheet{max-height:none;height:auto;max-width:none;border-radius:0}body.prt .rpbody{display:block;border:0}body.prt #rpOut{overflow:visible;padding:0}
+ body.prt .rpt tr[data-k]:hover td{background:none}}
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -390,6 +423,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  <div id="recFoot"><div class="nums" id="recNums"></div><div class="btns"><button class="btn2" id="recAll">Mark all</button><button class="btn2" id="recLater">Finish later</button><button class="btn" id="recDone">Finish</button></div></div>
 </div></div>
 
+<!-- reports -->
+<div class="ov" id="ovRpt"><div class="sheet"><div class="sh"><h2>Reports</h2><button class="x" data-close="ovRpt">×</button></div>
+ <div class="rpbody"><div id="rpCtl"></div><div id="rpOut"></div></div>
+</div></div>
+
 <!-- ask (OK / Cancel) -->
 <div class="ov" id="ovAsk"><div class="sheet" style="max-width:430px"><div class="sh"><h2 id="askT">Are you sure?</h2><button class="x" id="askX">×</button></div>
  <div class="sb"><p id="askM" style="margin-top:0;line-height:1.5"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn2" id="askNo" style="width:auto;margin:0;padding:10px 18px">Cancel</button><button class="btn" id="askOk" style="width:auto;margin:0;padding:10px 22px">OK</button></div></div>
@@ -421,8 +459,18 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.47';
+const VERSION='0.1.48';
 const HISTORY=[
+ {v:'0.1.48',d:'Dec 14, 2026',items:[
+  ['New Reports menu with a Profit and loss report.','Reports, then Profit and loss, shows income and expenses by category for any dates, with Total income, Total expenses and Net (what\'s left) at the bottom. Transfers between your own accounts are left out.'],
+  ['Pick the dates.','This month, Last month, This quarter, Year to date, This year, Last year, Last 12 months, or Custom dates.'],
+  ['Pick what goes in it.','Choose which accounts and categories to include, business, personal or both, or only lines with a certain payee or tag.'],
+  ['Subtotal any way you want.','Subtotal by category (with or without subcategories), payee, account, tag or month.'],
+  ['Compare columns.','Put the period before, or the same dates last year, side by side with a Difference column.'],
+  ['Cost per mile column.','Shows every line as cost per mile. Type the miles for the dates, or it uses your mileage records once they\'re in.'],
+  ['Memorize a report.','Type a name under Memorize this report as, then click Memorize. It shows under the Reports menu and in the Report box, and runs with fresh numbers each time. Open it, change anything, and click Save changes, or Delete it.'],
+  ['Click any line to see what\'s in it.','A list of the transactions behind that number opens.'],
+  ['Print, PDF or spreadsheet.','Print or save as PDF, or Export to spreadsheet (opens in Excel or Google Sheets) to hand to your tax preparer.']]},
  {v:'0.1.47',d:'Dec 14, 2026',items:[
   ['Company name moved below the photo.','The company name now shows under the truck photo in black letters, the same size as before, instead of in white across the picture. Click it to change it.']]},
  {v:'0.1.46',d:'Dec 14, 2026',items:[
@@ -1438,7 +1486,7 @@ document.querySelectorAll('#menubar .mnu').forEach(m=>{const t=m.querySelector('
  t.onclick=e=>{e.stopPropagation();const was=m.classList.contains('open');document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));if(!was){m.classList.add('open');menuState()}};
  t.onmouseenter=()=>{if(document.querySelector('#menubar .mnu.open')&&!m.classList.contains('open')){document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));m.classList.add('open');menuState()}}});
 document.addEventListener('click',()=>document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open')));
-function menuState(){const row=$('iRow'),reg=TAB==='reg';
+function menuState(){const row=$('iRow'),reg=TAB==='reg';rptMenu();
  const set=(a,on)=>{const b=document.querySelector('#menubar [data-act="'+a+'"]');if(b)b.disabled=!on};
  {const mb=$('mBadge');if(mb)mb.textContent='Company badge ('+(BADGE&&BADGE.on===false?'show':'hide')+')'}
  set('split',!!(row&&$('iSplit')));set('void',!!(row&&$('iDel')));set('xfer',!!(row&&$('iDel')));set('find',reg);set('goto',reg);set('cat',!!row);set('mem',!!row);set('del',!!(row&&$('iDel')));set('move',reg&&SEL.size>0);set('rec',reg&&!!REGACCT);set('import',reg&&!!REGACCT)}
@@ -1456,10 +1504,143 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'hide':$('hcOpen').click();break;
   case 'crev':$('crOpen').click();break;
   case 'badge':badgeToggle();break;
+  case 'rpt':openRpt();break;
   case 'keys':openKeys();break;case 'hist':$('gear').click();break;
   case 'find':openFind();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
   case 'acct':{const a=$('regAcct');a&&a.focus();break}case 'tags':openTags();break;case 'memo':openMemo();break;
  }});
+/* ---------- reports (profit and loss, memorized reports) ---------- */
+let RPTS=null,RP=null,RPID=null,RPNAME='',RROWS=[],RCMP=null,RMILES=null,RKEY='',RSEQ=0,RMODEL=[],RDRILL=[],RCOLS=[];
+const RANGES=[['mtd','This month'],['lm','Last month'],['qtd','This quarter'],['ytd','Year to date'],['ty','This year'],['ly','Last year'],['l12','Last 12 months'],['custom','Custom dates']];
+function rptDefault(){return {range:'ytd',from:'',to:'',cmp:'none',grp:'cat',sub:true,side:'all',xa:[],xc:[],payee:'',tag:'',pm:false,miles:''}}
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function rptDates(s){const T=new Date(),y=T.getFullYear(),m=T.getMonth();let f,t;
+ switch(s.range){case 'mtd':f=new Date(y,m,1);t=new Date(y,m+1,0);break;case 'lm':f=new Date(y,m-1,1);t=new Date(y,m,0);break;
+  case 'qtd':{const q=Math.floor(m/3)*3;f=new Date(y,q,1);t=new Date(y,q+3,0);break}
+  case 'ytd':f=new Date(y,0,1);t=T;break;case 'ty':f=new Date(y,0,1);t=new Date(y,11,31);break;case 'ly':f=new Date(y-1,0,1);t=new Date(y-1,11,31);break;
+  case 'l12':f=new Date(y,m-11,1);t=new Date(y,m+1,0);break;
+  default:{let a=s.from||isoD(new Date(y,0,1)),b=s.to||isoD(T);if(a>b)[a,b]=[b,a];return [a,b]}}
+ return [isoD(f),isoD(t)]}
+function cmpDates(f,t,c){const F=new Date(f+'T12:00'),E=new Date(t+'T12:00');
+ if(c==='ly'){const a=new Date(F),b=new Date(E);a.setFullYear(a.getFullYear()-1);b.setFullYear(b.getFullYear()-1);return [isoD(a),isoD(b)]}
+ const whole=F.getDate()===1&&new Date(E.getFullYear(),E.getMonth()+1,0).getDate()===E.getDate();
+ if(whole){const n=(E.getFullYear()-F.getFullYear())*12+E.getMonth()-F.getMonth()+1;return [isoD(new Date(F.getFullYear(),F.getMonth()-n,1)),isoD(new Date(F.getFullYear(),F.getMonth(),0))]}
+ const days=Math.round((E-F)/864e5)+1,b=new Date(F);b.setDate(b.getDate()-1);const a=new Date(b);a.setDate(a.getDate()-days+1);return [isoD(a),isoD(b)]}
+async function loadRpts(){try{RPTS=await rpc('books_reports')||[]}catch(e){if(!RPTS)RPTS=[]}}
+function rptMenu(){const m=$('rpMenu');if(!m)return;if(RPTS===null){RPTS=[];loadRpts().then(rptMenu);return}
+ m.innerHTML=RPTS.length?'<hr>'+RPTS.map(r=>'<button data-rid="'+r.id+'">'+esc(r.name)+'</button>').join(''):'';
+ m.querySelectorAll('[data-rid]').forEach(b=>b.onclick=e=>{e.stopPropagation();document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));openRpt(b.dataset.rid)})}
+async function openRpt(id){if(RPTS===null)await loadRpts();RPID=null;RPNAME='';RP=rptDefault();
+ if(id){const r=(RPTS||[]).find(x=>x.id===id);if(r){RPID=r.id;RPNAME=r.name;RP=Object.assign(rptDefault(),r.s||{})}}
+ $('ovRpt').classList.add('show');rptCtl();await rptRun()}
+function rptCtl(){const s=RP,ac=Object.values(ACCTS),cats=(META&&META.cats||[]).filter(c=>!c.h||s.xc.includes(c.id));
+ const opt=(v,l,cur)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+l+'</option>';
+ let cg='';['business','personal'].forEach(sd=>{const l=cats.filter(c=>c.side===sd);if(!l.length)return;
+  cg+='<div class="cg">'+(sd==='business'?'Business':'Personal')+'</div>'+l.map(c=>'<label class="ck"><input type="checkbox" data-xc="'+c.id+'"'+(s.xc.includes(c.id)?'':' checked')+'> '+esc(c.path)+'</label>').join('')});
+ cg+='<div class="cg">Other</div><label class="ck"><input type="checkbox" data-xc="_none"'+(s.xc.includes('_none')?'':' checked')+'> Uncategorized</label>';
+ const na=ac.filter(a=>!s.xa.includes(a.id)).length,nc=cats.length+1-s.xc.filter(x=>x==='_none'||cats.some(c=>c.id===x)).length;
+ $('rpCtl').innerHTML=
+  '<label for="rpPick">Report</label><select class="inp" id="rpPick">'+opt('','Profit and loss (new)',RPID||'')+(RPTS||[]).map(r=>opt(r.id,esc(r.name),RPID)).join('')+'</select>'+
+  '<label for="rpRange">Dates</label><select class="inp" id="rpRange">'+RANGES.map(r=>opt(r[0],r[1],s.range)).join('')+'</select>'+
+  '<div class="rp2" id="rpCust"'+(s.range==='custom'?'':' hidden')+'><input class="inp" id="rpFrom" placeholder="From 1/1/2026" autocomplete="off" value="'+esc(isoToUS(s.from))+'"><input class="inp" id="rpTo" placeholder="To 12/31/2026" autocomplete="off" value="'+esc(isoToUS(s.to))+'"></div>'+
+  '<label for="rpCmp">Compare with</label><select class="inp" id="rpCmp">'+opt('none','Nothing',s.cmp)+opt('prev','The period before',s.cmp)+opt('ly','Same dates last year',s.cmp)+'</select>'+
+  '<label for="rpGrp">Subtotal by</label><select class="inp" id="rpGrp">'+opt('cat','Category',s.grp)+opt('payee','Payee',s.grp)+opt('acct','Account',s.grp)+opt('tag','Tag',s.grp)+opt('month','Month',s.grp)+'</select>'+
+  '<label for="rpSide">Business or personal</label><select class="inp" id="rpSide">'+opt('all','Both',s.side)+opt('business','Business only',s.side)+opt('personal','Personal only',s.side)+'</select>'+
+  '<label class="ck"><input type="checkbox" id="rpSub"'+(s.sub?' checked':'')+'> Show subcategories</label>'+
+  '<label class="ck"><input type="checkbox" id="rpPm"'+(s.pm?' checked':'')+'> Cost per mile column</label>'+
+  '<div id="rpMiW"'+(s.pm?'':' hidden')+'><label for="rpMi">Miles for these dates</label><input class="inp" id="rpMi" inputmode="numeric" autocomplete="off" placeholder="From odometer readings" value="'+esc(s.miles)+'"></div>'+
+  '<label for="rpPay">Payee contains</label><input class="inp" id="rpPay" autocomplete="off" placeholder="Any payee" value="'+esc(s.payee)+'">'+
+  '<label for="rpTag">Tag</label><input class="inp" id="rpTag" autocomplete="off" placeholder="Any tag" value="'+esc(s.tag)+'">'+
+  '<details id="rpDA"><summary>Accounts ('+na+' of '+ac.length+')</summary><div class="rpall"><button data-all="xa1">All</button><button data-all="xa0">None</button></div><div class="rpck">'+ac.map(a=>'<label class="ck"><input type="checkbox" data-xa="'+a.id+'"'+(s.xa.includes(a.id)?'':' checked')+'> '+esc(a.name)+'</label>').join('')+'</div></details>'+
+  '<details id="rpDC"><summary>Categories ('+nc+' of '+(cats.length+1)+')</summary><div class="rpall"><button data-all="xc1">All</button><button data-all="xc0">None</button></div><div class="rpck">'+cg+'</div></details>'+
+  '<div class="rpmem"><label for="rpName">Memorize this report as</label><input class="inp" id="rpName" autocomplete="off" placeholder="Like Monthly business P&amp;L" value="'+esc(RPNAME)+'">'+
+  '<div class="rpb"><button class="btn" id="rpSave">'+(RPID?'Save changes':'Memorize')+'</button>'+(RPID?'<button class="btn2" id="rpDel">Delete</button>':'')+'</div></div>';
+ const c=$('rpCtl');
+ $('rpPick').onchange=()=>openRpt($('rpPick').value||null);
+ c.querySelectorAll('select:not(#rpPick),input[type=checkbox]').forEach(x=>x.onchange=()=>{if(x.id==='rpRange')$('rpCust').hidden=x.value!=='custom';if(x.id==='rpPm')$('rpMiW').hidden=!x.checked;rptRun();rptCounts()});
+ ['rpFrom','rpTo','rpMi','rpPay','rpTag'].forEach(i=>{const x=$(i);x.onchange=()=>rptRun();x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rptRun()}}});
+ c.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const k=b.dataset.all.slice(0,2),on=b.dataset.all.endsWith('1');c.querySelectorAll('[data-'+k+']').forEach(x=>x.checked=on);rptRun();rptCounts()});
+ $('rpSave').onclick=rptSave;if($('rpDel'))$('rpDel').onclick=rptDel;
+ $('rpName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rptSave()}}}
+function rptCounts(){const a=[...document.querySelectorAll('#rpCtl [data-xa]')],k=[...document.querySelectorAll('#rpCtl [data-xc]')];
+ $('rpDA').querySelector('summary').textContent='Accounts ('+a.filter(x=>x.checked).length+' of '+a.length+')';
+ $('rpDC').querySelector('summary').textContent='Categories ('+k.filter(x=>x.checked).length+' of '+k.length+')'}
+function rptRead(){const s=RP;s.range=$('rpRange').value;s.from=usToISO($('rpFrom').value)||'';s.to=usToISO($('rpTo').value)||'';s.cmp=$('rpCmp').value;s.grp=$('rpGrp').value;s.side=$('rpSide').value;
+ s.sub=$('rpSub').checked;s.pm=$('rpPm').checked;s.miles=String($('rpMi').value||'').replace(/[^\d.]/g,'');s.payee=$('rpPay').value.trim();s.tag=$('rpTag').value.trim();
+ s.xa=[...document.querySelectorAll('#rpCtl [data-xa]')].filter(x=>!x.checked).map(x=>x.dataset.xa);
+ s.xc=[...document.querySelectorAll('#rpCtl [data-xc]')].filter(x=>!x.checked).map(x=>x.dataset.xc)}
+async function rptRun(){rptRead();const [f,t]=rptDates(RP),c=RP.cmp!=='none'?cmpDates(f,t,RP.cmp):null,key=f+'|'+t+'|'+(c?c.join('|'):''),q=++RSEQ;
+ if(key!==RKEY){$('rpOut').innerHTML='<div class="loading">Loading…</div>';
+  try{const [a,b,mi]=await Promise.all([rpc('books_report_rows',{p_from:f,p_to:t,p_accts:null}),c?rpc('books_report_rows',{p_from:c[0],p_to:c[1],p_accts:null}):null,rpc('books_report_miles',{p_from:f,p_to:t})]);
+   if(q!==RSEQ)return;RROWS=a||[];RCMP=b;RMILES=mi;RKEY=key}catch(e){if(q===RSEQ)$('rpOut').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}}
+ if(q!==RSEQ)return;rptDraw(f,t,c)}
+function rptKeep(r){const s=RP,c=CATN[r.c],sd=c?c.side:(ACCTS[r.ac]||{}).side,p=s.payee.toLowerCase(),g=s.tag.toLowerCase();
+ if(s.xa.includes(r.ac))return false;if(s.xc.includes(r.c||'_none'))return false;if(s.side!=='all'&&sd!==s.side)return false;
+ if(p&&!String(r.p||'').toLowerCase().includes(p))return false;if(g&&String(r.g||'').toLowerCase()!==g)return false;return true}
+function rptMiles(){const s=RP;if(+s.miles>0)return +s.miles;const m=RMILES||{};if(+m.months>0)return +m.months;if(m.hi!=null&&m.lo!=null&&m.hi>m.lo)return m.hi-m.lo;return 0}
+function rptKeys(r){const s=RP,c=CATN[r.c];
+ if(s.grp==='cat'){if(!c)return ['Uncategorized',null];const parts=c.path.split(': ');return [parts[0],s.sub?c.path:null]}
+ if(s.grp==='payee')return [r.p||'(no payee)',null];
+ if(s.grp==='acct')return [(ACCTS[r.ac]||{}).name||'(closed account)',null];
+ if(s.grp==='tag')return [r.g||'(no tag)',null];
+ return [String(r.d).slice(0,7),null]}
+function rptLabel(k){if(RP.grp==='month'){return MON[+k.slice(5,7)-1]+' '+k.slice(0,4)}return k}
+function rptDraw(f,t,c){const s=RP,ord={};(META&&META.cats||[]).forEach((x,i)=>ord[x.id]=i);
+ const cur=RROWS.filter(rptKeep),old=c?(RCMP||[]).filter(rptKeep):[];
+ const sec=r=>{const k=CATN[r.c];return !k?'unc':k.kind==='income'?'inc':'exp'};
+ const T={inc:new Map(),exp:new Map(),unc:new Map()};
+ const add=(r,col)=>{const [k1,k2]=rptKeys(r),m=T[sec(r)];if(!m.has(k1))m.set(k1,{v:[0,0],o:1e9,kids:new Map(),rows:[]});const g=m.get(k1);g.v[col]+= +r.a;g.o=Math.min(g.o,ord[r.c]??1e9);if(!col)g.rows.push(r);
+  if(k2!==null){if(!g.kids.has(k2))g.kids.set(k2,{v:[0,0],o:ord[r.c]??1e9,rows:[]});const kk=g.kids.get(k2);kk.v[col]+= +r.a;if(!col)kk.rows.push(r)}};
+ cur.forEach(r=>add(r,0));old.forEach(r=>add(r,1));
+ const miles=s.pm?rptMiles():0;RMODEL=[];RDRILL=[];
+ const sortK=m=>[...m.entries()].sort((a,b)=>s.grp==='cat'?(a[1].o-b[1].o||a[0].localeCompare(b[0])):s.grp==='month'?a[0].localeCompare(b[0]):a[0].localeCompare(b[0],undefined,{sensitivity:'base'}));
+ const drill=(title,rows)=>{RDRILL.push({title,rows});return RDRILL.length-1};
+ const SEC=[['inc','Income',1],['exp','Expenses',-1],['unc','Uncategorized',1]],tot={};
+ SEC.forEach(([k,name,sg])=>{const m=T[k];tot[k]=[0,0];if(!m.size)return;RMODEL.push({t:'sec',l:name});
+  sortK(m).forEach(([k1,g])=>{const v=g.v.map(x=>x*sg);tot[k]=[tot[k][0]+g.v[0],tot[k][1]+g.v[1]];
+   const kids=[...g.kids.entries()];
+   if(kids.length>1||(kids.length===1&&kids[0][0]!==k1)){RMODEL.push({t:'par',l:rptLabel(k1)});
+    kids.sort((a,b)=>a[1].o-b[1].o||a[0].localeCompare(b[0])).forEach(([k2,kk])=>RMODEL.push({t:'kid',l:k2===k1?k1+' (no subcategory)':k2.slice(k1.length+2),v:kk.v.map(x=>x*sg),k:drill(k2,kk.rows)}));
+    RMODEL.push({t:'sub',l:'Total '+rptLabel(k1),v,k:drill(rptLabel(k1),g.rows)})}
+   else RMODEL.push({t:'row',l:rptLabel(k1),v,k:drill(rptLabel(k1),g.rows)})});
+  RMODEL.push({t:'tot',l:'Total '+name.toLowerCase(),v:tot[k].map(x=>x*sg)})});
+ const net=[0,1].map(i=>tot.inc[i]+tot.exp[i]+tot.unc[i]);
+ RMODEL.push({t:'net',l:'Net — what\'s left',v:net});
+ const accts=Object.values(ACCTS),na=accts.filter(a=>!s.xa.includes(a.id)).length;
+ const sub=isoToUS(f)+' to '+isoToUS(t)+' · '+(na===accts.length?'All accounts':na+' of '+accts.length+' accounts')+(s.side!=='all'?' · '+(s.side==='business'?'Business':'Personal')+' only':'')+(s.payee?' · Payee has "'+s.payee+'"':'')+(s.tag?' · Tag '+s.tag:'');
+ RCOLS=['',c?isoToUS(f)+' – '+isoToUS(t):'Amount'];if(c)RCOLS.push(isoToUS(c[0])+' – '+isoToUS(c[1]),'Difference');if(miles)RCOLS.push('Per mile');
+ const cells=e=>{if(!e.v)return '<td colspan="'+(RCOLS.length-1)+'"></td>';const v=e.v,o=[v[0]];if(c)o.push(v[1],v[0]-v[1]);
+  let h=o.map((x,i)=>'<td'+(x<0?' class="neg"':'')+'>'+(c&&i===2?money(x,true):money(x))+'</td>').join('');if(miles)h+='<td class="pm">'+money3(v[0]/miles)+'</td>';return h};
+ const title=RPNAME||'Profit and loss';
+ $('rpOut').innerHTML='<div class="rptools"><button id="rpPrint">Print or save as PDF</button><button id="rpCsv">Export to spreadsheet</button></div>'+
+  '<div class="rph"><h3>'+esc(title)+'</h3><div>'+esc(sub)+'</div></div>'+
+  (cur.length||old.length?'<table class="rpt"><thead><tr>'+RCOLS.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
+   RMODEL.map(e=>e.t==='sec'?'<tr class="sec"><td colspan="'+RCOLS.length+'">'+esc(e.l)+'</td></tr>':'<tr class="'+e.t+'"'+(e.k!=null?' data-k="'+e.k+'" title="Click to see the lines"':'')+'><td>'+esc(e.l)+'</td>'+cells(e)+'</tr>').join('')+'</tbody></table>'
+   :'<div class="empty">Nothing in these dates with these settings.</div>')+
+  (s.pm&&!miles?'<p class="rpnote">Type the miles for these dates in the left column to see cost per mile. Once odometer readings are on your fuel and repair lines, they\'ll fill this in.</p>':'')+
+  (s.pm&&miles?'<p class="rpnote">Cost per mile uses '+Math.round(miles).toLocaleString('en-US')+' miles'+(+s.miles>0?' (typed in).':' (from your mileage records).')+'</p>':'')+
+  '<p class="rpnote">Transfers between your own accounts aren\'t income or expenses, so they\'re left out. Click any line to see what\'s in it.</p>';
+ $('rpOut').querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=()=>rptDrill(+tr.dataset.k));
+ $('rpPrint').onclick=()=>{document.body.classList.add('prt');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prt'),300)},30)};
+ $('rpCsv').onclick=()=>rptCsv(title,sub)}
+const money3=n=>(n<0?'-':'')+'$'+Math.abs(n).toFixed(3);
+function rptDrill(i){const d=RDRILL[i];if(!d)return;const rows=d.rows.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),t=rows.reduce((x,r)=>x+ +r.a,0);
+ $('lsT').textContent=d.title+' ('+rows.length+')';
+ $('lsBody').innerHTML=rows.length?rows.map(r=>'<div class="lsr"><div><div>'+esc(r.p||'(no payee)')+'</div><div class="s">'+esc([isoToUS(r.d),(ACCTS[r.ac]||{}).name,catName(r.c),r.g?'Tag '+r.g:'',r.m].filter(Boolean).join(' · '))+'</div></div><div'+(+r.a<0?' style="color:var(--red)"':'')+'>'+money(r.a)+'</div></div>').join('')+'<div class="lsr" style="font-weight:700"><div>Total</div><div>'+money(t)+'</div></div>'
+  :'<div class="empty">Nothing in the report dates. The amount is from the compare dates.</div>';
+ $('ovList').classList.add('show')}
+function rptCsv(title,sub){const q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},n=x=>(Math.round(x*100)/100).toFixed(2),c=RCOLS.length>2&&RCOLS.includes('Difference'),miles=RCOLS.includes('Per mile')?rptMiles():0;
+ const L=[[title],[sub],[],RCOLS.map((h,i)=>i?h:'')];
+ RMODEL.forEach(e=>{const ind=e.t==='kid'?'    ':'';if(!e.v){L.push([ind+e.l]);return}const r=[ind+e.l,n(e.v[0])];if(c)r.push(n(e.v[1]),n(e.v[0]-e.v[1]));if(miles)r.push((e.v[0]/miles).toFixed(3));L.push(r)});
+ const blob=new Blob(['﻿'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=(title.replace(/[^\w\s.-]/g,'').trim()||'Report')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function rptSave(){rptRead();const n=$('rpName').value.trim();if(!n){$('rpName').focus();toast('Type a name for the report first.');return}
+ const same=(RPTS||[]).find(r=>r.name.toLowerCase()===n.toLowerCase()&&r.id!==RPID);
+ if(same&&!(await ask('Replace '+same.name+'?','You already have a memorized report with that name. Its settings will be replaced with these.','Replace')))return;
+ if(RPID&&!same&&!(await ask('Save changes to '+RPNAME+'?','The memorized report will use these settings from now on.','Save')))return;
+ try{const id=await rpc('books_report_save',{p_id:same?same.id:RPID,p_name:n,p_settings:RP});const was=!!RPID;await loadRpts();RPID=id;RPNAME=n;rptCtl();rptRun();toast((was?'Saved ':'Memorized ')+n)}catch(e){toast(e.message)}}
+async function rptDel(){if(!RPID)return;if(!(await ask('Delete '+RPNAME+'?','The memorized report goes away. Your transactions aren\'t touched.','Delete')))return;
+ try{await rpc('books_report_del',{p_id:RPID});await loadRpts();toast('Deleted '+RPNAME);openRpt(null)}catch(e){toast(e.message)}}
 /* ---------- shortcuts panel, ask, find, go to, lists ---------- */
 const KEYLIST=[
  ['Entering transactions',[
