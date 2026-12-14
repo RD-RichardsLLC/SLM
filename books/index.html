@@ -506,8 +506,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.56';
+const VERSION='0.1.57';
 const HISTORY=[
+ {v:'0.1.57',d:'Dec 14, 2026',items:[
+  ['Escape closes windows.','On the laptop, pressing Escape now closes whatever window is on top, the same as clicking its ×, like Quicken. Only the top window closes, so a list opened inside a window closes first and the window behind it stays.']]},
  {v:'0.1.56',d:'Dec 14, 2026',items:[
   ['New Miles per gallon page.','It\'s under Reports, then Miles per gallon. It shows your average MPG, your last fill-up to fill-up, and every fuel ticket in odometer order with gallons, price per gallon, miles and MPG.'],
   ['Fuel tickets bring their numbers with them.','When a Receipt Box fuel ticket comes into Books, the gallons, odometer and fill-up or partial now come over in their own fields, not just in the memo. Changing the memo never breaks the math.'],
@@ -1183,6 +1185,16 @@ function spFillRem(i){const rem=spRem();if(rem<=0)return;const n=SP.rows[i+1];
 $('spClear').onclick=()=>{SP.rows=[{c:null,g:'',m:'',a:''}];$('spRows').innerHTML='';$('spRows').appendChild(spRowEl(0));spTotals();$('spRows').querySelector('[data-pc]').focus()};
 $('spCancel').onclick=()=>$('ovSplit').classList.remove('show');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ovSplit').classList.contains('show')){e.stopPropagation();$('ovSplit').classList.remove('show')}},true);
+/* Escape closes the top pop-up window, the same as its × button (like Quicken). Only the top one closes. */
+const OVSTACK=[];
+new MutationObserver(ms=>{for(const m of ms){const o=m.target;if(!o.classList||!o.classList.contains('ov'))continue;const i=OVSTACK.indexOf(o);if(o.classList.contains('show')){if(i<0)OVSTACK.push(o)}else if(i>=0)OVSTACK.splice(i,1)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+let ESCSNAP=null;
+document.addEventListener('keydown',e=>{ESCSNAP=e.key==='Escape'?OVSTACK.filter(o=>o.classList.contains('show')):null},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!ESCSNAP||!ESCSNAP.length)return;
+ const snap=ESCSNAP;ESCSNAP=null;if(snap.some(o=>!o.classList.contains('show')))return;
+ const top=snap[snap.length-1];if(top.id==='ovLogin')return;
+ const ae=document.activeElement;if(ae&&ae.onkeydown&&top.contains(ae))return;
+ const x=top.querySelector('.sh .x, .x, [data-close]');if(x){e.preventDefault();x.click()}});
 $('ovSplit').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('spSave').click()}});
 async function saveSplit(rows,cat){
  const c=SP;let id=c.id;
