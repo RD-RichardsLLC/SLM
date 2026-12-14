@@ -465,7 +465,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <!-- reimbursables -->
 <div class="ov" id="ovRbMark"><div class="sheet" style="max-width:460px"><div class="sh"><h2 id="rbmT">Mark as reimbursable</h2><button class="x" data-close="ovRbMark">×</button></div>
  <div class="sb"><p class="rbp">Each line gets its own number like R-0001 in the Ref column and goes in the Reimbursable category, so it isn't counted as an expense or as income when you're paid back.</p>
-  <label for="rbmReg">Reg # (order number) for the carrier's form</label><input class="inp" id="rbmReg" autocomplete="off" placeholder="Optional, you can add it later">
+  <label for="rbmReg">Reg # (order number) for the carrier's form</label><input class="inp" id="rbmReg" autocomplete="off" list="rbRegs" placeholder="Optional, you can add it later"><datalist id="rbRegs"></datalist>
   <div class="err" id="rbmErr"></div><button class="btn" id="rbmGo" style="margin-top:14px">Mark reimbursable</button></div></div></div>
 <div class="ov" id="ovRbl"><div class="sheet"><div class="sh"><h2>Reimbursables</h2><button class="x" data-close="ovRbl">×</button></div><div class="sb" id="rblBody" style="padding-top:6px"></div></div></div>
 <div class="ov" id="ovFb"><div class="sheet"><div class="sh"><h2 id="fbT">Form builder</h2><button class="x" data-close="ovFb">×</button></div><div class="sb" id="fbBody"></div></div></div>
@@ -502,8 +502,14 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.51';
+const VERSION='0.1.52';
 const HISTORY=[
+ {v:'0.1.52',d:'Dec 14, 2026',items:[
+  ['Reliable statements come into Books.','Import, then From your Reliable statements. These are the same weekly settlements that come in by email and that Car Hauler Solutions reads, so you never feed a statement in twice.'],
+  ['Look it over before it goes in.','Each line shows its reg #, code, what it was, the amount and the category it goes to, and the total is checked against the net pay. Then click Enter this statement.'],
+  ['One line, split by category.','The statement goes into the Reliable Statements account as one line split by category, like Vehicle Transport, Fuel Surcharge, Satellite Fee and HUT. EFS fuel moves to your EFS Fuel Card account as a transfer, so it isn\'t counted twice.'],
+  ['Reimbursements get closed out.','A pay line that matches an open reimbursable (same amount and reg #) pays it back and marks it Paid.'],
+  ['Reg # list when marking reimbursable.','The Reg # box now offers the reg numbers from your recent statements.']]},
  {v:'0.1.51',d:'Dec 14, 2026',items:[
   ['Mark lines as reimbursable.','In the register, pick the lines (or open one), then Edit, then Mark as reimbursable. Each gets its own number like R-0001 in the Ref column and an optional reg #, and goes in the new Reimbursable category.'],
   ['Reimbursables aren\'t expenses or income.','The Profit and loss and Downtime claim reports leave them out, and the P&L notes what\'s still owed to you.'],
@@ -1452,9 +1458,11 @@ function openImport(){
  const a=ACCTS[REGACCT];if(!a)return;IMP={acct:a.id,rows:[]};
  $('impTitle').textContent='Import into '+a.name;$('impFoot').style.display='none';$('impErr').textContent='';
  $('impBody').innerHTML='<button class="rbban" id="impRb" style="cursor:pointer;border-style:solid"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>From Receipt Box</b><small>'+(RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' waiting':'Nothing waiting right now')+'</small></div><span class="go">Review</span></button><p style="font-weight:600;margin:16px 0 8px">Or from a bank file</p><label class="filebtn">Pick the statement file<input type="file" id="impFile" accept=".csv,.pdf,text/csv,application/pdf" style="display:none"></label>'+
+  '<button class="rbban" id="impSt" style="cursor:pointer;border-style:solid;margin-top:8px"><div style="width:40px;height:40px;border-radius:10px;background:#0e5a91;color:#fff;display:grid;place-items:center;font-weight:800;flex:none">RC</div><div><b>From your Reliable statements</b><small>The weekly settlements that come in by email. Look one over, then enter it.</small></div></button>'+
   '<p style="color:var(--sub);font-size:14px">For a bank account, download the transactions from your bank as a CSV file (Navy Federal calls it "Export, CSV"), then pick it here. Only lines that aren’t already in this account get added, so it’s fine if the dates overlap.</p>';
  $('impFile').onchange=e=>{const f=e.target.files[0];if(f)readImport(f)};
  $('impRb').onclick=()=>{$('ovImp').classList.remove('show');openReceipts()};
+ $('impSt').onclick=stList;
  $('ovImp').classList.add('show');
 }
 async function readImport(f){
@@ -1800,7 +1808,7 @@ let DTLINES=[],DTSUB='',DTTITLE='';
 /* ---------- reimbursables + form builder ---------- */
 let RBL=[],RBF='unclaimed',FORMS=null,RBSEL=new Set(),FFST=null;
 function rbTargets(){return SEL.size?[...SEL]:(INL&&INL!=='new'?[INL]:[])}
-function openRbMark(){const ids=rbTargets();if(!ids.length){toast('Pick the lines first (Ctrl+click), or open one.');return}
+function openRbMark(){rpc('books_regs').then(l=>{$('rbRegs').innerHTML=(l||[]).map(r=>'<option value="'+esc(r.reg)+'">'+esc(isoToUS(r.d))+' · '+money(+r.a)+'</option>').join('')}).catch(()=>{});const ids=rbTargets();if(!ids.length){toast('Pick the lines first (Ctrl+click), or open one.');return}
  $('rbmT').textContent='Mark '+ids.length+' line'+(ids.length>1?'s':'')+' as reimbursable';$('rbmErr').textContent='';$('rbmReg').value='';$('ovRbMark').classList.add('show');setTimeout(()=>$('rbmReg').focus(),30)}
 $('rbmGo').onclick=async()=>{const ids=rbTargets();$('rbmGo').disabled=true;
  try{const r=await rpc('books_reimb_mark',{p_ids:ids,p_reg:$('rbmReg').value});$('ovRbMark').classList.remove('show');SEL.clear();SELA=null;
@@ -1904,6 +1912,36 @@ function ffDraw(){const f=FORMS.find(x=>x.id===FFST.fid)||FORMS[0],t=f.tpl,items
  $('ffSub').onclick=async()=>{if(!(await ask('Mark '+items.length+' submitted?','Do this after you\'ve sent the form. They move to Submitted until the credit shows on your statement.','Mark submitted')))return;
   try{for(const x of items){const [bi,ci]=FFST.col[x.id].split('-').map(Number);await rpc('books_reimb_set',{p_ids:[x.id],p_status:'submitted',p_col:t.blocks[bi].columns[ci],p_set_col:true});x.st='submitted';x.sub=today()}
    toast('Marked '+items.length+' submitted');$('ovFf').classList.remove('show');RBSEL.clear();rblDraw()}catch(e){toast(e.message)}}}
+/* ---------- Reliable settlement statements (the same ones CHS reads) ---------- */
+let STMTS=[],STMAP={};
+function stAcct(){const a=Object.values(ACCTS).find(x=>/reliable/i.test(x.name));return a?a.id:REGACCT}
+async function stList(){$('impTitle').textContent='Reliable statements';$('impFoot').style.display='none';$('impBody').innerHTML='<div class="loading">Loading…</div>';
+ try{const [l,m]=await Promise.all([rpc('books_stmt_list'),rpc('books_code_map')]);STMTS=l||[];STMAP={};(m||[]).forEach(x=>STMAP[x.code]=x)}catch(e){$('impBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}
+ const w=STMTS.filter(x=>!x.in).length;
+ $('impBody').innerHTML='<p class="rbp">These come in by email each week, the same statements Car Hauler Solutions reads. '+(w?w+' not in your books yet. ':'They\'re all in your books. ')+'Look one over, then enter it into '+esc(acctName(stAcct()))+'.</p>'+
+  (STMTS.length?'<table class="rbt"><thead><tr><th>Week ending</th><th class="r">Gross</th><th class="r">Taken out</th><th class="r">Net pay</th><th></th></tr></thead><tbody>'+
+   STMTS.map((x,i)=>'<tr><td>'+isoToUS(x.we)+(x.ok===false?' <span class="rbst unclaimed">Check it</span>':'')+'</td><td class="r">'+money(+x.g)+'</td><td class="r">'+money(+x.t)+'</td><td class="r"><b>'+money(+x.n)+'</b></td><td class="r">'+(x.in?'<span class="rbst paid">In your books</span>':'<button class="fbbtn pri" data-st="'+i+'">Look it over</button>')+'</td></tr>').join('')+'</tbody></table>'
+   :'<div class="empty">No statements have come in yet.</div>');
+ $('impBody').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>stShow(+b.dataset.st));$('ovImp').classList.add('show')}
+async function stShow(i){const x=STMTS[i];let rb=[];try{rb=(await rpc('books_reimb_list')||[]).filter(r=>r.st!=='paid')}catch(e){}
+ const used=new Set(),efsAcct=Object.values(ACCTS).find(a=>a.kind==='fuel');let tot=0,rows='';
+ (x.lines||[]).forEach(l=>(l.items||[]).forEach(it=>{const a=Math.round((+it.amount||0)*100)/100,code=String(it.code||'').toUpperCase().trim(),m=STMAP[code];if(!a||(m&&m.skip))return;
+  let where;
+  if(code==='EFS'&&efsAcct)where='<span style="color:var(--blue2)">Transfer to '+esc(efsAcct.name)+'</span>';
+  else{const hit=a>0&&rb.find(r=>!used.has(r.id)&&Math.round(-r.a*100)/100===a&&(!r.reg||!l.reg||r.reg===l.reg));
+   if(hit){used.add(hit.id);where='<span style="color:#13803d;font-weight:700">Pays back '+esc(hit.rid)+'</span>'}
+   else where=m&&m.c?esc(catName(m.c)):'<span style="color:var(--orange)">No category yet</span>'}
+  tot+=a;rows+='<tr><td>'+esc(l.reg||'')+'</td><td>'+esc(code)+'</td><td>'+esc(it.desc||'')+'</td><td class="r"'+(a<0?' style="color:var(--red)"':'')+'>'+money(a)+'</td><td>'+where+'</td></tr>'}));
+ const off=Math.abs(Math.round(tot*100)-Math.round(+x.n*100))>1;
+ $('impTitle').textContent='Statement week ending '+isoToUS(x.we);
+ $('impBody').innerHTML='<p class="rbp">Gross '+money(+x.g)+' · taken out '+money(+x.t)+' · net pay <b>'+money(+x.n)+'</b>'+(+x.bf?' · balance forward '+money(+x.bf):'')+'. It goes in as one line in '+esc(acctName(stAcct()))+' split by category, with EFS fuel moved to your fuel card account.</p>'+
+  '<table class="rbt"><thead><tr><th>Reg #</th><th>Code</th><th>What</th><th class="r">Amount</th><th>Goes to</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3"><b>Total</b></td><td class="r"><b>'+money(tot)+'</b></td><td>'+(off?'<span style="color:var(--red)">Doesn\'t match the net pay</span>':'<span style="color:#13803d">✓ Matches the net pay</span>')+'</td></tr></tfoot></table>'+
+  (x.pb?'<p class="ffnote" style="color:var(--orange)">The statement reader noted: '+esc(x.pb)+'</p>':'')+
+  '<div class="rbbtns" style="margin-top:14px"><button id="stBack">Back to the list</button><span style="flex:1"></span><button class="pri" id="stGo">Enter this statement</button></div>';
+ $('stBack').onclick=stList;
+ $('stGo').onclick=async()=>{if(!(await ask('Enter the statement for week ending '+isoToUS(x.we)+'?','It goes into '+acctName(stAcct())+' for '+money(tot)+'.'+(used.size?' '+used.size+' reimbursable'+(used.size>1?'s get':' gets')+' marked paid.':''),'Enter it')))return;
+  $('stGo').disabled=true;try{const r=await rpc('books_stmt_import',{p_id:x.id,p_acct:stAcct()});toast('Entered '+r.lines+' lines'+(r.paid?', '+r.paid+' reimbursable'+(r.paid>1?'s':'')+' paid':''));await reloadQuiet();if(TAB==='reg'&&REGACCT)drawReg(true);stList()}
+  catch(e){toast(e.message);$('stGo').disabled=false}}}
 /* ---------- shortcuts panel, ask, find, go to, lists ---------- */
 const KEYLIST=[
  ['Entering transactions',[
