@@ -381,9 +381,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.32';
+var VERSION='0.2.33';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.33',d:'2026-12-14',items:[
+    '<b>Your log goes by the odometer now.</b> The highest odometer is always on top, even when a fuel ticket comes in with no time on it. Date and time only break a tie, and lines with no odometer slide in by date.',
+    '<b>Odometer typos get flagged.</b> If a reading is higher than one from a later day, the IFTA report warns you to check it.']},
   {v:'0.2.32',d:'2026-12-14',items:[
     '<b>Fuel tickets from Receipt Box now bring the odometer</b> when it’s printed on the ticket, so they count in your MPG with nothing to type.',
     '<b>Tickets you already added</b> get their odometer filled in too, if Receipt Box reads it later.']},
@@ -612,7 +615,16 @@ function today(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+
 function nowT(){ var d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
 function toast(m){ var t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(function(){ t.style.display='none'; },3200); }
 function stOpts(sel,blank){ sel.innerHTML=(blank?'<option value="">'+blank+'</option>':'')+STATES.map(function(s){ return '<option value="'+s[0]+'">'+s[1]+' ('+s[0]+')</option>'; }).join(''); }
-function sorted(){ return DB.entries.slice().sort(function(a,b){ var k=(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||'')); if(k) return k; var ao=a.odo||0, bo=b.odo||0; return ao-bo; }); }
+/* v0.2.33: the odometer rules the order. Entries with an odometer go by odometer (date, then time only break a tie);
+   entries with no odometer slide in by date and time. A ticket with no time no longer drops below a later state call. */
+function tKey(e){ return (e.date||'')+' '+(e.time||''); }
+function hasOdo(e){ return e.odo!=null&&+e.odo>0; }
+function sorted(){
+  var A=DB.entries.filter(hasOdo).sort(function(a,b){ return (+a.odo)-(+b.odo)||tKey(a).localeCompare(tKey(b)); });
+  var B=DB.entries.filter(function(e){ return !hasOdo(e); }).sort(function(a,b){ return tKey(a).localeCompare(tKey(b)); });
+  var out=[], i=0, j=0;
+  while(i<A.length||j<B.length){ if(j<B.length&&(i>=A.length||tKey(B[j])<tKey(A[i]))) out.push(B[j++]); else out.push(A[i++]); }
+  return out; }
 
 /* ---- v0.1.2: you call the state you're LEAVING. Its miles = this odometer minus the last state call (or the starting odometer).
    Fuel tickets don't split the miles; they count for MPG. ---- */
@@ -628,11 +640,12 @@ function lastOdo(){ var hi=null; DB.entries.forEach(function(e){ if(e.odo!=null&
 function lastLineOdo(){ var L=lines(); for(var i=L.length-1;i>=0;i--) if(L[i].odo!=null) return L[i].odo; return startOdo(); }
 function lastOdo(){ var best=startOdo(); sorted().forEach(function(e){ if(e.odo!=null&&(best==null||e.odo>best)) best=e.odo; }); return best; }
 function milesByState(from,to){
-  var M=lineMiles(), res={}, warn=[];
-  lines().forEach(function(e){ if(e.date<from||e.date>to) return; var mi=M[e.id], nm=NAME[e.state]||e.state;
+  var M=lineMiles(), res={}, warn=[], lastD='', prevD='';
+  lines().forEach(function(e){ lastD=prevD; if(e.odo!=null&&e.date>prevD) prevD=e.date; if(e.date<from||e.date>to) return; var mi=M[e.id], nm=NAME[e.state]||e.state;
     if(mi==null){ warn.push(e.date+' '+nm+': no earlier reading to count from'+(startOdo()==null?'. Put your starting odometer in Settings.':'.')); return; }
     if(mi<0){ warn.push(e.date+' '+nm+': the odometer went backward ('+fmtN(e.odo)+'). Those miles were left out.'); return; }
     if(mi>1500) warn.push(e.date+' '+nm+': '+fmtN(mi)+' miles in one state. Check for a missed state call.');
+    if(e.odo!=null&&lastD&&e.date<lastD) warn.push(e.date+' '+nm+': odometer '+fmtN(e.odo)+' is higher than a reading from a later day ('+lastD+'). Check it for a typo.');
     res[e.state]=(res[e.state]||0)+mi; });
   return {miles:res,warn:warn};
 }

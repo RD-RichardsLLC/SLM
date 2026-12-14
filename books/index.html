@@ -502,8 +502,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.52';
+const VERSION='0.1.53';
 const HISTORY=[
+ {v:'0.1.53',d:'Dec 14, 2026',items:[
+  ['Odometer comes in with the receipt.','When a receipt in Receipt Box has an odometer on it, you see it on the receipt here, and it lands on the register line when you add or attach the receipt. No typing it twice.']]},
  {v:'0.1.52',d:'Dec 14, 2026',items:[
   ['Reliable statements come into Books.','Import, then From your Reliable statements. These are the same weekly settlements that come in by email and that Car Hauler Solutions reads, so you never feed a statement in twice.'],
   ['Look it over before it goes in.','Each line shows its reg #, code, what it was, the amount and the category it goes to, and the total is checked against the net pay. Then click Enter this statement.'],
@@ -929,7 +931,7 @@ function drawReceipts(){
   const c=catName(st.cat);
   h+='<div class="card rcpt"><div class="th" data-pic="'+esc(x.photo)+'" '+(th?'style="background-image:url(\''+th+'\')"':'')+'>'+(th?'':pdf?'PDF':'📎')+'</div><div class="bd">'+
    '<div class="t1"><b>'+esc(x.store||'Receipt')+'</b><span class="amt">'+(x.a!=null?money(-x.a):'')+'</span></div>'+
-   '<div class="meta">'+(x.d?fd(x.d)+', '+x.d.slice(0,4):'No date')+(x.city?' · '+esc(x.city)+(x.st?', '+esc(x.st):''):'')+(x.pw?' · '+esc(x.pw):'')+(x.l4?' ··'+esc(x.l4):'')+'</div>';
+   '<div class="meta">'+(x.d?fd(x.d)+', '+x.d.slice(0,4):'No date')+(x.city?' · '+esc(x.city)+(x.st?', '+esc(x.st):''):'')+(x.pw?' · '+esc(x.pw):'')+(x.l4?' ··'+esc(x.l4):'')+(x.odo!=null?' · Odo '+odoTxt(x.odo):'')+'</div>';
   if(x.a==null){h+='<div class="nofound">Receipt Box couldn\'t read the total. Open it in Receipt Box and type it in, or add it here.</div>'}
   if(m){
    h+='<div class="found">✓ Found it in your register<small>'+esc(acctName(m.acct))+' · '+fd(m.d)+' · '+esc(m.p||'')+' · '+money(m.a)+'</small></div>'+
