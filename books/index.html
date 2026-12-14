@@ -502,8 +502,11 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.53';
+const VERSION='0.1.54';
 const HISTORY=[
+ {v:'0.1.54',d:'Dec 14, 2026',items:[
+  ['Receipts you OK in Receipt Box go straight into the register.','No reviewing them twice. If Books finds the bank line, it clips the receipt to it. If not, it adds a new line in the account it was paid from, with the category you OK\'d.'],
+  ['Only the ones it can\'t place wait for you.','If Books can\'t tell which account paid for it, or there\'s no total, it stays under Receipts to review like before.']]},
  {v:'0.1.53',d:'Dec 14, 2026',items:[
   ['Odometer comes in with the receipt.','When a receipt in Receipt Box has an odometer on it, you see it on the receipt here, and it lands on the register line when you add or attach the receipt. No typing it twice.']]},
  {v:'0.1.52',d:'Dec 14, 2026',items:[
@@ -884,8 +887,25 @@ let RCPTS=[],RCX={},PICS={};
 const RBCAT={'Fuel':'Fuel: Diesel','DEF':'Fuel: DEF','Meals':'Meals','Truck repair':'Maint & Repairs: Repairs & Parts','Truck parts':'Maint & Repairs: Repairs & Parts','Tires':'Maint & Repairs: Tires','Truck wash':'Maint & Repairs: Wash','Lodging':'Travel (Business): Hotel','Tolls':'Tolls & Parking','Parking':'Tolls & Parking','Scales':'Weight Ticket','Supplies':'Truck Supplies','Phone':'Communication: Cell Phone'};
 async function loadReceipts(){
  try{RCPTS=await rpc('books_receipts')||[]}catch(e){RCPTS=[]}
+ await autoReceipts();
  if(TAB==='review'&&$('main')&&!$('rbBan')&&RCPTS.length)drawReview();
  if($('ovRcpt').classList.contains('show'))drawReceipts();
+}
+/* 0.1.54: receipts the driver already OK'd in Receipt Box go straight in, no second review.
+   Bank line found -> the receipt is attached to it. No bank line -> a new line in the account it was paid from.
+   Only when Books can't tell the account (or there's no total) does it stay in "to review". */
+let AUTOING=false;
+async function autoReceipts(){
+ if(AUTOING||!Object.keys(ACCTS).length)return;AUTOING=true;let n=0;
+ try{for(const x of RCPTS.filter(r=>r.ok)){
+  try{const g=rcGuess(x),m=x.m&&x.m[0];
+   if(m){await rpc('books_receipt_attach',{p_receipt:x.id,p_txn:m.id,p_cat:m.xfer?null:(m.c||g.cat||null)});n++}
+   else if(g.acct&&+x.a>0){await rpc('books_receipt_new',{p_receipt:x.id,p_acct:g.acct,p_date:x.d||String(x.taken).slice(0,10),p_payee:(g.payee||x.store||'Receipt').trim(),p_amount:+x.a,p_cat:g.cat||null,p_memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':''].filter(Boolean).join(' · ')});n++}
+   else continue;
+   RCPTS=RCPTS.filter(r=>r.id!==x.id);
+  }catch(e){console.log('receipt stays in review',x.id,e.message)}
+ }}finally{AUTOING=false}
+ if(n){toast(n+(n===1?' receipt':' receipts')+' from Receipt Box went into your register');if(TAB==='review')drawReview();else if(TAB==='reg')drawReg(true);reloadMetaQuiet()}
 }
 function rbBanner(){
  if(!RCPTS.length)return '';

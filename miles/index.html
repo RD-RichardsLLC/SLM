@@ -381,9 +381,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.33';
+var VERSION='0.2.34';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.34',d:'2026-12-14',items:[
+    '<b>Fuel tickets you OK in Receipt Box come straight into your log.</b> No second review here. Tickets you haven’t OK’d yet still show at the top with Add and Skip.',
+    '<b>The date and time come off the ticket.</b> If the ticket has no time printed, it uses the time you snapped it.']},
   {v:'0.2.33',d:'2026-12-14',items:[
     '<b>Your log goes by the odometer now.</b> The highest odometer is always on top, even when a fuel ticket comes in with no time on it. Date and time only break a tie, and lines with no odometer slide in by date.',
     '<b>Odometer typos get flagged.</b> If a reading is higher than one from a later day, the IFTA report warns you to check it.']},
@@ -1177,7 +1180,9 @@ function rbCheck(){ if(!RBS){ rbCardDraw(); return; }
     (list||[]).forEach(function(t){ var e=byId[t.id]; if(e&&!e.odo&&t.odo){ e.odo=+t.odo; filled++; } });   /* v0.2.32: odometer read later fills in */
     if(filled){ save(); render(); }
     RBNEW=(list||[]).filter(function(t){ if(have[t.id]||skip[t.id]) return false; var m=rbMatch(t); if(m){ m.rbid=t.id; linked++; return false; } return true; });
-    if(linked) save(); rbCardDraw(); }).catch(function(){ rbCardDraw(); }); }
+    if(linked) save();
+    var auto=RBNEW.filter(function(t){ return t.ok&&t.st; });   /* v0.2.34: already OK'd in Receipt Box, so it goes straight in */
+    if(auto.length) rbAdd(auto,true); else rbCardDraw(); }).catch(function(){ rbCardDraw(); }); }
 function rbCardDraw(){ var c=$('rbCard'); if(!c) return;
   if(!RBS){ if(DB.set.rbAsked){ c.style.display='none'; return; }
     c.style.display='block'; c.innerHTML='<div style="font-weight:800;color:#13803d;margin-bottom:4px">New: fuel tickets from Receipt Box can come in here</div><div class="note" style="margin-top:0">Sign in once with your Books email and the diesel tickets you snap in Receipt Box show up here to add.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="rbCIn" style="flex:1;background:#1f9a44">Sign in</button><button class="btn alt" id="rbCNo" style="flex:1">Not now</button></div>';
@@ -1192,10 +1197,14 @@ function rbCardDraw(){ var c=$('rbCard'); if(!c) return;
   c.querySelectorAll('[data-rba]').forEach(function(b){ b.onclick=function(){ rbAdd([RBNEW[+b.dataset.rba]]); }; });
   c.querySelectorAll('[data-rbs]').forEach(function(b){ b.onclick=function(){ var t=RBNEW[+b.dataset.rbs]; DB.set.rbSkip=DB.set.rbSkip||{}; DB.set.rbSkip[t.id]=1; save(); RBNEW=RBNEW.filter(function(x){ return x!==t; }); rbCardDraw(); toast('Skipped'); }; });
   if($('rbAll')) $('rbAll').onclick=function(){ rbAdd(RBNEW.filter(function(t){ return t.st; })); }; }
-function rbAdd(list){ list.forEach(function(t){ var g=+t.gal||0, tot=t.tot!=null?+t.tot:null, vend=t.store||'', cc=t.city||'';
-    DB.entries.push({id:uid(),type:'fuel',by:DB.set.driver||'',date:t.d||today(),time:'',state:t.st,vend:vend,city:vend+(vend&&cc?', ':'')+cc,gal:g,tot:tot,ppg:(tot&&g)?Math.round(tot/g*1000)/1000:null,inv:String(t.inv||'').toUpperCase(),fill:false,odo:t.odo?+t.odo:null,img:null,rbid:t.id}); });
+/* v0.2.34: date and time printed on the receipt win; with no time printed, use the time it was snapped */
+function rbWhen(t){ var k=t.tk?new Date(t.tk):null, p=function(n){ return (n<10?'0':'')+n; };
+  var kd=k&&!isNaN(k)?k.getFullYear()+'-'+p(k.getMonth()+1)+'-'+p(k.getDate()):'', kt=k&&!isNaN(k)?p(k.getHours())+':'+p(k.getMinutes()):'';
+  return {date:t.d||kd||today(), time:/^\d\d:\d\d$/.test(t.tm||'')?t.tm:kt}; }
+function rbAdd(list,auto){ list.forEach(function(t){ var g=+t.gal||0, tot=t.tot!=null?+t.tot:null, vend=t.store||'', cc=t.city||'', w=rbWhen(t);
+    DB.entries.push({id:uid(),type:'fuel',by:DB.set.driver||'',date:w.date,time:w.time,state:t.st,vend:vend,city:vend+(vend&&cc?', ':'')+cc,gal:g,tot:tot,ppg:(tot&&g)?Math.round(tot/g*1000)/1000:null,inv:String(t.inv||'').toUpperCase(),fill:false,odo:t.odo?+t.odo:null,img:null,rbid:t.id}); });
   save(); var ids={}; list.forEach(function(t){ ids[t.id]=1; }); RBNEW=RBNEW.filter(function(t){ return !ids[t.id]; }); render(); rbCardDraw();
-  toast('Added '+list.length+' fuel ticket'+(list.length>1?'s':'')); }
+  toast((auto?'From Receipt Box: added ':'Added ')+list.length+' fuel ticket'+(list.length>1?'s':'')); }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') rbCheck(); });
 /* ---- reports ---- */
 function quarters(){ var d=new Date(), y=d.getFullYear(), q=Math.floor(d.getMonth()/3)+1, out=[];

@@ -83,6 +83,19 @@ input[type=file]{display:none}
 .empty{text-align:center;color:var(--mute);padding:40px 10px;line-height:1.5}
 .ov{position:fixed;inset:0;background:var(--cream);z-index:20;display:none;overflow:auto}
 .ov.show{display:block}
+.oksh{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.oksh.show{display:flex}
+.okc{background:var(--paper);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px 22px;box-shadow:0 -6px 24px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.okc .hd{font-size:20px;font-weight:800;color:var(--ok);margin-bottom:10px}
+.okc .hd.bad{color:#b3261e}
+.okc .rw{display:flex;gap:12px;align-items:flex-start}
+.okc .pic{width:84px;height:110px;border-radius:10px;background:#ddd center/cover;flex:none}
+.okc dl{margin:0;flex:1;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:16px}
+.okc dt{color:var(--mute)}
+.okc dd{margin:0;font-weight:700;word-break:break-word}
+.okc .q{font-size:17px;font-weight:700;margin:14px 0 2px;text-align:center}
+.okc .row{display:flex;gap:8px;margin-top:10px}
+.okc .row button{flex:1;padding:13px;border-radius:12px;border:2px solid var(--gold);background:var(--paper);font-weight:700;font-size:16px;color:var(--ink)}
 .bar{position:sticky;top:0;z-index:2;background:var(--wood);color:var(--cream);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
 .bar h2{margin:0;flex:1;font:700 20px Georgia,serif}
 .bar button{background:none;border:2px solid #e9d7ae;color:var(--cream);border-radius:10px;padding:7px 12px;font-weight:700}
@@ -159,6 +172,9 @@ input[type=file]{display:none}
  <div class="bar"><button id="recBack">‹ Back</button><h2 id="recTitle">Receipt</h2></div>
  <div class="wrap" id="recBody"></div>
 </div>
+
+<!-- after a receipt is read: saved, OK to send? -->
+<div class="oksh" id="okSh" role="dialog" aria-modal="true" aria-labelledby="okHd"><div class="okc" id="okBody"></div></div>
 
 <!-- what's new -->
 <div class="ov" id="ovNews">
@@ -249,8 +265,13 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.11';
+const VERSION='0.1.12';
 const NEWS=[
+ {v:'0.1.12',d:'Dec 14, 2026',items:[
+  ['Every receipt saves the moment you snap it.','Once it\'s read, a pop-up says "Saved in Receipt Box" and shows what it read: store, date, total, category, and for fuel the gallons, state and odometer.'],
+  ['One OK sends it on.','Tap OK and it goes to State Line Miles and Books (fuel tickets) or to Books (everything else), and you get a message saying it\'s been sent. You review it once, right here.'],
+  ['Fix something first, or Later.','Fix something opens the receipt. Save and send there does the same as OK. Later leaves it in the box to send anytime.'],
+  ['Sent receipts are tagged.','The list shows ✓ Sent on each one, so State Line Miles and Books know it\'s already been reviewed and take it straight in.']]},
  {v:'0.1.11',d:'Dec 14, 2026',items:[
   ['New Odometer box on every receipt.','Type the truck miles when you snap a receipt, like a set of steer tires or a repair. On fuel tickets it fills in by itself when the odometer is printed on the ticket.'],
   ['The miles go over to Books with it.','When the receipt goes into Books, the odometer goes onto that register line too. You type it once, right here.'],
@@ -524,6 +545,7 @@ async function sendQueue(){
     await rpc('rb_add',{p_id:x.id,p_photo:base+'.'+ext,p_thumb:x.thumb?base+'_t.jpg':null});
     if(x.again)await rpc('rb_save',{p_id:x.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',receipt_no:'',memo:''}});
     await qDel(x.id);
+    FRESH.add(x.id);
     readIt(x.id);
    }catch(e){if(e.message==='signed out')break;console.log('will try again later',e);break}
   }
@@ -539,7 +561,41 @@ async function readIt(id){
  }catch(e){}
  await load(true);
  if(OPENID===id)openRec(id,true);
+ if(FRESH.has(id)){FRESH.delete(id);okAsk(id)}
 }
+
+/* ---------- 0.1.12: saved, now OK to send? ----------
+   Every new receipt is saved the moment it's in the box. Once it's read, this pop-up shows what was read.
+   OK marks it reviewed (sent_at), so State Line Miles adds a fuel ticket by itself and Books puts it in the register by itself. */
+const FRESH=new Set(),OKQ=[];let OKON=null;
+const isFuel=r=>+r.gallons>0&&(/diesel/i.test(r.category||'')||(!r.category&&r.paid_with==='Fuel card'));
+const sendTo=r=>isFuel(r)?'State Line Miles and Books':'Books';
+function okAsk(id){if(!OKQ.includes(id)&&OKON!==id)OKQ.push(id);if(!OKON)okNext()}
+function okNext(){
+ const id=OKQ.shift();if(!id){OKON=null;$('okSh').classList.remove('show');return}
+ const r=REC.find(x=>x.id===id);if(!r||r.sent_at){okNext();return}
+ OKON=id;const bad=r.status==='failed'||(r.amount==null&&!r.store);
+ const t=THUMBS[r.thumb_path],row=(k,v)=>v!=null&&v!==''?'<dt>'+k+'</dt><dd>'+esc(String(v))+'</dd>':'';
+ $('okBody').innerHTML='<div class="hd'+(bad?' bad':'')+'" id="okHd">'+(bad?'Saved, but it couldn\'t read this one':'✓ Saved in Receipt Box')+'</div>'+
+  '<div class="rw"><div class="pic" '+(t?'style="background-image:url(\''+t+'\')"':'')+'></div><dl>'+
+  row('Store',r.store)+row('Date',r.rdate?fd(r.rdate):'')+row('Total',r.amount!=null?money(r.amount):'')+row('Category',r.category)+
+  row('Gallons',r.gallons)+row('State',r.state)+row('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'')+'</dl></div>'+
+  (bad?'<button class="save" id="okFix">Fill it in</button><div class="row"><button id="okLater">Later</button></div>'
+     :'<div class="q">OK to send to '+sendTo(r)+'?</div><button class="save" id="okGo">OK — send it</button><div class="row"><button id="okFix">Fix something first</button><button id="okLater">Later</button></div>');
+ $('okSh').classList.add('show');
+ if($('okGo'))$('okGo').onclick=()=>okSend(r);
+ $('okFix').onclick=()=>{$('okSh').classList.remove('show');OKON=null;openRec(r.id)};
+ $('okLater').onclick=()=>{toast('It\'s in the box. Open it anytime to send it.');okNext()};
+}
+async function okSend(r,quiet){
+ const b=$('okGo');if(b&&!quiet){b.disabled=true;b.textContent='Sending…'}
+ try{const at=await rpc('rb_send',{p_id:r.id});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],status:'checked',sent_at:at||new Date().toISOString()};
+  const msg='Your receipt\'s been sent to '+sendTo(REC[i]||r)+'.';
+  if(quiet)return msg;
+  okDone(msg);draw();okNext();
+ }catch(e){if(quiet)throw e;toast('Didn\'t send: '+e.message);if(b){b.disabled=false;b.textContent='OK — send it'}}
+}
+function okDone(msg){const e=$('toast');e.textContent=msg;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200)}
 
 /* ---------- the list ---------- */
 let REC=[],THUMBS={},WAIT=[],OPENID=null,PICK=null,SHOWN=[];
@@ -580,7 +636,7 @@ async function draw(keepErr){
   h+='<div class="mon">'+MONL[+k.slice(5)-1]+' '+k.slice(0,4)+'<span>'+g.length+' · '+money(tot)+'</span></div>';
   g.forEach(r=>{
    const t=THUMBS[r.thumb_path];
-   const tag=r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':r.books_skip?'<span class="tag">Not for Books</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'';
+   const tag=r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.books_skip?'<span class="tag">Not for Books</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'';
    h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</div><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></button>';
   });
  });
@@ -626,7 +682,7 @@ async function openRec(id,refresh){
  const fld=(k,lab,v,type,extra)=>'<div class="f"><label for="f_'+k+'">'+lab+'</label><input id="f_'+k+'" type="'+(type||'text')+'" value="'+esc(v??'')+'" '+(extra||'')+'></div>';
  $('recBody').innerHTML=
   (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'')+'<a class="from" href="'+src+'" target="_blank" rel="noopener">'+(r.thumb_path?'Open all the pages':'Open the PDF')+'</a>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
-  (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':'')+
+  (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
   (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
   fld('store','Store',r.store)+
   '<div class="two">'+fld('rdate','Date',r.rdate,'date')+fld('amount','Total',r.amount!=null?(+r.amount).toFixed(2):'','text','inputmode="decimal"')+'</div>'+
@@ -637,7 +693,7 @@ async function openRec(id,refresh){
   '<div class="two">'+fld('city','City',r.city)+fld('state','State',r.state,'text','maxlength="2" style="text-transform:uppercase"')+'</div>'+
   '<div class="two">'+fld('odo','Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'','text','inputmode="numeric" placeholder="Truck miles"')+fld('receipt_no','Receipt #',r.receipt_no)+'</div>'+
   fld('memo','Notes',r.memo)+
-  '<button class="save" id="recSave">Save</button>'+
+  '<button class="save" id="recSave">'+(r.sent_at||r.txn_id?'Save':'Save and send')+'</button>'+
   '<div class="row"><button id="recRead">Read again</button><button class="del" id="recDel">Delete</button></div>';
  if($('recImg'))$('recImg').onclick=()=>{$('zoomImg').src=src;$('zoom').classList.add('show');history.pushState({z:1},'')};
  $('f_category').onchange=()=>{const n=$('f_category').value==='__new';$('newCat').hidden=!n;if(n)$('nc_name').focus()};
@@ -669,7 +725,8 @@ async function saveRec(r){
  try{
   const s=await rpc('rb_save',{p_id:r.id,f});
   const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...s};
-  await cigarBox(1,'Back in the box');history.back();draw();
+  let msg='';if(!r.sent_at&&!r.txn_id&&r.status!=='reading'){try{msg=await okSend(REC[i]||r,true)}catch(e){msg='Saved, but it didn\'t send: '+e.message}}
+  await cigarBox(1,'Back in the box');history.back();draw();if(msg)okDone(msg);
  }catch(e){toast('Didn\'t save: '+e.message);b.disabled=false;b.textContent='Save'}
 }
 $('recBack').onclick=()=>history.back();
