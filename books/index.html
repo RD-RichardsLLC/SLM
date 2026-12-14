@@ -253,10 +253,34 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #mvList button:hover{background:#f1f6fb}#mvList span{color:var(--sub);font-size:13px}
 .hc h3{margin:14px 0 6px;font-size:15px}.hc .hrow{display:grid;grid-template-columns:28px 1fr 90px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
 .hc .hrow.off{color:#9aa5b1}.hc .hrow input{width:18px;height:18px}.hc .u{color:var(--sub);font-size:12px;text-align:right}
+.menubar{display:none}
+@media (min-width:900px){
+ .top h1{flex:none}
+ .menubar{display:flex;gap:2px;flex:1;margin-left:18px;align-self:stretch;align-items:center}
+ .mnu{position:relative}
+ .mnu .mt{background:transparent;border:0;color:rgba(255,255,255,.9);font-size:15px;padding:8px 12px;border-radius:8px;cursor:pointer}
+ .mnu .mt:hover,.mnu.open .mt{background:rgba(255,255,255,.18);color:#fff}
+ .mnu .md{display:none;position:absolute;left:0;top:calc(100% + 4px);min-width:290px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;z-index:20}
+ .mnu.open .md{display:block}
+ .mnu .md button{display:flex;justify-content:space-between;gap:18px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 12px;font-size:15px;color:var(--txt);cursor:pointer}
+ .mnu .md button:hover{background:#eef5fc}.mnu .md button:disabled{color:#aab4be;background:none;cursor:default}
+ .mnu .md span{color:var(--sub);font-size:13px}.mnu .md hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+}
+#ovRec .sheet{max-width:920px;height:94vh}
+.rec1 label{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}.rec1 .ro{font-size:20px;font-weight:700;color:var(--txt)}
+.rech,.recr{display:grid;grid-template-columns:34px 100px 70px minmax(0,1fr) 110px 110px;gap:8px;align-items:center;padding:7px 8px;font-size:14px}
+.rech{font-size:12px;color:var(--sub);text-transform:uppercase;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.recr{border-bottom:1px solid #eef0f4;cursor:pointer;user-select:none}.recr:hover{background:#f6faff}.recr.on{background:#e8f6ec}
+.recr .o{color:#b42318;text-align:right}.recr .i{color:#15803d;text-align:right}.rech .r{text-align:right}
+.recr input{width:18px;height:18px}
+#recFoot{border-top:1px solid var(--line);padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+#recFoot .nums{display:grid;grid-template-columns:repeat(4,auto);gap:4px 22px;font-size:14px}#recFoot .nums b{font-size:16px}
+#recFoot .diff b{color:#b42318}#recFoot .diff.zero b{color:#15803d}
+#recFoot .btns{display:flex;gap:8px}#recFoot .btns .btn,#recFoot .btns .btn2{width:auto;margin:0;padding:10px 16px}
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New entry<span>Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><button data-act="hide">Show or hide categories…</button><button data-act="crev">Category review (Quicken list)…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts</button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New entry (Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -329,19 +353,36 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  <div class="sb hc" id="hcBody"></div>
 </div></div>
 
+<!-- reconcile -->
+<div class="ov" id="ovRec1"><div class="sheet" style="max-width:440px"><div class="sh"><h2>Reconcile</h2><button class="x" data-close="ovRec1">×</button></div>
+ <div class="sb rec1"><div id="r1Acct" style="font-weight:700"></div>
+  <label>Opening balance (everything already reconciled)</label><div class="ro" id="r1Open"></div>
+  <label for="r1Date">Statement ending date</label><input class="inp" id="r1Date" autocomplete="off" placeholder="12/31/2026">
+  <label for="r1Bal">Statement ending balance</label><input class="inp" id="r1Bal" inputmode="decimal" autocomplete="off" placeholder="0.00">
+  <div class="err" id="r1Err"></div>
+  <button class="btn" id="r1Go" style="margin-top:14px">OK</button></div>
+</div></div>
+<div class="ov" id="ovRec"><div class="sheet"><div class="sh"><h2 id="recTitle">Reconcile</h2><button class="x" data-close="ovRec">×</button></div>
+ <div class="sb" id="recBody" style="padding-top:0"></div>
+ <div id="recFoot"><div class="nums" id="recNums"></div><div class="btns"><button class="btn2" id="recAll">Mark all</button><button class="btn2" id="recLater">Finish later</button><button class="btn" id="recDone">Finish</button></div></div>
+</div></div>
+
 <!-- settings / history -->
 <div class="ov" id="ovGear"><div class="sheet"><div class="sh"><h2>Settings</h2><button class="x" data-close="ovGear">×</button></div><div class="sb">
  <p id="who" style="color:var(--sub);margin-top:0"></p>
  <button class="btn2" id="crOpen" style="margin:0 0 14px">Category review (Quicken list)</button>
  <button class="btn2" id="hcOpen" style="margin:0 0 14px">Show or hide categories</button>
- <div style="color:var(--sub);font-size:13px;margin:0 0 14px;line-height:1.6"><b>Register shortcuts (laptop):</b> Alt+N new entry · Ctrl+S split · Ctrl+C category list · Ctrl+M memorize payee · Ctrl+D delete · Enter save · Esc cancel · Ctrl+click / Shift+click pick several lines</div>
+ <div style="color:var(--sub);font-size:13px;margin:0 0 14px;line-height:1.6"><b>Register shortcuts (laptop):</b> Alt+N new entry · Ctrl+S split · Ctrl+C category list · Ctrl+M memorize payee · Ctrl+D delete · Ctrl+R reconcile · Enter save · Esc cancel · Ctrl+click / Shift+click pick several lines</div>
  <div class="hist" id="hist"></div>
  <button class="btn2" id="logout" style="color:var(--sub);border-color:var(--line)">Sign out</button>
 </div></div></div>
 
 <script>
-const VERSION='0.1.39';
+const VERSION='0.1.40';
 const HISTORY=[
+ {v:'0.1.40',d:'Dec 14, 2026',items:[
+  ['Reconcile (Ctrl+R).','In the Register, press Ctrl+R or pick Tools, then Reconcile. Type the statement ending date and balance and click OK. Click each line that\'s on the statement. The Difference counts down, and when it hits $0.00 click Finish to mark them R. Finish later saves your checks as c so you can come back.'],
+  ['Menu bar (laptop).','File, Edit, Tools and Help across the blue bar, like Quicken. Each item shows its shortcut key next to it.']]},
  {v:'0.1.39',d:'Dec 14, 2026',items:[
   ['New Split button picture.','A long line across the top with short lines under it, so it no longer looks like a Share button.'],
   ['Check # is now Ref.','Transfers show TXFR and money coming in shows DEP on their own, unless you type a real check number. The Reliable account still says Invoice #.'],
@@ -515,6 +556,7 @@ document.addEventListener('keydown',e=>{
  if(e.altKey&&!e.ctrlKey&&k==='n'){e.preventDefault();$('fab').click();return}
  if(e.key==='Escape'&&SEL.size&&!row){SEL.clear();SELA=null;drawReg(false);return}
  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ if(k==='r'){e.preventDefault();openRec();return}
  if(k==='s'){e.preventDefault();if(row&&$('iSplit'))$('iSplit').click();return}
  if(k==='d'){e.preventDefault();if(row&&$('iDel'))$('iDel').click();return}
  if(k==='m'){e.preventDefault();if(row&&row._mem)row._mem();return}
@@ -1214,6 +1256,67 @@ $('impGo').onclick=async()=>{
  $('impGo').disabled=false;
 };
 
+/* ---------- reconcile (Ctrl+R) ---------- */
+let REC=null;
+function openRec(){
+ if(TAB!=='reg'||!REGACCT||!ACCTS[REGACCT]){toast('Open the account in the Register first.');return}
+ const a=ACCTS[REGACCT],open=(+a.open||0)+REGROWS.filter(r=>r.cl==='R').reduce((t,r)=>t+ +r.a,0);
+ REC={acct:REGACCT,open:Math.round(open*100)/100};
+ $('r1Acct').textContent=a.name;$('r1Open').textContent=money(REC.open);$('r1Err').textContent='';
+ if(!$('r1Date').value)$('r1Date').value=isoToUS(today());$('r1Bal').value='';
+ $('ovRec1').classList.add('show');setTimeout(()=>$('r1Bal').focus(),30);
+}
+$('r1Go').onclick=()=>{const d=usToISO($('r1Date').value),b=parseFloat(String($('r1Bal').value).replace(/[$,\s]/g,''));
+ if(!d)return $('r1Err').textContent='Type the statement ending date like 12/31/2026.';
+ if(isNaN(b))return $('r1Err').textContent='Type the ending balance from the statement.';
+ REC.end=d;REC.bal=Math.round(b*100)/100;
+ REC.rows=REGROWS.filter(r=>r.cl!=='R'&&r.d<=d).slice().sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
+ REC.on=new Set(REC.rows.filter(r=>r.cl==='c').map(r=>r.id));
+ $('ovRec1').classList.remove('show');$('recTitle').textContent='Reconcile: '+ACCTS[REC.acct].name+' — statement ending '+isoToUS(d);recDraw();$('ovRec').classList.add('show')};
+$('ovRec1').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('r1Go').click()}});
+function recDraw(){
+ $('recBody').innerHTML='<div class="rech"><div></div><div>Date</div><div>Ref</div><div>Payee</div><div class="r">Payment</div><div class="r">Deposit</div></div>'+
+  (REC.rows.length?REC.rows.map(r=>'<div class="recr'+(REC.on.has(r.id)?' on':'')+'" data-rc="'+r.id+'"><input type="checkbox" tabindex="-1"'+(REC.on.has(r.id)?' checked':'')+'><div>'+isoToUS(r.d)+'</div><div>'+esc(r.n||autoRef(r))+'</div><div>'+esc(r.p||'')+'</div><div class="o">'+(r.a<0?money(-r.a):'')+'</div><div class="i">'+(r.a>0?money(+r.a):'')+'</div></div>').join(''):'<div class="empty">Nothing left to reconcile up to that date.</div>');
+ $('recBody').querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{const id=x.dataset.rc;if(REC.on.has(id))REC.on.delete(id);else REC.on.add(id);x.classList.toggle('on');x.querySelector('input').checked=REC.on.has(id);recNums()});
+ recNums()}
+function recNums(){
+ let dep=0,pay=0,nd=0,np=0;REC.rows.forEach(r=>{if(!REC.on.has(r.id))return;if(r.a>0){dep+= +r.a;nd++}else{pay+= +r.a;np++}});
+ const cleared=Math.round((REC.open+dep+pay)*100)/100,diff=Math.round((REC.bal-cleared)*100)/100;
+ $('recNums').innerHTML='<div>Opening balance</div><div>Deposits ('+nd+')</div><div>Payments ('+np+')</div><div>Cleared balance</div>'+
+  '<b>'+money(REC.open)+'</b><b>'+money(dep)+'</b><b>'+money(pay)+'</b><b>'+money(cleared)+'</b>'+
+  '<div>Statement ending balance</div><div class="diff'+(diff===0?' zero':'')+'" style="grid-column:2 / 5">Difference <b>'+money(diff)+'</b></div><b>'+money(REC.bal)+'</b>';
+ $('recDone').disabled=diff!==0;$('recDone').title=diff===0?'Mark the checked lines reconciled (R)':'The difference has to be $0.00 to finish';
+}
+$('recAll').onclick=()=>{const all=REC.rows.every(r=>REC.on.has(r.id));REC.rows.forEach(r=>all?REC.on.delete(r.id):REC.on.add(r.id));recDraw()};
+async function recSave(final){
+ const on=[...REC.on],off=REC.rows.filter(r=>!REC.on.has(r.id)&&r.cl==='c').map(r=>r.id);
+ try{if(on.length)await rpc('books_set_cleared',{p_ids:on,p_val:final?'R':'c'});if(off.length)await rpc('books_set_cleared',{p_ids:off,p_val:''});
+  $('ovRec').classList.remove('show');toast(final?'Reconciled '+on.length+' line'+(on.length===1?'':'s'):'Saved. Pick up where you left off with Ctrl+R.');REC=null;await reloadQuiet()}
+ catch(e){toast(e.message)}}
+$('recDone').onclick=()=>recSave(true);$('recLater').onclick=()=>recSave(false);
+/* ---------- menu bar ---------- */
+document.querySelectorAll('#menubar .mnu').forEach(m=>{const t=m.querySelector('.mt');
+ t.onclick=e=>{e.stopPropagation();const was=m.classList.contains('open');document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));if(!was){m.classList.add('open');menuState()}};
+ t.onmouseenter=()=>{if(document.querySelector('#menubar .mnu.open')&&!m.classList.contains('open')){document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));m.classList.add('open');menuState()}}});
+document.addEventListener('click',()=>document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open')));
+function menuState(){const row=$('iRow'),reg=TAB==='reg';
+ const set=(a,on)=>{const b=document.querySelector('#menubar [data-act="'+a+'"]');if(b)b.disabled=!on};
+ set('split',!!(row&&$('iSplit')));set('cat',!!row);set('mem',!!row);set('del',!!(row&&$('iDel')));set('move',reg&&SEL.size>0);set('rec',reg&&!!REGACCT);set('import',reg&&!!REGACCT)}
+document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));const row=$('iRow');
+ switch(b.dataset.act){
+  case 'new':$('fab').click();break;
+  case 'import':openImport();break;
+  case 'logout':$('logout').click();break;
+  case 'split':row&&$('iSplit')&&$('iSplit').click();break;
+  case 'cat':row&&row._cat&&row._cat();break;
+  case 'mem':row&&row._mem&&row._mem();break;
+  case 'del':row&&$('iDel')&&$('iDel').click();break;
+  case 'move':openMove();break;
+  case 'rec':openRec();break;
+  case 'hide':$('hcOpen').click();break;
+  case 'crev':$('crOpen').click();break;
+  case 'keys':case 'hist':$('gear').click();break;
+ }});
 /* ---------- settings ---------- */
 $('gear').onclick=()=>{
  $('who').textContent=S&&S.email?('Signed in as '+S.email):'';
