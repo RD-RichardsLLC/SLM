@@ -378,8 +378,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.40';
+const VERSION='0.1.41';
 const HISTORY=[
+ {v:'0.1.41',d:'Dec 14, 2026',items:[
+  ['New Split button picture again.','One long line across the top with shorter lines stacked under it, like one amount split into several.']]},
  {v:'0.1.40',d:'Dec 14, 2026',items:[
   ['Reconcile (Ctrl+R).','In the Register, press Ctrl+R or pick Tools, then Reconcile. Type the statement ending date and balance and click OK. Click each line that\'s on the statement. The Difference counts down, and when it hits $0.00 click Finish to mark them R. Finish later saves your checks as c so you can come back.'],
   ['Menu bar (laptop).','File, Edit, Tools and Help across the blue bar, like Quicken. Each item shows its shortcut key next to it.']]},
@@ -942,7 +944,7 @@ function usToISO(t,base){t=String(t||'').trim();if(!t)return null;let m=t.match(
  let y=m[3]?(m[3].length===2?'20'+m[3]:m[3]):(base||today()).slice(0,4);const mo=+m[1],da=+m[2];if(mo<1||mo>12||da<1||da>31)return null;
  const dt=new Date(+y,mo-1,da);if(dt.getMonth()!==mo-1)return null;return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0')}
 function inlCatLabel(v){if(!v)return '';if(String(v).startsWith('acct:'))return '['+acctName(v.slice(5))+']';return catName(v)||''}
-const INLBTNS=r=>'<button class="ib save" id="iSave" title="Save (Enter)" aria-label="Save"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="#1f8a3a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="iSplit" title="Split into more than one category (Ctrl+S)" aria-label="Split"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1471b3" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 5h19" stroke-width="2.8"/><path d="M5 5v8M12 5v8M19 5v8" stroke-width="1.8"/><path d="M2.5 17h5M9.5 17h5M16.5 17h5" stroke-width="2.6"/></svg></button>'+
+const INLBTNS=r=>'<button class="ib save" id="iSave" title="Save (Enter)" aria-label="Save"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="#1f8a3a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="iSplit" title="Split into more than one category (Ctrl+S)" aria-label="Split"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1471b3" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 4.5h19" stroke-width="2.8"/><path d="M5 4.5v15" stroke-width="1.6"/><path d="M5 10h4M5 14.5h4M5 19h4" stroke-width="1.6"/><path d="M10.5 10h9M10.5 14.5h9M10.5 19h9" stroke-width="2.4"/></svg></button>'+
   '<button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#c9302c" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry (Ctrl+D)" aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'');
 const isRel=()=>{const a=ACCTS[REGACCT];return !!(a&&/reliable/i.test(a.name))};
 function numLabel(){return isRel()?'Invoice #':'Ref'}
