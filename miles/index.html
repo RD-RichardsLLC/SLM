@@ -386,9 +386,13 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.35';
+var VERSION='0.2.36';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.36',d:'2026-12-14',items:[
+    '<b>Fuel tickets from Receipt Box come in as a fill-up or a partial.</b> Receipt Box now asks Was this a fill-up? with the same green Yes and red No, and your answer comes over with the ticket, so a fill-up no longer lands as a partial.',
+    '<b>Change it in Receipt Box and it changes here.</b> If you fix the fill-up answer on a ticket in Receipt Box, the line in your log updates the next time you open State Line Miles.'
+  ]},
   {v:'0.2.35',d:'2026-12-14',items:[
     '<b>Fuel tickets from Receipt Box have a paperclip.</b> Tap 📎 on the line in your log to see the actual ticket photo, handy for IFTA. The photo stays in Receipt Box, so there\u2019s only one copy.']},
   {v:'0.2.34',d:'2026-12-14',items:[
@@ -1192,7 +1196,7 @@ function rbMatch(t){ return DB.entries.find(function(e){ return e.type==='fuel'&
 function rbCheck(){ if(!RBS){ rbCardDraw(); return; }
   rbRpc('slm_fuel_tickets').then(function(list){ var have={}, skip=(DB.set.rbSkip||{}), linked=0;
     var byId={}, filled=0; DB.entries.forEach(function(e){ if(e.rbid){ have[e.rbid]=1; byId[e.rbid]=e; } });
-    (list||[]).forEach(function(t){ var e=byId[t.id]; if(e&&!e.odo&&t.odo){ e.odo=+t.odo; filled++; } if(e&&t.ph&&e.rbph!==t.ph){ e.rbph=t.ph; filled++; } });   /* v0.2.35: keep the photo's spot for the paperclip */   /* v0.2.32: odometer read later fills in */
+    (list||[]).forEach(function(t){ var e=byId[t.id]; if(e&&!e.odo&&t.odo){ e.odo=+t.odo; filled++; } if(e&&t.ph&&e.rbph!==t.ph){ e.rbph=t.ph; filled++; } if(e&&t.fill!=null&&e.rbfill!==!!t.fill){ e.fill=!!t.fill; e.rbfill=!!t.fill; filled++; } });   /* v0.2.36: fill-up answer from Receipt Box */   /* v0.2.35: keep the photo's spot for the paperclip */   /* v0.2.32: odometer read later fills in */
     if(filled){ save(); render(); }
     RBNEW=(list||[]).filter(function(t){ if(have[t.id]||skip[t.id]) return false; var m=rbMatch(t); if(m){ m.rbid=t.id; linked++; return false; } return true; });
     if(linked) save();
@@ -1217,7 +1221,7 @@ function rbWhen(t){ var k=t.tk?new Date(t.tk):null, p=function(n){ return (n<10?
   var kd=k&&!isNaN(k)?k.getFullYear()+'-'+p(k.getMonth()+1)+'-'+p(k.getDate()):'', kt=k&&!isNaN(k)?p(k.getHours())+':'+p(k.getMinutes()):'';
   return {date:t.d||kd||today(), time:/^\d\d:\d\d$/.test(t.tm||'')?t.tm:kt}; }
 function rbAdd(list,auto){ list.forEach(function(t){ var g=+t.gal||0, tot=t.tot!=null?+t.tot:null, vend=t.store||'', cc=t.city||'', w=rbWhen(t);
-    DB.entries.push({id:uid(),type:'fuel',by:DB.set.driver||'',date:w.date,time:w.time,state:t.st,vend:vend,city:vend+(vend&&cc?', ':'')+cc,gal:g,tot:tot,ppg:(tot&&g)?Math.round(tot/g*1000)/1000:null,inv:String(t.inv||'').toUpperCase(),fill:false,odo:t.odo?+t.odo:null,img:null,rbid:t.id,rbph:t.ph||null}); });
+    DB.entries.push({id:uid(),type:'fuel',by:DB.set.driver||'',date:w.date,time:w.time,state:t.st,vend:vend,city:vend+(vend&&cc?', ':'')+cc,gal:g,tot:tot,ppg:(tot&&g)?Math.round(tot/g*1000)/1000:null,inv:String(t.inv||'').toUpperCase(),fill:t.fill===true,rbfill:t.fill==null?null:!!t.fill,odo:t.odo?+t.odo:null,img:null,rbid:t.id,rbph:t.ph||null}); });
   save(); var ids={}; list.forEach(function(t){ ids[t.id]=1; }); RBNEW=RBNEW.filter(function(t){ return !ids[t.id]; }); render(); rbCardDraw();
   toast((auto?'From Receipt Box: added ':'Added ')+list.length+' fuel ticket'+(list.length>1?'s':'')); }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') rbCheck(); });

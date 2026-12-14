@@ -95,6 +95,7 @@ input[type=file]{display:none}
 .okc dd{margin:0;font-weight:700;word-break:break-word}
 .okc .q{font-size:17px;font-weight:700;margin:14px 0 2px;text-align:center}
 .okc .row{display:flex;gap:8px;margin-top:10px}
+.okc .yn{display:flex;gap:10px;margin-top:10px}.okc .yn button{flex:1;padding:16px;border:0;border-radius:14px;color:#fff;font-size:20px;font-weight:800}.okc .yn .y{background:var(--ok);box-shadow:0 4px 0 #1f5527}.okc .yn .n{background:var(--red);box-shadow:0 4px 0 #7a1a16}
 .okc .row button{flex:1;padding:13px;border-radius:12px;border:2px solid var(--gold);background:var(--paper);font-weight:700;font-size:16px;color:var(--ink)}
 .bar{position:sticky;top:0;z-index:2;background:var(--wood);color:var(--cream);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
 .bar h2{margin:0;flex:1;font:700 20px Georgia,serif}
@@ -265,8 +266,12 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.12';
+const VERSION='0.1.13';
 const NEWS=[
+ {v:'0.1.13',d:'Dec 14, 2026',items:[
+  ['Fuel tickets ask "Was this a fill-up?"','After a fuel ticket is read, the pop-up asks Was this a fill-up?, with a green Yes and a red No, the same as State Line Miles. Tap one and it sends.'],
+  ['Your answer goes with the ticket.','State Line Miles takes it in as a fill-up or a partial, whichever you picked, so a fill-up doesn\'t land as a partial anymore. It\'s saved on the receipt, so it works even if you don\'t use State Line Miles.'],
+  ['Change it anytime.','Open a fuel ticket and the Fill-up box shows Yes or No. Change it and tap Save, and State Line Miles updates too.']]},
  {v:'0.1.12',d:'Dec 14, 2026',items:[
   ['Every receipt saves the moment you snap it.','Once it\'s read, a pop-up says "Saved in Receipt Box" and shows what it read: store, date, total, category, and for fuel the gallons, state and odometer.'],
   ['One OK sends it on.','Tap OK and it goes to State Line Miles and Books (fuel tickets) or to Books (everything else), and you get a message saying it\'s been sent. You review it once, right here.'],
@@ -581,20 +586,28 @@ function okNext(){
   row('Store',r.store)+row('Date',r.rdate?fd(r.rdate):'')+row('Total',r.amount!=null?money(r.amount):'')+row('Category',r.category)+
   row('Gallons',r.gallons)+row('State',r.state)+row('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'')+'</dl></div>'+
   (bad?'<button class="save" id="okFix">Fill it in</button><div class="row"><button id="okLater">Later</button></div>'
+     :isFuel(r)?'<div class="q">Was this a fill-up?</div><div class="yn"><button class="y" id="okY">Yes</button><button class="n" id="okN">No</button></div><div class="hint" style="text-align:center">Tap one and it sends to '+sendTo(r)+'.</div><div class="row"><button id="okFix">Fix something first</button><button id="okLater">Later</button></div>'
      :'<div class="q">OK to send to '+sendTo(r)+'?</div><button class="save" id="okGo">OK — send it</button><div class="row"><button id="okFix">Fix something first</button><button id="okLater">Later</button></div>');
  $('okSh').classList.add('show');
  if($('okGo'))$('okGo').onclick=()=>okSend(r);
+ const yn=async full=>{$('okY').disabled=$('okN').disabled=true;try{await rpc('rb_save',{p_id:r.id,f:{fill:full}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i].fill=full;await okSend(REC[i]||r)}catch(e){toast('Didn\'t send: '+e.message);$('okY').disabled=$('okN').disabled=false}};
+ if($('okY')){$('okY').onclick=()=>yn(true);$('okN').onclick=()=>yn(false)}
  $('okFix').onclick=()=>{$('okSh').classList.remove('show');OKON=null;openRec(r.id)};
  $('okLater').onclick=()=>{toast('It\'s in the box. Open it anytime to send it.');okNext()};
 }
 async function okSend(r,quiet){
  const b=$('okGo');if(b&&!quiet){b.disabled=true;b.textContent='Sending…'}
  try{const at=await rpc('rb_send',{p_id:r.id});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],status:'checked',sent_at:at||new Date().toISOString()};
-  const msg='Your receipt\'s been sent to '+sendTo(REC[i]||r)+'.';
+  const rr=REC[i]||r,msg='Your receipt\'s been sent to '+sendTo(rr)+(isFuel(rr)&&rr.fill!=null?' as a '+(rr.fill?'fill-up':'partial'):'')+'.';
   if(quiet)return msg;
   okDone(msg);draw();okNext();
  }catch(e){if(quiet)throw e;toast('Didn\'t send: '+e.message);if(b){b.disabled=false;b.textContent='OK — send it'}}
 }
+/* 0.1.13: the same Yes/No fill-up pop-up as State Line Miles, used when saving a fuel ticket by hand */
+function askFill(){return new Promise(res=>{const sh=$('okSh'),keep=$('okBody').innerHTML;
+ $('okBody').innerHTML='<div class="hd" id="okHd">Fuel ticket</div><div class="q">Was this a fill-up?</div><div class="yn"><button class="y" id="afY">Yes</button><button class="n" id="afN">No</button></div><div class="row"><button id="afX">Cancel</button></div>';
+ sh.classList.add('show');const end=v=>{sh.classList.remove('show');$('okBody').innerHTML=keep;res(v)};
+ $('afY').onclick=()=>end(true);$('afN').onclick=()=>end(false);$('afX').onclick=()=>end(null)})}
 function okDone(msg){const e=$('toast');e.textContent=msg;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200)}
 
 /* ---------- the list ---------- */
@@ -692,6 +705,7 @@ async function openRec(id,refresh){
   '<div class="two">'+fld('card_last4','Card last 4',r.card_last4,'text','inputmode="numeric" maxlength="4"')+fld('gallons','Gallons',r.gallons,'text','inputmode="decimal"')+'</div>'+
   '<div class="two">'+fld('city','City',r.city)+fld('state','State',r.state,'text','maxlength="2" style="text-transform:uppercase"')+'</div>'+
   '<div class="two">'+fld('odo','Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'','text','inputmode="numeric" placeholder="Truck miles"')+fld('receipt_no','Receipt #',r.receipt_no)+'</div>'+
+  (+r.gallons>0?'<div class="f"><label for="f_fill">Fill-up?</label><select id="f_fill"><option value=""'+(r.fill==null?' selected':'')+'></option><option value="true"'+(r.fill===true?' selected':'')+'>Yes, a fill-up</option><option value="false"'+(r.fill===false?' selected':'')+'>No, a partial</option></select></div>':'')+
   fld('memo','Notes',r.memo)+
   '<button class="save" id="recSave">'+(r.sent_at||r.txn_id?'Save':'Save and send')+'</button>'+
   '<div class="row"><button id="recRead">Read again</button><button class="del" id="recDel">Delete</button></div>';
@@ -721,6 +735,8 @@ async function saveRec(r){
  if(odo&&(+odo<1||odo.length>7)){toast('The odometer should be the truck miles, like 317211');b.disabled=false;b.textContent='Save';return}
  const cid=$('f_category').value==='__new'?'':$('f_category').value;
  const f={store:v('store'),rdate:v('rdate'),amount:amt,category_id:cid,category:cid?catPath(cid):'',tag:v('tag'),paid_with:v('paid_with'),card_last4:v('card_last4').replace(/\D/g,''),gallons:gal,odo,city:v('city'),state:v('state').toUpperCase(),receipt_no:v('receipt_no'),memo:v('memo')};
+ if($('f_fill'))f.fill=$('f_fill').value;
+ if(+gal>0&&r.status!=='reading'&&!r.sent_at&&!r.txn_id&&!f.fill){const a=await askFill();if(a==null){b.disabled=false;b.textContent='Save and send';return}f.fill=String(a);if($('f_fill'))$('f_fill').value=f.fill}
  if(r.status!=='reading')f.status='checked';
  try{
   const s=await rpc('rb_save',{p_id:r.id,f});
