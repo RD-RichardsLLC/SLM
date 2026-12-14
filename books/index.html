@@ -67,6 +67,16 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .regwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
  .regside{position:sticky;top:70px}
  .regside #regAcct{font-size:15px;padding-right:30px}
+ .badge{position:relative;height:132px;border-radius:14px;margin-bottom:12px;overflow:hidden;background:#1d3557 center/cover no-repeat;border:1px solid var(--line)}
+ .badge.empty{background:#fff;border:1.5px dashed #9fbbd6;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px}
+ .badge .bname{position:absolute;left:0;right:0;bottom:0;border:0;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-family:inherit;font-size:17px;font-weight:700;padding:22px 12px 10px;text-shadow:0 1px 3px rgba(0,0,0,.6);outline:none;width:100%;box-sizing:border-box}
+ .badge .bname::placeholder{color:rgba(255,255,255,.8)}
+ .badge.empty .bname{position:static;background:#fff;color:var(--txt);text-shadow:none;border:1px solid #c9d2e0;border-radius:8px;padding:8px 10px;font-size:15px}
+ .badge.empty .bname::placeholder{color:#a0a8b4;font-weight:400}
+ .badge .btools{position:absolute;top:6px;right:6px;display:flex;gap:4px;opacity:0;transition:opacity .15s}.badge:hover .btools,.badge:focus-within .btools{opacity:1}
+ .badge .btools button{border:0;border-radius:7px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:4px 8px;cursor:pointer}
+ .badge .brow{display:flex;gap:8px}.badge .brow button{flex:1;height:34px;border-radius:8px;border:1px solid #c9d2e0;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--blue2)}
+ .badge .brow button.no{color:var(--sub);font-weight:500}
  .regbar{display:flex;align-items:center;gap:16px;margin-bottom:10px}
  .iline,.whead,.wl{display:grid;grid-template-columns:104px 72px minmax(0,1.5fr) minmax(0,1fr) 38px 92px 100px;column-gap:8px}
  .iline{row-gap:8px;padding:10px 14px 10px 10px;background:#f4f8fc;border-left:4px solid var(--blue2);border-top:1px solid var(--line)}
@@ -291,7 +301,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -409,8 +419,13 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 </div></div></div>
 
 <script>
-const VERSION='0.1.44';
+const VERSION='0.1.45';
 const HISTORY=[
+ {v:'0.1.45',d:'Dec 14, 2026',items:[
+  ['Company badge.','A box at the top of the left column holds a photo of your truck with your company name across the bottom, like RD Richards Trucking. Click the name to type or change it.'],
+  ['Import photo or Don\'t use.','With no photo yet, the box shows Import photo and Don\'t use. Don\'t use hides the box and the left column goes back to how it was.'],
+  ['Change or remove the photo.','Point at the photo and Change photo and Remove show in the corner. The photo is saved with your books, so it shows on any computer you sign in on.'],
+  ['Turn it back on.','Tools, then Company badge, shows or hides it anytime.']]},
  {v:'0.1.44',d:'Dec 14, 2026',items:[
   ['Odometer box for fuel and repairs.','When the category is Fuel or Maint & Repairs (or anything under them, or a split that has one), an Odometer box shows on the second line, just before the balance. For any other category it stays hidden.'],
   ['Readings show on the saved line.','After you save, the reading shows in gray under the Out amount, like Odo 512,345.'],
@@ -643,6 +658,7 @@ async function load(){
   const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
   META=m;ACCTS={};setCats(m.cats);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);
   REVIEW=r||[];PAYEES=p||[];loadReceipts();
+  if(!BADGE){const b=m.book||{};BADGE={name:b.bn||'',on:b.bon!==false,photo:null};if(b.bp)rpc('books_badge').then(x=>{if(x&&x.photo){BADGE.photo=x.photo;drawBadge()}}).catch(()=>{})}
   if(!REGACCT||!ACCTS[REGACCT]){const a=(m.accounts||[]).filter(a=>a.n>0).sort((x,y)=>y.n-x.n)[0]||(m.accounts||[])[0];REGACCT=a&&a.id}
   await render();
  }catch(e){if(e.message!=='signed out')$('main').innerHTML='<div class="empty">Couldn\'t load your books.<br><small>'+esc(e.message)+'</small><br><br><button class="ok" onclick="load()">Try again</button></div>'}
@@ -838,9 +854,31 @@ function doneReceipt(id,msg){
  if(TAB==='review')drawReview();else drawReg(true);reloadMetaQuiet();
 }
 
+/* ---------- company badge ---------- */
+let BADGE=null;
+function drawBadge(){const box=$('badgeBox');if(!box)return;if(!BADGE||!BADGE.on){box.innerHTML='';return}
+ const nm='<input class="bname" id="bName" maxlength="40" autocomplete="off" placeholder="Type your company name" value="'+esc(BADGE.name||'')+'">';
+ if(BADGE.photo)box.innerHTML='<div class="badge" id="badgeEl" style="background-image:url(\''+BADGE.photo+'\')"><div class="btools"><button id="bPic" title="Pick a different photo">Change photo</button><button id="bDel" title="Take the photo out">Remove</button></div>'+nm+'</div>';
+ else box.innerHTML='<div class="badge empty" id="badgeEl">'+nm+'<div class="brow"><button id="bPic">Import photo</button><button class="no" id="bOff">Don\'t use</button></div></div>';
+ const n=$('bName');n.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();if(e.key==='Escape')n.value=BADGE.name||'';n.blur()}};
+ n.onchange=async()=>{const v=n.value.trim();BADGE.name=v;try{await rpc('books_badge_set',{p:{name:v}});toast('Company name saved')}catch(e){toast(e.message)}};
+ $('bPic').onclick=badgePick;
+ if($('bOff'))$('bOff').onclick=async()=>{if(!(await ask('Don\'t use the company badge?','The box goes away and the left column goes back to how it was. You can turn it back on anytime under Tools, then Company badge.','Hide it')))return;badgeSet(false)};
+ if($('bDel'))$('bDel').onclick=async()=>{if(!(await ask('Remove the photo?','The company name stays. You can import a different photo after.','Remove')))return;
+  try{await rpc('books_badge_set',{p:{photo:''}});BADGE.photo=null;drawBadge();toast('Photo removed')}catch(e){toast(e.message)}};
+}
+async function badgeSet(on){try{await rpc('books_badge_set',{p:{on}});BADGE.on=on;drawBadge();toast(on?'Company badge is back':'Company badge hidden')}catch(e){toast(e.message)}}
+function badgeToggle(){if(!BADGE)return;if(TAB!=='reg')setTab('reg');badgeSet(!BADGE.on)}
+function badgePick(){const f=document.createElement('input');f.type='file';f.accept='image/*';
+ f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=async()=>{URL.revokeObjectURL(url);const W=640,H=340,sc=Math.max(W/img.width,H/img.height),c=document.createElement('canvas');c.width=W;c.height=H;
+   const x=c.getContext('2d');x.drawImage(img,(W-img.width*sc)/2,(H-img.height*sc)/2,img.width*sc,img.height*sc);const data=c.toDataURL('image/jpeg',.8);
+   try{await rpc('books_badge_set',{p:{photo:data}});BADGE.photo=data;drawBadge();toast('Photo saved')}catch(e){toast(e.message)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('That file isn\'t a picture Books can read.')};img.src=url};
+ f.click()}
 /* ---------- register ---------- */
 async function drawReg(fetchRows){
- let side='<div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button>';
+ let side='<div id="badgeBox"></div><div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button>';
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+ls+'</section></div>';
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=wrap(side,'<div class="empty">No accounts yet.</div>');bindAcctPills();return}
@@ -1176,7 +1214,7 @@ function combo(inp,drop,arrow,getItems,curLabel,onPick){let hi=0,list=[];
   else if(e.key==='Escape'){hide();inp.value=curLabel();inp.blur()}};
  arrow.onmousedown=e=>{e.preventDefault();if(drop.style.display==='block'){hide();inp.blur()}else inp.focus()};
 }
-function bindAcctPills(){if(!$('regAcct'))return;
+function bindAcctPills(){drawBadge();if(!$('regAcct'))return;
  combo($('regAcct'),$('acctDrop'),$('acctArrow'),
   ()=>(META.accounts||[]).slice().sort((x,y)=>(y.n>0)-(x.n>0)).map(a=>({id:a.id,label:a.name,right:a.n?money(a.bal):'',cur:a.id===REGACCT})),
   ()=>ACCTS[REGACCT]?ACCTS[REGACCT].name:'',
@@ -1396,6 +1434,7 @@ document.querySelectorAll('#menubar .mnu').forEach(m=>{const t=m.querySelector('
 document.addEventListener('click',()=>document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open')));
 function menuState(){const row=$('iRow'),reg=TAB==='reg';
  const set=(a,on)=>{const b=document.querySelector('#menubar [data-act="'+a+'"]');if(b)b.disabled=!on};
+ {const mb=$('mBadge');if(mb)mb.textContent='Company badge ('+(BADGE&&BADGE.on===false?'show':'hide')+')'}
  set('split',!!(row&&$('iSplit')));set('void',!!(row&&$('iDel')));set('xfer',!!(row&&$('iDel')));set('find',reg);set('goto',reg);set('cat',!!row);set('mem',!!row);set('del',!!(row&&$('iDel')));set('move',reg&&SEL.size>0);set('rec',reg&&!!REGACCT);set('import',reg&&!!REGACCT)}
 document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));const row=$('iRow');
  switch(b.dataset.act){
@@ -1410,6 +1449,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'rec':openRec();break;
   case 'hide':$('hcOpen').click();break;
   case 'crev':$('crOpen').click();break;
+  case 'badge':badgeToggle();break;
   case 'keys':openKeys();break;case 'hist':$('gear').click();break;
   case 'find':openFind();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
   case 'acct':{const a=$('regAcct');a&&a.focus();break}case 'tags':openTags();break;case 'memo':openMemo();break;
