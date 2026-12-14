@@ -87,6 +87,10 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 .pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#eef5fb;color:var(--blue2);font-size:12px;font-weight:800}
 .ov{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:none;overflow-y:auto;padding:16px 12px calc(30px + env(safe-area-inset-bottom))}
 .ov.on{display:block}
+.clip{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line,#ccc);border-radius:8px;font-size:15px;line-height:22px;cursor:pointer;background:#fff}
+#ovPic{background:rgba(0,0,0,.9);padding:0;text-align:center}
+#ovPic img{max-width:100%;margin:56px auto 20px;display:block}
+#ovPic .x{position:fixed;top:10px;right:10px;font-size:18px;padding:8px 14px;border-radius:10px;border:0;background:#fff;font-weight:800}
 .ov .box{max-width:520px;margin:0 auto;background:#fff;border:2px solid var(--blue);border-radius:16px;padding:16px;position:relative}
 .ov .x,#setX{display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:#f26a21}
 .ov .x{position:absolute;top:10px;right:10px;width:36px;height:36px}
@@ -224,6 +228,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 </div>
 
 <!-- State line form -->
+<div class="ov" id="ovPic"><button class="x" id="picX">✕ Close</button><img id="picImg" alt="The fuel ticket from Receipt Box"></div>
 <div class="ov" id="ovRbIn"><div class="box">
   <button class="x" aria-label="Close" data-close="ovRbIn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></button>
   <h2>Sign in to bring in fuel tickets</h2>
@@ -381,9 +386,11 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.34';
+var VERSION='0.2.35';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.35',d:'2026-12-14',items:[
+    '<b>Fuel tickets from Receipt Box have a paperclip.</b> Tap 📎 on the line in your log to see the actual ticket photo, handy for IFTA. The photo stays in Receipt Box, so there\u2019s only one copy.']},
   {v:'0.2.34',d:'2026-12-14',items:[
     '<b>Fuel tickets you OK in Receipt Box come straight into your log.</b> No second review here. Tickets you haven’t OK’d yet still show at the top with Add and Skip.',
     '<b>The date and time come off the ticket.</b> If the ticket has no time printed, it uses the time you snapped it.']},
@@ -713,7 +720,7 @@ function render(){
       else if(fq&&fq.partial) rt='Partial';
       else if(e.fill) rt='Fill-up';
       var top=(e.gal!=null?Number(e.gal).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3})+' gal':'Fuel')+(e.tot!=null?' · '+money(e.tot):'');
-      var sub=[]; if(e.city) sub.push(esc(e.city)); sub.push(e.odo?fmtN(e.odo):'<span style="display:inline;color:var(--bad)">No odometer</span>'); if(e.time) sub.push(esc(e.time));
+      var sub=[]; if(e.city) sub.push(esc(e.city)); sub.push(e.odo?fmtN(e.odo):'<span style="display:inline;color:var(--bad)">No odometer</span>'); if(e.time) sub.push(esc(e.time)); if(e.rbph) sub.push('<span class="clip" data-clip="'+e.id+'" role="button" aria-label="See the fuel ticket">📎</span>');
       var RG=refGph()[e.id], rfl=(e.refGal||e.refTot)?'<span>'+esc(RN())+(e.refGal?' '+Number(e.refGal).toLocaleString('en-US',{maximumFractionDigits:3})+' gal':'')+(e.refTot?' \u00b7 '+money(e.refTot):'')+(RG&&RG.gph?' \u00b7 <b style="display:inline;font-size:13px;color:var(--blue2)">'+RG.gph.toFixed(2)+' gal/hr</b>':'')+'</span>':'';
       var dfl=(e.defGal||e.defTot)?'<span>DEF'+(e.defGal?' '+Number(e.defGal).toLocaleString('en-US',{maximumFractionDigits:3})+' gal':'')+(e.defGal&&e.defTot?' \u00b7':'')+(e.defTot?' '+money(e.defTot):'')+'</span>':'';
       /* v0.2.27: fuel cost per mile on each fill-up, this trip and the year so far */
@@ -721,6 +728,7 @@ function render(){
       h+='<button class="ent fu" data-id="'+e.id+'"><div class="ic f '+chain(e.vend||e.city)+'">'+esc(e.state||'?')+'</div><div class="t"><b>'+top+'</b><span>'+sub.join(' \u00b7 ')+'</span>'+dfl+rfl+cp+'</div><div class="r">'+rt+'</div></button>'; }
   });
   $('list').innerHTML=h;
+  $('list').querySelectorAll('[data-clip]').forEach(function(c){ c.onclick=function(ev){ ev.stopPropagation(); var e=DB.entries.find(function(x){ return x.id===c.dataset.clip; }); if(e) showTicket(e.rbph); }; });
   $('list').querySelectorAll('.ent').forEach(function(b){ b.onclick=function(){ var e=DB.entries.find(function(x){ return x.id===b.dataset.id; }); if(e) (e.type==='line'?openLine:openFuel)(e); }; });
 }
 
@@ -1163,6 +1171,13 @@ function rbRpc(fn,args){ if(!RBS) return Promise.reject(new Error('signed out'))
   var go=function(){ return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+RBS.at,'Content-Type':'application/json'},body:JSON.stringify(args||{})})
     .then(function(r){ return r.json().catch(function(){ return null; }).then(function(j){ if(!r.ok) throw new Error((j&&j.message)||('Error '+r.status)); return j; }); }); };
   return (Date.now()>RBS.exp?rbAuth({refresh_token:RBS.rt},'refresh_token').catch(function(e){ rbSave(null); rbSetDraw(); throw e; }):Promise.resolve()).then(go); }
+/* v0.2.35: the paperclip opens the ticket photo kept in Receipt Box (one copy, never duplicated) */
+function showTicket(path){ if(!path) return; if(!RBS){ toast('Sign in to Receipt Box in Settings to see the ticket'); return; }
+  var go=function(){ return fetch(SB_URL+'/storage/v1/object/sign/receipt-box/'+path,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+RBS.at,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})}).then(function(r){ return r.json(); }); };
+  (Date.now()>RBS.exp?rbAuth({refresh_token:RBS.rt},'refresh_token'):Promise.resolve()).then(go).then(function(j){
+    if(!j||!j.signedURL) throw new Error('no link'); var u=SB_URL+'/storage/v1'+j.signedURL;
+    if(/\.pdf$/i.test(path)){ window.open(u,'_blank','noopener'); return; }
+    $('picImg').src=u; $('ovPic').classList.add('on'); }).catch(function(){ toast('Couldn\u2019t open the ticket picture'); }); }
 function rbSetDraw(){ var b=$('rbSet'); if(!b) return;
   b.innerHTML=RBS?'<div class="note" style="margin-top:0">Signed in as <b>'+esc(RBS.email||'you')+'</b>. Diesel tickets you save in Receipt Box show up on the Log so you can add them.</div><button class="btn alt" id="rbOut">Sign out</button>'
     :'<div class="note" style="margin-top:0">Sign in once and the diesel tickets you save in Receipt Box show up here, so you don’t type them twice.</div><button class="btn" id="rbIn">Sign in</button>';
@@ -1177,7 +1192,7 @@ function rbMatch(t){ return DB.entries.find(function(e){ return e.type==='fuel'&
 function rbCheck(){ if(!RBS){ rbCardDraw(); return; }
   rbRpc('slm_fuel_tickets').then(function(list){ var have={}, skip=(DB.set.rbSkip||{}), linked=0;
     var byId={}, filled=0; DB.entries.forEach(function(e){ if(e.rbid){ have[e.rbid]=1; byId[e.rbid]=e; } });
-    (list||[]).forEach(function(t){ var e=byId[t.id]; if(e&&!e.odo&&t.odo){ e.odo=+t.odo; filled++; } });   /* v0.2.32: odometer read later fills in */
+    (list||[]).forEach(function(t){ var e=byId[t.id]; if(e&&!e.odo&&t.odo){ e.odo=+t.odo; filled++; } if(e&&t.ph&&e.rbph!==t.ph){ e.rbph=t.ph; filled++; } });   /* v0.2.35: keep the photo's spot for the paperclip */   /* v0.2.32: odometer read later fills in */
     if(filled){ save(); render(); }
     RBNEW=(list||[]).filter(function(t){ if(have[t.id]||skip[t.id]) return false; var m=rbMatch(t); if(m){ m.rbid=t.id; linked++; return false; } return true; });
     if(linked) save();
@@ -1202,10 +1217,12 @@ function rbWhen(t){ var k=t.tk?new Date(t.tk):null, p=function(n){ return (n<10?
   var kd=k&&!isNaN(k)?k.getFullYear()+'-'+p(k.getMonth()+1)+'-'+p(k.getDate()):'', kt=k&&!isNaN(k)?p(k.getHours())+':'+p(k.getMinutes()):'';
   return {date:t.d||kd||today(), time:/^\d\d:\d\d$/.test(t.tm||'')?t.tm:kt}; }
 function rbAdd(list,auto){ list.forEach(function(t){ var g=+t.gal||0, tot=t.tot!=null?+t.tot:null, vend=t.store||'', cc=t.city||'', w=rbWhen(t);
-    DB.entries.push({id:uid(),type:'fuel',by:DB.set.driver||'',date:w.date,time:w.time,state:t.st,vend:vend,city:vend+(vend&&cc?', ':'')+cc,gal:g,tot:tot,ppg:(tot&&g)?Math.round(tot/g*1000)/1000:null,inv:String(t.inv||'').toUpperCase(),fill:false,odo:t.odo?+t.odo:null,img:null,rbid:t.id}); });
+    DB.entries.push({id:uid(),type:'fuel',by:DB.set.driver||'',date:w.date,time:w.time,state:t.st,vend:vend,city:vend+(vend&&cc?', ':'')+cc,gal:g,tot:tot,ppg:(tot&&g)?Math.round(tot/g*1000)/1000:null,inv:String(t.inv||'').toUpperCase(),fill:false,odo:t.odo?+t.odo:null,img:null,rbid:t.id,rbph:t.ph||null}); });
   save(); var ids={}; list.forEach(function(t){ ids[t.id]=1; }); RBNEW=RBNEW.filter(function(t){ return !ids[t.id]; }); render(); rbCardDraw();
   toast((auto?'From Receipt Box: added ':'Added ')+list.length+' fuel ticket'+(list.length>1?'s':'')); }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') rbCheck(); });
+$('picX').onclick=function(){ $('ovPic').classList.remove('on'); $('picImg').src=''; };
+$('ovPic').onclick=function(ev){ if(ev.target.id==='ovPic'){ $('ovPic').classList.remove('on'); $('picImg').src=''; } };
 /* ---- reports ---- */
 function quarters(){ var d=new Date(), y=d.getFullYear(), q=Math.floor(d.getMonth()/3)+1, out=[];
   for(var i=0;i<8;i++){ out.push({y:y,q:q}); q--; if(!q){ q=4; y--; } } return out; }
