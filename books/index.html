@@ -344,6 +344,8 @@ table.rpt{width:100%;border-collapse:collapse;font-size:14.5px}
 /* reimbursables + forms */
 #ovRbl .sheet,#ovFb .sheet,#ovFf .sheet{max-width:1100px;height:94vh}
 #rblBody,#fbBody,#ffBody{overflow:auto}
+.mpgtop{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 12px}.mpgtop div{flex:1;min-width:120px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.mpgtop b{display:block;font-size:22px}.mpgtop span{font-size:12px;color:var(--sub)}
+.rbt input.mg{width:86px;height:28px;border:1px solid #c9d2e0;border-radius:6px;padding:0 6px;font:inherit;text-align:right}.rbt select.mg{height:28px;border:1px solid #c9d2e0;border-radius:6px;font:inherit}.mpgpart td{color:var(--sub)}
 .rbp{color:var(--sub);font-size:14px;margin:0 0 10px}
 .rbtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.rbtop .sp{flex:1}
 .rbpill{border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 14px;font-size:14px}.rbpill.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -371,7 +373,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="mpg">Miles per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -468,6 +470,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="sb"><p class="rbp">Each line gets its own number like R-0001 in the Ref column and goes in the Reimbursable category, so it isn't counted as an expense or as income when you're paid back.</p>
   <label for="rbmReg">Reg # (order number) for the carrier's form</label><input class="inp" id="rbmReg" autocomplete="off" list="rbRegs" placeholder="Optional, you can add it later"><datalist id="rbRegs"></datalist>
   <div class="err" id="rbmErr"></div><button class="btn" id="rbmGo" style="margin-top:14px">Mark reimbursable</button></div></div></div>
+<div class="ov" id="ovMpg"><div class="sheet"><div class="sh"><h2>Miles per gallon</h2><button class="x" data-close="ovMpg">×</button></div><div class="sb" id="mpgBody" style="padding-top:6px"></div></div></div>
 <div class="ov" id="ovRbl"><div class="sheet"><div class="sh"><h2>Reimbursables</h2><button class="x" data-close="ovRbl">×</button></div><div class="sb" id="rblBody" style="padding-top:6px"></div></div></div>
 <div class="ov" id="ovFb"><div class="sheet"><div class="sh"><h2 id="fbT">Form builder</h2><button class="x" data-close="ovFb">×</button></div><div class="sb" id="fbBody"></div></div></div>
 <div class="ov" id="ovFf"><div class="sheet"><div class="sh"><h2 id="ffT">Fill a form</h2><button class="x" data-close="ovFf">×</button></div><div class="sb" id="ffBody"></div></div></div>
@@ -503,8 +506,13 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.55';
+const VERSION='0.1.56';
 const HISTORY=[
+ {v:'0.1.56',d:'Dec 14, 2026',items:[
+  ['New Miles per gallon page.','It\'s under Reports, then Miles per gallon. It shows your average MPG, your last fill-up to fill-up, and every fuel ticket in odometer order with gallons, price per gallon, miles and MPG.'],
+  ['Fuel tickets bring their numbers with them.','When a Receipt Box fuel ticket comes into Books, the gallons, odometer and fill-up or partial now come over in their own fields, not just in the memo. Changing the memo never breaks the math.'],
+  ['Fill-up to fill-up.','MPG is worked out from one fill-up to the next. Gallons from a partial in between count toward the next fill-up, so partials don\'t throw the number off.'],
+  ['Fill in what\'s missing.','If a ticket is missing the odometer or the gallons, type it right on the page and it saves when you leave the box. You can switch a ticket between Fill-up and Partial there too. The change goes back to the receipt in Receipt Box as well.']]},
  {v:'0.1.55',d:'Dec 14, 2026',items:[
   ['The math works while you check a new form.','When Form builder shows the form it just read, type numbers in it to try it out. The column totals, the grand total and the green check add up as you type. Those test numbers aren\'t saved with the form.'],
   ['Arrow keys move box to box.','On a form, up, down, left and right take you to the next box that way, like a spreadsheet.'],
@@ -1605,6 +1613,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'badge':badgeToggle();break;
   case 'rpt':openRpt();break;
   case 'dt':openRpt(null,'dt');break;
+  case 'mpg':openMpg();break;
   case 'rbm':openRbMark();break;case 'rbl':openRbl();break;case 'fb':openFb();break;
   case 'keys':openKeys();break;case 'hist':$('gear').click();break;
   case 'find':openFind();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
@@ -1845,6 +1854,42 @@ $('rbmGo').onclick=async()=>{const ids=rbTargets();$('rbmGo').disabled=true;
  catch(e){$('rbmErr').textContent=e.message}finally{$('rbmGo').disabled=false}};
 $('rbmReg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rbmGo').click()}});
 async function loadForms(){try{FORMS=await rpc('books_forms')||[]}catch(e){FORMS=FORMS||[]}}
+/* ---------- Miles per gallon: gallons, odometer and fill-up come over from Receipt Box in their own fields ---------- */
+let MPG=[];
+async function openMpg(){$('ovMpg').classList.add('show');$('mpgBody').innerHTML='<div class="loading">Loading…</div>';
+ try{MPG=await rpc('books_mpg')||[]}catch(e){$('mpgBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}mpgDraw()}
+function mpgCalc(rows){const withO=rows.filter(r=>r.o!=null).sort((a,b)=>a.o-b.o||String(a.d).localeCompare(b.d));
+ let last=null,gal=0,tm=0,tg=0;const segs=[];
+ withO.forEach(r=>{const g=+r.g||0,full=r.f!==false;r._mi=null;r._mpg=null;r._first=false;
+  if(last==null){if(full){last=r.o;gal=0;r._first=true}return}
+  gal+=g;if(!full)return;
+  const mi=r.o-last;if(mi>0&&gal>0){r._mi=mi;r._mpg=mi/gal;r._gal=gal;tm+=mi;tg+=gal;segs.push(r)}
+  last=r.o;gal=0});
+ return {withO,noO:rows.filter(r=>r.o==null),tm,tg,segs}}
+function mpgDraw(){const C=mpgCalc(MPG),f1=n=>(Math.round(n*100)/100).toFixed(2),last=C.segs[C.segs.length-1],
+  ppg=r=>+r.g>0?'$'+(Math.abs(+r.a)/+r.g).toFixed(3):'',
+  row=r=>'<tr'+(r.f===false?' class="mpgpart"':'')+'><td>'+isoToUS(r.d)+'</td><td>'+esc(r.p||'')+(r.m?'<div style="font-size:12px;color:var(--sub)">'+esc(r.m)+'</div>':'')+'</td>'+
+   '<td class="r"><input class="mg" data-mg="g" data-id="'+r.id+'" value="'+(r.g!=null?(+r.g).toFixed(3).replace(/0+$/,'').replace(/\.$/,''):'')+'" inputmode="decimal"></td>'+
+   '<td class="r">'+ppg(r)+'</td>'+
+   '<td class="r"><input class="mg" data-mg="o" data-id="'+r.id+'" value="'+(r.o!=null?r.o:'')+'" inputmode="numeric" placeholder="Odometer"></td>'+
+   '<td><select class="mg" data-mg="f" data-id="'+r.id+'"><option value="1"'+(r.f!==false?' selected':'')+'>Fill-up</option><option value="0"'+(r.f===false?' selected':'')+'>Partial</option></select></td>'+
+   '<td class="r">'+(r._mi!=null?r._mi.toLocaleString('en-US'):r._first?'<span style="color:var(--sub);font-size:12px">Starting point</span>':'')+'</td>'+
+   '<td class="r"><b>'+(r._mpg!=null?f1(r._mpg):'')+'</b></td></tr>';
+ $('mpgBody').innerHTML='<p class="rbp">Fuel tickets from Receipt Box bring their gallons, odometer and fill-up over on their own, so the math never depends on the memo. MPG runs from one fill-up to the next. Gallons from partials in between count toward the next fill-up. Type in anything that\'s missing and it saves when you leave the box.</p>'+
+  '<div class="mpgtop"><div><span>Average MPG</span><b>'+(C.tg>0?f1(C.tm/C.tg):'—')+'</b></div><div><span>Last fill-up to fill-up</span><b>'+(last?f1(last._mpg):'—')+'</b></div><div><span>Miles counted</span><b>'+(C.tm?C.tm.toLocaleString('en-US'):'—')+'</b></div><div><span>Gallons counted</span><b>'+(C.tg?f1(C.tg):'—')+'</b></div></div>'+
+  (MPG.length?'<table class="rbt"><thead><tr><th>Date</th><th>Where</th><th class="r">Gallons</th><th class="r">Per gal</th><th class="r">Odometer</th><th>Fill</th><th class="r">Miles</th><th class="r">MPG</th></tr></thead><tbody>'+
+   C.withO.map(row).join('')+
+   (C.noO.length?'<tr><td colspan="8" style="padding-top:14px;font-weight:700;color:var(--orange)">Needs an odometer before it can count</td></tr>'+C.noO.map(row).join(''):'')+'</tbody></table>'
+  :'<div class="empty">No fuel tickets with gallons yet. They show up here once Receipt Box fuel tickets come into your books.</div>')+
+  (MPG.length&&C.withO.length<2?'<p class="rbp" style="margin-top:12px">It takes two fill-ups with an odometer to work out MPG. The next fill-up you snap in Receipt Box gives you the first number.</p>':'');
+ $('mpgBody').querySelectorAll('[data-mg]').forEach(el=>el.onchange=()=>mpgSave(el.dataset.id))}
+async function mpgSave(id){const r=MPG.find(x=>x.id===id);if(!r)return;
+ const q=k=>$('mpgBody').querySelector('[data-mg="'+k+'"][data-id="'+id+'"]');
+ const g=parseFloat(String(q('g').value).replace(/[^\d.]/g,'')),o=parseInt(String(q('o').value).replace(/\D/g,''),10),f=q('f').value==='1';
+ try{await rpc('books_mpg_set',{p_id:id,p_gal:isFinite(g)&&g>0?g:null,p_odo:isFinite(o)?o:null,p_fill:f});
+  r.g=isFinite(g)&&g>0?g:null;r.o=isFinite(o)?o:null;r.f=f;
+  if(r.g==null)MPG=MPG.filter(x=>x.id!==id);
+  toast('Saved');mpgDraw();RDIRTY=true}catch(e){toast(e.message)}}
 async function openRbl(){$('ovRbl').classList.add('show');$('rblBody').innerHTML='<div class="loading">Loading…</div>';
  try{const [l]=await Promise.all([rpc('books_reimb_list'),loadForms()]);RBL=l||[]}catch(e){$('rblBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}RBSEL.clear();rblDraw()}
 const daysAgo=d=>Math.max(0,Math.round((new Date(today()+'T12:00')-new Date(d+'T12:00'))/864e5));
