@@ -508,8 +508,12 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.62';
+const VERSION='0.1.63';
 const HISTORY=[
+ {v:'0.1.63',d:'Dec 14, 2026',items:[
+  ['Reefer fuel from EFS is in.','All 21 reefer purchases from January 14 to September 21 are in the EFS Fuel Card account, with their invoice numbers and, where your sheet had them, the hour meter.'],
+  ['Shared tickets are splits.','When reefer and truck diesel were on the same ticket, that line is now split between Fuel: Diesel and Fuel: Reefer, so one invoice stays one line.'],
+  ['Split fuel lines show Full or Partial too.','The gray print under the amount still reads like Odo 239,915 · Full.']]},
  {v:'0.1.62',d:'Dec 14, 2026',items:[
   ['New Fuel: Reefer category.','Use it for reefer or generator fuel. It keeps that fuel apart from truck diesel, so drivers hauling produce aren\'t confused and it stays out of miles per gallon.'],
   ['Hours in place of the odometer.','When the category is Fuel: Reefer, the Odometer box turns into an Hours box for the hour meter, like 7640.7. Full or Partial still sits next to it.'],
@@ -815,6 +819,7 @@ const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').r
 const catName=id=>id&&CATN[id]?CATN[id].path:null;
 const isReeferCat=id=>{const n=catName(id);return !!n&&/^Fuel: Reefer$/.test(n)};
 const isFuelCat=id=>{const n=catName(id);return !!n&&/^Fuel(:|$)/.test(n)};
+const fuelRow=r=>isFuelCat(r.c)||!!(r.s&&r.s.some(x=>isFuelCat(x.c)&&!isReeferCat(x.c)));
 const isOdoCat=id=>{const n=catName(id);return !!n&&/^(Fuel|Maint & Repairs)(:|$)/.test(n)};
 const odoTxt=o=>o==null||o===''?'':Number(o).toLocaleString('en-US');
 function setCats(list){CATS={};CATN={};(list||[]).forEach(c=>{CATN[c.id]=c;if(!c.h)CATS[c.id]=c})}
@@ -1259,7 +1264,7 @@ function wideLineHTML(r){
   '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+'">'+esc(cl.t)+'</div></div>'+
   '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub">'+esc(r.g||'')+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
-  '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.hr!=null||r.f!=null&&isFuelCat(r.c)?'<div class="sub" title="'+(isReeferCat(r.c)?'Hour meter':'Odometer')+'" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(isReeferCat(r.c)?(r.hr!=null?'Hrs '+Number(r.hr).toLocaleString('en-US',{maximumFractionDigits:1}):''):(r.o!=null?'Odo '+odoTxt(r.o):''))+(r.f!=null&&isFuelCat(r.c)?((isReeferCat(r.c)?r.hr!=null:r.o!=null)?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
+  '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.hr!=null||r.f!=null&&fuelRow(r)?'<div class="sub" title="'+(isReeferCat(r.c)?'Hour meter':'Odometer')+'" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(isReeferCat(r.c)?(r.hr!=null?'Hrs '+Number(r.hr).toLocaleString('en-US',{maximumFractionDigits:1}):''):(r.o!=null?'Odo '+odoTxt(r.o):''))+(r.f!=null&&fuelRow(r)?((isReeferCat(r.c)?r.hr!=null:r.o!=null)?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
   '<div class="inb"><div class="in">'+(r.a>0?money(+r.a):'&nbsp;')+'</div><div class="sub">'+money(r.bal)+'</div></div></div>';
 }
 function inlineHTML(r){
