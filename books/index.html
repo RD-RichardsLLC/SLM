@@ -192,7 +192,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .sprow .amt{text-align:right;font-weight:600}
 #ovSplit.spout .sprow .amt{color:#9b1209;background:#f5c6c1}#ovSplit.spin .sprow .amt{color:#145f26;background:#bfe6ca}
 #ovSplit.spout .sprow .amt:focus{outline:2px solid #c9473f;background:#f2b8b2}#ovSplit.spin .sprow .amt:focus{outline:2px solid #2e8b3e;background:#b0e0bd}.sprow .cc{position:relative}.sprow .cc .clistbox{top:35px;left:0;right:auto;width:320px;max-height:240px}
-.spmh{display:flex;min-width:0}.spmh [data-pm]{flex:1}.spmh .sphr{flex:none;width:84px;text-align:right;background:#fdf1e1}
+.sphrs{display:none;align-items:center;gap:10px;margin:8px 0 0;font-size:14px}.sphrs.on{display:flex}.sphrs input{width:110px;height:32px;border:1px solid #c9d2e0;border-radius:6px;padding:0 8px;font:inherit;text-align:right;background:#fdf1e1}
 .sprow .sx{border:0;background:#fff;color:var(--sub);font-size:18px;cursor:pointer;padding:0}
 #spRows{max-height:212px;overflow-y:auto}
 .spfoot{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px}
@@ -413,6 +413,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <!-- account picker -->
 <div class="ov" id="ovSplit"><div class="sheet"><div class="sh"><h2 id="spTitle">Split</h2><button class="x" data-close="ovSplit">×</button></div><div class="sb">
  <div class="sptable"><div class="sphead"><span></span><span>Category</span><span>Tag</span><span>Memo</span><span class="r" id="spAmtH">Amount</span><span></span></div><div id="spRows"></div></div>
+ <div class="sphrs" id="spHrsLine"><label for="spHrs">Reefer hour meter:</label><input id="spHrs" inputmode="decimal" autocomplete="off" placeholder="Like 7640.7"></div>
  <div class="spfoot"><button class="lnk" id="spClear">Clear All</button><div class="sptot"><div><span>Split Total:</span><b id="spTot"></b></div><div><span>Remainder:</span><b id="spRem"></b></div><div><span>Transaction Total:</span><b id="spTx"></b></div></div></div>
  <div class="err" id="spErr"></div>
  <div class="spbtns"><button class="ok" id="spSave">OK</button><button class="spc" id="spCancel">Cancel</button></div>
@@ -509,8 +510,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.66';
+const VERSION='0.1.67';
 const HISTORY=[
+ {v:'0.1.67',d:'Dec 14, 2026',items:[
+  ['Reefer hours have their own line in the split window.','Memo is back to full width. When a part of the split is Fuel: Reefer, a Reefer hour meter box shows under the split lines.']]},
  {v:'0.1.66',d:'Dec 14, 2026',items:[
   ['Split lines say Split in the Tag too.','Like the category, the tag on a split line reads Split (2). Each part has its own tag: Truck on the diesel part, Generator on the reefer part.'],
   ['Hours box in the split window.','A Fuel: Reefer row in the split window has an Hours box for the hour meter.'],
@@ -1174,7 +1177,7 @@ function openSplit(ctx){
  $('spTitle').textContent='Split: '+(ctx.p||'(no payee)');
  $('ovSplit').classList.toggle('spout',ctx.a<0);$('ovSplit').classList.toggle('spin',ctx.a>0);$('spAmtH').textContent=ctx.a<0?'Amount (Out)':'Amount (In)';
  rpc('books_tags').then(t=>{$('spTags').innerHTML=(t||[]).map(x=>'<option value="'+esc(x)+'">').join('')}).catch(()=>{});
- $('spRows').innerHTML='';SP.rows.forEach((x,i)=>$('spRows').appendChild(spRowEl(i)));spTotals();
+ $('spRows').innerHTML='';SP.rows.forEach((x,i)=>$('spRows').appendChild(spRowEl(i)));spTotals();spHrsDraw();
  $('ovSplit').classList.add('show');
  setTimeout(()=>{const z=$('spRows').querySelector('[data-pa="0"]');z&&(z.focus(),z.select())},30);
 }
@@ -1186,7 +1189,7 @@ function spRowEl(i){
  const x=SP.rows[i],d=document.createElement('div');d.className='sprow';d.dataset.i=i;
  d.innerHTML='<div class="sn">'+(i+1)+'.</div><div class="cc"><input data-pc autocomplete="off"  value="'+esc(catName(x.c)||'')+'"><div class="clistbox"></div></div>'+
   '<input data-pg list="spTags" autocomplete="off" value="'+esc(x.g)+'">'+
-  (isReeferCat(x.c)?'<div class="spmh"><input data-pm autocomplete="off" value="'+esc(x.m)+'"><input data-ph class="sphr" inputmode="decimal" autocomplete="off" placeholder="Hours" title="Reefer hour meter" value="'+esc(x.h??'')+'"></div>':'<input data-pm autocomplete="off" value="'+esc(x.m)+'">')+
+  '<input data-pm autocomplete="off" value="'+esc(x.m)+'">'+
   '<input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" value="'+esc(x.a)+'">'+
   '<button class="sx" tabindex="-1" aria-label="Remove line">×</button>';
  const row=()=>SP.rows[+d.dataset.i];
@@ -1199,7 +1202,7 @@ function spRowEl(i){
   drop.style.display='block';drop.querySelectorAll('[data-k]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(items[+b.dataset.k]);d.querySelector('[data-pg]').focus()})};
  const mark=()=>{drop.querySelectorAll('[data-k]').forEach((b,k)=>b.classList.toggle('hi',k===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})};
  const pick=c=>{drop.style.display='none';dirty=false;const was=isReeferCat(row().c);if(c){row().c=c.id;ci.value=c.path}else ci.value=catName(row().c)||'';
-  if(was!==isReeferCat(row().c)){const nd=spRowEl(+d.dataset.i);d.replaceWith(nd);setTimeout(()=>{const t=nd.querySelector('[data-pg]');t&&t.focus()},0)}};
+  if(was!==isReeferCat(row().c))spHrsDraw()};
  const settle=()=>{if(!dirty){ci.value=catName(row().c)||'';return}if(!ci.value.trim()){row().c=null;dirty=false;return}pick(items[hi]||null)};
  ci.onfocus=()=>ci.select();ci.oninput=()=>{dirty=true;show()};
  ci.onblur=()=>setTimeout(()=>{drop.style.display='none';settle()},120);
@@ -1214,7 +1217,7 @@ function spRowEl(i){
   else if(t.hasAttribute('data-pa')){row().a=up.a;t.value=up.a;spTotals()}},true);
  d.querySelector('[data-pg]').oninput=e=>{row().g=e.target.value};
  d.querySelector('[data-pm]').oninput=e=>{row().m=e.target.value};
- const hi2=d.querySelector('[data-ph]');if(hi2)hi2.oninput=()=>{const v=hi2.value.replace(/[^\d.]/g,'');row().h=v===''?null:v};
+
  const ai=d.querySelector('[data-pa]');
  ai.oninput=()=>{row().a=ai.value;spTotals()};
  ai.onchange=()=>spFillRem(+d.dataset.i);
@@ -1222,14 +1225,17 @@ function spRowEl(i){
   if(i===SP.rows.length-1&&!spBlank(SP.rows[i])){SP.rows.push({c:null,g:'',m:'',a:''});$('spRows').appendChild(spRowEl(SP.rows.length-1))}
   const nx=$('spRows').querySelector('.sprow[data-i="'+(i+1)+'"] [data-pc]');if(nx){e.preventDefault();nx.focus();nx.scrollIntoView({block:'nearest'})}}};
  d.querySelector('.sx').onclick=()=>{SP.rows.splice(+d.dataset.i,1);if(!SP.rows.length||!spBlank(SP.rows[SP.rows.length-1]))SP.rows.push({c:null,g:'',m:'',a:''});
-  $('spRows').innerHTML='';SP.rows.forEach((x,k)=>$('spRows').appendChild(spRowEl(k)));spTotals()};
+  $('spRows').innerHTML='';SP.rows.forEach((x,k)=>$('spRows').appendChild(spRowEl(k)));spTotals();spHrsDraw()};
  return d;
 }
+/* the reefer hour meter has its own line under the split, shown only when a part is Fuel: Reefer */
+function spHrsDraw(){const r=SP&&SP.rows.find(x=>isReeferCat(x.c));$('spHrsLine').classList.toggle('on',!!r);if(r)$('spHrs').value=r.h??''}
+$('spHrs').oninput=()=>{const r=SP&&SP.rows.find(x=>isReeferCat(x.c));if(!r)return;const v=$('spHrs').value.replace(/[^\d.]/g,'');r.h=v===''?null:v};
 function spFillRem(i){const rem=spRem();if(rem<=0)return;const n=SP.rows[i+1];
  if(n&&!String(n.a).trim()){n.a=(rem/100).toFixed(2);const el=$('spRows').querySelector('.sprow[data-i="'+(i+1)+'"] [data-pa]');if(el)el.value=n.a}
  else if(!n){SP.rows.push({c:null,g:'',m:'',a:(rem/100).toFixed(2)});$('spRows').appendChild(spRowEl(SP.rows.length-1))}
  spTotals()}
-$('spClear').onclick=()=>{SP.rows=[{c:null,g:'',m:'',a:''}];$('spRows').innerHTML='';$('spRows').appendChild(spRowEl(0));spTotals();$('spRows').querySelector('[data-pc]').focus()};
+$('spClear').onclick=()=>{SP.rows=[{c:null,g:'',m:'',a:''}];$('spRows').innerHTML='';$('spRows').appendChild(spRowEl(0));spTotals();spHrsDraw();$('spRows').querySelector('[data-pc]').focus()};
 $('spCancel').onclick=()=>$('ovSplit').classList.remove('show');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ovSplit').classList.contains('show')){e.stopPropagation();$('ovSplit').classList.remove('show')}},true);
 /* Escape closes the top pop-up window, the same as its × button (like Quicken). Only the top one closes. */
