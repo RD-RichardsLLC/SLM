@@ -375,6 +375,9 @@ table.rbt{width:100%;border-collapse:collapse;font-size:14px}.rbt th{font-size:1
 .fbdrop{border:2px dashed #bcd0e6;border-radius:12px;padding:20px;text-align:center;color:var(--sub);margin:10px 0 16px}
 .fform{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto}
 .fform h3{margin:0 0 10px;font-size:19px}
+.fflh{margin:0 0 10px;padding:4px 6px;border:1px dashed transparent;border-radius:8px}.fflh:hover,.fflh:focus-within{border-color:#c9d2e0}.fflhl{font-size:14px;line-height:1.35;min-height:1.2em;outline:none}.fflhl.big{font-size:17px;font-weight:700}.fflhl:empty:before{content:'(no letterhead)';color:#b0b8c6;font-weight:400}
+.fft td.k-qty input,.fft td.k-price input,.fft td.k-amount input,.fft td.k-money input{text-align:right}.fft td.k-text input{text-align:left}.fft input.calc{background:#f3f8f1}
+@media print{.fflhl:empty{display:none}.fflh{border:0}}
 .ffhdr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}.ffhdr label{font-size:12px;font-weight:700;color:var(--sub);display:block;margin-bottom:3px}
 .ffhdr input{width:100%;height:34px;border:1px solid #c9d2e0;border-radius:8px;padding:0 8px;font:inherit}
 table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px}.fft th{background:#f1f4f9;font-size:11.5px;font-weight:700;color:#334;padding:6px 4px;border:1px solid #d9dee7;text-align:center}
@@ -583,8 +586,14 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.85';
+const VERSION='0.1.86';
 const HISTORY=[
+ {v:'0.1.86',d:'Dec 15, 2026',items:[
+  ['Form builder does the line math.','On a form with a quantity and a price, like 6 pieces at a net unit price of $40.00, the Extension (or Amount) box on that line fills in $240.00 by itself. Type in the amount box yourself and it keeps what you typed.'],
+  ['Pieces are counted, not added in as dollars.','A Qty or Pieces column totals as a count. Only the dollar columns go into the grand total.'],
+  ['The letterhead comes in too.','The company name, address and phone printed at the top of the paper form now come in as the letterhead. Click it to change any line, press Enter for a new line, or clear it to leave the top plain. It\'s saved with the form.'],
+  ['Words stay words.','Description and part name columns take words and aren\'t added up.'],
+  ['Your saved reimbursement sheets work the same as before.','Their columns are all dollar columns, so nothing about them changes.']]},
  {v:'0.1.85',d:'Dec 15, 2026',items:[
   ['Reconcile works like Quicken.','The first window takes the statement opening balance, ending date and ending balance, plus a service charge and interest earned (or a finance charge on a card), each with its date and category. Those lines are added and checked for you.'],
   ['Cards and loans: type what you owe.','On a credit card or loan, type the balances the way the statement shows them. The window shows Charges and Payments instead of Payments and Deposits.'],
@@ -2655,33 +2664,65 @@ function fbPrep(file){return new Promise((res,rej)=>{const rd=new FileReader();
  rd.onload=()=>{const im=new Image();im.onload=()=>{const m=2000,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({data:c.toDataURL('image/jpeg',.88).split(',')[1],type:'image/jpeg'})};im.onerror=()=>rej(new Error('That picture couldn\'t be opened'));im.src=rd.result};rd.onerror=rej;rd.readAsDataURL(file)})}
 function fbPreview(name){fbPeekHide();$('fbT').textContent='Check the form';
- $('fbBody').innerHTML='<p class="rbp">Here\'s the blank form. Check that the boxes and columns match the paper one, give it a name, and save it. Type numbers in it to try the math. They aren\'t saved with the form.</p>'+formHTML(FBTPL,null,'fbForm')+
+ $('fbBody').innerHTML='<p class="rbp">Here\'s the blank form. Check that the boxes and columns match the paper one, give it a name, and save it. Click the letterhead at the top to change it or clear it. Type numbers in it to try the math, like 6 pieces at $40.00. They aren\'t saved with the form.</p>'+formHTML(FBTPL,null,'fbForm')+
   '<div class="rp2" style="margin-top:12px;align-items:flex-end"><div><label for="fbName" style="font-size:13px;color:var(--sub)">Name this form</label><input class="inp" id="fbName" value="'+esc(name||'')+'" placeholder="Like Reliable reimbursement"></div><div style="flex:none;display:flex;gap:6px"><button class="fbbtn" id="fbBack">Back</button><button class="fbbtn pri" id="fbSave">Save form</button></div></div>';
  formWire($('fbForm'));
  $('fbBack').onclick=fbDraw;
  $('fbSave').onclick=async()=>{const n=$('fbName').value.trim();if(!n){toast('Give the form a name.');return}
+  FBTPL={...FBTPL,letterhead:ffLH($('fbForm'))};
   try{await rpc('books_form_save',{p_id:FBID,p_name:n,p_tpl:FBTPL});await loadForms();toast('Saved '+n);fbDraw()}catch(e){toast(e.message)}}}
-/* render a form template; st = fill state or null for blank */
+/* render a form template; st = fill state or null for blank
+   0.1.86: columns have a kind (text, qty, price, amount, money). A line's amount is worked out as quantity x price,
+   pieces are counted instead of added in as dollars, and the letterhead at the top is kept as lines you can edit or clear. */
+const colL=c=>typeof c==='string'?c:(c&&c.label)||'';
+function colK(c){if(c&&typeof c==='object'&&c.kind)return c.kind;const x=colL(c).toLowerCase();
+ if(/desc|item|part|name|note|memo|comment/.test(x))return 'text';if(/qty|quant|pieces|pcs|units|count|hours|hrs|gal|miles/.test(x))return 'qty';
+ if(/unit|each|rate|price/.test(x))return 'price';if(/amount|line total|exten|ext\b|^total$/.test(x))return 'amount';return 'money'}
+const ffMoneyK=k=>k==='money'||k==='amount';
 function formHTML(t,st,fid){const hv=k=>st?esc(st.hdr[k]||''):'';if(fid===undefined)fid='ffForm';
- let h='<div class="fform"'+(fid?' id="'+fid+'"':'')+'><h3>'+esc(t.title||'Form')+'</h3><div class="ffhdr">'+t.header.map((x,i)=>'<div><label>'+esc(x.label)+'</label><input data-h="'+i+'" value="'+hv(i)+'"></div>').join('')+'</div>';
+ const lh=(st&&st.lh)||t.letterhead||[];
+ let h='<div class="fform"'+(fid?' id="'+fid+'"':'')+'>'+
+  '<div class="fflh" title="Click to change the letterhead, or clear it">'+(lh.length?lh.map((x,i)=>'<div class="fflhl'+(i===0?' big':'')+'" contenteditable="true" spellcheck="false">'+esc(x)+'</div>').join(''):'<div class="fflhl big" contenteditable="true" spellcheck="false"></div>')+'</div>'+
+  '<h3>'+esc(t.title||'Form')+'</h3><div class="ffhdr">'+t.header.map((x,i)=>'<div><label>'+esc(x.label)+'</label><input data-h="'+i+'" value="'+hv(i)+'"></div>').join('')+'</div>';
  t.blocks.forEach((b,bi)=>{const lines=st?st.lines.filter(l=>l.b===bi):[],rows=Math.max(b.rows,lines.length);
-  h+='<table class="fft"><tr>'+(b.id_label?'<th style="width:140px">'+esc(b.id_label)+'</th>':'')+b.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';
-  for(let r=0;r<rows;r++){const l=lines[r];h+='<tr'+(l?' class="fl"':'')+'>'+(b.id_label?'<td class="inv"><input value="'+(l?esc(l.inv):'')+'"></td>':'')+b.columns.map((c,ci)=>'<td><input inputmode="decimal" data-b="'+bi+'" data-c="'+ci+'" value="'+(l&&l.c===ci?l.v.toFixed(2):'')+'"></td>').join('')+'</tr>'}
-  if(b.totals_label)h+='<tr class="tt">'+(b.id_label?'<td>'+esc(b.totals_label)+'</td>':'')+b.columns.map((c,ci)=>'<td data-t="'+bi+'-'+ci+'"></td>').join('')+'</tr>';
+  h+='<table class="fft"><tr>'+(b.id_label?'<th style="width:140px">'+esc(b.id_label)+'</th>':'')+b.columns.map(c=>'<th class="k-'+colK(c)+'">'+esc(colL(c))+'</th>').join('')+'</tr>';
+  for(let r=0;r<rows;r++){const l=lines[r];h+='<tr'+(l?' class="fl"':'')+'>'+(b.id_label?'<td class="inv"><input value="'+(l?esc(l.inv):'')+'"></td>':'')+
+   b.columns.map((c,ci)=>{const k=colK(c),v=l&&l.c===ci?(k==='text'?esc(l.v):(+l.v).toFixed(2)):'';
+    return '<td class="k-'+k+'"><input'+(k==='text'?'':' inputmode="decimal"')+' data-b="'+bi+'" data-c="'+ci+'" data-r="'+r+'" data-k="'+k+'" value="'+v+'"></td>'}).join('')+'</tr>'}
+  if(b.totals_label)h+='<tr class="tt">'+(b.id_label?'<td>'+esc(b.totals_label)+'</td>':'')+b.columns.map((c,ci)=>'<td data-t="'+bi+'-'+ci+'" data-k="'+colK(c)+'"></td>').join('')+'</tr>';
   h+='</table>'});
  h+='<div class="ffgrand">'+esc(t.grand_label||'GRAND TOTAL')+': <span class="ffgtv"'+(fid==='ffForm'?' id="ffGT"':'')+'>$0.00</span></div><div class="ffchk"></div>'+(t.notes?'<p class="ffnote">'+esc(t.notes)+'</p>':'')+'</div>';return h}
-function ffCalc(F){F=F&&F.nodeType?F:$('ffForm');if(!F)return;let g=0;const tot={};
- F.querySelectorAll('input[data-b]').forEach(i=>{const v=parseFloat(String(i.value).replace(/[$,\s]/g,''));if(isFinite(v)){const k=i.dataset.b+'-'+i.dataset.c;tot[k]=(tot[k]||0)+v;g+=v}});
- F.querySelectorAll('[data-t]').forEach(td=>{const v=tot[td.dataset.t];td.textContent=v?money(v):''});
- let blk=0,bg=0;F.querySelectorAll('[data-t]').forEach(td=>{const v=parseFloat(td.textContent.replace(/[$,\s]/g,''));if(isFinite(v))blk+=v});F.querySelectorAll('table.fft').forEach(tb=>{if(tb.querySelector('[data-t]'))tb.querySelectorAll('input[data-b]').forEach(i=>{const v=parseFloat(String(i.value).replace(/[$,\s]/g,''));if(isFinite(v))bg+=v})});
- F.querySelector('.ffgtv').textContent=money(g);const ok=Math.abs(Math.round(blk*100)-Math.round(bg*100))<1||!F.querySelector('[data-t]'),c=F.querySelector('.ffchk');c.className='ffchk'+(ok?'':' bad');c.textContent=ok?'✓ Columns, totals and grand total all add up':'Totals don\'t match. Check the lines.'}
-function ffNum(i){if(!i.dataset.b)return;const t=String(i.value).trim();if(!t)return;const v=parseFloat(t.replace(/[$,\s]/g,''));if(isFinite(v))i.value=v.toFixed(2)}
+const ffVal=i=>{const s=String(i.value||'').replace(/[$,\s]/g,'');if(!s)return null;const v=parseFloat(s.replace(/^\((.*)\)$/,'-$1'));return isFinite(v)?v:null};
+function ffCalc(F){F=F&&F.nodeType?F:$('ffForm');if(!F)return;const c2=v=>Math.round(v*100)/100;let bad=0;
+ /* line math: amount = quantity x price on each line that has both */
+ const byRow={};F.querySelectorAll('input[data-b]').forEach(i=>{const key=i.dataset.b+'-'+i.dataset.r;(byRow[key]=byRow[key]||{})[i.dataset.k]=(byRow[key][i.dataset.k]||[]).concat(i)});
+ Object.values(byRow).forEach(R=>{if(!R.amount||!R.price)return;const q=R.qty?ffVal(R.qty[0]):null,p=ffVal(R.price[0]),a=R.amount[0];
+  if(p===null||(R.qty&&q===null)){if(a.classList.contains('calc')){a.value='';}a.classList.remove('calc');return}
+  const v=c2((R.qty?q:1)*p);if(document.activeElement!==a||a.classList.contains('calc')){a.value=v.toFixed(2);a.classList.add('calc')}
+  else if(ffVal(a)!==v)bad++});
+ /* column totals: quantities are counted, dollar columns are added, prices and words have no total */
+ const tot={},cnt={};let g=0;
+ F.querySelectorAll('input[data-b]').forEach(i=>{const k=i.dataset.k;if(k==='text'||k==='price')return;const v=ffVal(i);if(v===null)return;const key=i.dataset.b+'-'+i.dataset.c;tot[key]=(tot[key]||0)+v;cnt[key]=1;if(ffMoneyK(k))g+=v});
+ /* a price column with no amount column next to it is the money column */
+ F.querySelectorAll('table.fft').forEach(tb=>{if(tb.querySelector('input[data-k="amount"]')||tb.querySelector('input[data-k="money"]'))return;
+  tb.querySelectorAll('input[data-k="price"]').forEach(i=>{const v=ffVal(i);if(v===null)return;const key=i.dataset.b+'-'+i.dataset.c;tot[key]=(tot[key]||0)+v;cnt[key]=1;g+=v})});
+ F.querySelectorAll('[data-t]').forEach(td=>{const v=tot[td.dataset.t];td.textContent=cnt[td.dataset.t]?(td.dataset.k==='qty'?String(c2(v)):money(c2(v))):''});
+ g=c2(g);F.querySelector('.ffgtv').textContent=money(g);
+ let sum=0;F.querySelectorAll('[data-t]').forEach(td=>{if(td.dataset.k!=='qty'&&cnt[td.dataset.t])sum+=tot[td.dataset.t]});
+ const ok=!bad&&(Math.abs(c2(sum)-g)<0.005||!F.querySelector('[data-t]')),c=F.querySelector('.ffchk');c.className='ffchk'+(ok?'':' bad');
+ c.textContent=ok?'✓ Each line and every total adds up':(bad?'A line amount doesn\'t equal quantity × price. Check it.':'Totals don\'t match. Check the lines.')}
+function ffNum(i){const k=i.dataset.k;if(!k||k==='text')return;const v=ffVal(i);if(v===null)return;i.value=k==='qty'?String(v):v.toFixed(2)}
+function ffLH(F){return [...F.querySelectorAll('.fflhl')].map(d=>d.textContent.replace(/\s+/g,' ').trim()).filter(Boolean)}
 function formWire(F){if(!F)return;
+ /* letterhead: Enter starts a new line, Backspace on an empty line removes it */
+ F.querySelectorAll('.fflhl').forEach(function lhw(d){d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const n=document.createElement('div');n.className='fflhl';n.contentEditable='true';n.spellcheck=false;d.after(n);lhw(n);n.focus()}
+  else if(e.key==='Backspace'&&!d.textContent&&F.querySelectorAll('.fflhl').length>1){e.preventDefault();const pv=d.previousElementSibling||d.nextElementSibling;d.remove();if(pv){pv.focus();const r=document.createRange();r.selectNodeContents(pv);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}}};
+  d.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text').replace(/\s+/g,' '))}});
  const rows=[];const hd=[...F.querySelectorAll('.ffhdr input')];if(hd.length)rows.push(hd);
  F.querySelectorAll('table.fft tr').forEach(tr=>{const r=[...tr.querySelectorAll('input')];if(r.length)rows.push(r)});
  const pos=el=>{for(let r=0;r<rows.length;r++){const c=rows[r].indexOf(el);if(c>=0)return [r,c]}return null};
  const go=(r,c)=>{const el=rows[r]&&rows[r][Math.min(c,rows[r].length-1)];if(el){el.focus();try{el.select()}catch(e){}}};
- rows.flat().forEach(i=>{i.addEventListener('input',()=>ffCalc(F));i.addEventListener('focus',()=>{try{i.select()}catch(e){}});i.addEventListener('blur',()=>{ffNum(i);ffCalc(F)});
+ rows.flat().forEach(i=>{i.addEventListener('input',()=>{if(i.dataset.k==='amount')i.classList.remove('calc');ffCalc(F)});i.addEventListener('focus',()=>{try{i.select()}catch(e){}});i.addEventListener('blur',()=>{ffNum(i);ffCalc(F)});
   i.addEventListener('keydown',e=>{const p=pos(i);if(!p)return;let [r,c]=p,k=e.key;
    if(k==='Enter'){e.preventDefault();ffNum(i);ffCalc(F);if(e.shiftKey){if(c>0)go(r,c-1);else if(r>0)go(r-1,rows[r-1].length-1)}else{if(c<rows[r].length-1)go(r,c+1);else if(r<rows.length-1)go(r+1,0);else i.blur()}return}
    if(k==='ArrowRight'){e.preventDefault();if(c<rows[r].length-1)go(r,c+1);else if(r<rows.length-1)go(r+1,0)}
@@ -2690,7 +2731,7 @@ function formWire(F){if(!F)return;
    else if(k==='ArrowUp'){e.preventDefault();if(r>0)go(r-1,c)}})});
  ffCalc(F)}
 const COLWORDS=[['wash',/wash|blue beacon/],['reefer',/reefer/],['oil',/\boil\b|lube/],['tire',/tire/],['permit',/permit|license/],['toll',/toll|turnpike|pike|bridge|tunnel|ezpass|e-zpass|prepass/],['hotel',/hotel|motel|inn\b|lodg|suites/],['tractor',/tractor|truck repair/],['trailer',/trailer|car cover|strap|chain|ramp|tie.?down/],['part',/part|napa|autozone|o'?reilly|advance/]];
-function ffGuess(t,x){const all=[];t.blocks.forEach((b,bi)=>b.columns.forEach((c,ci)=>all.push({bi,ci,l:c.toLowerCase()})));
+function ffGuess(t,x){const all=[];t.blocks.forEach((b,bi)=>b.columns.forEach((c,ci)=>{const k=colK(c);if(ffMoneyK(k)||k==='price')all.push({bi,ci,l:colL(c).toLowerCase()})}));if(!all.length)t.blocks.forEach((b,bi)=>b.columns.forEach((c,ci)=>all.push({bi,ci,l:colL(c).toLowerCase()})));
  if(x.col){const m=all.find(a=>a.l===String(x.col).toLowerCase());if(m)return m}
  const txt=((x.p||'')+' '+(x.m||'')).toLowerCase();
  for(const [w,re] of COLWORDS){if(re.test(txt)){const m=all.find(a=>a.l.includes(w));if(m)return m}}
@@ -2700,7 +2741,7 @@ async function openFf(ids){if(!ids.length)return;if(FORMS===null)await loadForms
  const items=RBL.filter(x=>ids.includes(x.id));FFST={items,fid:(FORMS.find(f=>f.id===localStorage.getItem('books_lastform'))||FORMS[0]).id,col:{}};
  $('ovFf').classList.add('show');ffDraw()}
 function ffDraw(){const f=FORMS.find(x=>x.id===FFST.fid)||FORMS[0],t=f.tpl,items=FFST.items;
- const cols=[];t.blocks.forEach((b,bi)=>b.columns.forEach((c,ci)=>cols.push({bi,ci,l:c})));
+ const cols=[];t.blocks.forEach((b,bi)=>b.columns.forEach((c,ci)=>{const k=colK(c);if(k!=='text'&&k!=='qty')cols.push({bi,ci,l:colL(c)})}));
  items.forEach(x=>{if(!FFST.col[x.id]){const g=ffGuess(t,x);FFST.col[x.id]=g.bi+'-'+g.ci}});
  const regs=[...new Set(items.map(x=>x.reg).filter(Boolean))],who=(META.book&&(META.book.bn||META.book.name))||'';
  const hdr=t.header.map(h=>h.fill==='name'?who:h.fill==='date'?isoToUS(today()):h.fill==='reg'?regs.join(', '):'');
@@ -2716,7 +2757,7 @@ function ffDraw(){const f=FORMS.find(x=>x.id===FFST.fid)||FORMS[0],t=f.tpl,items
  $('ffShare').onclick=async()=>{const txt=f.name+' from '+who+'\n'+items.map(x=>x.rid+' '+isoToUS(x.d)+' '+(x.p||'')+' '+money(-x.a)).join('\n')+'\nTotal '+$('ffGT').textContent;
   try{if(navigator.share){await navigator.share({title:f.name,text:txt})}else{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into a text or email.')}}catch(e){}};
  $('ffSub').onclick=async()=>{if(!(await ask('Mark '+items.length+' submitted?','Do this after you\'ve sent the form. They move to Submitted until the credit shows on your statement.','Mark submitted')))return;
-  try{for(const x of items){const [bi,ci]=FFST.col[x.id].split('-').map(Number);await rpc('books_reimb_set',{p_ids:[x.id],p_status:'submitted',p_col:t.blocks[bi].columns[ci],p_set_col:true});x.st='submitted';x.sub=today()}
+  try{for(const x of items){const [bi,ci]=FFST.col[x.id].split('-').map(Number);await rpc('books_reimb_set',{p_ids:[x.id],p_status:'submitted',p_col:colL(t.blocks[bi].columns[ci]),p_set_col:true});x.st='submitted';x.sub=today()}
    toast('Marked '+items.length+' submitted');$('ovFf').classList.remove('show');RBSEL.clear();rblDraw()}catch(e){toast(e.message)}}}
 /* ---------- Reliable settlement statements (the same ones CHS reads) ---------- */
 let STMTS=[],STMAP={};
