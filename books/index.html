@@ -192,7 +192,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .sprow .amt{text-align:right;font-weight:600}
 #ovSplit.spout .sprow .amt{color:#9b1209;background:#f5c6c1}#ovSplit.spin .sprow .amt{color:#145f26;background:#bfe6ca}
 #ovSplit.spout .sprow .amt:focus{outline:2px solid #c9473f;background:#f2b8b2}#ovSplit.spin .sprow .amt:focus{outline:2px solid #2e8b3e;background:#b0e0bd}.sprow .cc{position:relative}.sprow .cc .clistbox{top:35px;left:0;right:auto;width:320px;max-height:240px}
-.sphrs{display:none;align-items:center;gap:10px;margin:8px 0 0;font-size:14px}.sphrs.on{display:flex}.sphrs input{width:110px;height:32px;border:1px solid #c9d2e0;border-radius:6px;padding:0 8px;font:inherit;text-align:right;background:#fdf1e1}
+.sphrs{display:none;grid-template-columns:30px 1.6fr .9fr 1.1fr 104px 28px;align-items:center;margin:8px 1px 0;font-size:14px}.sphrs.on{display:grid}.sphrs label{grid-column:3;padding-left:8px;white-space:nowrap;font-size:13px}.sphrs input{grid-column:4;width:110px;height:32px;border:1px solid #c9d2e0;border-radius:6px;padding:0 8px;font:inherit;text-align:right;background:#fdf1e1}
 .sprow .sx{border:0;background:#fff;color:var(--sub);font-size:18px;cursor:pointer;padding:0}
 #spRows{max-height:212px;overflow-y:auto}
 .spfoot{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px}
@@ -510,8 +510,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.67';
+const VERSION='0.1.68';
 const HISTORY=[
+ {v:'0.1.68',d:'Dec 14, 2026',items:[
+  ['Reefer hour meter lines up.','In the split window, the Reefer hour meter label sits under the Tag column and the box under Memo.']]},
  {v:'0.1.67',d:'Dec 14, 2026',items:[
   ['Reefer hours have their own line in the split window.','Memo is back to full width. When a part of the split is Fuel: Reefer, a Reefer hour meter box shows under the split lines.']]},
  {v:'0.1.66',d:'Dec 14, 2026',items:[
