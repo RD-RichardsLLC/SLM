@@ -89,7 +89,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .wl .clr{text-align:center;font-weight:700;color:#1f8a3a}.wl .out{text-align:right;color:#9b1209;font-weight:600}.wl .inb{text-align:right}.wl .in{color:#16692a;font-weight:600}
  .iline .iclr{text-align:center;font-weight:700;color:#1f8a3a;padding:0;cursor:pointer}
  .iline .ibal{align-self:end;text-align:right;font-size:13px;color:var(--sub);padding-bottom:9px}.iline .ibal b{color:var(--txt);font-size:15px}.iline .ibal .hint{font-size:12px}
- .iline .iodo input{text-align:right}.iline .iodo input::placeholder{color:#c3c9d2;opacity:1}.iline .ibal.two{line-height:1.25;flex-direction:column;align-items:flex-end;justify-content:flex-end;font-size:12px}.iline .ibal.two b{display:block}.wl .out .sub{color:var(--sub);font-weight:400}
+ .iline .iodo input{text-align:right}
+.itagw{display:flex;gap:8px;align-items:flex-end}.itag{flex:1;min-width:0}.ifill{flex:none;width:92px}
+.ifbtn{width:100%;height:34px;border:1px solid #9fd3ae;border-radius:6px;background:#e6f5ea;color:#13803d;font:inherit;font-weight:700;cursor:pointer}.ifbtn.part{border-color:#f0c48a;background:#fdf1e1;color:#a35a00}.iline .iodo input::placeholder{color:#c3c9d2;opacity:1}.iline .ibal.two{line-height:1.25;flex-direction:column;align-items:flex-end;justify-content:flex-end;font-size:12px}.iline .ibal.two b{display:block}.wl .out .sub{color:var(--sub);font-weight:400}
  .iline input{height:38px;border:1px solid #c9d2e0;border-radius:7px;padding:0 8px;font:inherit;font-size:15px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
  .iline input:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 2px #cfe3f5}
  .iline .iout{background:#f7cfcb;border-color:#d9776e;color:#9b1209;font-weight:600}.iline .iin{background:#c8ebd1;border-color:#6dbb83;color:#16692a;font-weight:600}
@@ -506,8 +508,15 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.58';
+const VERSION='0.1.59';
 const HISTORY=[
+ {v:'0.1.59',d:'Dec 14, 2026',items:[
+  ['Full or Partial on fuel lines.','When a line\'s category is Fuel, a small Full or Partial box shows between Tag and the odometer. Click it to switch. Miles per gallon counts from one Full to the next, so you can check and fix it right on the line.'],
+  ['The odometer box is narrower.','On fuel and repair lines it\'s now the same width as Out, to make room for Full or Partial.'],
+  ['Saved fuel lines show it too.','Under the Out amount it reads like Odo 313,236 · Full.'],
+  ['EFS Fuel Card has your 2026 fuel.','All 112 purchases from January 12 to November 27 are in, with the invoice number in Ref, plus gallons, odometer and Full or Partial.'],
+  ['No double invoices.','In a fuel card account, the Ref number is the invoice number, and the same invoice can\'t go in twice. If you try, it says so plainly.'],
+  ['New Fuel: Generator category.','It\'s under Fuel, next to Diesel.']]},
  {v:'0.1.58',d:'Dec 14, 2026',items:[
   ['Quit without saving?','If you change or type anything in a register line and press Escape, Books asks "Quit without saving?" first, like Quicken. Yes throws the changes away. No takes you back to where you were typing. If nothing changed, Escape just leaves the line.'],
   ['Same for the entry window.','Closing the entry window with Escape or the × after typing something asks the same question first.']]},
@@ -745,7 +754,7 @@ async function rpc(fn,args,retry){
  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
  if(r.status===401&&!retry){S.exp=0;return rpc(fn,args,true)}
  const j=await r.json().catch(()=>null);
- if(!r.ok) throw new Error((j&&(j.message||j.hint))||('Error '+r.status));
+ if(!r.ok){const msg=(j&&(j.message||j.hint))||('Error '+r.status);throw new Error(/txns_acct_invoice_uq/.test(msg)?'That invoice number is already in this account. Check the Ref number.':msg)}
  return j;
 }
 function showLogin(){$('ovLogin').classList.add('show')}
@@ -794,6 +803,7 @@ try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||n
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
 const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').replace(/^PenFed\b/i,'PenFed Credit Union');
 const catName=id=>id&&CATN[id]?CATN[id].path:null;
+const isFuelCat=id=>{const n=catName(id);return !!n&&/^Fuel(:|$)/.test(n)};
 const isOdoCat=id=>{const n=catName(id);return !!n&&/^(Fuel|Maint & Repairs)(:|$)/.test(n)};
 const odoTxt=o=>o==null||o===''?'':Number(o).toLocaleString('en-US');
 function setCats(list){CATS={};CATN={};(list||[]).forEach(c=>{CATN[c.id]=c;if(!c.h)CATS[c.id]=c})}
@@ -1238,11 +1248,11 @@ function wideLineHTML(r){
   '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+'">'+esc(cl.t)+'</div></div>'+
   '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub">'+esc(r.g||'')+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
-  '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null?'<div class="sub" title="Odometer">Odo '+odoTxt(r.o)+'</div>':'')+'</div>'+
+  '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.f!=null&&isFuelCat(r.c)?'<div class="sub" title="Odometer" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(r.o!=null?'Odo '+odoTxt(r.o):'')+(r.f!=null&&isFuelCat(r.c)?(r.o!=null?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
   '<div class="inb"><div class="in">'+(r.a>0?money(+r.a):'&nbsp;')+'</div><div class="sub">'+money(r.bal)+'</div></div></div>';
 }
 function inlineHTML(r){
- const v=r?{d:r.d,n:r.n||'',p:r.p||'',c:r.t?'acct:'+r.t:(r.c||''),m:r.m||'',g:r.g||'',cl:r.cl||'',a:+r.a,o:r.o}:{d:INLDATE||today(),n:'',p:'',c:'',m:'',g:'',cl:'',a:0,o:null};
+ const v=r?{d:r.d,n:r.n||'',p:r.p||'',c:r.t?'acct:'+r.t:(r.c||''),m:r.m||'',g:r.g||'',cl:r.cl||'',a:+r.a,o:r.o,f:r.f}:{d:INLDATE||today(),n:'',p:'',c:'',m:'',g:'',cl:'',a:0,o:null,f:null};
  const amt=x=>x?Math.abs(x).toFixed(2):'';
  const at=(row,col)=>' style="grid-row:'+row+';grid-column:'+col+'"';
  const isSp=r&&r.s&&r.s.length;
@@ -1252,8 +1262,9 @@ function inlineHTML(r){
   '<div'+at(1,3)+'><div class="ilab">Payee</div><input id="iP" list="iPList" autocomplete="off" value="'+esc(v.p)+'"></div>'+
   '<div'+at(1,4)+'><div class="ilab">Memo</div><input id="iM" autocomplete="off" value="'+esc(v.m)+'"></div>'+
   '<div class="icat"'+at(2,3)+'><div class="ilab">Category</div>'+(isSp?'<input id="iC" class="issplit" readonly value="'+esc('⑂ Split ('+r.s.length+')')+'" title="Click to change the split">':'<input id="iC" autocomplete="off" value="'+esc(inlCatLabel(v.c))+'">')+'<div class="clistbox" id="iCDrop"></div></div>'+
-  '<div'+at(2,4)+'><div class="ilab">Tag</div><input id="iT" list="iTList" autocomplete="off" value="'+esc(v.g)+'"></div>'+
-  '<div class="iodo" id="iOdoBox" style="grid-row:2;grid-column:5 / 7;display:none"><div class="ilab" style="text-align:right">Odometer</div><input id="iO" inputmode="numeric" autocomplete="off" value="'+esc(odoTxt(v.o))+'" placeholder="miles" title="Truck odometer for this fuel or repair stop. It shows up when the category is Fuel or Maint &amp; Repairs."></div>'+
+  '<div'+at(2,4)+' class="itagw"><div class="itag"><div class="ilab">Tag</div><input id="iT" list="iTList" autocomplete="off" value="'+esc(v.g)+'"></div>'+
+  '<div class="ifill" id="iFillBox" style="display:none"><div class="ilab" style="text-align:center">Fill</div><button type="button" id="iF" class="ifbtn" data-v="'+(v.f===false?'0':'1')+'" title="Full if you filled the tanks, Partial if you didn\'t. Miles per gallon counts from one Full to the next. Click to switch.">'+(v.f===false?'Partial':'Full')+'</button></div>'+
+  '</div><div class="iodo" id="iOdoBox" style="grid-row:2;grid-column:6;display:none"><div class="ilab" style="text-align:right">Odometer</div><input id="iO" inputmode="numeric" autocomplete="off" value="'+esc(odoTxt(v.o))+'" placeholder="miles" title="Truck odometer for this fuel or repair stop. It shows up when the category is Fuel or Maint &amp; Repairs."></div>'+
   '<div'+at(1,5)+'><div class="ilab" style="text-align:center">Clr</div><input id="iClr" class="iclr" maxlength="1" autocomplete="off" value="'+esc(v.cl)+'" title="c = cleared, R = reconciled. Click to change."></div>'+
   '<div'+at(1,6)+'><div class="ilab" style="text-align:right">Out</div><input id="iOut" class="iout" inputmode="decimal" autocomplete="off" value="'+(v.a<0?amt(v.a):'')+'"></div>'+
   '<div'+at(1,7)+'><div class="ilab" style="text-align:right">In</div><input id="iIn" class="iin" inputmode="decimal" autocomplete="off" value="'+(v.a>0?amt(v.a):'')+'"></div>'+
@@ -1268,7 +1279,9 @@ function bindInline(r,focusId){
  const ci=$('iC'),drop=$('iCDrop');
  const isSplit=!!(r&&r.s&&r.s.length);
  const odoOn=()=>isSplit?r.s.some(x=>isOdoCat(x.c)):isOdoCat(catVal);
- function updOdo(){const on=odoOn(),b=$('iBal');$('iOdoBox').style.display=on?'':'none';b.style.gridColumn=on?'7':'5 / 8';b.classList.toggle('two',on);
+ const fuelOn=()=>isSplit?r.s.some(x=>isFuelCat(x.c)):isFuelCat(catVal);
+ $('iF').onclick=()=>{const b=$('iF'),nv=b.dataset.v==='1'?'0':'1';b.dataset.v=nv;b.textContent=nv==='1'?'Full':'Partial';b.classList.toggle('part',nv==='0')};if(r&&r.f===false)$('iF').classList.add('part');
+ function updOdo(){const on=odoOn(),b=$('iBal');$('iOdoBox').style.display=on?'':'none';$('iFillBox').style.display=fuelOn()?'':'none';b.style.gridColumn=on?'7':'5 / 8';b.classList.toggle('two',on);
   if(r)b.innerHTML=on?'Balance<b>'+money(r.bal)+'</b>':'Balance <b>'+money(r.bal)+'</b>';else b.innerHTML=on?'':'<span class="hint">Tab to move · Enter to save · Esc to cancel</span>'}
  row._updOdo=updOdo;
  $('iO').addEventListener('input',()=>{const t=$('iO'),v=t.value.replace(/[^\d]/g,'').slice(0,7);t.value=v?Number(v).toLocaleString('en-US'):''});
@@ -1361,6 +1374,7 @@ function bindInline(r,focusId){
    id=await rpc('books_save',{p_id:id,p_acct:REGACCT,p_date:d,p_num:$('iN').value,p_payee:p,p_memo:memo,p_amount:amt,p_cat:cat,p_tag:$('iT').value,p_cleared:$('iClr').value})||id;
    if(xa&&xa!==(r&&r.t))await rpc('books_link',{p_id:id,p_to:xa});
    if(odoOn()){const ov=$('iO').value.replace(/[^\d]/g,''),on=ov?+ov:null;if(on!==((r&&r.o!=null)?+r.o:null))await rpc('books_set_odo',{p_id:id,p_odo:on})}
+   if(fuelOn()){const fv=$('iF').dataset.v==='1';if(!r||r.f!==fv)await rpc('books_set_fill',{p_id:id,p_fill:fv})}
    toast(r?'Saved':'Added');
    if(r)INL=null;else{INL='new';INLDATE=d;INLFOCUS='iP'}
    await reloadQuiet();window.scrollTo(0,r?y:0);
