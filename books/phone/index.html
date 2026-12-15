@@ -164,8 +164,15 @@ textarea.inp{padding:10px 12px;min-height:60px}
 <div id="toast"></div>
 
 <script>
-const VERSION='0.1.0';
-const NEWS=[{v:'0.1.0',d:'Dec 15, 2026',items:[
+const VERSION='0.1.1';
+const NEWS=[{v:'0.1.1',d:'Dec 15, 2026',items:[
+ ['Reports.','Profit and loss for this month, last month, this year, last year or everything, by category, payee or month. Tap any line to see the entries behind it, and tap one of those to change it. Net worth and the tax summary are there too; set a tax line on each category right on the phone.'],
+ ['Bills and income.','Under More. See everything that\'s coming up, enter or skip what\'s due, add a new bill or deposit, or tap one to change it.'],
+ ['Invoices.','Under More. Make one, print it, and record a payment when the customer pays.'],
+ ['Loans.','Under More. What you owe, the payoff month and payoff table, and record a payment split into principal and interest.'],
+ ['Reliable statements.','Under More. Look a week over, then enter it.'],
+ ['Manage accounts.','Under More. Add, rename, close or reopen an account.'],
+ ['Undo, back up and restore.','Under More, the same as on the laptop.']]},{v:'0.1.0',d:'Dec 15, 2026',items:[
  ['Books on your phone.','Same books as the laptop: anything you enter on one shows on the other.'],
  ['Home.','Your net worth, bills that are due, every account with its balance, and what came in and went out this month.'],
  ['Register.','Tap an account to see its lines by day. Arrows change the month. The magnifying glass finds a line in any month.'],
@@ -254,16 +261,8 @@ async function drawHome(){
   rows.forEach(r=>{const c=CATN[r.c];if(c&&c.rb)return;if(r.x&&!r.c)return;+r.a>0?i+= +r.a:o+= +r.a});
   if($('hMonth'))$('hMonth').innerHTML='<div class="stat"><span>Came in</span><span class="pos">'+money(i)+'</span></div><div class="stat"><span>Went out</span><span>'+money(-o)+'</span></div>'}catch(_){}}
 
-/* ---------- Bills due (quick list; full Bills and income comes in the next build) ---------- */
-function openBills(){const due=SCH.filter(x=>x.on&&x.mode==='remind'&&daysTo(x.nd)<=x.rd).sort((a,b)=>a.nd<b.nd?-1:1);
- $('lsT').textContent='Bills and deposits due';
- $('lsBody').innerHTML=due.length?'<div class="card" style="margin:14px 16px">'+due.map(x=>{const d=daysTo(x.nd);return '<div class="row" style="cursor:default;flex-wrap:wrap"><span class="m"><span class="t">'+esc(x.p)+'</span><span class="s'+(d<0?' neg':'')+'">'+(d<0?(-d)+' days past due':d===0?'Due today':'Due in '+d+' day'+(d===1?'':'s'))+' · '+esc(acctName(x.acct))+'</span></span><span class="a'+(x.a<0?'':' pos')+'">'+money(x.a)+'</span>'+
-   '<div style="display:flex;gap:8px;width:100%;margin-top:6px"><button class="btn2" style="height:42px;font-size:14px" data-bs="'+x.id+'">Skip this one</button><button class="btn" style="height:42px;font-size:14px" data-be="'+x.id+'">Enter it</button></div></div>'}).join('')+'</div>':'<div class="empty">Nothing due.</div>';
- $('lsBody').querySelectorAll('[data-be]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('books_sched_enter',{p_id:b.dataset.be,p_date:null,p_amount:null});toast('Entered');await afterChange();openBills()}catch(e){toast(e.message);b.disabled=false}});
- $('lsBody').querySelectorAll('[data-bs]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('books_sched_skip',{p_id:b.dataset.bs});toast('Skipped');await afterChange();openBills()}catch(e){toast(e.message);b.disabled=false}});
- $('shList').classList.add('show')}
 async function afterChange(){try{await reloadMeta()}catch(_){}try{SCH=await rpc('books_sched_list')||[]}catch(_){}
- if(TAB==='reg')await drawReg(true);else if(TAB==='home')drawHome()}
+ if(TAB==='reg')await drawReg(true);else if(TAB==='home')drawHome();else if(TAB==='rpt')drawRpt()}
 
 /* ---------- Register ---------- */
 function findHit(r,q){return [r.p,r.m,r.n,r.g,catName(r.c),r.t?acctName(r.t):'',Math.abs(r.a).toFixed(2),money(r.a)].concat((r.s||[]).map(x=>(catName(x.c)||'')+' '+(x.m||''))).join(' \u0001 ').toLowerCase().includes(q)}
@@ -444,14 +443,212 @@ $('spDone').onclick=()=>{if(E.sp.some(x=>!x.c)){$('spErr').textContent='Pick a c
  if(Math.abs(spLeft())>0.004){$('spErr').textContent='The parts need to add up to '+money(entryTotal())+'.';return}
  if(E.sp.length===1){E.cat=E.sp[0].c;E.sp=null}$('shSplit').classList.remove('show');entryBits()};
 
-/* ---------- Reports and More: next build ---------- */
-function drawRpt(){$('app').innerHTML=topBar('Reports')+'<div class="empty">Reports come in the next build. For now they\'re on the laptop under Reports.</div>'}
+/* ---------- ask (OK / Cancel) ---------- */
+function ask(title,msg,ok){return new Promise(res=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:95;display:flex;align-items:flex-end;justify-content:center';
+ d.innerHTML='<div style="background:#fff;border-radius:16px 16px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px"><b style="font-size:18px">'+esc(title)+'</b><p style="margin:0;color:var(--sub);line-height:1.45">'+esc(msg)+'</p><div style="display:flex;gap:10px;margin-top:6px"><button class="btn2" data-a="0">Cancel</button><button class="btn" data-a="1">'+esc(ok||'OK')+'</button></div></div>';
+ document.body.appendChild(d);d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{d.remove();res(b.dataset.a==='1')});d.onclick=e=>{if(e.target===d){d.remove();res(false)}}})}
+function page(title,html){$('lsT').textContent=title;$('lsBody').innerHTML=html;$('shList').classList.add('show');$('lsBody').scrollTop=0}
+const fld=(l,inner)=>'<label class="fld">'+l+inner+'</label>';
+const sel=(id,opts,v)=>'<select class="inp" id="'+id+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(o[0])===String(v??'')?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
+const catOpts=(none,kind)=>[['',none||'(none)']].concat(Object.values(CATS).filter(c=>!kind||c.kind===kind).sort((a,b)=>a.path.localeCompare(b.path)).map(c=>[c.id,c.path]));
+const acctOpts=f=>(META.accounts||[]).filter(a=>!a.closed&&(!f||f(a))).map(a=>[a.id,a.name]);
+const usd=d=>d?d.slice(5,7)+'/'+d.slice(8,10)+'/'+d.slice(0,4):'';
+const info=(t,s)=>'<div class="row" style="cursor:default"><span class="m"><span class="t" style="white-space:normal">'+t+'</span>'+(s?'<span class="s" style="white-space:normal">'+s+'</span>':'')+'</span></div>';
+
+/* ---------- open any line from a report: load its account's register, then the entry ---------- */
+async function openTxn(acct,id){try{REGACCT=acct;REGROWS=await rpc('books_register',{p_acct:acct})||[];REGMON=null;const r=REGROWS.find(x=>x.id===id);if(r)openEntry(r);else toast('Couldn\'t find that line')}catch(e){toast(e.message)}}
+
+/* ---------- Reports ---------- */
+let RPK='pl',RPR='ytd',RPG='cat',RPROWS=[],TAXY=null;
+const RANGES={mtd:'This month',lm:'Last month',ytd:'This year',ly:'Last year',all:'Everything'};
+function rangeDates(k){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7);const pad=n=>String(n).padStart(2,'0'),end=(yy,mm)=>new Date(yy,mm,0).getDate();
+ if(k==='mtd')return [t.slice(0,8)+'01',t];if(k==='lm'){const yy=m===1?y-1:y,mm=m===1?12:m-1;return [yy+'-'+pad(mm)+'-01',yy+'-'+pad(mm)+'-'+end(yy,mm)]}
+ if(k==='ly')return [(y-1)+'-01-01',(y-1)+'-12-31'];if(k==='all')return ['1990-01-01',t];return [y+'-01-01',t]}
+async function drawRpt(){
+ const chip=(k,l)=>'<button data-rk="'+k+'" style="flex:none;height:38px;padding:0 15px;border-radius:19px;border:1px solid '+(RPK===k?'var(--blue)':'var(--bd)')+';background:'+(RPK===k?'var(--blue)':'#fff')+';color:'+(RPK===k?'#fff':'var(--txt)')+';font-weight:600;font-size:14px;cursor:pointer">'+l+'</button>';
+ $('app').innerHTML=topBar('Reports',false,'<button class="ib" id="rpPrint" aria-label="Print or save as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button>')+
+  '<div style="background:#fff;border-bottom:1px solid #e1e6ee;padding:10px 16px;display:flex;gap:8px;overflow-x:auto">'+chip('pl','Profit and loss')+chip('nw','Net worth')+chip('tax','Tax summary')+'</div><div id="rpBody"><div class="loading">Loading…</div></div>';
+ document.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{RPK=b.dataset.rk;drawRpt()});$('rpPrint').onclick=()=>window.print();
+ try{if(RPK==='pl')await drawPL();else if(RPK==='nw')await drawNW();else await drawTax()}catch(e){$('rpBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
+async function drawPL(){const [f,t]=rangeDates(RPR);RPROWS=(await rpc('books_report_rows',{p_from:f,p_to:t,p_accts:null})||[]).filter(r=>{const c=CATN[r.c];return !(c&&c.rb)&&!(r.x&&!r.c)});
+ const key=r=>RPG==='payee'?(r.p||'(no payee)'):RPG==='month'?r.d.slice(0,7):(catName(r.c)||'No category');
+ const label=k=>RPG==='month'?MONL[+k.slice(5)-1]+' '+k.slice(0,4):k;
+ const sec=r=>{const c=CATN[r.c];return !c?'unc':c.kind==='income'?'inc':'exp'};
+ const S={inc:{},exp:{},unc:{}};RPROWS.forEach(r=>{const s=RPG==='cat'?sec(r):(+r.a>0?'inc':'exp'),k=key(r);(S[s][k]=S[s][k]||{v:0,rows:[]});S[s][k].v+= +r.a;S[s][k].rows.push(r)});
+ const G={};let html='';const tot={};
+ const rowH=(l,v,k,cls)=>{const id='g'+Object.keys(G).length;G[id]=k;return '<button class="row" data-g="'+id+'" style="min-height:46px;'+(cls==='kid'?'padding-left:32px':'')+'"><span class="m"><span class="t" style="font-weight:'+(cls==='tot'?700:cls==='kid'?400:600)+'">'+esc(l)+'</span></span><span class="a'+(v<0&&cls!=='exp'?' neg':'')+'" style="font-weight:'+(cls==='kid'?500:700)+'">'+money(v)+'</span></button>'};
+ const secH=(name,s,flip)=>{const ks=Object.keys(S[s]);if(!ks.length)return '';let h='<div class="day" style="color:var(--blue);background:#fff;border-bottom:1px solid #e1e6ee">'+name+'</div>';let all=[];
+  if(RPG==='cat'){const par={};ks.forEach(k=>{const p=k.split(': ')[0];(par[p]=par[p]||[]).push(k)});
+   Object.keys(par).sort().forEach(p=>{const kids=par[p],rows=kids.flatMap(k=>S[s][k].rows),v=kids.reduce((t,k)=>t+S[s][k].v,0)*flip;all=all.concat(rows);
+    if(kids.length===1&&kids[0]===p)h+=rowH(p,v,{t:p,rows},'');else{h+=rowH(p,v,{t:p,rows},'');kids.sort().forEach(k=>h+=rowH(k===p?p+' (no subcategory)':k.slice(p.length+2),S[s][k].v*flip,{t:k,rows:S[s][k].rows},'kid'))}})}
+  else ks.sort((a,b)=>RPG==='month'?a.localeCompare(b):Math.abs(S[s][b].v)-Math.abs(S[s][a].v)).forEach(k=>{all=all.concat(S[s][k].rows);h+=rowH(label(k),S[s][k].v*flip,{t:label(k),rows:S[s][k].rows},'')});
+  tot[s]=all.reduce((t,r)=>t+ +r.a,0);h+=rowH('Total '+name.toLowerCase(),tot[s]*flip,{t:'Total '+name.toLowerCase(),rows:all},'tot');return h};
+ html+=secH('Income','inc',1)+secH('Expenses','exp',-1)+secH('No category','unc',1);
+ const net=(tot.inc||0)+(tot.exp||0)+(tot.unc||0);
+ $('rpBody').innerHTML='<div style="padding:10px 16px;display:flex;gap:8px">'+sel('rpR',Object.entries(RANGES),RPR)+sel('rpG',[['cat','By category'],['payee','By payee'],['month','By month']],RPG)+'</div>'+
+  '<div style="padding:0 16px 16px"><div class="card">'+(RPROWS.length?html+'<div class="row" style="cursor:default;background:#eef4ff"><span class="m"><span class="t" style="font-size:16px;font-weight:800">Net profit</span></span><span class="a'+(net<0?' neg':'')+'" style="font-size:16px;font-weight:800">'+money(net)+'</span></div>':'<div class="empty">Nothing in '+RANGES[RPR].toLowerCase()+'.</div>')+'</div><p class="note" style="margin-top:10px">'+usd(f)+' to '+usd(t)+'. Tap a line to see the entries behind it.</p></div>';
+ $('rpR').onchange=()=>{RPR=$('rpR').value;drawRpt()};$('rpG').onchange=()=>{RPG=$('rpG').value;drawRpt()};
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>drill(G[b.dataset.g]))}
+function drill(g){const rows=g.rows.slice().sort((a,b)=>a.d<b.d?1:-1);
+ page(g.t,'<div class="day">'+rows.length+' line'+(rows.length===1?'':'s')+' · '+money(rows.reduce((t,r)=>t+ +r.a,0))+'</div><div class="list">'+rows.map((r,i)=>'<button class="row" data-dr="'+i+'"><span class="m"><span class="t">'+esc(r.p||'(no payee)')+'</span><span class="s">'+dayLabel(r.d)+', '+r.d.slice(0,4)+' · '+esc(acctName(r.ac))+(r.m?' · '+esc(r.m):'')+'</span></span><span class="a'+(+r.a>0?' pos':'')+'">'+money(+r.a,true)+'</span></button>').join('')+'</div>');
+ $('lsBody').querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.dr];$('shList').classList.remove('show');openTxn(r.ac,r.id)})}
+async function drawNW(){const d=today(),L=(await rpc('books_balances',{p_dates:[d]})||[]).filter(a=>!a.closed||Math.abs(+a.b[0])>.004);
+ const own=['bank','cash','asset','invoice'],A=L.filter(a=>own.includes(a.kind)),O=L.filter(a=>!own.includes(a.kind)),sum=X=>X.reduce((t,a)=>t+(+a.b[0]||0),0);
+ const part=(t,X)=>'<div class="day" style="color:var(--blue);background:#fff;border-bottom:1px solid #e1e6ee">'+t+'</div>'+X.map(a=>'<div class="row" style="cursor:default;min-height:46px"><span class="m"><span class="t">'+esc(a.name)+'</span></span><span class="a'+(+a.b[0]<0?' neg':'')+'">'+money(+a.b[0])+'</span></div>').join('')+'<div class="row" style="cursor:default;min-height:46px"><span class="m"><span class="t" style="font-weight:700">Total</span></span><span class="a">'+money(sum(X))+'</span></div>';
+ $('rpBody').innerHTML='<div style="padding:14px 16px"><div class="card">'+part('What you own',A)+part('What you owe',O)+'<div class="row" style="cursor:default;background:#eef4ff"><span class="m"><span class="t" style="font-size:16px;font-weight:800">Net worth</span></span><span class="a" style="font-size:16px;font-weight:800">'+money(sum(L))+'</span></div></div><p class="note" style="margin-top:10px">As of today, '+usd(d)+'.</p></div>'}
+const TAXF={schc:{n:'Schedule C',l:['1 Gross receipts or sales','2 Returns and allowances','6 Other income','8 Advertising','9 Car and truck expenses','10 Commissions and fees','11 Contract labor','12 Depletion','13 Depreciation and section 179','14 Employee benefit programs','15 Insurance (other than health)','16a Mortgage interest','16b Vehicle loan interest','16c Other interest','17 Legal and professional services','18 Office expense','19 Pension and profit-sharing plans','20a Rent or lease: vehicles, machinery, equipment','20b Rent or lease: other property','21 Repairs and maintenance','22 Supplies','23 Taxes and licenses','24a Travel','24b Deductible meals','25 Utilities','26 Wages','27a Other expenses','30 Business use of your home']},
+ s1120:{n:'Form 1120-S',l:['1a Gross receipts or sales','1b Returns and allowances','2 Cost of goods sold','4 Net gain from Form 4797','5 Other income','7 Compensation of officers','8 Salaries and wages','9 Repairs and maintenance','10 Bad debts','11 Rents','12 Taxes and licenses','13 Interest','14 Depreciation','15 Depletion','16 Advertising','17 Pension, profit-sharing, etc., plans','18 Employee benefit programs','19 Energy efficient commercial buildings deduction','20 Other deductions']}};
+async function drawTax(){TAXY=TAXY||+today().slice(0,4);const [ti,rows]=await Promise.all([rpc('books_tax_info'),rpc('books_report_rows',{p_from:TAXY+'-01-01',p_to:TAXY+'-12-31',p_accts:null})]);
+ const form=ti&&ti.form||'s1120',F=TAXF[form],lines=(ti&&ti.lines)||{},byCat={};
+ (rows||[]).forEach(r=>{if(!r.c)return;const c=CATN[r.c];if(!c||c.rb)return;byCat[r.c]=(byCat[r.c]||0)+ +r.a});
+ const cats=Object.keys(byCat).map(id=>CATN[id]).filter(c=>c&&c.side!=='personal').sort((a,b)=>(a.kind==='income'?0:1)-(b.kind==='income'?0:1)||a.path.localeCompare(b.path));
+ const byLine={};cats.forEach(c=>{const l=lines[c.id];if(l&&F.l.includes(l))byLine[l]=(byLine[l]||0)+byCat[c.id]});const un=cats.filter(c=>!F.l.includes(lines[c.id]));
+ $('rpBody').innerHTML='<div style="padding:10px 16px;display:flex;gap:8px">'+sel('txF',Object.keys(TAXF).map(k=>[k,TAXF[k].n]),form)+sel('txY',[0,1,2].map(i=>[TAXY-i+(i?0:0),String(TAXY-i)]).concat([[+today().slice(0,4),today().slice(0,4)]]).filter((v,i,a)=>a.findIndex(x=>x[0]===v[0])===i),TAXY)+'</div>'+
+  '<div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:12px"><div class="card">'+(F.l.filter(l=>byLine[l]!=null).map(l=>'<div class="row" style="cursor:default;min-height:46px"><span class="m"><span class="t" style="white-space:normal">'+esc(l)+'</span></span><span class="a">'+money(Math.abs(byLine[l]))+'</span></div>').join('')||'<div class="empty" style="padding:20px">No categories on a tax line yet.</div>')+
+  (un.length?'<div class="row" style="cursor:default"><span class="m"><span class="t neg" style="white-space:normal">Not on a tax line yet ('+un.length+')</span></span><span class="a neg">'+money(un.reduce((t,c)=>t+Math.abs(byCat[c.id]),0))+'</span></div>':'')+'</div>'+
+  '<div class="lbl">Tax line for each business category</div><div class="card">'+cats.map(c=>'<div class="row" style="cursor:default;flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:600">'+esc(c.path)+'</b><span>'+money(byCat[c.id])+'</span></div><select class="inp" data-tl="'+c.id+'" style="min-height:40px;font-size:14px"><option value="">(none)</option>'+F.l.map(l=>'<option'+(lines[c.id]===l?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>').join('')+'</div><p class="note">A summary for your tax preparer, not a filed return.</p></div>';
+ $('txF').onchange=async()=>{try{await rpc('books_tax_form',{p_form:$('txF').value})}catch(_){}drawRpt()};$('txY').onchange=()=>{TAXY=+$('txY').value;drawRpt()};
+ document.querySelectorAll('[data-tl]').forEach(x=>x.onchange=async()=>{try{await rpc('books_tax_set',{p_cat:x.dataset.tl,p_line:x.value});drawRpt()}catch(e){toast(e.message)}})}
+
+/* ---------- More ---------- */
+const MI={bill:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',inv:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/>',loan:'<path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/>',acct:'<path d="M3 7h18v12H3z"/><path d="M3 11h18"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',bk:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',imp:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',news:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',lap:'<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',rest:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>'};
+function mItem(id,t,s,ic){return '<button class="row" id="'+id+'" style="gap:14px"><span style="width:34px;height:34px;border-radius:9px;background:#e8f0fa;color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+MI[ic]+'</svg></span><span class="m"><span class="t">'+t+'</span><span class="s">'+s+'</span></span></button>'}
 function drawMore(){
- $('app').innerHTML=topBar('More')+'<div class="pad"><div class="lbl">Coming in the next build</div><div class="card"><div class="row" style="cursor:default"><span class="m"><span class="t">Bills and income, loans, invoices, statements, undo, backup and the rest</span><span class="s">They\'re on the laptop now, in the menus.</span></span></div></div>'+
-  '<div class="lbl">This phone</div><div class="card"><button class="row" id="mNews"><span class="m"><span class="t">What\'s new</span><span class="s">Books phone v'+VERSION+'</span></span></button><button class="row" id="mFull"><span class="m"><span class="t">Open the full laptop version</span><span class="s">Every menu, on a small screen</span></span></button><button class="row" id="mOut"><span class="m"><span class="t">Sign out</span><span class="s">'+esc(S&&S.email||'')+'</span></span></button></div></div>';
- $('mNews').onclick=()=>{$('lsT').textContent='What\'s new';$('lsBody').innerHTML='<div class="pad">'+NEWS.map(n=>'<div class="lbl">Version '+n.v+', '+n.d+'</div><div class="card">'+n.items.map(i=>'<div class="row" style="cursor:default"><span class="m"><span class="t" style="white-space:normal">'+esc(i[0])+'</span><span class="s" style="white-space:normal">'+esc(i[1])+'</span></span></div>').join('')+'</div>').join('')+'</div>';$('shList').classList.add('show')};
- $('mFull').onclick=()=>{location.href='../'};
- $('mOut').onclick=()=>{saveS(null);showLogin()}}
+ $('app').innerHTML=topBar('More')+'<div class="pad">'+
+  '<div class="lbl">Money coming and going</div><div class="card">'+mItem('mBills','Bills and income','What\'s due, enter or skip, add new','bill')+mItem('mInv','Invoices','Make, print, take payments','inv')+mItem('mLoan','Loans','Payoff and record a payment','loan')+'</div>'+
+  '<div class="lbl">Keeping it right</div><div class="card">'+mItem('mStmt','Reliable statements','Look one over, then enter it','imp')+mItem('mAcct','Manage accounts','Add, rename, close','acct')+'</div>'+
+  '<div class="lbl">Safety</div><div class="card">'+mItem('mUndo','Undo last change','Shows what it undoes first','undo')+mItem('mBk','Back up my books','Saves a copy to this phone','bk')+mItem('mRest','Restore from a backup','Puts your books back to a saved copy','rest')+'</div>'+
+  '<div class="lbl">This phone</div><div class="card">'+mItem('mNews','What\'s new','Books phone v'+VERSION,'news')+mItem('mFull','Open the laptop version','Every menu, on a small screen','lap')+mItem('mOut','Sign out',esc(S&&S.email||''),'out')+'</div>'+
+  '<input type="file" id="rstFile" accept=".json,application/json" style="display:none"></div>';
+ $('mBills').onclick=()=>openBills();$('mInv').onclick=openInv;$('mLoan').onclick=openLoans;$('mStmt').onclick=openStmts;$('mAcct').onclick=openAccts;
+ $('mUndo').onclick=doUndo;$('mBk').onclick=doBackup;$('mRest').onclick=()=>$('rstFile').click();$('rstFile').onchange=doRestore;
+ $('mNews').onclick=()=>page('What\'s new','<div class="pad">'+NEWS.map(n=>'<div class="lbl">Version '+n.v+', '+n.d+'</div><div class="card">'+n.items.map(i=>info('<b>'+esc(i[0])+'</b>',esc(i[1]))).join('')+'</div>').join('')+'</div>');
+ $('mFull').onclick=()=>{location.href='../'};$('mOut').onclick=()=>{saveS(null);showLogin()}}
+
+/* Bills and income */
+const FREQ={once:'Once',weekly:'Every week','2weeks':'Every 2 weeks',twicemonth:'Twice a month',monthly:'Every month',quarterly:'Every 3 months',yearly:'Every year'};
+async function openBills(){try{SCH=await rpc('books_sched_list')||[]}catch(_){}
+ const L=SCH.slice().sort((a,b)=>(a.on===b.on?0:a.on?-1:1)||(a.nd<b.nd?-1:1));
+ page('Bills and income','<div class="pad"><button class="btn" id="bNew" style="flex:none">+ Add a bill or deposit</button>'+(L.length?'<div class="card">'+L.map(x=>{const d=daysTo(x.nd),due=x.on&&x.mode==='remind'&&d<=x.rd;
+  return '<div class="row" style="flex-wrap:wrap;cursor:default'+(x.on?'':';opacity:.55')+'"><button data-be="'+x.id+'" style="flex:1;min-width:0;border:0;background:none;text-align:left;padding:0;display:flex;flex-direction:column;gap:3px;cursor:pointer"><span class="t">'+esc(x.p)+'</span><span class="s'+(due&&d<0?' neg':'')+'">'+(x.on?(d<0?(-d)+' days past due':d===0?'Due today':'Next '+usd(x.nd)):'Stopped')+' · '+(FREQ[x.f]||x.f)+(x.mode==='auto'?' · enters itself':'')+'</span></button><span class="a'+(x.a>0?' pos':'')+'">'+money(x.a)+'</span>'+
+   (due?'<div style="display:flex;gap:8px;width:100%;margin-top:6px"><button class="btn2" style="height:42px;font-size:14px" data-bs="'+x.id+'">Skip this one</button><button class="btn" style="height:42px;font-size:14px" data-bn="'+x.id+'">Enter it</button></div>':'')+'</div>'}).join('')+'</div>':'<div class="empty">No bills or deposits set up yet.</div>')+'<p class="note">Tap a name to change it.</p></div>');
+ $('bNew').onclick=()=>billForm({});
+ $('lsBody').querySelectorAll('[data-be]').forEach(b=>b.onclick=()=>billForm(SCH.find(x=>x.id===b.dataset.be)));
+ $('lsBody').querySelectorAll('[data-bn]').forEach(b=>b.onclick=()=>billEnter(SCH.find(x=>x.id===b.dataset.bn)));
+ $('lsBody').querySelectorAll('[data-bs]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rpc('books_sched_skip',{p_id:b.dataset.bs});toast('Skipped');await afterChange();openBills()}catch(e){toast(e.message);b.disabled=false}})}
+function billEnter(x){page('Enter '+x.p,'<div class="pad">'+fld('Date','<input class="inp" type="date" id="beD" value="'+x.nd+'">')+fld('Amount','<input class="inp" id="beA" inputmode="decimal" value="'+Math.abs(x.a).toFixed(2)+'">')+'<p class="err" id="beErr"></p><div style="display:flex;gap:10px"><button class="btn2" id="beNo">Back</button><button class="btn" id="beOk">Enter it</button></div></div>');
+ $('beNo').onclick=openBills;$('beOk').onclick=async()=>{const a=num($('beA').value);$('beOk').disabled=true;try{await rpc('books_sched_enter',{p_id:x.id,p_date:$('beD').value||null,p_amount:isFinite(a)?Math.abs(a)*(x.a<0?-1:1):null});toast('Entered');await afterChange();openBills()}catch(e){$('beErr').textContent=e.message;$('beOk').disabled=false}}}
+function billForm(x){page(x.id?'Change '+x.p:'New bill or deposit','<div class="pad">'+
+  '<div class="seg money" id="bfS"><button type="button" data-s="-1" class="out'+(x.a>0?'':' on')+'">Bill (money out)</button><button type="button" data-s="1" class="in'+(x.a>0?' on':'')+'">Deposit (in)</button></div>'+
+  fld('Name','<input class="inp" id="bfP" value="'+esc(x.p||'')+'" placeholder="Like Phone or Truck payment">')+fld('Account',sel('bfA',acctOpts(),x.acct||REGACCT))+
+  '<div class="two">'+fld('Amount','<input class="inp" id="bfAmt" inputmode="decimal" value="'+(x.a?Math.abs(x.a).toFixed(2):'')+'">')+fld('Next date','<input class="inp" type="date" id="bfD" value="'+(x.nd||today())+'">')+'</div>'+
+  fld('Category',sel('bfC',catOpts(x.s&&x.s.length?'(the split it was saved with)':'(none)'),x.c))+fld('How often',sel('bfF',Object.entries(FREQ),x.f||'monthly'))+
+  fld('When it comes due',sel('bfM',[['remind','Remind me, I\'ll enter it'],['auto','Enter it by itself']],x.mode||'remind'))+
+  '<div class="two">'+fld('Remind days ahead','<input class="inp" id="bfR" inputmode="numeric" value="'+(x.rd??3)+'">')+fld('Last date (optional)','<input class="inp" type="date" id="bfE" value="'+(x.ed||'')+'">')+'</div>'+
+  fld('Memo','<input class="inp" id="bfMm" value="'+esc(x.m||'')+'">')+'<p class="err" id="bfErr"></p><div style="display:flex;gap:10px"><button class="btn2" id="bfNo">Back</button><button class="btn" id="bfOk">Save</button></div>'+(x.id?'<button class="del" id="bfDel">Delete '+esc(x.p)+'</button>':'')+'</div>');
+ let sg=x.a>0?1:-1;$('bfS').querySelectorAll('button').forEach(b=>b.onclick=()=>{sg=+b.dataset.s;$('bfS').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===b))});
+ $('bfNo').onclick=openBills;
+ $('bfOk').onclick=async()=>{const a=num($('bfAmt').value);if(!$('bfP').value.trim()){$('bfErr').textContent='Type a name.';return}
+  try{await rpc('books_sched_save',{p:{id:x.id||'',acct:$('bfA').value,p:$('bfP').value,a:isFinite(a)?Math.abs(a)*sg:0,c:$('bfC').value,m:$('bfMm').value,s:$('bfC').value?null:(x.s||null),f:$('bfF').value,nd:$('bfD').value,ed:$('bfE').value,mode:$('bfM').value,rd:$('bfR').value}});toast('Saved');await afterChange();openBills()}catch(e){$('bfErr').textContent=e.message}};
+ if($('bfDel'))$('bfDel').onclick=async()=>{if(!(await ask('Delete '+x.p+'?','Lines already entered stay in your books.','Delete')))return;try{await rpc('books_sched_del',{p_id:x.id});await afterChange();openBills()}catch(e){$('bfErr').textContent=e.message}}}
+
+/* Invoices */
+let INVS=[];
+async function openInv(){try{INVS=await rpc('books_invoices')||[]}catch(e){toast(e.message);return}const ia=acctOpts(a=>a.kind==='invoice');
+ page('Invoices','<div class="pad">'+(ia.length?'<button class="btn" id="ivNew" style="flex:none">+ New invoice</button>':'<div class="card">'+info('First add an account for invoices','More, then Manage accounts, Add an account, kind Invoices. It keeps track of what customers owe you.')+'</div>')+
+  (INVS.length?'<div class="card">'+INVS.map(v=>{const bal=+v.tot-(+v.paid),st=bal<=0.004?['Paid','pos']:v.due&&daysTo(v.due)<0?['Overdue','neg']:[+v.paid>0?'Part paid':'Open',''];
+   return '<button class="row" data-iv="'+v.id+'"><span class="m"><span class="t">#'+esc(v.no)+' · '+esc(v.cust)+'</span><span class="s"><b class="'+st[1]+'">'+st[0]+'</b> · '+usd(v.d)+(v.due?' · due '+usd(v.due):'')+'</span></span><span class="r"><span class="a">'+money(bal)+'</span><span class="s">of '+money(+v.tot)+'</span></span></button>'}).join('')+'</div>':'<div class="empty">No invoices yet.</div>')+'</div>');
+ if($('ivNew'))$('ivNew').onclick=()=>invForm(null);
+ $('lsBody').querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>invShow(INVS.find(x=>x.id===b.dataset.iv)))}
+function invShow(v){const bal=+v.tot-(+v.paid);
+ page('Invoice #'+v.no,'<div class="pad"><div class="card">'+info('<b>'+esc(v.cust)+'</b>',esc(v.to||'').replace(/\n/g,'<br>'))+(v.items||[]).map(x=>'<div class="row" style="cursor:default;min-height:44px"><span class="m"><span class="t" style="font-weight:500;white-space:normal">'+esc(x.desc||'')+'</span></span><span class="a">'+money(+x.a)+'</span></div>').join('')+
+  '<div class="row" style="cursor:default"><span class="m"><span class="t">Total</span></span><span class="a">'+money(+v.tot)+'</span></div>'+(+v.paid>0?'<div class="row" style="cursor:default"><span class="m"><span class="t">Paid</span></span><span class="a pos">'+money(+v.paid)+'</span></div>':'')+'<div class="row" style="cursor:default;background:#eef4ff"><span class="m"><span class="t">Still owed</span></span><span class="a">'+money(bal)+'</span></div></div>'+
+  (bal>0.004?'<div class="lbl">Record a payment</div>'+fld('Went into',sel('ipA',acctOpts(a=>a.kind==='bank'||a.kind==='cash')))+'<div class="two">'+fld('Date','<input class="inp" type="date" id="ipD" value="'+today()+'">')+fld('Amount','<input class="inp" id="ipAmt" inputmode="decimal" value="'+bal.toFixed(2)+'">')+'</div><button class="btn" id="ipOk" style="flex:none">Record payment</button>':'')+
+  '<p class="err" id="ivErr"></p><div style="display:flex;gap:10px"><button class="btn2" id="ivBack">Back</button><button class="btn2" id="ivEd">Change</button><button class="btn2" id="ivPr">Print</button></div></div>');
+ $('ivBack').onclick=openInv;$('ivEd').onclick=()=>invForm(v);$('ivPr').onclick=()=>invPrint(v);
+ if($('ipOk'))$('ipOk').onclick=async()=>{try{await rpc('books_invoice_pay',{p_id:v.id,p_acct:$('ipA').value,p_date:$('ipD').value,p_amount:num($('ipAmt').value)});toast('Payment recorded');await afterChange();openInv()}catch(e){$('ivErr').textContent=e.message}}}
+function invForm(v){const ia=acctOpts(a=>a.kind==='invoice'),inc=catOpts('Category…','income');
+ const next=String(INVS.reduce((m,x)=>Math.max(m,parseInt(x.no,10)||0),1000)+1);
+ v=v||{acct:ia[0]&&ia[0][0],no:next,d:today(),due:new Date(Date.now()+30*864e5).toLocaleDateString('en-CA'),items:[{desc:'',c:(inc[1]||[])[0]||'',a:''}]};let items=(v.items||[]).map(x=>({...x}));
+ const draw=()=>{$('ivItems').innerHTML=items.map((x,i)=>'<div class="sp"><input class="inp" data-x="desc" data-i="'+i+'" placeholder="What it\'s for" value="'+esc(x.desc||'')+'"><div style="display:flex;gap:8px">'+sel('ivc'+i,inc,x.c).replace('<select','<select data-x="c" data-i="'+i+'" style="flex:1"')+'<input class="inp" data-x="a" data-i="'+i+'" inputmode="decimal" placeholder="0.00" style="width:110px;text-align:right" value="'+esc(x.a===''||x.a==null?'':(+x.a).toFixed(2))+'"></div>'+(items.length>1?'<button type="button" class="del" data-xr="'+i+'" style="padding:4px;align-self:flex-end">Remove</button>':'')+'</div>').join('');
+  const tot=()=>{$('ivTot').textContent='Total '+money(items.reduce((t,x)=>t+(num(x.a)||0),0))};tot();
+  $('ivItems').querySelectorAll('[data-x]').forEach(el=>el.oninput=el.onchange=()=>{items[+el.dataset.i][el.dataset.x]=el.value;tot()});
+  $('ivItems').querySelectorAll('[data-xr]').forEach(el=>el.onclick=()=>{items.splice(+el.dataset.xr,1);draw()})};
+ page(v.id?'Change invoice #'+v.no:'New invoice','<div class="pad">'+'<div class="two">'+fld('Customer','<input class="inp" id="ivC" value="'+esc(v.cust||'')+'">')+fld('Invoice number','<input class="inp" id="ivN" value="'+esc(v.no||'')+'">')+'</div>'+
+  fld('Bill to (address, optional)','<textarea class="inp" id="ivTo">'+esc(v.to||'')+'</textarea>')+'<div class="two">'+fld('Date','<input class="inp" type="date" id="ivD" value="'+(v.d||today())+'">')+fld('Due date','<input class="inp" type="date" id="ivDue" value="'+(v.due||'')+'">')+'</div>'+
+  fld('Account',sel('ivA',ia,v.acct))+'<div class="lbl">Lines</div><div id="ivItems" style="display:flex;flex-direction:column;gap:10px"></div><button type="button" class="dash" id="ivAdd">+ Add a line</button><b id="ivTot" style="text-align:right"></b>'+
+  fld('Note on the invoice (optional)','<input class="inp" id="ivNote" value="'+esc(v.note||'')+'">')+'<p class="err" id="ivErr"></p><div style="display:flex;gap:10px"><button class="btn2" id="ivNo">Back</button><button class="btn" id="ivOk">Save</button></div>'+(v.id?'<button class="del" id="ivDel">Delete this invoice</button>':'')+'</div>');
+ draw();$('ivAdd').onclick=()=>{items.push({desc:'',c:(items[items.length-1]||{}).c||'',a:''});draw()};$('ivNo').onclick=()=>v.id?invShow(v):openInv();
+ $('ivOk').onclick=async()=>{try{await rpc('books_invoice_save',{p:{id:v.id||'',acct:$('ivA').value,cust:$('ivC').value,to:$('ivTo').value,no:$('ivN').value,d:$('ivD').value,due:$('ivDue').value,note:$('ivNote').value,items:items.filter(x=>String(x.a).trim()!==''||String(x.desc||'').trim()).map(x=>({desc:x.desc||'',c:x.c||'',a:num(x.a)||0}))}});toast('Invoice saved');await afterChange();openInv()}catch(e){$('ivErr').textContent=e.message}};
+ if($('ivDel'))$('ivDel').onclick=async()=>{if(!(await ask('Delete invoice #'+v.no+'?','Its line comes out of the Invoices account too.','Delete')))return;try{await rpc('books_invoice_del',{p_id:v.id});await afterChange();openInv()}catch(e){$('ivErr').textContent=e.message}}}
+function invPrint(v){const co=META.book&&(META.book.bn||META.book.name)||'';const w=window.open('','_blank');if(!w){toast('Allow pop-ups to print');return}
+ w.document.write('<!doctype html><title>Invoice '+esc(v.no)+'</title><body style="font-family:Arial,sans-serif;padding:30px;color:#111"><div style="display:flex;justify-content:space-between"><h2 style="margin:0">'+esc(co)+'</h2><div style="text-align:right"><h1 style="margin:0">INVOICE</h1>No. '+esc(v.no)+'<br>Date '+usd(v.d)+(v.due?'<br>Due '+usd(v.due):'')+'</div></div><p style="margin-top:24px"><small><b>BILL TO</b></small><br><b>'+esc(v.cust)+'</b><br>'+esc(v.to||'').replace(/\n/g,'<br>')+'</p><table style="width:100%;border-collapse:collapse"><tr><th style="text-align:left;border-bottom:2px solid #111;padding:6px">Description</th><th style="text-align:right;border-bottom:2px solid #111;padding:6px">Amount</th></tr>'+(v.items||[]).map(x=>'<tr><td style="padding:6px;border-bottom:1px solid #ddd">'+esc(x.desc||'')+'</td><td style="padding:6px;border-bottom:1px solid #ddd;text-align:right">'+money(+x.a)+'</td></tr>').join('')+'<tr><td style="padding:8px;text-align:right"><b>Total</b></td><td style="padding:8px;text-align:right"><b>'+money(+v.tot)+'</b></td></tr>'+(+v.paid>0?'<tr><td style="text-align:right;padding:4px 8px">Paid</td><td style="text-align:right;padding:4px 8px">'+money(+v.paid)+'</td></tr><tr><td style="text-align:right;padding:4px 8px"><b>Balance due</b></td><td style="text-align:right;padding:4px 8px"><b>'+money(+v.tot-(+v.paid))+'</b></td></tr>':'')+'</table>'+(v.note?'<p>'+esc(v.note)+'</p>':'')+'<script>setTimeout(()=>print(),300)<\/script></body>');w.document.close()}
+
+/* Loans */
+function amort(bal,rate,pay){const r=(+rate||0)/1200,out=[];let b=Math.abs(+bal||0),n=0;if(!(pay>0))return out;while(b>0.005&&n<600){const i=Math.round(b*r*100)/100;let p=Math.round((pay-i)*100)/100;if(p<=0)return null;if(p>b)p=Math.round(b*100)/100;b=Math.round((b-p)*100)/100;n++;out.push({n,i,p,b})}return out}
+let LOANI=null;
+async function openLoans(){let L=[];try{L=(await rpc('books_loans')||[]).filter(l=>!l.closed)}catch(e){toast(e.message);return}
+ if(!L.length){page('Loans','<div class="pad"><div class="card">'+info('No loan accounts yet','More, then Manage accounts, Add an account, kind Loan, with what you owe now.')+'</div></div>');return}
+ if(!L.some(l=>l.id===LOANI))LOANI=L[0].id;const l=L.find(x=>x.id===LOANI),owe=Math.abs(+l.bal||0),i1=Math.round(owe*(+l.rate||0)/1200*100)/100,p1=Math.max(0,Math.min(owe,Math.round(((+l.pay||0)-i1)*100)/100)),rows=amort(l.bal,l.rate,+l.pay);
+ const mo=k=>{const d=new Date();d.setMonth(d.getMonth()+k);return MON[d.getMonth()]+' '+d.getFullYear()};
+ const exp=catOpts('Pick…','expense'),icDef=l.ic||((exp.find(c=>/interest/i.test(c[1]))||[])[0])||'',src=acctOpts(a=>['bank','cash','card'].includes(a.kind));
+ page('Loans','<div class="pad">'+(L.length>1?fld('Loan',sel('lnPick',L.map(x=>[x.id,x.name]),LOANI)):'<div class="lbl">'+esc(l.name)+'</div>')+
+  '<div class="two"><div class="stat"><span>Owed now</span><span>'+money(owe)+'</span></div><div class="stat"><span>Paid off about</span><span style="font-size:17px">'+(rows&&rows.length?mo(rows.length):'—')+'</span></div></div>'+
+  (rows===null?'<p class="err">That payment doesn\'t cover the monthly interest, so the loan never pays off.</p>':rows.length?'<p class="note" style="text-align:left">'+rows.length+' payments left, '+money(rows.reduce((t,x)=>t+x.i,0))+' interest still to pay.</p>':'')+
+  (owe>0.005&&+l.pay>0?'<div class="lbl">Record a payment</div>'+fld('Paid from',sel('lpF',src,l.from))+fld('Date','<input class="inp" type="date" id="lpD" value="'+today()+'">')+'<div class="two">'+fld('Principal','<input class="inp" id="lpP" inputmode="decimal" value="'+p1.toFixed(2)+'">')+fld('Interest','<input class="inp" id="lpI" inputmode="decimal" value="'+i1.toFixed(2)+'">')+'</div><button class="btn" id="lpOk" style="flex:none">Record payment</button><p class="note" style="text-align:left">Principal comes off the loan; interest goes to its expense category. If your lender\'s numbers differ, type theirs.</p>':'')+
+  '<div class="lbl">Loan details</div><div class="two">'+fld('Rate (% a year)','<input class="inp" id="lnR" inputmode="decimal" value="'+(l.rate!=null?+l.rate:'')+'">')+fld('Monthly payment','<input class="inp" id="lnP" inputmode="decimal" value="'+(l.pay!=null?(+l.pay).toFixed(2):'')+'">')+'</div>'+fld('Interest category',sel('lnC',exp,icDef))+fld('Usually paid from',sel('lnF',src,l.from))+
+  '<p class="err" id="lnErr"></p><button class="btn2" id="lnSave" style="flex:none">Save loan details</button>'+
+  (rows&&rows.length?'<div class="lbl">Payoff table</div><div class="card">'+rows.slice(0,60).map(x=>'<div class="row" style="cursor:default;min-height:44px"><span class="m"><span class="t" style="font-weight:500">'+mo(x.n)+'</span><span class="s">Interest '+money(x.i)+' · principal '+money(x.p)+'</span></span><span class="a">'+money(x.b)+'</span></div>').join('')+'</div>':'')+'</div>');
+ if($('lnPick'))$('lnPick').onchange=()=>{LOANI=$('lnPick').value;openLoans()};
+ $('lnSave').onclick=async()=>{try{await rpc('books_loan_set',{p_acct:l.id,p_rate:num($('lnR').value)||0,p_pay:isFinite(num($('lnP').value))?num($('lnP').value):null,p_ic:$('lnC').value||null,p_from:$('lnF').value||null});toast('Saved');openLoans()}catch(e){$('lnErr').textContent=e.message}};
+ if($('lpOk'))$('lpOk').onclick=async()=>{$('lpOk').disabled=true;try{await rpc('books_loan_pay',{p_loan:l.id,p_from:$('lpF').value,p_date:$('lpD').value,p_principal:num($('lpP').value)||0,p_interest:num($('lpI').value)||0});toast('Payment recorded');await afterChange();openLoans()}catch(e){$('lnErr').textContent=e.message;$('lpOk').disabled=false}}}
+
+/* Reliable statements */
+let STMTS=[];
+function stAcct(){const a=(META.accounts||[]).find(x=>/reliable/i.test(x.name));return a?a.id:REGACCT}
+async function openStmts(){page('Reliable statements','<div class="loading">Loading…</div>');try{STMTS=await rpc('books_stmt_list')||[]}catch(e){$('lsBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+ const w=STMTS.filter(x=>!x.in).length;
+ $('lsBody').innerHTML='<div class="pad"><p class="note" style="text-align:left">The weekly settlements that come in by email. '+(w?w+' not in your books yet.':'They\'re all in your books.')+' They go into '+esc(acctName(stAcct()))+'.</p>'+(STMTS.length?'<div class="card">'+STMTS.map((x,i)=>'<button class="row" data-st="'+i+'"><span class="m"><span class="t">Week ending '+usd(x.we)+'</span><span class="s">'+(x.in?'<b class="pos">In your books</b>':'<b style="color:var(--orange)">Not entered yet</b>')+' · gross '+money(+x.g)+'</span></span><span class="a">'+money(+x.n)+'</span></button>').join('')+'</div>':'<div class="empty">No statements have come in yet.</div>')+'</div>';
+ $('lsBody').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>stShow(STMTS[+b.dataset.st]))}
+function stShow(x){let rows='';(x.lines||[]).forEach(l=>(l.items||[]).forEach(it=>{const a=Math.round((+it.amount||0)*100)/100;if(!a)return;rows+='<div class="row" style="cursor:default;min-height:44px"><span class="m"><span class="t" style="font-weight:500">'+esc(it.desc||it.code||'')+'</span><span class="s">'+esc([l.reg,it.code].filter(Boolean).join(' · '))+'</span></span><span class="a'+(a<0?' neg':'')+'">'+money(a)+'</span></div>'}));
+ page('Week ending '+usd(x.we),'<div class="pad"><div class="two"><div class="stat"><span>Gross</span><span>'+money(+x.g)+'</span></div><div class="stat"><span>Net pay</span><span>'+money(+x.n)+'</span></div></div><div class="card">'+(rows||info('No lines read from this statement'))+'</div><p class="err" id="stErr"></p><div style="display:flex;gap:10px"><button class="btn2" id="stBack">Back</button>'+(x.in?'':'<button class="btn" id="stGo">Enter it</button>')+'</div></div>');
+ $('stBack').onclick=openStmts;
+ if($('stGo'))$('stGo').onclick=async()=>{if(!(await ask('Enter this statement?','It goes into '+acctName(stAcct())+', one line per order with its items as splits, and EFS fuel moved to your fuel card.','Enter it')))return;
+  $('stGo').disabled=true;try{const r=await rpc('books_stmt_import',{p_id:x.id,p_acct:stAcct()});toast('Entered '+(r&&r.lines||'')+' lines');await afterChange();openStmts()}catch(e){$('stErr').textContent=e.message;$('stGo').disabled=false}}}
+
+/* Manage accounts */
+async function openAccts(){let C=[];try{C=await rpc('books_acct_closed')||[]}catch(_){}
+ const A=(META.accounts||[]).filter(a=>!a.closed);
+ page('Manage accounts','<div class="pad"><button class="btn" id="acNew" style="flex:none">+ Add an account</button><div class="card">'+A.map(a=>'<button class="row" data-ac="'+a.id+'"><span class="m"><span class="t">'+esc(a.name)+'</span><span class="s">'+(KIND[a.kind]||a.kind)+' · '+({business:'Business',personal:'Personal',mixed:'Mixed'}[a.side]||'')+'</span></span><span class="a'+(+a.bal<0?' neg':'')+'">'+money(+a.bal||0)+'</span></button>').join('')+'</div>'+
+  (C.length?'<div class="lbl">Closed accounts</div><div class="card">'+C.map(a=>'<div class="row" style="cursor:default"><span class="m"><span class="t" style="color:var(--sub)">'+esc(a.name)+'</span></span><button class="btn2" data-re="'+a.id+'" style="flex:none;height:38px;padding:0 14px;font-size:14px">Reopen</button></div>').join('')+'</div>':'')+'<p class="note">Tap an account to rename or close it.</p></div>');
+ $('acNew').onclick=()=>acctForm(null);$('lsBody').querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>acctForm(ACCTS[b.dataset.ac]));
+ $('lsBody').querySelectorAll('[data-re]').forEach(b=>b.onclick=async()=>{try{await rpc('books_acct_close',{p_id:b.dataset.re,p_closed:false});toast('Reopened');await afterChange();openAccts()}catch(e){toast(e.message)}})}
+function acctForm(a){const kinds=[['bank','Bank'],['card','Credit card'],['cash','Cash'],['fuel','Fuel card'],['loan','Loan'],['asset','Asset (like the truck)'],['invoice','Invoices (owed to you)']];
+ page(a?'Change '+a.name:'Add an account','<div class="pad">'+fld('Name','<input class="inp" id="anN" value="'+esc(a?a.name:'')+'">')+fld('Kind',sel('anK',kinds,a?a.kind:'bank'))+fld('Used for',sel('anS',[['business','Business'],['personal','Personal'],['mixed','Mixed']],a?a.side:'business'))+
+  (a?'':'<div class="two">'+fld('<span id="anBL">Balance to start with</span>','<input class="inp" id="anB" inputmode="decimal" placeholder="0.00">')+fld('As of','<input class="inp" type="date" id="anD" value="'+today()+'">')+'</div>')+
+  '<p class="err" id="anErr"></p><div style="display:flex;gap:10px"><button class="btn2" id="anNo">Back</button><button class="btn" id="anOk">Save</button></div>'+(a?'<button class="del" id="anClose">Close this account</button>':'')+'</div>');
+ const lab=()=>{if(!$('anBL'))return;const k=$('anK').value;$('anBL').textContent=k==='card'||k==='loan'?'What you owe now':k==='asset'?'What it\'s worth now':k==='invoice'?'Owed to you now':'Balance to start with'};$('anK').onchange=lab;lab();
+ $('anNo').onclick=openAccts;
+ $('anOk').onclick=async()=>{const n=$('anN').value.trim(),k=$('anK').value;if(!n){$('anErr').textContent='Type a name.';return}
+  try{if(a)await rpc('books_acct_edit',{p_id:a.id,p_name:n,p_kind:k,p_side:$('anS').value,p_bal:+a.open||0,p_date:a.od||null});
+   else{let b=num($('anB').value)||0;if(k==='card'||k==='loan')b=-Math.abs(b);await rpc('books_acct_add',{p_name:n,p_kind:k,p_side:$('anS').value,p_bal:Math.round(b*100)/100,p_date:$('anD').value||null})}
+   toast('Saved');await afterChange();openAccts()}catch(e){$('anErr').textContent=e.message}};
+ if($('anClose'))$('anClose').onclick=async()=>{if(!(await ask('Close '+a.name+'?','It drops off your lists. Its lines stay in your books and reports, and you can reopen it any time.','Close it')))return;try{await rpc('books_acct_close',{p_id:a.id,p_closed:true});await afterChange();openAccts()}catch(e){$('anErr').textContent=e.message}}}
+
+/* Undo, back up, restore */
+async function doUndo(){let u;try{u=await rpc('books_undo_info')}catch(e){toast(e.message);return}if(!u){toast('Nothing to undo');return}
+ const parts=[];if(+u.added)parts.push(u.added+' line'+(u.added>1?'s':'')+' added');if(+u.changed)parts.push(u.changed+' change'+(u.changed>1?'s':''));if(+u.deleted)parts.push(u.deleted+' line'+(u.deleted>1?'s':'')+' deleted');
+ const when=new Date(u.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ if(!(await ask('Undo the last change?',when+': '+(parts.join(', ')||'a change')+((u.payees||[]).length?' ('+u.payees.slice(0,4).join(', ')+')':'')+'. It goes back the way it was.','Undo')))return;
+ try{await rpc('books_undo',{p_xid:u.xid});toast('Undone');await afterChange()}catch(e){toast(e.message)}}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+async function backupBlob(){return new Blob([JSON.stringify(await rpc('books_backup'))],{type:'application/json'})}
+async function doBackup(){toast('Making the backup…');try{saveBlob(await backupBlob(),'Books backup '+today()+'.json');toast('Backup saved to your Downloads')}catch(e){toast(e.message)}}
+async function doRestore(){const f=$('rstFile').files[0];$('rstFile').value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(_){toast('That file is not a Books backup');return}
+ if(!j||j.app!=='Books'||!Array.isArray(j.txns)){toast('That file is not a Books backup');return}
+ const made=j.made?new Date(j.made).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'an unknown date';
+ if(!(await ask('Restore this backup?','It puts your books back the way they were on '+made+' ('+j.txns.length+' lines). Anything entered after that is taken out. A backup of how things are now downloads first.','Restore')))return;
+ try{saveBlob(await backupBlob(),'Books backup before restore '+today()+'.json');const r=await rpc('books_restore',{p:j});toast('Restored '+r.lines+' lines');await afterChange()}catch(e){toast(e.message)}}
 
 try{TAB=sessionStorage.getItem('bp_tab')||'home';if(TAB==='new')TAB='home'}catch(_){}
 if(S)start();else showLogin();
