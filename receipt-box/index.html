@@ -58,6 +58,12 @@ header h1 small{display:block;font:500 12px system-ui,sans-serif;color:#e9d7ae;l
 .stok{margin:10px 0 2px;padding:10px 12px;border-radius:12px;font-weight:700;text-align:center}
 .stok.good{background:#dcefdc;color:var(--ok)}
 .stok.warn{background:#fbe8d4;color:#9a4a0c}
+.stsec{font-weight:800;color:var(--wood);margin:14px 0 4px;font-size:16px}
+.stg{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px}
+.stg .h{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:16px}
+.stg .ln{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);padding:3px 0 0}
+.stg .ln span:first-child{word-break:break-word}.stg .ln span+span{flex:none}
+.stg .neg{color:var(--red)}
 .stwait{text-align:center;padding:20px 6px}
 .stwait .spin{width:46px;height:46px;margin:0 auto 14px;border:5px solid var(--line);border-top-color:var(--wood);border-radius:50%;animation:stsp 1s linear infinite}
 @keyframes stsp{to{transform:rotate(360deg)}}
@@ -286,8 +292,12 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.18';
+const VERSION='0.1.19';
 const NEWS=[
+ {v:'0.1.19',d:'Dec 14, 2026',items:[
+  ['You look over every line before a statement is saved.','After a statement is read, it shows the week, the net pay and each order and each line taken out, one by one, the same way Car Hauler Solutions does. Nothing is saved yet.'],
+  ['Keep it or throw it out.','Tap Looks right, keep it to save it to Books and Car Hauler Solutions. Tap Throw it out (then tap again) and nothing is saved anywhere.'],
+  ['Cancel while it reads.','While it says Reading your statement, tap Cancel to stop. Your pages stay on the phone and nothing is saved.']]},
  {v:'0.1.18',d:'Dec 14, 2026',items:[
   ['It remembers your fuel account.','Once you pick an account for a fuel ticket, the next fuel tickets go to that same account without asking, unless a ticket says cash or shows another card. It learns from your own tickets only.']]},
  {v:'0.1.17',d:'Dec 14, 2026',items:[
@@ -607,6 +617,9 @@ async function stAddPics(files){
  await stDraw();
 }
 function b64of(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).replace(/^data:[^,]*,/,''));r.onerror=()=>no(r.error);r.readAsDataURL(blob)})}
+/* 0.1.19: the statement is read first and shown line by line. Nothing is saved until Looks right, keep it.
+   Throw it out (or Cancel while it reads) leaves nothing behind in Books or Car Hauler Solutions. */
+let STAB=null,STREV=null;
 async function stRead(pdfFile){
  if(STBUSY)return;
  if(!navigator.onLine){toast('No signal right now. Your pages are kept. Try Read it when you have signal.');return}
@@ -614,27 +627,67 @@ async function stRead(pdfFile){
  if(pdfFile){file=pdfFile;type='application/pdf'}
  else{const P=await stAll();if(!P.length)return;
   if(P.length===1){file=P[0].page;type='image/jpeg'}else{file=await makePdf(P.map(p=>p.page));type='application/pdf'}}
- STBUSY=true;
- $('stBody').innerHTML='<div class="stwait"><div class="spin"></div><div style="font-size:20px;font-weight:800;color:var(--wood)">Reading your statement…</div><div class="hint" style="margin-top:6px">This takes about a minute. Keep the app open.</div></div>';
+ STBUSY=true;STAB=new AbortController();const ab=STAB;
+ $('stBody').innerHTML='<div class="stwait"><div class="spin"></div><div style="font-size:20px;font-weight:800;color:var(--wood)">Reading your statement…</div><div class="hint" style="margin-top:6px">This takes about a minute. Keep the app open. Nothing is saved until you look it over.</div></div>'+
+  '<div class="row"><button id="stStop">Cancel</button></div>';
+ $('stStop').onclick=()=>{ab.abort()};
  $('stSh').classList.add('show');
  try{
   if(file.size>10e6)throw new Error('That file is too big. Try fewer pages at a time.');
   const data=await b64of(file);
-  const r=await api('/functions/v1/statements',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:data,media_type:type})});
+  const r=await api('/functions/v1/statements',{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({file:data,media_type:type,preview:true})});
   const j=await r.json().catch(()=>null);
   if(!r.ok||!j||!j.ok)throw new Error((j&&(j.error||j.msg))||('Error '+r.status));
-  if(!pdfFile)await stClear();
-  STBUSY=false;stDone(j.statement||{});
+  if(!j.preview||!j.read)throw new Error('The statement reader needs an update. Try again in a minute.');
+  STBUSY=false;STAB=null;STREV={read:j.read,data,type,pdf:!!pdfFile};stReview(j.statement||{});
  }catch(e){
-  STBUSY=false;
+  STBUSY=false;STAB=null;
+  if(ab.signal.aborted){if(pdfFile)stClose();else stDraw();toast('Stopped. Nothing was saved.');return}
   $('stBody').innerHTML='<div class="hd bad" style="color:var(--red)">Couldn\'t read it</div><div class="hint" style="text-align:left;font-size:15px">'+esc(String(e.message||e).replace(/^Couldn't read that statement: /,''))+'</div><div class="hint" style="text-align:left">'+(pdfFile?'Try picking it again.':'Your pages are kept. A flat, well-lit picture of each page reads best.')+'</div>'+
    (pdfFile?'':'<button class="done" id="stAgain">Try again</button>')+'<div class="row"><button id="stBack">'+(pdfFile?'OK':'Back to the pages')+'</button></div>';
   if($('stAgain'))$('stAgain').onclick=()=>stRead();
   $('stBack').onclick=()=>pdfFile?stClose():stDraw();
  }
 }
+const stFdate=d=>{if(!d)return '';const[y,m,dd]=String(d).split('-');return +m+'/'+ +dd+'/'+y};
+const stMoney=n=>{n=+n||0;return n<0?'('+money(Math.abs(n))+')':money(n)};
+function stReview(st){
+ const G=Array.isArray(st.lines)?st.lines:[],ord=G.filter(g=>g.reg),tak=G.filter(g=>!g.reg);
+ const grp=g=>'<div class="stg"><div class="h"><span>'+esc(g.name||(g.reg?'Order '+g.reg:'Other'))+'</span><span class="'+(g.total<0?'neg':'')+'">'+stMoney(g.total)+'</span></div>'+
+  ((g.items||[]).length>1||((g.items||[])[0]&&(g.items[0].desc||g.items[0].code))?(g.items||[]).map(i=>'<div class="ln"><span>'+(i.date?stFdate(i.date)+' · ':'')+esc([i.code,i.desc].filter(Boolean).join(' '))+'</span><span class="'+(i.amount<0?'neg':'')+'">'+stMoney(i.amount)+'</span></div>').join(''):'')+'</div>';
+ $('stBody').innerHTML='<div class="hd" style="color:var(--wood)">Look it over</div>'+
+  '<div class="hint" style="text-align:left;font-size:15px">Nothing is saved yet. Check every line, then keep it or throw it out.</div>'+
+  '<table class="sttot"><tr><td>Carrier</td><td>'+esc(st.carrier||'Your carrier')+'</td></tr><tr><td>Week ending</td><td>'+(stFdate(st.week_ending)||'Not found')+'</td></tr>'+
+  '<tr><td>Gross</td><td>'+money(+st.gross||0)+'</td></tr><tr><td>Taken out</td><td>'+money(Math.abs(+st.taken_out||0))+'</td></tr><tr><td><b>Net pay</b></td><td>'+money(+st.net_pay||0)+'</td></tr>'+
+  (+st.balance_forward?'<tr><td>Balance forward</td><td>'+stMoney(st.balance_forward)+'</td></tr>':'')+
+  (+st.net_check?'<tr><td><b>Net check</b></td><td>'+money(+st.net_check)+'</td></tr>':'')+'</table>'+
+  (st.adds_up?'<div class="stok good">✓ Every line adds up to the net pay</div>':'<div class="stok warn">The lines don\'t add up to the net pay. Check them closely before you keep it.</div>')+
+  '<div class="stsec">Orders paid ('+ord.length+')</div>'+(ord.length?ord.map(grp).join(''):'<div class="hint" style="text-align:left">No orders on this statement.</div>')+
+  (tak.length?'<div class="stsec">Taken out and other lines ('+tak.length+')</div>'+tak.map(grp).join(''):'')+
+  (st.week_ending?'':'<div class="stok warn">No week-ending date was found, so it can\'t be kept. Throw it out and try a clearer picture.</div>')+
+  '<div class="err" id="stErr" style="color:var(--red);font-weight:700;margin-top:8px"></div>'+
+  (st.week_ending?'<button class="save" id="stKeep">✓ Looks right, keep it</button>':'')+
+  '<div class="row"><button class="del" id="stToss">Throw it out</button></div>';
+ if($('stKeep'))$('stKeep').onclick=stKeep;
+ const t=$('stToss');t.onclick=async()=>{
+  if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent='Tap again to throw it out';return}
+  const R=STREV;STREV=null;if(R&&!R.pdf)await stClear();stClose();toast('Thrown out. Nothing was saved.')};
+ $('stSh').classList.add('show');
+}
+async function stKeep(){
+ const R=STREV,b=$('stKeep');if(!R||STBUSY)return;
+ if(!navigator.onLine){$('stErr').textContent='No signal right now. Try again when you have signal.';return}
+ STBUSY=true;b.disabled=true;b.textContent='Saving…';$('stErr').textContent='';
+ try{
+  const r=await api('/functions/v1/statements',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:R.data,media_type:R.type,keep:R.read})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j||!j.ok)throw new Error((j&&(j.error||j.msg))||('Error '+r.status));
+  if(!R.pdf)await stClear();
+  STREV=null;STBUSY=false;stDone(j.statement||{});
+ }catch(e){STBUSY=false;b.disabled=false;b.textContent='✓ Looks right, keep it';$('stErr').textContent='Couldn\'t save: '+String(e.message||e).replace(/^Couldn't read that statement: /,'')+'. Try again.'}
+}
 function stDone(st){
- const fdate=d=>{if(!d)return '';const[y,m,dd]=String(d).split('-');return +m+'/'+ +dd+'/'+y};
+ const fdate=stFdate;
  $('stBody').innerHTML='<div class="hd">✓ Statement saved</div>'+
   '<div style="font:700 18px Georgia,serif;color:var(--wood)">'+esc(st.carrier||'Settlement')+(st.week_ending?' · week ending '+fdate(st.week_ending):'')+'</div>'+
   '<table class="sttot"><tr><td>Gross</td><td>'+money(+st.gross||0)+'</td></tr><tr><td>Taken out</td><td>'+money(Math.abs(+st.taken_out||0))+'</td></tr><tr><td><b>Net pay</b></td><td>'+money(+st.net_pay||0)+'</td></tr></table>'+
