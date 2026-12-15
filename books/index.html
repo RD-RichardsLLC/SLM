@@ -202,6 +202,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .spmem{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px;cursor:pointer}.spmem input{width:16px;height:16px}
 .docrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.docrow span{flex:1}.docrow button{border:1px solid #c9d2e0;border-radius:8px;background:#fff;color:var(--blue2);font-weight:600;padding:5px 12px;cursor:pointer}.docrow .rm{color:#b42318}
 .rlrow{display:grid;grid-template-columns:1fr 24px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.rlrow .bk{font-size:13px;color:var(--sub);word-break:break-all}.rlrow input{height:34px;border:1px solid #c9d2e0;border-radius:8px;padding:0 8px;font-size:14px;width:100%}.rlrow button{border:1px solid #c9d2e0;border-radius:8px;background:#fff;color:#b42318;font-weight:600;padding:5px 10px;cursor:pointer}
+#dueBar{background:#fff7e0;border:1px solid #f0d58a;color:#6b4e00;border-radius:12px;padding:8px 14px;margin:10px 16px 0;font-size:14px;display:flex;align-items:center;gap:12px}#dueBar button{margin-left:auto;border:1px solid #d9b25a;background:#fff;border-radius:8px;padding:4px 12px;font-weight:600;cursor:pointer;color:#6b4e00}
+.bil{display:grid;grid-template-columns:92px minmax(0,1fr) 110px auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}.bil .s{color:var(--sub);font-size:12px}.bil .due{color:#b42318;font-weight:700}.bil .btns{display:flex;gap:6px}.bil .btns button{border:1px solid #c9d2e0;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--blue2);font-weight:600;font-size:13px}
+.bform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bform label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:4px}.bform .inp{height:40px;font-size:15px}
 .spbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.spbtns .ok{height:36px;padding:0 26px}
 .spbtns .spc{height:36px;padding:0 18px;border:1px solid #c9d2e0;background:#fff;border-radius:10px;font-weight:600;cursor:pointer}
 .iline input.issplit{cursor:pointer;color:var(--blue2);font-weight:600;background:#f8fafc}
@@ -381,7 +384,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Generator hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Generator hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div id="dueBar" style="display:none"></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -452,6 +456,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="sb" id="rcBody"></div></div></div>
 <div class="ov" id="ovDocs"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="docsTitle">Files</h2><button class="x" data-close="ovDocs">×</button></div><div class="sb" id="docsBody"></div></div></div>
 <div class="ov" id="ovRules"><div class="sheet" style="max-width:720px"><div class="sh"><h2>Renaming rules</h2><button class="x" data-close="ovRules">×</button></div><div class="sb" id="rulesBody"></div></div></div>
+<div class="ov" id="ovBills"><div class="sheet" style="max-width:860px"><div class="sh"><h2 id="bilT">Bills and income</h2><button class="x" data-close="ovBills">×</button></div><div class="sb" id="bilBody"></div></div></div>
+<div class="ov" id="ovBud"><div class="sheet" style="max-width:860px"><div class="sh"><h2>Budget</h2><button class="x" data-close="ovBud">×</button></div><div class="sb" id="budBody"></div></div></div>
 <div class="ov" id="ovPic"><button class="x" data-close="ovPic" aria-label="Close">×</button><img id="picImg" alt="Receipt"></div>
 
 <!-- month picker -->
@@ -533,8 +539,14 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.80';
+const VERSION='0.1.81';
 const HISTORY=[
+ {v:'0.1.81',d:'Dec 15, 2026',items:[
+  ['Bills and income.','Tools, then Bills and income. Set up rent, insurance, the phone, or a regular deposit: who, account, amount, category, how often, and the next date. Each one either reminds you or enters itself.'],
+  ['Reminders.','A yellow bar at the top shows when bills or deposits are due, and opens the list. Enter puts the next one in the register (change the date or amount first if needed). Skip moves it to the next date.'],
+  ['Schedule a line you already have.','Open a register line, then Edit, then Schedule the open line. Its payee, amount, category and split carry over, a month later.'],
+  ['Projected balance.','Reports, then Projected balance: each account\'s balance today and after every scheduled bill and deposit for the next 90 days, with the lowest point marked. Days below zero show in red.'],
+  ['Budget.','Reports, then Budget. Type a monthly amount next to any category. It shows this month and the year so far against the budget, green when on track, red when over.']]},
  {v:'0.1.80',d:'Dec 15, 2026',items:[
   ['Memorized payees work on lines already in the register.','Change a line\'s payee to a memorized one and, if the line has no category yet, it fills in, split and all.'],
   ['Memorized payees can have rules.','When you press Ctrl+M, pick Use this only when: the account the line is in, or an amount range. That makes a separate version, like a different split for a big bill. The version that fits the line wins, for typed lines and bank downloads.'],
@@ -909,9 +921,11 @@ async function load(){
  $('main').innerHTML='<div class="loading">Loading…</div>';
  try{
   try{await rpc('books_setup')}catch(e){}
+  /* v0.1.81: scheduled lines set to enter themselves are entered first */
+  let ran=0;try{ran=await rpc('books_sched_run')||0}catch(_){}
   const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
   META=m;ACCTS={};setCats(m.cats);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);
-  REVIEW=r||[];PAYEES=p||[];loadReceipts();
+  REVIEW=r||[];PAYEES=p||[];loadReceipts();if(ran)toast(ran+(ran===1?' scheduled line was':' scheduled lines were')+' entered for you');dueCheck();
   if(!BADGE){const b=m.book||{};BADGE={name:b.bn||'',on:b.bon!==false,photo:null};if(b.bp)rpc('books_badge').then(x=>{if(x&&x.photo){BADGE.photo=x.photo;drawBadge()}}).catch(()=>{})}
   if(!REGACCT||!ACCTS[REGACCT]){const a=(m.accounts||[]).filter(a=>a.n>0).sort((x,y)=>y.n-x.n)[0]||(m.accounts||[])[0];REGACCT=a&&a.id}
   await render();
@@ -1255,6 +1269,83 @@ async function selDelete(){const ids=[...SEL];if(!ids.length)return;const rows=R
  if(!(await ask('Delete '+ids.length+(ids.length===1?' line':' lines')+'?','Total '+money(rows.reduce((t,r)=>t+ +r.a,0))+'. '+(xf?'The other side of '+(xf===1?'the transfer':'each transfer')+' is deleted too. ':'')+'This can\'t be undone.','Delete')))return;
  let n=0,bad=0;for(const id of ids){try{await rpc('books_delete',{p_id:id});n++}catch(e){bad++}}
  SEL.clear();SELA=null;toast(n+(n===1?' line':' lines')+' deleted'+(bad?', '+bad+' couldn\'t be':''));await reloadQuiet()}
+/* ---------- v0.1.81 Bills and income (Quicken's scheduled transactions and reminders), projected balance, budget ---------- */
+let SCH=[];const FREQ={once:'Once',weekly:'Every week','2weeks':'Every 2 weeks',twicemonth:'Twice a month',monthly:'Every month',quarterly:'Every 3 months',yearly:'Every year'};
+const daysTo=d=>Math.round((new Date(d+'T12:00')-new Date(today()+'T12:00'))/864e5);
+async function dueCheck(){try{SCH=await rpc('books_sched_list')||[]}catch(_){SCH=[]}
+ const due=SCH.filter(x=>x.on&&x.mode==='remind'&&daysTo(x.nd)<=x.rd),b=$('dueBar');if(!b)return;
+ if(!due.length){b.style.display='none';return}
+ const late=due.filter(x=>daysTo(x.nd)<0).length;
+ b.style.display='flex';b.innerHTML='<span>🔔 '+due.length+(due.length===1?' bill or deposit is':' bills and deposits are')+' due'+(late?', '+late+' past due':'')+'.</span><button id="dueGo">Open Bills and income</button>';$('dueGo').onclick=openBills}
+async function openBills(tab){$('ovBills').classList.add('show');try{SCH=await rpc('books_sched_list')||[]}catch(e){$('bilBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}bilDraw(tab||'list')}
+function bilDraw(tab){const on=SCH.filter(x=>x.on),off=SCH.filter(x=>!x.on);
+ const tabs='<div class="spmode" style="margin:0 0 10px"><button type="button" data-bt="list" class="'+(tab==='list'?'on':'')+'">Upcoming</button><button type="button" data-bt="proj" class="'+(tab==='proj'?'on':'')+'">Projected balance</button><button type="button" id="bilNew" style="margin-left:auto">+ New bill or income</button></div>';
+ if(tab==='proj'){$('bilBody').innerHTML=tabs+projHTML();bilWire();return}
+ const row=x=>{const d=daysTo(x.nd);return '<div class="bil"><div><div'+(x.mode==='remind'&&d<=x.rd?' class="due"':'')+'>'+isoToUS(x.nd)+'</div><div class="s">'+(d<0?(-d)+' days late':d===0?'today':'in '+d+' days')+'</div></div>'+
+  '<div><b>'+esc(x.p)+'</b><div class="s">'+esc([acctName(x.acct),FREQ[x.f]||x.f,x.s&&x.s.length?'Split ('+x.s.length+')':catName(x.c)||'',x.mode==='auto'?'enters itself':'reminds '+x.rd+' days ahead'].filter(Boolean).join(' · '))+'</div></div>'+
+  '<div class="r" style="text-align:right;font-weight:700;color:'+(x.a<0?'#b42318':'#1f8a3a')+'">'+money(Math.abs(x.a))+'</div>'+
+  '<div class="btns">'+(x.on?'<button data-be="'+x.id+'">Enter</button><button data-bs="'+x.id+'">Skip</button>':'')+'<button data-bx="'+x.id+'">Edit</button></div></div>'};
+ $('bilBody').innerHTML=tabs+(on.length?on.map(row).join(''):'<div class="empty">Nothing scheduled yet. Click + New bill or income, or open a register line and use Edit, then Schedule the open line.</div>')+
+  (off.length?'<div style="margin-top:16px;font-weight:600;color:var(--sub)">Finished</div>'+off.map(row).join(''):'')+
+  '<p style="color:var(--sub);font-size:13px;margin-top:10px">Enter puts the next one in the register (you can change the date or amount first). Skip moves it to the next date without entering it. Ones set to enter themselves go in when you open Books on or after their date.</p>';
+ bilWire()}
+function bilWire(){$('bilBody').querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>bilDraw(b.dataset.bt));$('bilNew').onclick=()=>bilForm(null);
+ $('bilBody').querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>bilForm(SCH.find(x=>x.id===b.dataset.bx)));
+ $('bilBody').querySelectorAll('[data-bs]').forEach(b=>b.onclick=async()=>{try{await rpc('books_sched_skip',{p_id:b.dataset.bs});toast('Skipped to the next date');openBills();dueCheck()}catch(e){toast(e.message)}});
+ $('bilBody').querySelectorAll('[data-be]').forEach(b=>b.onclick=async()=>{const x=SCH.find(y=>y.id===b.dataset.be);
+  const box=document.createElement('div');box.className='bform';box.style.margin='8px 0 12px';box.innerHTML='<div><label>Date</label><input class="inp" type="date" id="beD" value="'+x.nd+'"></div><div><label>Amount</label><input class="inp" id="beA" inputmode="decimal" value="'+Math.abs(x.a).toFixed(2)+'"></div><div style="grid-column:1/3;display:flex;gap:8px;justify-content:flex-end"><button class="btn2" id="beNo" style="width:auto;margin:0;padding:8px 16px;color:var(--sub);border-color:#c9d2e0">Cancel</button><button class="btn" id="beOk" style="width:auto;margin:0;padding:8px 20px">Enter it</button></div>';
+  b.closest('.bil').after(box);$('beNo').onclick=()=>box.remove();
+  $('beOk').onclick=async()=>{const a=parseFloat($('beA').value.replace(/[$,\s]/g,''));try{await rpc('books_sched_enter',{p_id:x.id,p_date:$('beD').value||null,p_amount:isFinite(a)?Math.abs(a)*(x.a<0?-1:1):null});toast(x.p+' entered');RDIRTY=true;await reloadQuiet();openBills();dueCheck()}catch(e){toast(e.message)}}})}
+function bilForm(x,from){x=x||{};const accts=META.accounts||[];
+ $('bilBody').innerHTML='<div class="bform">'+
+  '<div style="grid-column:1/3"><label>Paid to or from</label><input class="inp" id="bfP" value="'+esc(x.p||'')+'" list="bfPL"><datalist id="bfPL">'+PAYEES.slice(0,400).map(y=>'<option value="'+esc(y.p)+'">').join('')+'</datalist></div>'+
+  '<div><label>Account</label><select class="inp" id="bfA">'+accts.map(a=>'<option value="'+a.id+'"'+(a.id===(x.acct||REGACCT)?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></div>'+
+  '<div><label>Money out or in</label><select class="inp" id="bfS"><option value="-1"'+(!(x.a>0)?' selected':'')+'>Money out (a bill)</option><option value="1"'+(x.a>0?' selected':'')+'>Money in (income)</option></select></div>'+
+  '<div><label>Amount</label><input class="inp" id="bfAmt" inputmode="decimal" value="'+(x.a?Math.abs(x.a).toFixed(2):'')+'"></div>'+
+  '<div><label>Category</label><select class="inp" id="bfC"><option value="">'+(x.s&&x.s.length?'(the split it was saved with)':'(none)')+'</option>'+Object.values(CATS).sort((a,b)=>a.path.localeCompare(b.path)).map(c=>'<option value="'+c.id+'"'+(c.id===x.c?' selected':'')+'>'+esc(c.path)+'</option>').join('')+'</select></div>'+
+  '<div><label>How often</label><select class="inp" id="bfF">'+Object.keys(FREQ).map(k=>'<option value="'+k+'"'+(k===(x.f||'monthly')?' selected':'')+'>'+FREQ[k]+'</option>').join('')+'</select></div>'+
+  '<div><label>Next date</label><input class="inp" type="date" id="bfD" value="'+(x.nd||today())+'"></div>'+
+  '<div><label>When it comes due</label><select class="inp" id="bfM"><option value="remind"'+(x.mode!=='auto'?' selected':'')+'>Remind me, I\'ll enter it</option><option value="auto"'+(x.mode==='auto'?' selected':'')+'>Enter it by itself</option></select></div>'+
+  '<div><label>Remind this many days ahead</label><input class="inp" id="bfR" inputmode="numeric" value="'+(x.rd??3)+'"></div>'+
+  '<div><label>Last date (optional)</label><input class="inp" type="date" id="bfE" value="'+(x.ed||'')+'"></div>'+
+  '<div><label>Memo</label><input class="inp" id="bfMm" value="'+esc(x.m||'')+'"></div></div><p class="err" id="bfErr"></p>'+
+  '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px">'+(x.id?'<button class="btn2" id="bfDel" style="width:auto;margin:0;padding:8px 16px">Delete</button>':'<span></span>')+'<div style="display:flex;gap:8px"><button class="btn2" id="bfNo" style="width:auto;margin:0;padding:8px 16px;color:var(--sub);border-color:#c9d2e0">Cancel</button><button class="btn" id="bfOk" style="width:auto;margin:0;padding:8px 22px">Save</button></div></div>';
+ $('bfNo').onclick=()=>bilDraw('list');
+ if($('bfDel'))$('bfDel').onclick=async()=>{if(!(await ask('Delete '+(x.p||'this')+'?','Lines already entered stay in your books.','Delete')))return;try{await rpc('books_sched_del',{p_id:x.id});openBills();dueCheck()}catch(e){$('bfErr').textContent=e.message}};
+ $('bfOk').onclick=async()=>{const a=parseFloat($('bfAmt').value.replace(/[$,\s]/g,''));
+  try{await rpc('books_sched_save',{p:{id:x.id||'',acct:$('bfA').value,p:$('bfP').value,a:isFinite(a)?Math.abs(a)*(+$('bfS').value):0,c:$('bfC').value,m:$('bfMm').value,s:$('bfC').value?null:(x.s||from&&from.s||null),f:$('bfF').value,nd:$('bfD').value,ed:$('bfE').value,mode:$('bfM').value,rd:$('bfR').value}});
+   toast('Saved');openBills();dueCheck()}catch(e){$('bfErr').textContent=e.message}}}
+/* projected balance: today's balance, then each scheduled line over the next 90 days */
+function projHTML(){const acc=(META.accounts||[]).filter(a=>a.kind==='bank'||a.kind==='cash'||SCH.some(x=>x.on&&x.acct===a.id));
+ const end=new Date(Date.now()+90*864e5).toLocaleDateString('en-CA');
+ const nx=(d,f)=>{const t=new Date(d+'T12:00');if(f==='weekly')t.setDate(t.getDate()+7);else if(f==='2weeks')t.setDate(t.getDate()+14);else if(f==='twicemonth'){if(t.getDate()<15)t.setDate(15);else{t.setMonth(t.getMonth()+1);t.setDate(1)}}else if(f==='monthly')t.setMonth(t.getMonth()+1);else if(f==='quarterly')t.setMonth(t.getMonth()+3);else if(f==='yearly')t.setFullYear(t.getFullYear()+1);else return null;return t.toLocaleDateString('en-CA')};
+ let h='<p style="color:var(--sub);font-size:13px;margin-top:0">Each account\'s balance today, then every scheduled bill and deposit for the next 90 days. The lowest point is marked.</p>';
+ acc.forEach(a=>{const ev=[];SCH.filter(x=>x.on&&x.acct===a.id).forEach(x=>{let d=x.nd,g=0;while(d&&d<=end&&(!x.ed||d<=x.ed)&&g<60){ev.push({d,p:x.p,a:+x.a});d=nx(d,x.f);g++}});
+  if(!ev.length&&a.kind!=='bank')return;ev.sort((p,q)=>p.d.localeCompare(q.d));let bal=+a.bal||0,low=bal,lowD=today();
+  const rows=ev.map(e=>{bal+=e.a;if(bal<low){low=bal;lowD=e.d}return {e,bal}});
+  h+='<h3 style="margin:16px 0 6px;font-size:16px">'+esc(a.name)+' <span style="font-weight:400;color:var(--sub);font-size:13px">today '+money(+a.bal||0)+' · lowest '+money(low)+' on '+isoToUS(lowD)+'</span></h3>'+
+   (rows.length?'<table class="rbt"><thead><tr><th>Date</th><th>Bill or deposit</th><th class="r">Amount</th><th class="r">Balance after</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r.bal<0?' style="background:#fdecea"':'')+'><td>'+isoToUS(r.e.d)+'</td><td>'+esc(r.e.p)+'</td><td class="r">'+money(r.e.a)+'</td><td class="r"><b>'+money(r.bal)+'</b></td></tr>').join('')+'</tbody></table>':'<p style="color:var(--sub);font-size:13px">Nothing scheduled in this account.</p>')});
+ return h}
+/* schedule the open register line */
+function schedOpenLine(){const row=$('iRow');const r=row&&INL&&INL!=='new'?REGROWS.find(x=>x.id===INL):null;if(!r){toast('Open a saved line first, then schedule it.');return}
+ $('ovBills').classList.add('show');rpc('books_sched_list').then(l=>{SCH=l||[]}).catch(()=>{});
+ const nd=new Date(r.d+'T12:00');nd.setMonth(nd.getMonth()+1);
+ bilForm({acct:REGACCT,p:r.p,a:+r.a,c:r.c,m:r.m,s:r.s&&r.s.length?r.s.map(x=>({c:x.c,m:x.m||'',g:x.g||'',a:Math.abs(+x.a)})):null,f:'monthly',nd:nd.toLocaleDateString('en-CA'),mode:'remind',rd:3},r)}
+/* budget: a monthly amount per category against what came in or went out */
+let BUDM=null;
+async function openBudget(){$('ovBud').classList.add('show');BUDM=BUDM||today().slice(0,7);budDraw()}
+async function budDraw(){$('budBody').innerHTML='<div class="loading">Loading…</div>';let L=[];
+ try{L=await rpc('books_budget',{p_month:BUDM+'-01'})||[]}catch(e){$('budBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}
+ const mi=+BUDM.slice(5,7),cat=c=>CATN[c]||{},rows=L.filter(x=>CATN[x.c]&&!CATN[x.c].h).sort((a,b)=>(cat(a.c).path||'').localeCompare(cat(b.c).path||''));
+ const line=x=>{const inc=cat(x.c).kind==='income',m=Math.abs(+x.m),y=Math.abs(+x.y),b=+x.b||0,left=b?b-m:null,yl=b?b*mi-y:null;
+  return '<tr><td>'+esc(cat(x.c).path||'')+'</td><td class="r"><input data-bud="'+x.c+'" value="'+(b?b.toFixed(2):'')+'" inputmode="decimal" placeholder="—" style="width:90px;height:30px;text-align:right;border:1px solid #c9d2e0;border-radius:6px;padding:0 6px"></td><td class="r">'+money(m)+'</td><td class="r" style="color:'+(left==null?'inherit':(inc?left<=0:left>=0)?'#1f8a3a':'#b42318')+'">'+(left==null?'':money(left))+'</td><td class="r">'+money(y)+'</td><td class="r" style="color:'+(yl==null?'inherit':(inc?yl<=0:yl>=0)?'#1f8a3a':'#b42318')+'">'+(yl==null?'':money(yl))+'</td></tr>'};
+ const sect=(t,a)=>a.length?'<tr><td colspan="6" style="font-weight:700;padding-top:12px">'+t+'</td></tr>'+a.map(line).join(''):'';
+ $('budBody').innerHTML='<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><label style="font-weight:600">Month</label><input type="month" id="budM" value="'+BUDM+'" class="inp" style="width:180px;height:38px"></div>'+
+  '<p style="color:var(--sub);font-size:13px;margin-top:0">Type a monthly amount next to a category to budget it; clear it to stop. Left is the budget minus what you spent (or, for income, what\'s still to come in). Year to date compares January through this month. Green is on track, red is over.</p>'+
+  '<table class="rbt"><thead><tr><th>Category</th><th class="r">Monthly budget</th><th class="r">This month</th><th class="r">Left this month</th><th class="r">Year to date</th><th class="r">Left year to date</th></tr></thead><tbody>'+
+  sect('Income',rows.filter(x=>cat(x.c).kind==='income'))+sect('Expenses',rows.filter(x=>cat(x.c).kind!=='income'))+'</tbody></table>';
+ $('budM').onchange=()=>{BUDM=$('budM').value||BUDM;budDraw()};
+ $('budBody').querySelectorAll('[data-bud]').forEach(i=>i.onchange=async()=>{const v=parseFloat(i.value.replace(/[$,\s]/g,''));try{await rpc('books_budget_set',{p_cat:i.dataset.bud,p_monthly:isFinite(v)?v:null});toast('Budget saved');budDraw()}catch(e){toast(e.message)}})}
 /* ---------- Renaming rules (Tools menu): how bank download names turn into your payee names ---------- */
 async function openRules(){$('ovRules').classList.add('show');$('rulesBody').innerHTML='<div class="loading">Loading…</div>';
  let L=[];try{L=await rpc('books_rules')||[]}catch(e){$('rulesBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}
@@ -1873,6 +1964,10 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'import':openImport();break;
   case 'acnew':openAcNew();break;
   case 'rules':openRules();break;
+  case 'bills':openBills();break;
+  case 'proj':openBills('proj');break;
+  case 'bud':openBudget();break;
+  case 'sched':schedOpenLine();break;
   case 'docs':{const row=$('iRow');if(row&&$('iDocs'))$('iDocs').click();else toast('Open a line first, then attach a file.');break}
   case 'logout':$('logout').click();break;
   case 'split':row&&$('iSplit')&&$('iSplit').click();break;
