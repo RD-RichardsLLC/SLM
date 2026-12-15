@@ -61,6 +61,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .pill{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:14px;color:var(--txt)}
 .pill.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .yrbar{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 8px}.yr{font-size:20px;font-weight:700;min-width:70px;text-align:center}.yarrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:24px;line-height:1;color:var(--blue)}.yarrow:disabled{color:#c5cbd4}
+.balx{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub);margin-top:6px}.balx b{color:var(--txt)}
 .inout{display:flex;justify-content:space-between;gap:8px;margin:4px 2px 6px;font-size:14px;color:var(--sub)}
 @media (min-width:900px){
  body.onreg main{max-width:1560px}
@@ -586,8 +587,13 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.86';
+const VERSION='0.1.87';
 const HISTORY=[
+ {v:'0.1.87',d:'Dec 15, 2026',items:[
+  ['Splits always add up, like Quicken.','Split lines that don\'t add up to the transaction can\'t be saved. If you change the amount of a split transaction, the difference goes on its own split line with no category, so you can pick one. Before, the split and the amount could end up different and reports would be off.'],
+  ['Reconciled lines ask first.','Changing the amount or date of a line marked R, deleting it or voiding it now asks you first, because the statement it was checked against won\'t match anymore.'],
+  ['Today, cleared and ending balance.','Next to the register, under the balance, you now see the cleared balance, and today\'s and the ending balance when there are lines dated later than today.'],
+  ['Cards and loans show what you owe.','A credit card or loan register shows the balance as what you owe, as a plus number, with Charge and Payment columns, the way Quicken does.']]},
  {v:'0.1.86',d:'Dec 15, 2026',items:[
   ['Form builder does the line math.','On a form with a quantity and a price, like 6 pieces at a net unit price of $40.00, the Extension (or Amount) box on that line fills in $240.00 by itself. Type in the amount box yourself and it keeps what you typed.'],
   ['Pieces are counted, not added in as dollars.','A Qty or Pieces column totals as a count. Only the dollar columns go into the grand total.'],
@@ -985,6 +991,7 @@ document.addEventListener('keydown',e=>{
  if(k==='c'&&inRow){if(ae&&ae.selectionStart!==ae.selectionEnd)return;e.preventDefault();row._cat&&row._cat()}
 });
 let REGSORT={k:'d',up:false},REGFILT='';
+const OWEACCT=()=>{const a=ACCTS[REGACCT];return !!a&&(a.kind==='card'||a.kind==='loan')};
 let JUST=-1,META=null,CATS={},CATN={},SEL=new Set(),SELA=null,ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
 try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
@@ -1289,11 +1296,14 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=wrap(side,'<div class="empty">No accounts yet.</div>');bindAcctPills();return}
  if(fetchRows){$('main').innerHTML=wrap(side,'<div class="loading">Loading…</div>');bindAcctPills();try{REGROWS=await rpc('books_register',{p_acct:REGACCT})||[]}catch(e){toast(e.message);REGROWS=[]}}
- let bal=+a.open||0;REGROWS.forEach(r=>{bal+= +r.a;r.bal=bal});
+ /* 0.1.87: like Quicken, cards and loans show what you owe as a plus number, and the register shows today's, cleared and ending balances */
+ const owe=a.kind==='card'||a.kind==='loan',sh=v=>owe?-v:v,tdy=today();
+ let bal=+a.open||0,cur=+a.open||0,clr=+a.open||0;REGROWS.forEach(r=>{bal+= +r.a;r.bal=sh(bal);if(r.d<=tdy)cur+= +r.a;if(r.cl==='c'||r.cl==='R')clr+= +r.a});
  const months=[...new Set(REGROWS.map(r=>r.d.slice(0,7)))], years=[...new Set(months.map(m=>m.slice(0,4)))];
  if(!REGMON||!(months.includes(REGMON)||years.includes(REGMON)))REGMON=months[months.length-1]||null;
  const yr=REGMON?REGMON.slice(0,4):null;
- side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(longName(a.name))+' balance</div><div class="big">'+money(bal)+'</div></div></div>';
+ side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(longName(a.name))+(owe?' — you owe':' balance')+'</div><div class="big">'+money(sh(bal))+'</div>'+
+  '<div class="balx">'+(Math.abs(cur-bal)>0.004?'<span>Today <b>'+money(sh(cur))+'</b></span>':'')+'<span>Cleared <b>'+money(sh(clr))+'</b></span>'+(Math.abs(cur-bal)>0.004?'<span>Ending <b>'+money(sh(bal))+'</b></span>':'')+'</div></div></div>';
  let bar='';
  if(years.length){
   const yi=years.indexOf(yr);
@@ -1307,10 +1317,10 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  if(!rows.length)list=(INL==='new'&&WIDE()?'<div class="card reg wreg">'+inlineHTML(null)+'</div>':'')+'<div class="empty">Nothing in this account yet.</div>';
  else{
   let inn=0,out=0;rows.forEach(r=>r.a>0?inn+=+r.a:out+=+r.a);
-  side+='<div class="inout"><span>In <b style="color:var(--green)">'+money(inn)+'</b></span><span>Out <b style="color:var(--txt)">'+money(out)+'</b></span></div>';
+  side+='<div class="inout"><span>'+(owe?'Payments':'In')+' <b style="color:var(--green)">'+money(inn)+'</b></span><span>'+(owe?'Charges':'Out')+' <b style="color:var(--txt)">'+money(owe?-out:out)+'</b></span></div>';
   if(WIDE()){
    const ar=k=>REGSORT.k===k?(REGSORT.up?' ▲':' ▼'):'';
-   list='<div class="card reg wreg"><div class="whead"><div data-sk="d" class="sk">Date'+ar('d')+'</div><div data-sk="n" class="sk">'+numLabel()+ar('n')+'</div><div data-sk="p" class="sk">Payee / Category'+ar('p')+'</div><div>Memo / Tag</div><div style="text-align:center">Clr</div><div data-sk="a" class="sk" style="text-align:right">Out'+ar('a')+'</div><div data-sk="a" class="sk" style="text-align:right">In / Balance</div></div>'+
+   list='<div class="card reg wreg"><div class="whead"><div data-sk="d" class="sk">Date'+ar('d')+'</div><div data-sk="n" class="sk">'+numLabel()+ar('n')+'</div><div data-sk="p" class="sk">Payee / Category'+ar('p')+'</div><div>Memo / Tag</div><div style="text-align:center">Clr</div><div data-sk="a" class="sk" style="text-align:right">'+(owe?'Charge':'Out')+ar('a')+'</div><div data-sk="a" class="sk" style="text-align:right">'+(owe?'Payment / Owed':'In / Balance')+'</div></div>'+
     (INL==='new'?inlineHTML(null):'')+rows.map(r=>INL===r.id?inlineHTML(r):wideLineHTML(r)).join('')+'</div>';
   }else{
   let day=null;
@@ -1349,10 +1359,13 @@ function selClick(id,range){
  else{if(SEL.has(id))SEL.delete(id);else SEL.add(id);SELA=id}
  els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));drawSelBar();
 }
+/* 0.1.87: like Quicken, changing or deleting a reconciled (R) line asks first, because the statement it was checked against won't match anymore */
+function recWarn(what,n){return ask((n&&n>1?n+' of these lines are':'This line is')+' reconciled','It was already checked off against a bank or card statement. '+(what==='delete'?'Deleting':what==='void'?'Voiding':'Changing the amount or date of')+' it will make that statement stop matching your books.',what==='delete'?'Delete anyway':what==='void'?'Void anyway':'Change it anyway')}
 /* v0.1.78: delete every picked line at once (asks first) */
 async function selDelete(){const ids=[...SEL];if(!ids.length)return;const rows=REGROWS.filter(r=>SEL.has(r.id));
  const xf=rows.filter(r=>r.t).length;
  if(!(await ask('Delete '+ids.length+(ids.length===1?' line':' lines')+'?','Total '+money(rows.reduce((t,r)=>t+ +r.a,0))+'. '+(xf?'The other side of '+(xf===1?'the transfer':'each transfer')+' is deleted too. ':'')+'This can\'t be undone.','Delete')))return;
+ const nR=rows.filter(r=>r.cl==='R').length;if(nR&&!(await recWarn('delete',nR)))return;
  let n=0,bad=0;for(const id of ids){try{await rpc('books_delete',{p_id:id});n++}catch(e){bad++}}
  SEL.clear();SELA=null;toast(n+(n===1?' line':' lines')+' deleted'+(bad?', '+bad+' couldn\'t be':''));await reloadQuiet()}
 /* ---------- v0.1.81 Bills and income (Quicken's scheduled transactions and reminders), projected balance, budget ---------- */
@@ -1696,8 +1709,8 @@ async function saveSplit(rows,cat,mem){
  const c=SP;let id=c.id;
  if(!id)id=await rpc('books_add',{p_acct:c.acct,p_date:c.d,p_payee:c.p,p_amount:c.a,p_cat:null,p_memo:c.m});
  else if(c.t)await rpc('books_link',{p_id:id,p_to:null});
- await rpc('books_set_splits',{p_txn:id,p_rows:rows});
  await rpc('books_edit',{p_id:id,p_date:c.d,p_payee:c.p,p_amount:c.a,p_cat:rows.length?null:(cat||null),p_memo:c.m});
+ await rpc('books_set_splits',{p_txn:id,p_rows:rows});
  let note='';if(mem&&rows.length>1){try{const k=await rpc('books_remember_split',{p_txn:id,p_parts:mem});note=String(k).startsWith('code:')?' and remembered for every settlement':' and remembered for '+(c.p||'this payee')}catch(e){note=' (couldn\'t remember it: '+e.message+')'}}
  $('ovSplit').classList.remove('show');INL=null;toast((rows.length?'Split saved':'Saved with one category')+note);await reloadQuiet();
 }
@@ -1754,8 +1767,8 @@ function inlineHTML(r){
   '<div class="ifill" id="iFillBox" style="grid-row:2;grid-column:5;display:none"><div class="ilab" style="text-align:center">Fill</div><button type="button" id="iF" class="ifbtn" data-v="'+(v.f===false?'0':'1')+'" title="Full if you filled the tanks, Partial if you didn\'t. Miles per gallon counts from one Full to the next. Click to switch.">'+(v.f===false?'Partial':'Full')+'</button></div>'+
   '<div class="iodo" id="iOdoBox" style="grid-row:2;grid-column:6;display:none"><div class="ilab" id="iOLab" style="text-align:right">Odometer</div><input id="iO" inputmode="numeric" autocomplete="off" value="'+esc(odoTxt(v.o))+'" placeholder="miles" title="Truck odometer for this fuel or repair stop. It shows up when the category is Fuel or Maint &amp; Repairs."></div>'+
   '<div'+at(1,5)+'><div class="ilab" style="text-align:center">Clr</div><input id="iClr" class="iclr" maxlength="1" autocomplete="off" value="'+esc(v.cl)+'" title="c = cleared, R = reconciled. Click to change."></div>'+
-  '<div'+at(1,6)+'><div class="ilab" style="text-align:right">Out</div><input id="iOut" class="iout" inputmode="decimal" autocomplete="off" value="'+(v.a<0?amt(v.a):'')+'"></div>'+
-  '<div'+at(1,7)+'><div class="ilab" style="text-align:right">In</div><input id="iIn" class="iin" inputmode="decimal" autocomplete="off" value="'+(v.a>0?amt(v.a):'')+'"></div>'+
+  '<div'+at(1,6)+'><div class="ilab" style="text-align:right">'+(OWEACCT()?'Charge':'Out')+'</div><input id="iOut" class="iout" inputmode="decimal" autocomplete="off" value="'+(v.a<0?amt(v.a):'')+'"></div>'+
+  '<div'+at(1,7)+'><div class="ilab" style="text-align:right">'+(OWEACCT()?'Payment':'In')+'</div><input id="iIn" class="iin" inputmode="decimal" autocomplete="off" value="'+(v.a>0?amt(v.a):'')+'"></div>'+
   '<div class="ibtns"'+at(2,'1 / 3')+'>'+INLBTNS(r)+'</div>'+
   '<div class="ibal" id="iBal"'+at(2,'5 / 8')+'>'+(r?'Balance <b>'+money(r.bal)+'</b>':'<span class="hint">Tab to move · Enter to save · Esc to cancel</span>')+'</div>'+
   '<div class="ierr" id="iErr"'+at(3,'1 / 8')+'></div>'+
@@ -1785,6 +1798,7 @@ function bindInline(r,focusId){
  row._snap=()=>[...row.querySelectorAll('input')].map(x=>x.value).join('\u0001');row._snap0=null;setTimeout(()=>{row._snap0=row._snap()},30);
  row._dirty=()=>row._snap0!==null&&row._snap()!==row._snap0;
  row._void=async()=>{if(!r)return;if(!(await ask('Void "'+(r.p||'this entry')+'"?','The amount becomes $0.00 and the payee is marked **VOID**. '+(r.t?'The other side of the transfer is voided too. ':'')+'This can\'t be undone.','Void')))return;
+  if(r.cl==='R'&&!(await recWarn('void')))return;
   try{await rpc('books_void',{p_id:r.id});INL=null;toast('Voided');await reloadQuiet()}catch(e){$('iErr').textContent=e.message}};
  row._xfer=()=>{if(!r||!r.t||!r.x){$('iErr').textContent='This line isn\'t a transfer.';return}goToTxn(r.t,r.x)};
  row.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowDown'&&e.target===ci&&!isSplit){e.preventDefault();e.stopPropagation();showCats()}},true);
@@ -1860,6 +1874,7 @@ function bindInline(r,focusId){
   if(odoOn()&&$('iO').value&&+$('iO').value.replace(/[^\d]/g,'')<1)return err.textContent='The odometer reading doesn\'t look right.';
   const amt=Math.round((n||-o)*100)/100,xa=isSplit?null:(String(catVal).startsWith('acct:')?catVal.slice(5):null),cat=(xa||isSplit)?null:(catVal||null),memo=$('iM').value;
   if(isSplit&&Math.abs(amt-(+r.a))>0.004)return err.textContent='The amount changed, so the split lines no longer add up. Click Split… to fix them.';
+  if(r&&r.cl==='R'&&$('iClr').value.toUpperCase()==='R'&&(Math.abs(amt-(+r.a))>0.004||d!==r.d)&&!(await recWarn('change')))return;
   busy=true;$('iSave').disabled=true;const y=window.scrollY;
   try{
    let id=r?r.id:null;
@@ -1882,6 +1897,7 @@ function bindInline(r,focusId){
  if($('iSplit'))$('iSplit').onclick=goSplit;
  if($('iDocs'))$('iDocs').onclick=()=>openDocs(r.id);
  if($('iDel'))$('iDel').onclick=async()=>{const b=$('iDel');if(!b.dataset.arm){b.dataset.arm='1';b.classList.add('armed');b.title='Click again to delete';$('iErr').textContent='Click the trash can again to delete this entry.';return}
+  if(r.cl==='R'&&!(await recWarn('delete')))return;
   try{await rpc('books_delete',{p_id:r.id});INL=null;toast('Deleted');await reloadQuiet()}catch(e){$('iErr').textContent=e.message}};
  if(focusId)setTimeout(()=>{const f=$(focusId);if(f){f.focus();if(f.setSelectionRange&&f.type!=='date'){const L=f.value.length;f.setSelectionRange(L,L)}}},20);
 }
@@ -1968,7 +1984,7 @@ function bindAcctPills(){drawBadge();if(!$('regAcct'))return;if($('acNewLink'))$
 /* ---------- entry add / edit ---------- */
 let E=null;
 function openEntry(row){
- E=row?{id:row.id,acct:row.acct||REGACCT,cat:row.c,xa:row.t||null,xa0:row.t||null,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||'',g:x.g||'',gl:x.gl??null,h:x.h??null,f:x.f??null})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,xa:null,xa0:null,sign:-1,had:false,sp:null};
+ E=row?{cl0:row.cl,a0:row.a,d0:row.d,id:row.id,acct:row.acct||REGACCT,cat:row.c,xa:row.t||null,xa0:row.t||null,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||'',g:x.g||'',gl:x.gl??null,h:x.h??null,f:x.f??null})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,xa:null,xa0:null,sign:-1,had:false,sp:null};
  $('entTitle').textContent=row?'Change entry':'New entry';
  $('eP').value=row?row.p:'';$('eA').value=row?Math.abs(row.a).toFixed(2):'';$('eD').value=row?row.d:today();$('eM').value=row?(row.m||''):'';
  $('eErr').textContent='';$('eSugg').style.display='none';$('eDel').style.display=row?'block':'none';$('eDel').textContent='Delete';$('eDel').dataset.arm='';
@@ -2028,7 +2044,9 @@ $('eSave').onclick=async()=>{
   const l=splitLeft();if(l!==0)return $('eErr').textContent=(l>0?'There is still ':'The split is over by ')+money(Math.abs(l)/100)+(l>0?' left to assign.':'.');
   rows=E.sp.map(x=>({c:x.c,a:Math.round(parseFloat(String(x.a).replace(/[$,\s]/g,''))*100)/100*E.sign,m:x.m.trim(),g:x.g||'',gl:x.gl??null,h:x.h??null,f:x.f??null}));
  }
- const amt=Math.round(a*100)/100*E.sign;$('eSave').disabled=true;
+ const amt=Math.round(a*100)/100*E.sign;
+ if(E.id&&E.cl0==='R'&&(Math.abs(amt-(+E.a0))>0.004||d!==E.d0)&&!(await recWarn('change')))return;
+ $('eSave').disabled=true;
  try{
   let id=E.id;
   const xa=rows?null:E.xa;
@@ -2045,6 +2063,7 @@ $('eSave').onclick=async()=>{
 };
 $('eDel').onclick=async()=>{
  const b=$('eDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to delete';return}
+ if(E.cl0==='R'&&!(await recWarn('delete')))return;
  try{await rpc('books_delete',{p_id:E.id});$('ovEntry').classList.remove('show');toast('Deleted');await reloadQuiet()}catch(e){$('eErr').textContent=e.message}
 };
 async function reloadQuiet(){
