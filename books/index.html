@@ -406,6 +406,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div class="fld"><label for="anDate">As of</label><input class="inp" id="anDate" type="date"></div></div>
  <p class="err" id="anErr"></p>
  <button class="btn" id="anGo">Add the account</button>
+ <button type="button" id="anClose" style="display:none;width:100%;height:46px;border:1px solid #c9d2e0;border-radius:12px;background:#fff;color:var(--blue2);font-weight:600;margin-top:10px;cursor:pointer">Close this account</button>
+ <div id="anCloseNote" style="display:none;font-size:13px;color:var(--sub);margin-top:5px">Closing hides it from your account lists but keeps every line. You can reopen it from Manage accounts.</div>
  <button class="btn2" id="anDel" style="display:none">Delete this account</button>
 </div></div></div>
 <div class="ov" id="ovEntry"><div class="sheet"><div class="sh"><h2 id="entTitle">New entry</h2><button class="x" data-close="ovEntry">×</button></div><div class="sb">
@@ -523,8 +525,11 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.74';
+const VERSION='0.1.75';
 const HISTORY=[
+ {v:'0.1.75',d:'Dec 15, 2026',items:[
+  ['Close an old account.','In Manage accounts, click Change, then Close this account. It drops off your account lists but keeps every line, so your history stays.'],
+  ['Reopen it any time.','Closed accounts are listed at the bottom of Manage accounts with a Reopen button.']]},
  {v:'0.1.74',d:'Dec 15, 2026',items:[
   ['The + Add an account line is gone from the register.','Adding an account is in Tools, then Manage accounts (or File, then New account), so the left side stays clean.']]},
  {v:'0.1.73',d:'Dec 15, 2026',items:[
@@ -1487,7 +1492,11 @@ function openAcNew(a){ANEDIT=a&&a.id?a:null;const ed=!!ANEDIT,owe=ed&&(a.kind===
  $('anTitle').textContent=ed?'Change account':'New account';$('anGo').textContent=ed?'Save changes':'Add the account';
  $('anName').value=ed?a.name:'';$('anBal').value=ed&&+a.open?(owe?-a.open:+a.open).toFixed(2):'';$('anDate').value=ed&&a.od?a.od:new Date().toLocaleDateString('en-CA');$('anErr').textContent='';
  const pick=(g,v)=>$(g).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',v?b.dataset.k===v:i===0));pick('anKind',ed&&a.kind);pick('anSide',ed&&a.side);
- anBalLab();$('anDel').style.display=ed?'':'none';$('anDel').textContent='Delete this account';$('anDel').classList.remove('sure');$('ovAcNew').classList.add('show');setTimeout(()=>$('anName').focus(),50)}
+ anBalLab();$('anDel').style.display=ed?'':'none';$('anClose').style.display=$('anCloseNote').style.display=ed?'':'none';$('anDel').textContent='Delete this account';$('anDel').classList.remove('sure');$('ovAcNew').classList.add('show');setTimeout(()=>$('anName').focus(),50)}
+$('anClose').onclick=async()=>{const a=ANEDIT;if(!a)return;$('anClose').disabled=true;
+ try{await rpc('books_acct_close',{p_id:a.id,p_closed:true});$('ovAcNew').classList.remove('show');toast(a.name+' closed');
+  if(REGACCT===a.id){REGACCT=(META.accounts.find(x=>x.id!==a.id)||{}).id||null;saveUI()}await reloadQuiet();if($('ovAcList').classList.contains('show'))alDraw();if(TAB==='reg')drawReg(true)}
+ catch(e){$('anErr').textContent=e.message}$('anClose').disabled=false};
 $('anDel').onclick=async()=>{const b=$('anDel'),a=ANEDIT;if(!a)return;
  if(a.n>0){$('anErr').textContent='This account has '+a.n+(a.n===1?' line':' lines')+' in it. Move or delete those first, then you can delete the account.';return}
  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Tap again to delete '+a.name;setTimeout(()=>{if(b.classList.contains('sure')){b.classList.remove('sure');b.textContent='Delete this account'}},4000);return}
@@ -1500,7 +1509,10 @@ function alDraw(){const K={bank:'Bank',card:'Credit card',cash:'Cash',fuel:'Fuel
  $('alBody').innerHTML='<button class="btn" id="alAdd" style="margin:4px 0 12px">＋ Add an account</button>'+
   '<table class="rbt"><thead><tr><th>Account</th><th>Kind</th><th>Business or personal</th><th class="r">Balance</th><th></th></tr></thead><tbody>'+
   L.map(a=>'<tr><td><a href="#" data-al="'+a.id+'" style="font-weight:600;color:var(--blue2)">'+esc(a.name)+'</a></td><td>'+(K[a.kind]||esc(a.kind))+'</td><td>'+(S[a.side]||'')+'</td><td class="r">'+money(+a.bal||0)+'</td><td class="r"><button data-ale="'+a.id+'" style="border:1px solid #c9d2e0;border-radius:8px;background:#fff;color:var(--blue2);font-weight:600;padding:4px 12px;cursor:pointer">Change</button></td></tr>').join('')+'</tbody></table>'+
-  '<p style="color:var(--sub);font-size:13px;margin-top:10px">Click an account\'s name to open its register.</p>';
+  '<p style="color:var(--sub);font-size:13px;margin-top:10px">Click an account\'s name to open its register.</p><div id="alClosed"></div>';
+ rpc('books_acct_closed').then(C=>{if(!C||!C.length||!$('alClosed'))return;
+  $('alClosed').innerHTML='<h3 style="margin:18px 0 6px;font-size:16px">Closed accounts</h3><table class="rbt"><tbody>'+C.map(a=>'<tr><td style="color:var(--sub)">'+esc(a.name)+'</td><td>'+(K[a.kind]||esc(a.kind))+'</td><td class="r">'+money(+a.bal||0)+'</td><td class="r"><button data-alr="'+a.id+'" style="border:1px solid #c9d2e0;border-radius:8px;background:#fff;color:var(--blue2);font-weight:600;padding:4px 12px;cursor:pointer">Reopen</button></td></tr>').join('')+'</tbody></table>';
+  $('alClosed').querySelectorAll('[data-alr]').forEach(b=>b.onclick=async()=>{try{await rpc('books_acct_close',{p_id:b.dataset.alr,p_closed:false});toast('Reopened');await reloadQuiet();alDraw()}catch(e){toast(e.message)}})}).catch(()=>{});
  $('alAdd').onclick=()=>openAcNew();
  $('alBody').querySelectorAll('[data-ale]').forEach(b=>b.onclick=()=>openAcNew(ACCTS[b.dataset.ale]));
  $('alBody').querySelectorAll('[data-al]').forEach(x=>x.onclick=e=>{e.preventDefault();REGACCT=x.dataset.al;REGMON=null;INL=null;saveUI();$('ovAcList').classList.remove('show');if(TAB!=='reg')setTab('reg');else drawReg(true)})}
