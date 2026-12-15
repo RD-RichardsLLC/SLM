@@ -377,7 +377,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Generator hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Generator hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -397,7 +397,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="sb clist" id="catList"></div></div></div>
 
 <!-- entry add/edit -->
-<div class="ov" id="ovAcNew"><div class="sheet"><div class="sh"><h2>New account</h2><button class="x" data-close="ovAcNew">×</button></div><div class="sb">
+<div class="ov" id="ovAcList"><div class="sheet"><div class="sh"><h2>Manage accounts</h2><button class="x" data-close="ovAcList">×</button></div><div class="sb" id="alBody"></div></div></div>
+<div class="ov" id="ovAcNew"><div class="sheet"><div class="sh"><h2 id="anTitle">New account</h2><button class="x" data-close="ovAcNew">×</button></div><div class="sb">
  <div class="fld"><label for="anName">Account name</label><input class="inp" id="anName" autocomplete="off" placeholder="Like Visa 3274 or Chase Checking"><div style="font-size:13px;color:var(--sub);margin-top:5px">For a card, put its last 4 digits in the name. Receipt Box uses them to know which card paid.</div></div>
  <div class="fld"><label>What kind?</label><div class="seg" id="anKind"><button data-k="bank" class="on">Bank</button><button data-k="card">Credit card</button><button data-k="cash">Cash</button><button data-k="fuel">Fuel card</button><button data-k="loan">Loan</button></div></div>
  <div class="fld"><label>Business or personal?</label><div class="seg" id="anSide"><button data-k="business" class="on">Business</button><button data-k="personal">Personal</button><button data-k="mixed">Both</button></div></div>
@@ -405,6 +406,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div class="fld"><label for="anDate">As of</label><input class="inp" id="anDate" type="date"></div></div>
  <p class="err" id="anErr"></p>
  <button class="btn" id="anGo">Add the account</button>
+ <button class="btn2" id="anDel" style="display:none">Delete this account</button>
 </div></div></div>
 <div class="ov" id="ovEntry"><div class="sheet"><div class="sh"><h2 id="entTitle">New entry</h2><button class="x" data-close="ovEntry">×</button></div><div class="sb">
  <div class="fld"><label for="eP">Who did you pay (or who paid you)?</label><input class="inp" id="eP" autocomplete="off"><div class="sugg" id="eSugg" style="display:none"></div></div>
@@ -521,8 +523,14 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.72';
+const VERSION='0.1.73';
 const HISTORY=[
+ {v:'0.1.73',d:'Dec 15, 2026',items:[
+  ['New Manage accounts window.','Tools, then Manage accounts (or Ctrl+A) opens a window with every account, its kind, business or personal, and its balance.'],
+  ['Add an account from there.','The + Add an account button is at the top of the list.'],
+  ['Change or rename an account.','Click Change next to any account to rename it, or fix its kind, business or personal, or its starting balance. To have Receipt Box match a card, put its last 4 digits in the name, like Visa 3274.'],
+  ['Delete an account.','Click Change, then Delete this account, and tap again to make sure. An account with lines in it can\'t be deleted until those lines are moved or deleted, so nothing gets lost by accident.'],
+  ['Open a register from the list.','Click an account\'s name to go to its register.']]},
  {v:'0.1.72',d:'Dec 15, 2026',items:[
   ['You can add an account now.','Tap + Add an account under the account box, or use File, then New account. Give it a name, pick the kind (Bank, Credit card, Cash, Fuel card or Loan), business or personal, and a starting balance if it has one. For a credit card, put the last 4 digits in the name, like Visa 3274, so Receipt Box knows which card paid.']]},
  {v:'0.1.71',d:'Dec 14, 2026',items:[
@@ -835,7 +843,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='End'&&!inRow){e.preventDefault();window.scrollTo(0,document.body.scrollHeight);return}
  if(k==='r'){e.preventDefault();openRec();return}
  if(k==='i'){e.preventDefault();$('fab').click();return}
- if(k==='a'&&!inRow){e.preventDefault();const a=$('regAcct');a&&a.focus();return}
+ if(k==='a'&&!inRow){e.preventDefault();openAcList();return}
  if(k==='l'){e.preventDefault();openTags();return}
  if(k==='f'){e.preventDefault();openFind();return}
  if(k==='g'){e.preventDefault();openGo();return}
@@ -1472,8 +1480,28 @@ function combo(inp,drop,arrow,getItems,curLabel,onPick){let hi=0,list=[];
  arrow.onmousedown=e=>{e.preventDefault();if(drop.style.display==='block'){hide();inp.blur()}else inp.focus()};
 }
 /* ---------- New account (File, New account…, or the link under the account box) ---------- */
-function openAcNew(){$('anName').value='';$('anBal').value='';$('anDate').value=new Date().toLocaleDateString('en-CA');$('anErr').textContent='';
- ['anKind','anSide'].forEach(g=>$(g).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===0)));anBalLab();$('ovAcNew').classList.add('show');setTimeout(()=>$('anName').focus(),50)}
+let ANEDIT=null;
+function openAcNew(a){ANEDIT=a&&a.id?a:null;const ed=!!ANEDIT,owe=ed&&(a.kind==='card'||a.kind==='loan');
+ $('anTitle').textContent=ed?'Change account':'New account';$('anGo').textContent=ed?'Save changes':'Add the account';
+ $('anName').value=ed?a.name:'';$('anBal').value=ed&&+a.open?(owe?-a.open:+a.open).toFixed(2):'';$('anDate').value=ed&&a.od?a.od:new Date().toLocaleDateString('en-CA');$('anErr').textContent='';
+ const pick=(g,v)=>$(g).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',v?b.dataset.k===v:i===0));pick('anKind',ed&&a.kind);pick('anSide',ed&&a.side);
+ anBalLab();$('anDel').style.display=ed?'':'none';$('anDel').textContent='Delete this account';$('anDel').classList.remove('sure');$('ovAcNew').classList.add('show');setTimeout(()=>$('anName').focus(),50)}
+$('anDel').onclick=async()=>{const b=$('anDel'),a=ANEDIT;if(!a)return;
+ if(a.n>0){$('anErr').textContent='This account has '+a.n+(a.n===1?' line':' lines')+' in it. Move or delete those first, then you can delete the account.';return}
+ if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Tap again to delete '+a.name;setTimeout(()=>{if(b.classList.contains('sure')){b.classList.remove('sure');b.textContent='Delete this account'}},4000);return}
+ b.disabled=true;try{await rpc('books_acct_delete',{p_id:a.id});$('ovAcNew').classList.remove('show');toast(a.name+' deleted');
+  if(REGACCT===a.id){REGACCT=(META.accounts.find(x=>x.id!==a.id)||{}).id||null;saveUI()}await reloadQuiet();if($('ovAcList').classList.contains('show'))alDraw();if(TAB==='reg')drawReg(true)}
+ catch(e){$('anErr').textContent=e.message}b.disabled=false};
+/* v0.1.73: Tools, Account list opens every account, with Add an account and Change on each one */
+function openAcList(){alDraw();$('ovAcList').classList.add('show')}
+function alDraw(){const K={bank:'Bank',card:'Credit card',cash:'Cash',fuel:'Fuel card',loan:'Loan'},S={business:'Business',personal:'Personal',mixed:'Both'},L=META.accounts||[];
+ $('alBody').innerHTML='<button class="btn" id="alAdd" style="margin:4px 0 12px">＋ Add an account</button>'+
+  '<table class="rbt"><thead><tr><th>Account</th><th>Kind</th><th>Business or personal</th><th class="r">Balance</th><th></th></tr></thead><tbody>'+
+  L.map(a=>'<tr><td><a href="#" data-al="'+a.id+'" style="font-weight:600;color:var(--blue2)">'+esc(a.name)+'</a></td><td>'+(K[a.kind]||esc(a.kind))+'</td><td>'+(S[a.side]||'')+'</td><td class="r">'+money(+a.bal||0)+'</td><td class="r"><button data-ale="'+a.id+'" style="border:1px solid #c9d2e0;border-radius:8px;background:#fff;color:var(--blue2);font-weight:600;padding:4px 12px;cursor:pointer">Change</button></td></tr>').join('')+'</tbody></table>'+
+  '<p style="color:var(--sub);font-size:13px;margin-top:10px">Click an account\'s name to open its register.</p>';
+ $('alAdd').onclick=()=>openAcNew();
+ $('alBody').querySelectorAll('[data-ale]').forEach(b=>b.onclick=()=>openAcNew(ACCTS[b.dataset.ale]));
+ $('alBody').querySelectorAll('[data-al]').forEach(x=>x.onclick=e=>{e.preventDefault();REGACCT=x.dataset.al;REGMON=null;INL=null;saveUI();$('ovAcList').classList.remove('show');if(TAB!=='reg')setTab('reg');else drawReg(true)})}
 const anVal=g=>{const b=$(g).querySelector('button.on');return b?b.dataset.k:''};
 function anBalLab(){const k=anVal('anKind');$('anBalL').textContent=k==='card'||k==='loan'?'What you owe now':'Balance to start with'}
 ['anKind','anSide'].forEach(g=>$(g).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(g).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g==='anKind')anBalLab()}));
@@ -1481,8 +1509,11 @@ $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();l
  if(!n){$('anErr').textContent='Type a name for the account.';return}
  if(k==='card'||k==='loan')bal=-Math.abs(bal);
  $('anGo').disabled=true;$('anErr').textContent='';
- try{const id=await rpc('books_acct_add',{p_name:n,p_kind:k,p_side:anVal('anSide'),p_bal:Math.round(bal*100)/100,p_date:$('anDate').value||null});
-  $('ovAcNew').classList.remove('show');toast(n+' added');REGACCT=id;REGMON=null;INL=null;saveUI();await reloadQuiet();if(TAB!=='reg'&&typeof setTab==='function')setTab('reg');else drawReg(true)}
+ try{const args={p_name:n,p_kind:k,p_side:anVal('anSide'),p_bal:Math.round(bal*100)/100,p_date:$('anDate').value||null};
+  if(ANEDIT){await rpc('books_acct_edit',{p_id:ANEDIT.id,...args});$('ovAcNew').classList.remove('show');toast('Saved');await reloadQuiet();
+   if($('ovAcList').classList.contains('show'))alDraw();if(TAB==='reg')drawReg(true)}
+  else{const id=await rpc('books_acct_add',args);$('ovAcNew').classList.remove('show');toast(n+' added');REGACCT=id;REGMON=null;INL=null;saveUI();await reloadQuiet();
+   if($('ovAcList').classList.contains('show'))alDraw();if(TAB!=='reg'&&typeof setTab==='function')setTab('reg');else drawReg(true)}}
  catch(e){$('anErr').textContent=e.message}
  $('anGo').disabled=false};
 function bindAcctPills(){drawBadge();if(!$('regAcct'))return;if($('acNewLink'))$('acNewLink').onclick=openAcNew;
@@ -1734,7 +1765,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'rbm':openRbMark();break;case 'rbl':openRbl();break;case 'fb':openFb();break;
   case 'keys':openKeys();break;case 'hist':$('gear').click();break;
   case 'find':openFind();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
-  case 'acct':{const a=$('regAcct');a&&a.focus();break}case 'tags':openTags();break;case 'memo':openMemo();break;
+  case 'acct':openAcList();break;case 'tags':openTags();break;case 'memo':openMemo();break;
  }});
 /* ---------- reports (profit and loss, memorized reports) ---------- */
 let RPTS=null,RP=null,RPID=null,RPNAME='',RROWS=[],RCMP=null,RMILES=null,RKEY='',RSEQ=0,RMODEL=[],RDRILL=[],RCOLS=[];
@@ -2206,7 +2237,7 @@ const KEYLIST=[
   ['Clear picked lines','Esc','—'],
   ['Find a transaction','Ctrl+F','Ctrl+F']]],
  ['Lists and tools',[
-  ['Account list (when you\'re not in a box)','Ctrl+A','Ctrl+A'],
+  ['Manage accounts (when you\'re not in a box)','Ctrl+A','Ctrl+A'],
   ['Category list (show or hide)','Ctrl+Shift+C','Ctrl+Shift+C'],
   ['Tag list','Ctrl+L','Ctrl+L'],
   ['Memorized payee list','Ctrl+Alt+T','Ctrl+T'],
