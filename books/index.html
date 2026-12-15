@@ -80,7 +80,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .badge .brow{display:flex;gap:8px}.badge .brow button{flex:1;height:34px;border-radius:8px;border:1px solid #c9d2e0;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--blue2)}
  .badge .brow button.no{color:var(--sub);font-weight:500}
  .regbar{display:flex;align-items:center;gap:16px;margin-bottom:10px}
- .iline,.whead,.wl{display:grid;grid-template-columns:104px 72px minmax(0,1.5fr) minmax(0,1fr) 66px 92px 100px;column-gap:8px}
+ .iline,.whead,.wl{display:grid;grid-template-columns:104px 72px minmax(0,1.5fr) minmax(0,1fr) 48px 92px 100px;column-gap:8px}
  .iline{row-gap:8px;padding:10px 14px 10px 10px;background:#f4f8fc;border-left:4px solid var(--blue2);border-top:1px solid var(--line)}
  .wreg{padding:0;overflow:visible}.whead{padding:9px 14px;font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
  .wl{padding:9px 14px;border-top:1px solid var(--line);align-items:start;font-size:14px}.wreg .wl:first-of-type{border-top:0}
@@ -91,7 +91,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .iline .ibal{align-self:end;text-align:right;font-size:13px;color:var(--sub);padding-bottom:9px}.iline .ibal b{color:var(--txt);font-size:15px}.iline .ibal .hint{font-size:12px}
  .iline .iodo input{text-align:right}
 .ifill .ilab{padding-left:0}
-.ifbtn{width:100%;height:34px;padding:0;font-size:13px;border:1px solid #9fd3ae;border-radius:6px;background:#e6f5ea;color:#13803d;font:inherit;font-weight:700;cursor:pointer}.ifbtn.part{border-color:#f0c48a;background:#fdf1e1;color:#a35a00}.iline .iodo input::placeholder{color:#c3c9d2;opacity:1}.iline .ibal.two{line-height:1.25;flex-direction:column;align-items:flex-end;justify-content:flex-end;font-size:12px}.iline .ibal.two b{display:block}.wl .out .sub{color:var(--sub);font-weight:400}
+.ifbtn{width:100%;height:34px;padding:0;font-size:11px;border:1px solid #9fd3ae;border-radius:6px;background:#e6f5ea;color:#13803d;font-family:inherit;font-weight:400;cursor:pointer}.ifbtn.part{border-color:#f0c48a;background:#fdf1e1;color:#a35a00}.iline .iodo input::placeholder{color:#c3c9d2;opacity:1}.iline .ibal.two{line-height:1.25;flex-direction:column;align-items:flex-end;justify-content:flex-end;font-size:12px}.iline .ibal.two b{display:block}.wl .out .sub{color:var(--sub);font-weight:400}
  .iline input{height:38px;border:1px solid #c9d2e0;border-radius:7px;padding:0 8px;font:inherit;font-size:15px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
  .iline input:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 2px #cfe3f5}
  .iline .iout{background:#f7cfcb;border-color:#d9776e;color:#9b1209;font-weight:600}.iline .iin{background:#c8ebd1;border-color:#6dbb83;color:#16692a;font-weight:600}
@@ -508,8 +508,11 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.60';
+const VERSION='0.1.61';
 const HISTORY=[
+ {v:'0.1.61',d:'Dec 14, 2026',items:[
+  ['Full or Partial is smaller.','The words next to the odometer are smaller and not bold, still green for Full and orange for Partial.'],
+  ['Clr is narrow again.','The Clr column is back near checkbox size, so Payee and Memo get most of their room back.']]},
  {v:'0.1.60',d:'Dec 14, 2026',items:[
   ['Full or Partial spelled out.','The box next to the odometer says Full or Partial again. The Clr column is a little wider to make room, and Tag stays full width.']]},
  {v:'0.1.59',d:'Dec 14, 2026',items:[
