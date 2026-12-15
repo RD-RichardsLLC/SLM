@@ -267,7 +267,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .wreg .wl{user-select:none}
 #selBar{display:none;align-items:center;gap:12px;background:#1471b3;color:#fff;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:15px}
 #selBar.on{display:flex}#selBar button{border:0;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer}
-#selBar .mv{background:#fff;color:#1471b3}#selBar .cl{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}#selBar .tot{margin-left:auto;opacity:.9}
+#selBar .mv{background:#fff;color:#1471b3}#selBar .dl{background:#fff;color:#b42318}#selBar .cl{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}#selBar .tot{margin-left:auto;opacity:.9}
 #mvList button{display:flex;justify-content:space-between;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin:0 0 6px;font-size:15px;cursor:pointer}
 #mvList button:hover{background:#f1f6fb}#mvList span{color:var(--sub);font-size:13px}
 .hc h3{margin:14px 0 6px;font-size:15px}.hc .hrow{display:grid;grid-template-columns:28px 1fr 90px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
@@ -529,8 +529,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.77';
+const VERSION='0.1.78';
 const HISTORY=[
+ {v:'0.1.78',d:'Dec 15, 2026',items:[
+  ['Delete several lines at once.','Ctrl+click or Shift+click the lines, then click Delete on the blue bar (or press the Delete key, or Ctrl+D). It asks once, with how many lines and their total, before deleting.']]},
  {v:'0.1.77',d:'Dec 15, 2026',items:[
   ['Split by percent.','In the split window, Split by: Percent lets you type 75 and 25 instead of dollars. The dollars work themselves out from the total, so when the bill goes up the split still comes out right.'],
   ['Remember this split for next time.','Check that box in the split window and Books remembers the split, in dollars or percent. The next line for that payee, whether you type it or it comes in from a bank download, comes in already split.'],
@@ -854,6 +856,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey&&e.altKey&&k==='n'){e.preventDefault();$('fab').click();return}
  if(e.ctrlKey&&e.altKey&&k==='t'){e.preventDefault();openMemo();return}
  if(e.key==='Escape'&&SEL.size&&!row){SEL.clear();SELA=null;drawReg(false);return}
+ if(e.key==='Delete'&&SEL.size&&!row&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){e.preventDefault();selDelete();return}
  if(!e.ctrlKey&&!e.altKey&&inRow&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&ae&&['iD','iN','iM','iClr','iOut','iIn','iO'].includes(ae.id)){e.preventDefault();moveLine(e.key==='ArrowDown'?1:-1);return}
  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
  if(e.shiftKey&&k==='c'){e.preventDefault();$('hcOpen').click();return}
@@ -868,7 +871,7 @@ document.addEventListener('keydown',e=>{
  if(k==='f'){e.preventDefault();openFind();return}
  if(k==='g'){e.preventDefault();openGo();return}
  if(k==='s'){e.preventDefault();if(row&&$('iSplit'))$('iSplit').click();return}
- if(k==='d'){e.preventDefault();if(row&&$('iDel'))$('iDel').click();return}
+ if(k==='d'){e.preventDefault();if(SEL.size&&!row)selDelete();else if(row&&$('iDel'))$('iDel').click();return}
  if(k==='m'){e.preventDefault();if(row&&row._mem)row._mem();return}
  if(k==='x'&&row&&!(ae&&ae.selectionStart!==ae.selectionEnd)){e.preventDefault();row._xfer&&row._xfer();return}
  if(k==='v'&&row&&!inRow){e.preventDefault();row._void&&row._void();return}
@@ -1194,10 +1197,16 @@ function selClick(id,range){
  else{if(SEL.has(id))SEL.delete(id);else SEL.add(id);SELA=id}
  els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));drawSelBar();
 }
+/* v0.1.78: delete every picked line at once (asks first) */
+async function selDelete(){const ids=[...SEL];if(!ids.length)return;const rows=REGROWS.filter(r=>SEL.has(r.id));
+ const xf=rows.filter(r=>r.t).length;
+ if(!(await ask('Delete '+ids.length+(ids.length===1?' line':' lines')+'?','Total '+money(rows.reduce((t,r)=>t+ +r.a,0))+'. '+(xf?'The other side of '+(xf===1?'the transfer':'each transfer')+' is deleted too. ':'')+'This can\'t be undone.','Delete')))return;
+ let n=0,bad=0;for(const id of ids){try{await rpc('books_delete',{p_id:id});n++}catch(e){bad++}}
+ SEL.clear();SELA=null;toast(n+(n===1?' line':' lines')+' deleted'+(bad?', '+bad+' couldn\'t be':''));await reloadQuiet()}
 function drawSelBar(){const b=$('selBar');if(!b)return;if(!SEL.size){b.className='';b.innerHTML='';return}
  const tot=REGROWS.filter(r=>SEL.has(r.id)).reduce((t,r)=>t+ +r.a,0);
- b.className='on';b.innerHTML='<b>'+SEL.size+' selected</b><button class="mv" id="selMove">Move to account…</button><button class="cl" id="selClr" title="Clear (Esc)">Clear</button><span class="tot">Total '+money(tot)+'</span>';
- $('selMove').onclick=openMove;$('selClr').onclick=()=>{SEL.clear();SELA=null;drawReg(false)};
+ b.className='on';b.innerHTML='<b>'+SEL.size+' selected</b><button class="mv" id="selMove">Move to account…</button><button class="dl" id="selDel">Delete</button><button class="cl" id="selClr" title="Clear (Esc)">Clear</button><span class="tot">Total '+money(tot)+'</span>';
+ $('selMove').onclick=openMove;$('selDel').onclick=selDelete;$('selClr').onclick=()=>{SEL.clear();SELA=null;drawReg(false)};
 }
 function openMove(){if(!SEL.size)return;$('mvErr').textContent='';$('mvTitle').textContent='Move '+SEL.size+' line'+(SEL.size>1?'s':'')+' to…';
  $('mvList').innerHTML=(META.accounts||[]).filter(a=>a.id!==REGACCT).map(a=>'<button data-mv="'+a.id+'">'+esc(a.name)+'<span>'+(a.n?money(a.bal):'')+'</span></button>').join('');
@@ -1800,7 +1809,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'split':row&&$('iSplit')&&$('iSplit').click();break;
   case 'cat':row&&row._cat&&row._cat();break;
   case 'mem':row&&row._mem&&row._mem();break;
-  case 'del':row&&$('iDel')&&$('iDel').click();break;
+  case 'del':if(SEL.size&&!row)selDelete();else row&&$('iDel')&&$('iDel').click();break;
   case 'move':openMove();break;
   case 'rec':openRec();break;
   case 'hide':$('hcOpen').click();break;
