@@ -164,8 +164,12 @@ textarea.inp{padding:10px 12px;min-height:60px}
 <div id="toast"></div>
 
 <script>
-const VERSION='0.1.1';
-const NEWS=[{v:'0.1.1',d:'Dec 15, 2026',items:[
+const VERSION='0.1.2';
+const NEWS=[{v:'0.1.2',d:'Dec 15, 2026',items:[
+ ['Reconcile.','Under More. Pick the account, type the statement date and ending balance, then check off each line on the statement until the difference is $0.00. Finish later keeps your checks.'],
+ ['Memorized payees.','Under More. See what fills in for each payee, give one a rule (only in one account, or only for certain amounts), lock it, or remove it.'],
+ ['Renaming rules.','Under More. Add, change or delete how bank names come in.'],
+ ['Renaming a payee on a line makes a rule.','Same as on the laptop: change a payee\'s name on a line and future bank downloads use your name.']]},{v:'0.1.1',d:'Dec 15, 2026',items:[
  ['Reports.','Profit and loss for this month, last month, this year, last year or everything, by category, payee or month. Tap any line to see the entries behind it, and tap one of those to change it. Net worth and the tax summary are there too; set a tax line on each category right on the phone.'],
  ['Bills and income.','Under More. See everything that\'s coming up, enter or skip what\'s due, add a new bill or deposit, or tap one to change it.'],
  ['Invoices.','Under More. Make one, print it, and record a payment when the customer pays.'],
@@ -376,6 +380,7 @@ async function saveEntry(next){
  try{let id=E.id;const xa=rows?null:E.xa;
   if(E.id&&E.xa0&&!xa)await rpc('books_link',{p_id:E.id,p_to:null});
   if(E.id)await rpc('books_edit',{p_id:E.id,p_date:d,p_payee:p,p_amount:amt,p_cat:rows||xa?null:E.cat,p_memo:$('eM').value});
+  if(E.r&&E.r.p&&!E.r.t&&E.r.p.trim().toLowerCase()!==p.toLowerCase()){try{await rpc('books_rename',{p_ids:[id],p_old:E.r.p,p_new:p,p_also:[]})}catch(_){}}
   else id=await rpc('books_add',{p_acct:E.acct,p_date:d,p_payee:p,p_amount:amt,p_cat:rows||xa?null:E.cat,p_memo:$('eM').value});
   if(xa&&xa!==E.xa0)await rpc('books_link',{p_id:id,p_to:xa});
   if(rows||E.had)await rpc('books_set_splits',{p_txn:id,p_rows:rows||[]});
@@ -511,16 +516,16 @@ async function drawTax(){TAXY=TAXY||+today().slice(0,4);const [ti,rows]=await Pr
  document.querySelectorAll('[data-tl]').forEach(x=>x.onchange=async()=>{try{await rpc('books_tax_set',{p_cat:x.dataset.tl,p_line:x.value});drawRpt()}catch(e){toast(e.message)}})}
 
 /* ---------- More ---------- */
-const MI={bill:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',inv:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/>',loan:'<path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/>',acct:'<path d="M3 7h18v12H3z"/><path d="M3 11h18"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',bk:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',imp:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',news:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',lap:'<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',rest:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>'};
+const MI={bill:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',inv:'<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/>',loan:'<path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/>',acct:'<path d="M3 7h18v12H3z"/><path d="M3 11h18"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',bk:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',imp:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',news:'<path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/>',lap:'<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 19h20"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',rest:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',rec:'<path d="M5 12l4 4 10-10"/>',memo:'<path d="M5 4h14v17l-7-4-7 4z"/>',rule:'<path d="M4 7h11M4 12h16M4 17h8"/><path d="M18 5l2 2-2 2"/>'};
 function mItem(id,t,s,ic){return '<button class="row" id="'+id+'" style="gap:14px"><span style="width:34px;height:34px;border-radius:9px;background:#e8f0fa;color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+MI[ic]+'</svg></span><span class="m"><span class="t">'+t+'</span><span class="s">'+s+'</span></span></button>'}
 function drawMore(){
  $('app').innerHTML=topBar('More')+'<div class="pad">'+
   '<div class="lbl">Money coming and going</div><div class="card">'+mItem('mBills','Bills and income','What\'s due, enter or skip, add new','bill')+mItem('mInv','Invoices','Make, print, take payments','inv')+mItem('mLoan','Loans','Payoff and record a payment','loan')+'</div>'+
-  '<div class="lbl">Keeping it right</div><div class="card">'+mItem('mStmt','Reliable statements','Look one over, then enter it','imp')+mItem('mAcct','Manage accounts','Add, rename, close','acct')+'</div>'+
+  '<div class="lbl">Keeping it right</div><div class="card">'+mItem('mStmt','Reliable statements','Look one over, then enter it','imp')+mItem('mAcct','Manage accounts','Add, rename, close','acct')+mItem('mRec','Reconcile','Match an account to its statement','rec')+mItem('mMemo','Memorized payees','What fills in when you type a payee','memo')+mItem('mRules','Renaming rules','How bank names come in','rule')+'</div>'+
   '<div class="lbl">Safety</div><div class="card">'+mItem('mUndo','Undo last change','Shows what it undoes first','undo')+mItem('mBk','Back up my books','Saves a copy to this phone','bk')+mItem('mRest','Restore from a backup','Puts your books back to a saved copy','rest')+'</div>'+
   '<div class="lbl">This phone</div><div class="card">'+mItem('mNews','What\'s new','Books phone v'+VERSION,'news')+mItem('mFull','Open the laptop version','Every menu, on a small screen','lap')+mItem('mOut','Sign out',esc(S&&S.email||''),'out')+'</div>'+
   '<input type="file" id="rstFile" accept=".json,application/json" style="display:none"></div>';
- $('mBills').onclick=()=>openBills();$('mInv').onclick=openInv;$('mLoan').onclick=openLoans;$('mStmt').onclick=openStmts;$('mAcct').onclick=openAccts;
+ $('mBills').onclick=()=>openBills();$('mInv').onclick=openInv;$('mLoan').onclick=openLoans;$('mStmt').onclick=openStmts;$('mAcct').onclick=openAccts;$('mRec').onclick=openRec;$('mMemo').onclick=openMemo;$('mRules').onclick=openRules;
  $('mUndo').onclick=doUndo;$('mBk').onclick=doBackup;$('mRest').onclick=()=>$('rstFile').click();$('rstFile').onchange=doRestore;
  $('mNews').onclick=()=>page('What\'s new','<div class="pad">'+NEWS.map(n=>'<div class="lbl">Version '+n.v+', '+n.d+'</div><div class="card">'+n.items.map(i=>info('<b>'+esc(i[0])+'</b>',esc(i[1]))).join('')+'</div>').join('')+'</div>');
  $('mFull').onclick=()=>{location.href='../'};$('mOut').onclick=()=>{saveS(null);showLogin()}}
@@ -634,6 +639,54 @@ function acctForm(a){const kinds=[['bank','Bank'],['card','Credit card'],['cash'
    else{let b=num($('anB').value)||0;if(k==='card'||k==='loan')b=-Math.abs(b);await rpc('books_acct_add',{p_name:n,p_kind:k,p_side:$('anS').value,p_bal:Math.round(b*100)/100,p_date:$('anD').value||null})}
    toast('Saved');await afterChange();openAccts()}catch(e){$('anErr').textContent=e.message}};
  if($('anClose'))$('anClose').onclick=async()=>{if(!(await ask('Close '+a.name+'?','It drops off your lists. Its lines stay in your books and reports, and you can reopen it any time.','Close it')))return;try{await rpc('books_acct_close',{p_id:a.id,p_closed:true});await afterChange();openAccts()}catch(e){$('anErr').textContent=e.message}}}
+
+/* Reconcile */
+let REC=null;
+async function openRec(){const A=acctOpts(a=>a.kind!=='invoice');if(!A.length){toast('No accounts yet');return}
+ const pick=REC&&REC.acct||(ACCTS[REGACCT]?REGACCT:A[0][0]);
+ page('Reconcile','<div class="pad"><p class="note" style="text-align:left">Pick the account and type what its statement says. Then check off each line that\'s on the statement until the difference is $0.00.</p>'+fld('Account',sel('r1A',A,pick))+'<div class="two">'+fld('Statement ending date','<input class="inp" type="date" id="r1D" value="'+today()+'">')+fld('Ending balance','<input class="inp" id="r1B" inputmode="decimal" placeholder="0.00">')+'</div><p class="note" style="text-align:left" id="r1O"></p><p class="err" id="r1Err"></p><button class="btn" id="r1Go" style="flex:none">Next</button></div>');
+ let rows=[];const load=async()=>{$('r1O').textContent='Loading…';try{rows=await rpc('books_register',{p_acct:$('r1A').value})||[];const a=ACCTS[$('r1A').value],open=(+a.open||0)+rows.filter(r=>r.cl==='R').reduce((t,r)=>t+ +r.a,0);
+  $('r1O').textContent='Last reconciled balance: '+money(open)+(KIND[a.kind]==='Credit card'||a.kind==='loan'?' (what you owe shows below zero, so type the statement balance as a minus number)':'')}catch(e){$('r1O').textContent=e.message}};
+ $('r1A').onchange=load;await load();
+ $('r1Go').onclick=()=>{const d=$('r1D').value,b=num($('r1B').value);if(!d)return $('r1Err').textContent='Pick the statement ending date.';if(!isFinite(b))return $('r1Err').textContent='Type the ending balance from the statement.';
+  const a=ACCTS[$('r1A').value];REC={acct:a.id,end:d,bal:Math.round(b*100)/100,open:Math.round(((+a.open||0)+rows.filter(r=>r.cl==='R').reduce((t,r)=>t+ +r.a,0))*100)/100,rows:rows.filter(r=>r.cl!=='R'&&r.d<=d).sort((x,y)=>x.d<y.d?-1:1)};
+  REC.on=new Set(REC.rows.filter(r=>r.cl==='c').map(r=>r.id));recDraw()}}
+function recDraw(){const a=ACCTS[REC.acct];
+ page('Reconcile '+a.name,'<div id="recNums" style="position:sticky;top:0;z-index:2;background:var(--ground);padding:10px 16px;border-bottom:1px solid var(--line)"></div>'+
+  '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 16px"><span class="s" style="font-size:13px;color:var(--sub)">Statement ending '+usd(REC.end)+' · '+money(REC.bal)+'</span><button id="recAll" style="border:0;background:none;color:var(--blue);font-weight:700;padding:8px">Check all</button></div>'+
+  (REC.rows.length?'<div class="list">'+REC.rows.map(r=>'<label class="row" style="gap:12px"><input type="checkbox" data-rc="'+r.id+'"'+(REC.on.has(r.id)?' checked':'')+' style="width:24px;height:24px;accent-color:var(--blue);flex:none"><span class="m"><span class="t">'+esc(r.p||'(no payee)')+'</span><span class="s">'+dayLabel(r.d)+', '+r.d.slice(0,4)+(r.n?' · '+esc(r.n):'')+'</span></span><span class="a'+(r.a>0?' pos':'')+'">'+money(r.a,true)+'</span></label>').join('')+'</div>':'<div class="empty">Nothing left to reconcile up to that date.</div>')+
+  '<div class="pad"><p class="err" id="recErr"></p><div style="display:flex;gap:10px"><button class="btn2" id="recLater">Finish later</button><button class="btn" id="recDone">Done</button></div></div>');
+ $('lsBody').querySelectorAll('[data-rc]').forEach(x=>x.onchange=()=>{x.checked?REC.on.add(x.dataset.rc):REC.on.delete(x.dataset.rc);recNums()});
+ $('recAll').onclick=()=>{const all=REC.rows.every(r=>REC.on.has(r.id));REC.rows.forEach(r=>all?REC.on.delete(r.id):REC.on.add(r.id));recDraw()};
+ $('recDone').onclick=()=>recSave(true);$('recLater').onclick=()=>recSave(false);recNums()}
+function recNums(){let dep=0,pay=0;REC.rows.forEach(r=>{if(REC.on.has(r.id))+r.a>0?dep+= +r.a:pay+= +r.a});
+ const cl=Math.round((REC.open+dep+pay)*100)/100,diff=Math.round((REC.bal-cl)*100)/100;
+ $('recNums').innerHTML='<div class="two"><div class="stat" style="padding:10px"><span>Cleared balance</span><span style="font-size:17px">'+money(cl)+'</span></div><div class="stat" style="padding:10px;'+(diff===0?'background:#e8f6ec':'background:#fff3e8')+'"><span>Difference</span><span style="font-size:17px" class="'+(diff===0?'pos':'')+'">'+money(diff)+'</span></div></div>';
+ $('recDone').disabled=diff!==0}
+async function recSave(final){const on=[...REC.on],off=REC.rows.filter(r=>!REC.on.has(r.id)&&r.cl==='c').map(r=>r.id);
+ try{if(on.length)await rpc('books_set_cleared',{p_ids:on,p_val:final?'R':'c'});if(off.length)await rpc('books_set_cleared',{p_ids:off,p_val:''});
+  toast(final?'Reconciled '+on.length+' line'+(on.length===1?'':'s'):'Saved. Open Reconcile again to pick up where you left off.');$('shList').classList.remove('show');if(final)REC=null;await afterChange()}catch(e){$('recErr').textContent=e.message}}
+
+/* Memorized payees */
+async function openMemo(){page('Memorized payees','<div class="loading">Loading…</div>');let t=[];try{t=await rpc('books_memorized')||[]}catch(e){$('lsBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+ const rule=x=>[x.ac?'only in '+acctName(x.ac):'',x.mn!=null&&x.mx!=null?'only for '+money(+x.mn)+' to '+money(+x.mx):x.mn!=null?'only for '+money(+x.mn)+' or more':x.mx!=null?'only up to '+money(+x.mx):''].filter(Boolean).join(', ');
+ $('lsBody').innerHTML='<div class="pad"><p class="note" style="text-align:left">When you type one of these payees, it fills in. A version with a rule (account or amount) wins when the line fits it. A locked one never changes by itself.</p>'+(t.length?'<div class="card">'+t.map(x=>'<button class="row" data-mm="'+x.id+'"><span class="m"><span class="t">'+(x.lk?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" role="img" aria-label="Locked"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':'')+esc(x.p)+'</span><span class="s">'+esc([x.s&&x.s.length?'Split ('+x.s.length+')':(catName(x.c)||'No category'),rule(x)].filter(Boolean).join(' · '))+'</span></span></button>').join('')+'</div>':'<div class="empty">Nothing memorized yet. Check Remember this split, or use Memorize on the laptop.</div>')+'</div>';
+ $('lsBody').querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>memoForm(t.find(y=>y.id===b.dataset.mm)))}
+function memoForm(x){page(x.p,'<div class="pad"><div class="card">'+info(esc(x.s&&x.s.length?'Split: '+x.s.map(z=>(catName(z.c)||'?')).join(', '):(catName(x.c)||'No category')),esc([x.m,x.tg?'Tag '+x.tg:'',x.a?money(x.a,true):''].filter(Boolean).join(' · ')))+'</div>'+
+  '<div class="lbl">Use this only when</div>'+fld('Account',sel('mmA',[['','Any account']].concat(acctOpts()),x.ac||''))+'<div class="two">'+fld('Amount from','<input class="inp" id="mmN" inputmode="decimal" value="'+(x.mn??'')+'" placeholder="Any">')+fld('Up to','<input class="inp" id="mmX" inputmode="decimal" value="'+(x.mx??'')+'" placeholder="Any">')+'</div>'+
+  '<label class="ck"><input type="checkbox" id="mmL"'+(x.lk?' checked':'')+'>Lock it so it never changes by itself</label><p class="err" id="mmErr"></p><div style="display:flex;gap:10px"><button class="btn2" id="mmNo">Back</button><button class="btn" id="mmOk">Save</button></div><button class="del" id="mmDel">Remove '+esc(x.p)+'</button></div>');
+ const n=v=>{const z=num(v);return isFinite(z)?Math.abs(z):null};$('mmNo').onclick=openMemo;
+ $('mmOk').onclick=async()=>{try{await rpc('books_memo_rule',{p_id:x.id,p_acct:$('mmA').value||null,p_min:n($('mmN').value),p_max:n($('mmX').value),p_locked:$('mmL').checked});PAYEES=await rpc('books_payees')||PAYEES;toast('Saved');openMemo()}catch(e){$('mmErr').textContent=e.message}};
+ $('mmDel').onclick=async()=>{if(!(await ask('Remove '+x.p+'?','It won\'t fill in from the memorized list anymore. Your past lines aren\'t changed.','Remove')))return;try{await rpc('books_memorized_del',{p_id:x.id});PAYEES=await rpc('books_payees')||PAYEES;openMemo()}catch(e){$('mmErr').textContent=e.message}}}
+
+/* Renaming rules */
+async function openRules(){page('Renaming rules','<div class="loading">Loading…</div>');let L=[];try{L=await rpc('books_rules')||[]}catch(e){$('lsBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+ $('lsBody').innerHTML='<div class="pad"><p class="note" style="text-align:left">When a bank download\'s payee looks like the bank name, it comes in as your name. Changing a payee on a line makes a rule by itself. Rules only change future downloads.</p>'+
+  '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px"><input class="inp" id="rlB" placeholder="Bank name, like duke energy"><input class="inp" id="rlN" placeholder="Your name, like Duke Energy"><button class="btn" id="rlAdd" style="flex:none;height:44px">Add a rule</button></div>'+
+  (L.length?'<div class="card">'+L.map(x=>'<div class="row" style="cursor:default;flex-direction:column;align-items:stretch;gap:6px"><span class="s" style="font-size:13px">'+esc(x.bank)+' becomes</span><div style="display:flex;gap:8px"><input class="inp" data-rl="'+x.id+'" value="'+esc(x.name)+'" style="flex:1"><button class="btn2" data-rld="'+x.id+'" style="flex:none;height:46px;padding:0 12px;font-size:14px;color:var(--red)">Delete</button></div></div>').join('')+'</div>':'<div class="empty">No rules yet.</div>')+'<p class="err" id="rlErr"></p></div>';
+ $('rlAdd').onclick=async()=>{try{await rpc('books_rule_add',{p_bank:$('rlB').value,p_name:$('rlN').value});toast('Rule added');openRules()}catch(e){$('rlErr').textContent=e.message}};
+ $('lsBody').querySelectorAll('[data-rl]').forEach(i=>i.onchange=async()=>{try{await rpc('books_rule_set',{p_id:i.dataset.rl,p_name:i.value});toast('Rule saved')}catch(e){$('rlErr').textContent=e.message}});
+ $('lsBody').querySelectorAll('[data-rld]').forEach(b=>b.onclick=async()=>{if(!(await ask('Delete this rule?','Future downloads keep the bank\'s name for it.','Delete')))return;try{await rpc('books_rule_del',{p_id:b.dataset.rld});toast('Rule deleted');openRules()}catch(e){$('rlErr').textContent=e.message}})}
 
 /* Undo, back up, restore */
 async function doUndo(){let u;try{u=await rpc('books_undo_info')}catch(e){toast(e.message);return}if(!u){toast('Nothing to undo');return}
