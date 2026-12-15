@@ -508,8 +508,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.64';
+const VERSION='0.1.65';
 const HISTORY=[
+ {v:'0.1.65',d:'Dec 14, 2026',items:[
+  ['The account you pick in Receipt Box is used.','When Receipt Box asks which account a receipt was paid from, Books puts it there.']]},
  {v:'0.1.64',d:'Dec 14, 2026',items:[
   ['Fuel tickets go to the EFS Fuel Card.','A Receipt Box ticket with gallons now lands in EFS Fuel Card, unless the ticket shows cash (Cash Business) or the last 4 of another card.'],
   ['The invoice number goes in Ref.','So the same ticket can\'t come in twice.'],
@@ -977,9 +979,9 @@ async function showPic(path){
 function clipHTML(r){return r.rc?'<button class="clip" data-pic="'+esc(r.rc.photo)+'" title="See the receipt" aria-label="See the receipt">📎</button>':''}
 function rcGuess(x){
  const k=payKey(x.store),hist=k?PAYEES.find(p=>sameKey(payKey(p.p),k)):null;
- const accts=Object.values(ACCTS);let acct='';
+ const accts=Object.values(ACCTS);let acct=x.acct&&ACCTS[x.acct]?x.acct:'';
  /* a fuel ticket (truck or reefer gallons) goes on the EFS fuel card unless it shows cash or another card */
- if(+x.gal>0||+x.rg>0){const efs=accts.find(a=>a.kind==='fuel'||/efs|fuel card/i.test(a.name));
+ if(!acct&&(+x.gal>0||+x.rg>0)){const efs=accts.find(a=>a.kind==='fuel'||/efs|fuel card/i.test(a.name));
   if(x.pw==='Cash'){const a=accts.find(a=>/cash business/i.test(a.name));if(a)acct=a.id}
   else if(x.l4){const a=accts.find(a=>a.name.includes(x.l4));if(a)acct=a.id}
   if(!acct&&efs)acct=efs.id}
