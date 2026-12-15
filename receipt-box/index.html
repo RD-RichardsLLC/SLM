@@ -295,8 +295,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.20';
+const VERSION='0.1.21';
 const NEWS=[
+ {v:'0.1.21',d:'Dec 15, 2026',items:[
+  ['Statement already entered.','If you read a statement for a week that\'s already in your statements, it says so right away, and shows whether it\'s in your trips and in your books. Tap OK and nothing is saved twice.'],
+  ['You can still look it over.','Tap Look it over anyway to see every line. Keeping it then replaces the copy that was there.']]},
  {v:'0.1.20',d:'Dec 15, 2026',items:[
   ['See every page of a receipt.','Tap a receipt in the ready tray, before you tap Done, and every page shows, one under the other. Scroll down for page 2.'],
   ['Same on a saved receipt.','Open a receipt with more than one page and tap the picture. All the pages show right there, no PDF to open.'],
@@ -649,7 +652,9 @@ async function stRead(pdfFile){
   const j=await r.json().catch(()=>null);
   if(!r.ok||!j||!j.ok)throw new Error((j&&(j.error||j.msg))||('Error '+r.status));
   if(!j.preview||!j.read)throw new Error('The statement reader needs an update. Try again in a minute.');
-  STBUSY=false;STAB=null;STREV={read:j.read,data,type,pdf:!!pdfFile};stReview(j.statement||{});
+  STBUSY=false;STAB=null;STREV={read:j.read,data,type,pdf:!!pdfFile};
+  const had=await stHave((j.statement||{}).week_ending);
+  if(had)stAlready(j.statement||{},had);else stReview(j.statement||{});
  }catch(e){
   STBUSY=false;STAB=null;
   if(ab.signal.aborted){if(pdfFile)stClose();else stDraw();toast('Stopped. Nothing was saved.');return}
@@ -658,6 +663,28 @@ async function stRead(pdfFile){
   if($('stAgain'))$('stAgain').onclick=()=>stRead();
   $('stBack').onclick=()=>pdfFile?stClose():stDraw();
  }
+}
+/* 0.1.21: a week that's already in your statements says Statement already entered, and where it's in,
+   instead of making you go through every line again. Nothing is saved twice. */
+async function stHave(wk){
+ if(!wk)return null;
+ try{
+  const r=await api('/rest/v1/statements?select=id,chs_done&week_ending=eq.'+encodeURIComponent(wk));
+  const a=await r.json().catch(()=>null);if(!r.ok||!Array.isArray(a)||!a.length)return null;
+  let books=false;try{const L=await rpc('books_stmt_list');books=!!((L||[]).find(x=>x.we===wk&&x.in))}catch(e){}
+  return {trips:!!a[0].chs_done,books};
+ }catch(e){return null}
+}
+function stAlready(st,had){
+ const yes='<span style="color:var(--green);font-weight:700">✓ Yes</span>',no='<span style="color:var(--sub)">Not yet</span>';
+ $('stBody').innerHTML='<div class="hd" style="color:var(--wood)">Statement already entered</div>'+
+  '<div class="hint" style="text-align:left;font-size:15px">Week ending '+stFdate(st.week_ending)+' is already in your statements. Nothing was saved again.</div>'+
+  '<table class="sttot"><tr><td>In your trips (Car Hauler Solutions)</td><td>'+(had.trips?yes:no)+'</td></tr><tr><td>In your books</td><td>'+(had.books?yes:no)+'</td></tr></table>'+
+  '<button class="save" id="stAok">OK</button>'+
+  '<div class="row"><button id="stAany">Look it over anyway</button></div>';
+ $('stAok').onclick=async()=>{const R=STREV;STREV=null;if(R&&!R.pdf)await stClear();stClose();toast('Nothing was saved again.')};
+ $('stAany').onclick=()=>stReview(st);
+ $('stSh').classList.add('show');
 }
 const stFdate=d=>{if(!d)return '';const[y,m,dd]=String(d).split('-');return +m+'/'+ +dd+'/'+y};
 const stMoney=n=>{n=+n||0;return n<0?'('+money(Math.abs(n))+')':money(n)};
