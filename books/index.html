@@ -298,7 +298,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .rec1 label{display:block;font-size:14px;color:var(--sub);margin:12px 0 4px}.rec1 .ro{font-size:20px;font-weight:700;color:var(--txt)}
 .rech,.recr{display:grid;grid-template-columns:34px 100px 70px minmax(0,1fr) 110px 110px;gap:8px;align-items:center;padding:7px 8px;font-size:14px}
 .rech{font-size:12px;color:var(--sub);text-transform:uppercase;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
-.recr{border-bottom:1px solid #eef0f4;cursor:pointer;user-select:none}.recr:hover{background:#f6faff}.recr.on{background:#e8f6ec}
+.recr{border-bottom:1px solid #eef0f4;cursor:pointer;user-select:none}.recr:hover{background:#f6faff}.recr.on{background:#e8f6ec}.recr.cur{outline:2px solid #2f6fdb;outline-offset:-2px}
 .recr .o{color:#b42318;text-align:right}.recr .i{color:#15803d;text-align:right}.rech .r{text-align:right}
 .recr input{width:18px;height:18px}
 #recFoot{border-top:1px solid var(--line);padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
@@ -416,6 +416,17 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="fld"><label>Business or personal?</label><div class="seg" id="anSide"><button data-k="business" class="on">Business</button><button data-k="personal">Personal</button><button data-k="mixed">Both</button></div></div>
  <div class="two"><div class="fld"><label for="anBal" id="anBalL">Balance to start with</label><input class="inp" id="anBal" inputmode="decimal" placeholder="0.00"></div>
   <div class="fld"><label for="anDate">As of</label><input class="inp" id="anDate" type="date"></div></div>
+ <div style="font-weight:700;margin:14px 0 6px;border-top:1px solid #e2e7ef;padding-top:12px">Account details</div>
+ <div class="fld"><label for="adCo" id="adCoL">Bank or card company</label><input class="inp" id="adCo" autocomplete="off" placeholder="Like Capital One"></div>
+ <div class="fld"><label for="adAddr">Address</label><textarea class="inp" id="adAddr" rows="3" style="height:auto;resize:vertical" placeholder="Street, city, state, zip"></textarea></div>
+ <div class="two"><div class="fld"><label for="adPh">Phone</label><input class="inp" id="adPh" type="tel" autocomplete="off" placeholder="800-555-1234"></div>
+  <div class="fld"><label for="adWeb">Website</label><input class="inp" id="adWeb" autocomplete="off" placeholder="capitalone.com"></div></div>
+ <div class="two"><div class="fld"><label for="adCt">Contact person</label><input class="inp" id="adCt" autocomplete="off"></div>
+  <div class="fld"><label for="adL4">Last 4 digits of the number</label><input class="inp" id="adL4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div></div>
+ <div class="two"><div class="fld"><label for="adRate">Interest rate (%)</label><input class="inp" id="adRate" inputmode="decimal" autocomplete="off" placeholder="24.99"></div>
+  <div class="fld" id="adLimF"><label for="adLim">Credit limit</label><input class="inp" id="adLim" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
+ <div class="fld"><label for="adNote">Notes</label><textarea class="inp" id="adNote" rows="2" style="height:auto;resize:vertical"></textarea></div>
+ <div style="font-size:13px;color:var(--sub);margin-top:-4px">Only the last 4 digits of a card or account number are kept, so the full number is never stored online.</div>
  <p class="err" id="anErr"></p>
  <button class="btn" id="anGo">Add the account</button>
  <button type="button" id="anClose" style="display:none;width:100%;height:46px;border:1px solid #c9d2e0;border-radius:12px;background:#fff;color:var(--blue2);font-weight:600;margin-top:10px;cursor:pointer">Close this account</button>
@@ -491,7 +502,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <!-- reconcile -->
 <div class="ov" id="ovRec1"><div class="sheet" style="max-width:440px"><div class="sh"><h2>Reconcile</h2><button class="x" data-close="ovRec1">×</button></div>
  <div class="sb rec1"><div id="r1Acct" style="font-weight:700"></div>
-  <label>Opening balance (everything already reconciled)</label><div class="ro" id="r1Open"></div>
+  <label for="r1Open">Statement opening balance</label><input class="inp" id="r1Open" inputmode="decimal" autocomplete="off" placeholder="0.00">
+  <div id="r1OpenNote" style="font-size:13px;color:var(--sub);margin-top:4px"></div>
   <label for="r1Date">Statement ending date</label><input class="inp" id="r1Date" autocomplete="off" placeholder="12/31/2026">
   <label for="r1Bal">Statement ending balance</label><input class="inp" id="r1Bal" inputmode="decimal" autocomplete="off" placeholder="0.00">
   <div class="err" id="r1Err"></div>
@@ -549,8 +561,13 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.83';
+const VERSION='0.1.84';
 const HISTORY=[
+ {v:'0.1.84',d:'Dec 15, 2026',items:[
+  ['Type the statement opening balance when you reconcile.','The Reconcile window now has boxes for the statement opening balance, ending date and ending balance, like Quicken. The opening balance starts as the last statement\'s ending balance. If it doesn\'t match your books, it tells you by how much.'],
+  ['Space bar checks a line and moves down.','In the Reconcile window, press the space bar to check or uncheck the highlighted line and drop to the next one. The up and down arrows move without checking.'],
+  ['Each finished reconcile is remembered.','The statement date and ending balance are saved, so the next reconcile starts from them.'],
+  ['Account details.','In Manage accounts, each account now has the company, address, phone, website, contact person, last 4 digits of the number, interest rate, credit limit and notes. Only the last 4 digits are kept, so the full number is never stored online.']]},
  {v:'0.1.83',d:'Dec 15, 2026',items:[
   ['Loans.','Tools, then Loans. Type the interest rate and monthly payment once and see a payoff table: payments left, payoff month, interest still to pay. Record a payment and it splits itself: principal moves to the loan, interest goes to its expense category.'],
   ['Sort the register.','Click Date, Num, Payee or Out at the top of the register to sort by it; click again to flip it. A bar shows how it\'s sorted, with a button to go back to newest first.'],
@@ -729,7 +746,7 @@ const HISTORY=[
  {v:'0.1.41',d:'Dec 14, 2026',items:[
   ['New Split button picture again.','One long line across the top with shorter lines stacked under it, like one amount split into several.']]},
  {v:'0.1.40',d:'Dec 14, 2026',items:[
-  ['Reconcile (Ctrl+R).','In the Register, press Ctrl+R or pick Tools, then Reconcile. Type the statement ending date and balance and click OK. Click each line that\'s on the statement. The Difference counts down, and when it hits $0.00 click Finish to mark them R. Finish later saves your checks as c so you can come back.'],
+  ['Reconcile (Ctrl+R).','In the Register, press Ctrl+R or pick Tools, then Reconcile. Type the statement opening balance, ending date and ending balance and click OK. Click each line that\'s on the statement, or press the space bar to check the highlighted line and move down (arrows move up and down). The Difference counts down, and when it hits $0.00 click Finish to mark them R. Finish later saves your checks as c so you can come back.'],
   ['Menu bar (laptop).','File, Edit, Tools and Help across the blue bar, like Quicken. Each item shows its shortcut key next to it.']]},
  {v:'0.1.39',d:'Dec 14, 2026',items:[
   ['New Split button picture.','A long line across the top with short lines under it, so it no longer looks like a Share button.'],
@@ -1854,6 +1871,7 @@ function openAcNew(a){ANEDIT=a&&a.id?a:null;const ed=!!ANEDIT,owe=ed&&(a.kind===
  $('anTitle').textContent=ed?'Change account':'New account';$('anGo').textContent=ed?'Save changes':'Add the account';
  $('anName').value=ed?a.name:'';$('anBal').value=ed&&+a.open?(owe?-a.open:+a.open).toFixed(2):'';$('anDate').value=ed&&a.od?a.od:new Date().toLocaleDateString('en-CA');$('anErr').textContent='';
  const pick=(g,v)=>$(g).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',v?b.dataset.k===v:i===0));pick('anKind',ed&&a.kind);pick('anSide',ed&&a.side);
+ const D=(ed&&a.dt)||{};$('adCo').value=D.company||'';$('adAddr').value=D.address||'';$('adPh').value=D.phone||'';$('adWeb').value=D.website||'';$('adCt').value=D.contact||'';$('adL4').value=D.last4||'';$('adRate').value=D.rate!=null?D.rate:'';$('adLim').value=ed&&a.lim!=null?(+a.lim).toFixed(2):'';$('adNote').value=D.notes||'';
  anBalLab();$('anDel').style.display=ed?'':'none';$('anClose').style.display=$('anCloseNote').style.display=ed?'':'none';$('anDel').textContent='Delete this account';$('anDel').classList.remove('sure');$('ovAcNew').classList.add('show');setTimeout(()=>$('anName').focus(),50)}
 $('anClose').onclick=async()=>{const a=ANEDIT;if(!a)return;$('anClose').disabled=true;
  try{await rpc('books_acct_close',{p_id:a.id,p_closed:true});$('ovAcNew').classList.remove('show');toast(a.name+' closed');
@@ -1884,11 +1902,17 @@ function anBalLab(){const k=anVal('anKind');$('anBalL').textContent=k==='card'||
 $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();let bal=parseFloat($('anBal').value.replace(/[$,\s]/g,''))||0;
  if(!n){$('anErr').textContent='Type a name for the account.';return}
  if(k==='card'||k==='loan')bal=-Math.abs(bal);
+ const l4=$('adL4').value.replace(/\D/g,''),rt=$('adRate').value.replace(/[%\s]/g,''),lm=$('adLim').value.replace(/[$,\s]/g,'');
+ if(l4&&l4.length!==4){$('anErr').textContent='Type just the last 4 digits of the number.';return}
+ if(rt&&isNaN(+rt)){$('anErr').textContent='Type the interest rate as a number, like 24.99.';return}
+ if(lm&&isNaN(+lm)){$('anErr').textContent='Type the credit limit as a number.';return}
+ const det={company:$('adCo').value,address:$('adAddr').value,phone:$('adPh').value,website:$('adWeb').value,contact:$('adCt').value,last4:l4,rate:rt,notes:$('adNote').value};
  $('anGo').disabled=true;$('anErr').textContent='';
  try{const args={p_name:n,p_kind:k,p_side:anVal('anSide'),p_bal:Math.round(bal*100)/100,p_date:$('anDate').value||null};
-  if(ANEDIT){await rpc('books_acct_edit',{p_id:ANEDIT.id,...args});$('ovAcNew').classList.remove('show');toast('Saved');await reloadQuiet();
+  const saveDet=id=>rpc('books_acct_details',{p_id:id,p_details:det,p_limit:lm?Math.round(+lm*100)/100:null});
+  if(ANEDIT){await rpc('books_acct_edit',{p_id:ANEDIT.id,...args});await saveDet(ANEDIT.id);$('ovAcNew').classList.remove('show');toast('Saved');await reloadQuiet();
    if($('ovAcList').classList.contains('show'))alDraw();if(TAB==='reg')drawReg(true)}
-  else{const id=await rpc('books_acct_add',args);$('ovAcNew').classList.remove('show');toast(n+' added');REGACCT=id;REGMON=null;INL=null;saveUI();await reloadQuiet();
+  else{const id=await rpc('books_acct_add',args);try{await saveDet(id)}catch(e){toast('Account added, but the details didn\'t save: '+e.message)}$('ovAcNew').classList.remove('show');toast(n+' added');REGACCT=id;REGMON=null;INL=null;saveUI();await reloadQuiet();
    if($('ovAcList').classList.contains('show'))alDraw();if(TAB!=='reg'&&typeof setTab==='function')setTab('reg');else drawReg(true)}}
  catch(e){$('anErr').textContent=e.message}
  $('anGo').disabled=false};
@@ -2079,35 +2103,50 @@ function openRec(){
  if(TAB!=='reg'||!REGACCT||!ACCTS[REGACCT]){toast('Open the account in the Register first.');return}
  const a=ACCTS[REGACCT],open=(+a.open||0)+REGROWS.filter(r=>r.cl==='R').reduce((t,r)=>t+ +r.a,0);
  REC={acct:REGACCT,open:Math.round(open*100)/100};
- $('r1Acct').textContent=a.name;$('r1Open').textContent=money(REC.open);$('r1Err').textContent='';
+ /* 0.1.84: opening balance is typed from the statement, like Quicken. It starts as the last statement's ending balance. */
+ $('r1Acct').textContent=a.name;$('r1Open').value=REC.open.toFixed(2);$('r1OpenNote').textContent='Your books show '+money(REC.open)+' already reconciled.';$('r1Err').textContent='';
+ rpc('books_rec_last',{p_acct:REGACCT}).then(L=>{if(L&&L.bal!=null&&REC&&REC.acct===a.id){$('r1Open').value=(+L.bal).toFixed(2);$('r1OpenNote').textContent='Last statement ('+isoToUS(L.d)+') ended at '+money(+L.bal)+'. Your books show '+money(REC.open)+' already reconciled.'}}).catch(()=>{});
  if(!$('r1Date').value)$('r1Date').value=isoToUS(today());$('r1Bal').value='';
- $('ovRec1').classList.add('show');setTimeout(()=>$('r1Bal').focus(),30);
+ $('ovRec1').classList.add('show');setTimeout(()=>$('r1Open').select(),30);
 }
-$('r1Go').onclick=()=>{const d=usToISO($('r1Date').value),b=parseFloat(String($('r1Bal').value).replace(/[$,\s]/g,''));
+$('r1Go').onclick=()=>{const d=usToISO($('r1Date').value),b=parseFloat(String($('r1Bal').value).replace(/[$,\s]/g,'')),o=parseFloat(String($('r1Open').value).replace(/[$,\s]/g,''));
+ if(isNaN(o))return $('r1Err').textContent='Type the opening balance from the statement.';
  if(!d)return $('r1Err').textContent='Type the statement ending date like 12/31/2026.';
  if(isNaN(b))return $('r1Err').textContent='Type the ending balance from the statement.';
- REC.end=d;REC.bal=Math.round(b*100)/100;
+ REC.end=d;REC.bal=Math.round(b*100)/100;REC.stOpen=Math.round(o*100)/100;REC.cur=0;
  REC.rows=REGROWS.filter(r=>r.cl!=='R'&&r.d<=d).slice().sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
  REC.on=new Set(REC.rows.filter(r=>r.cl==='c').map(r=>r.id));
  $('ovRec1').classList.remove('show');$('recTitle').textContent='Reconcile: '+ACCTS[REC.acct].name+' — statement ending '+isoToUS(d);recDraw();$('ovRec').classList.add('show')};
 $('ovRec1').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('r1Go').click()}});
 function recDraw(){
  $('recBody').innerHTML='<div class="rech"><div></div><div>Date</div><div>Ref</div><div>Payee</div><div class="r">Payment</div><div class="r">Deposit</div></div>'+
-  (REC.rows.length?REC.rows.map(r=>'<div class="recr'+(REC.on.has(r.id)?' on':'')+'" data-rc="'+r.id+'"><input type="checkbox" tabindex="-1"'+(REC.on.has(r.id)?' checked':'')+'><div>'+isoToUS(r.d)+'</div><div>'+esc(r.n||autoRef(r))+'</div><div>'+esc(r.p||'')+'</div><div class="o">'+(r.a<0?money(-r.a):'')+'</div><div class="i">'+(r.a>0?money(+r.a):'')+'</div></div>').join(''):'<div class="empty">Nothing left to reconcile up to that date.</div>');
- $('recBody').querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{const id=x.dataset.rc;if(REC.on.has(id))REC.on.delete(id);else REC.on.add(id);x.classList.toggle('on');x.querySelector('input').checked=REC.on.has(id);recNums()});
+  (REC.rows.length?REC.rows.map((r,i)=>'<div class="recr'+(REC.on.has(r.id)?' on':'')+(i===REC.cur?' cur':'')+'" data-rc="'+r.id+'" data-ri="'+i+'"><input type="checkbox" tabindex="-1"'+(REC.on.has(r.id)?' checked':'')+'><div>'+isoToUS(r.d)+'</div><div>'+esc(r.n||autoRef(r))+'</div><div>'+esc(r.p||'')+'</div><div class="o">'+(r.a<0?money(-r.a):'')+'</div><div class="i">'+(r.a>0?money(+r.a):'')+'</div></div>').join(''):'<div class="empty">Nothing left to reconcile up to that date.</div>');
+ $('recBody').querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{recCur(+x.dataset.ri);recFlip(+x.dataset.ri)});
  recNums()}
+/* 0.1.84: keyboard like Quicken. Space checks or unchecks the highlighted line and moves down. Up and down arrows move. */
+function recRow(i){return $('recBody').querySelector('[data-ri="'+i+'"]')}
+function recCur(i){if(!REC||!REC.rows.length)return;i=Math.max(0,Math.min(REC.rows.length-1,i));const o=recRow(REC.cur);if(o)o.classList.remove('cur');REC.cur=i;const n=recRow(i);if(n){n.classList.add('cur');n.scrollIntoView({block:'nearest'})}}
+function recFlip(i){const r=REC.rows[i];if(!r)return;if(REC.on.has(r.id))REC.on.delete(r.id);else REC.on.add(r.id);const x=recRow(i);if(x){x.classList.toggle('on',REC.on.has(r.id));x.querySelector('input').checked=REC.on.has(r.id)}recNums()}
+document.addEventListener('keydown',e=>{if(!REC||!$('ovRec').classList.contains('show')||!REC.rows)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.type!=='checkbox')return;
+ if(e.key===' '||e.code==='Space'){e.preventDefault();recFlip(REC.cur);recCur(REC.cur+1)}
+ else if(e.key==='ArrowDown'){e.preventDefault();recCur(REC.cur+1)}
+ else if(e.key==='ArrowUp'){e.preventDefault();recCur(REC.cur-1)}
+ else if(e.key==='Home'){e.preventDefault();recCur(0)}
+ else if(e.key==='End'){e.preventDefault();recCur(REC.rows.length-1)}});
 function recNums(){
  let dep=0,pay=0,nd=0,np=0;REC.rows.forEach(r=>{if(!REC.on.has(r.id))return;if(r.a>0){dep+= +r.a;nd++}else{pay+= +r.a;np++}});
  const cleared=Math.round((REC.open+dep+pay)*100)/100,diff=Math.round((REC.bal-cleared)*100)/100;
  $('recNums').innerHTML='<div>Opening balance</div><div>Deposits ('+nd+')</div><div>Payments ('+np+')</div><div>Cleared balance</div>'+
   '<b>'+money(REC.open)+'</b><b>'+money(dep)+'</b><b>'+money(pay)+'</b><b>'+money(cleared)+'</b>'+
-  '<div>Statement ending balance</div><div class="diff'+(diff===0?' zero':'')+'" style="grid-column:2 / 5">Difference <b>'+money(diff)+'</b></div><b>'+money(REC.bal)+'</b>';
+  '<div>Statement ending balance</div><div class="diff'+(diff===0?' zero':'')+'" style="grid-column:2 / 5">Difference <b>'+money(diff)+'</b></div><b>'+money(REC.bal)+'</b>'+
+  (REC.stOpen!=null&&REC.stOpen!==REC.open?'<div style="grid-column:1 / -1;color:#b42318;font-weight:600;font-size:13px">The statement opening balance ('+money(REC.stOpen)+') doesn\'t match your books ('+money(REC.open)+'). Off by '+money(Math.round((REC.stOpen-REC.open)*100)/100)+'. A line from an earlier statement may be missing or unreconciled.</div>':'');
  $('recDone').disabled=diff!==0;$('recDone').title=diff===0?'Mark the checked lines reconciled (R)':'The difference has to be $0.00 to finish';
 }
 $('recAll').onclick=()=>{const all=REC.rows.every(r=>REC.on.has(r.id));REC.rows.forEach(r=>all?REC.on.delete(r.id):REC.on.add(r.id));recDraw()};
 async function recSave(final){
  const on=[...REC.on],off=REC.rows.filter(r=>!REC.on.has(r.id)&&r.cl==='c').map(r=>r.id);
  try{if(on.length)await rpc('books_set_cleared',{p_ids:on,p_val:final?'R':'c'});if(off.length)await rpc('books_set_cleared',{p_ids:off,p_val:''});
+  if(final)try{await rpc('books_rec_save',{p_acct:REC.acct,p_date:REC.end,p_bal:REC.bal})}catch(e){}
   $('ovRec').classList.remove('show');toast(final?'Reconciled '+on.length+' line'+(on.length===1?'':'s'):'Saved. Pick up where you left off with Ctrl+R.');REC=null;await reloadQuiet()}
  catch(e){toast(e.message)}}
 $('recDone').onclick=()=>recSave(true);$('recLater').onclick=()=>recSave(false);
