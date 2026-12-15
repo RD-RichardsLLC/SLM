@@ -82,6 +82,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .regbar{display:flex;align-items:center;gap:16px;margin-bottom:10px}
  .iline,.whead,.wl{display:grid;grid-template-columns:104px 72px minmax(0,1.5fr) minmax(0,1fr) 48px 92px 100px;column-gap:8px}
  .iline{row-gap:8px;padding:10px 14px 10px 10px;background:#f4f8fc;border-left:4px solid var(--blue2);border-top:1px solid var(--line)}
+ .whead .sk{cursor:pointer;user-select:none}.whead .sk:hover{color:var(--blue2)}.fbar{background:#eef4ff;border:1px solid #c9d8f5;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fbar button{border:1px solid #c9d2e0;background:#fff;border-radius:8px;padding:4px 10px;color:var(--blue2);font-weight:600;cursor:pointer;margin-left:auto}
  .wreg{padding:0;overflow:visible}.whead{padding:9px 14px;font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
  .wl{padding:9px 14px;border-top:1px solid var(--line);align-items:start;font-size:14px}.wreg .wl:first-of-type{border-top:0}
  .wl .s{color:var(--sub);font-size:13px;padding-top:2px}.wl .pn{font-weight:600}.wl .sub{font-size:12.5px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -387,7 +388,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Generator hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Generator hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <div id="dueBar" style="display:none"></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
@@ -461,6 +462,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovRules"><div class="sheet" style="max-width:720px"><div class="sh"><h2>Renaming rules</h2><button class="x" data-close="ovRules">×</button></div><div class="sb" id="rulesBody"></div></div></div>
 <div class="ov" id="ovBills"><div class="sheet" style="max-width:860px"><div class="sh"><h2 id="bilT">Bills and income</h2><button class="x" data-close="ovBills">×</button></div><div class="sb" id="bilBody"></div></div></div>
 <div class="ov" id="ovBud"><div class="sheet" style="max-width:860px"><div class="sh"><h2>Budget</h2><button class="x" data-close="ovBud">×</button></div><div class="sb" id="budBody"></div></div></div>
+<div class="ov" id="ovLoan"><div class="sheet" style="max-width:900px"><div class="sh"><h2>Loans</h2><button class="x" data-close="ovLoan">×</button></div><div class="sb" id="loanBody"></div></div></div>
+<input type="file" id="rstFile" accept=".json,application/json" style="display:none">
 <div class="ov" id="ovNw"><div class="sheet" style="max-width:980px"><div class="sh"><h2 id="nwT">Net worth</h2><button class="x" data-close="ovNw">×</button></div><div class="sb" id="nwBody"></div></div></div>
 <div class="ov" id="ovTax"><div class="sheet" style="max-width:980px"><div class="sh"><h2>Tax summary</h2><button class="x" data-close="ovTax">×</button></div><div class="sb" id="taxBody"></div></div></div>
 <div class="ov" id="ovInv"><div class="sheet" style="max-width:900px"><div class="sh"><h2 id="invT">Invoices</h2><button class="x" data-close="ovInv">×</button></div><div class="sb" id="invBody"></div></div></div>
@@ -528,7 +531,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovKeys"><div class="sheet" style="max-width:720px"><div class="sh"><h2>Keyboard shortcuts</h2><button class="x" data-close="ovKeys">×</button></div><div class="sb ks" id="keysBody"></div></div></div>
 <!-- find -->
 <div class="ov" id="ovFind"><div class="sheet" style="max-width:720px;height:86vh"><div class="sh"><h2>Find in this account</h2><button class="x" data-close="ovFind">×</button></div>
- <div class="sb"><input class="inp" id="fq" autocomplete="off" placeholder="Payee, memo, category, tag, amount or ref…"><div class="us" id="fn" style="margin:8px 0"></div><div id="fres"></div></div></div></div>
+ <div class="sb"><input class="inp" id="fq" autocomplete="off" placeholder="Payee, memo, category, tag, amount or ref…"><div style="display:flex;align-items:center;gap:10px;margin:8px 0"><div class="us" id="fn" style="flex:1"></div><button type="button" id="fOnly" style="border:1px solid #c9d2e0;background:#fff;border-radius:8px;padding:5px 12px;color:var(--blue2);font-weight:600;cursor:pointer;white-space:nowrap">Show only these in the register</button></div><div id="fres"></div></div></div></div>
 <!-- go to date -->
 <div class="ov" id="ovGo"><div class="sheet" style="max-width:380px"><div class="sh"><h2>Go to date</h2><button class="x" data-close="ovGo">×</button></div>
  <div class="sb"><input class="inp" id="goD" autocomplete="off" placeholder="12/05/2026"><div class="err" id="goErr"></div><button class="btn" id="goOk" style="margin-top:12px">Go</button></div></div></div>
@@ -546,8 +549,14 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.82';
+const VERSION='0.1.83';
 const HISTORY=[
+ {v:'0.1.83',d:'Dec 15, 2026',items:[
+  ['Loans.','Tools, then Loans. Type the interest rate and monthly payment once and see a payoff table: payments left, payoff month, interest still to pay. Record a payment and it splits itself: principal moves to the loan, interest goes to its expense category.'],
+  ['Sort the register.','Click Date, Num, Payee or Out at the top of the register to sort by it; click again to flip it. A bar shows how it\'s sorted, with a button to go back to newest first.'],
+  ['Show only matching lines.','In Find (Ctrl+F), type something and click Show only these in the register. Every month\'s lines that match show together until you click Show all lines.'],
+  ['Undo.','Edit, then Undo last change (Ctrl+Z). It tells you what it will undo first. Press it again to step back another change.'],
+  ['Back up and restore.','File, then Back up my books saves a copy to your Downloads. File, then Restore from a backup puts your books back to that copy, and saves a copy of how things are now first.']]},
  {v:'0.1.82',d:'Dec 15, 2026',items:[
   ['Itemized reports.','In any report, check List every line to see each line under its category, payee or month. Subtotal by Payee gives spending by payee; by Month gives cash flow month by month. Memorize any of them.'],
   ['Net worth.','Reports, then Net worth: what you own and what you owe as of any date, with your net worth.'],
@@ -910,6 +919,7 @@ document.addEventListener('keydown',e=>{
  if(k==='a'&&!inRow){e.preventDefault();openAcList();return}
  if(k==='l'){e.preventDefault();openTags();return}
  if(k==='f'){e.preventDefault();openFind();return}
+ if(k==='z'&&!e.shiftKey&&!(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))){e.preventDefault();doUndo();return}
  if(k==='g'){e.preventDefault();openGo();return}
  if(k==='s'){e.preventDefault();if(row&&$('iSplit'))$('iSplit').click();return}
  if(k==='d'){e.preventDefault();if(SEL.size&&!row)selDelete();else if(row&&$('iDel'))$('iDel').click();return}
@@ -919,6 +929,7 @@ document.addEventListener('keydown',e=>{
  if(k==='v'&&inRow&&e.shiftKey){e.preventDefault();row._void&&row._void();return}
  if(k==='c'&&inRow){if(ae&&ae.selectionStart!==ae.selectionEnd)return;e.preventDefault();row._cat&&row._cat()}
 });
+let REGSORT={k:'d',up:false},REGFILT='';
 let JUST=-1,META=null,CATS={},CATN={},SEL=new Set(),SELA=null,ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
 try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
@@ -1217,7 +1228,7 @@ function badgePick(){const f=document.createElement('input');f.type='file';f.acc
   img.onerror=()=>{URL.revokeObjectURL(url);toast('That file isn\'t a picture Books can read.')};img.src=url};
  f.click()}
 /* ---------- register ---------- */
-async function drawReg(fetchRows){
+async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT='';REGSORT={k:'d',up:false}}drawReg._a=REGACCT;
  let side='<div id="badgeBox"></div><div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button>';
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+ls+'</section></div>';
  const a=ACCTS[REGACCT];
@@ -1234,14 +1245,17 @@ async function drawReg(fetchRows){
   bar+='<div class="yrbar"><button class="yarrow" data-y="'+(years[yi-1]||'')+'"'+(yi>0?'':' disabled')+' aria-label="Earlier year">‹</button><div class="yr">'+yr+'</div><button class="yarrow" data-y="'+(years[yi+1]||'')+'"'+(yi<years.length-1?'':' disabled')+' aria-label="Later year">›</button></div>';
   bar+='<div class="combo moncombo"><input class="inp" id="regMon" autocomplete="off" value="'+(REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1])+'"><button class="carrow" id="monArrow" aria-label="Show all months" tabindex="-1">▾</button><div class="clistbox" id="monDrop"></div></div>';
  }
- const rows=REGROWS.filter(r=>REGMON&&r.d.startsWith(REGMON)).slice().reverse();
+ const fq=REGFILT.toLowerCase();let rows=(REGFILT?REGROWS.filter(r=>findHit(r,fq)):REGROWS.filter(r=>REGMON&&r.d.startsWith(REGMON))).slice().reverse();
+ if(REGSORT.k!=='d'||REGSORT.up){const K={d:r=>r.d,n:r=>(r.n||'').padStart(12,'0'),p:r=>(r.p||'').toLowerCase(),a:r=>+r.a}[REGSORT.k]||(r=>r.d);
+  rows.sort((x,y)=>{const a=K(x),b=K(y);return (a<b?-1:a>b?1:0)*(REGSORT.up?1:-1)})}
  let list='';
  if(!rows.length)list=(INL==='new'&&WIDE()?'<div class="card reg wreg">'+inlineHTML(null)+'</div>':'')+'<div class="empty">Nothing in this account yet.</div>';
  else{
   let inn=0,out=0;rows.forEach(r=>r.a>0?inn+=+r.a:out+=+r.a);
   side+='<div class="inout"><span>In <b style="color:var(--green)">'+money(inn)+'</b></span><span>Out <b style="color:var(--txt)">'+money(out)+'</b></span></div>';
   if(WIDE()){
-   list='<div class="card reg wreg"><div class="whead"><div>Date</div><div>'+numLabel()+'</div><div>Payee / Category</div><div>Memo / Tag</div><div style="text-align:center">Clr</div><div style="text-align:right">Out</div><div style="text-align:right">In / Balance</div></div>'+
+   const ar=k=>REGSORT.k===k?(REGSORT.up?' ▲':' ▼'):'';
+   list='<div class="card reg wreg"><div class="whead"><div data-sk="d" class="sk">Date'+ar('d')+'</div><div data-sk="n" class="sk">'+numLabel()+ar('n')+'</div><div data-sk="p" class="sk">Payee / Category'+ar('p')+'</div><div>Memo / Tag</div><div style="text-align:center">Clr</div><div data-sk="a" class="sk" style="text-align:right">Out'+ar('a')+'</div><div data-sk="a" class="sk" style="text-align:right">In / Balance</div></div>'+
     (INL==='new'?inlineHTML(null):'')+rows.map(r=>INL===r.id?inlineHTML(r):wideLineHTML(r)).join('')+'</div>';
   }else{
   let day=null;
@@ -1254,8 +1268,11 @@ async function drawReg(fetchRows){
   list+='</div>';
   }
  }
- const h=wrap(side,(bar?'<div class="regbar">'+bar+'</div>':'')+(WIDE()?'<div id="selBar"></div>':'')+list);
+ const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
+ const h=wrap(side,(bar?'<div class="regbar">'+bar+'</div>':'')+fbar+(WIDE()?'<div id="selBar"></div>':'')+list);
  $('main').innerHTML=h;bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;
+ if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
+ document.querySelectorAll('.whead [data-sk]').forEach(x=>x.onclick=()=>{const k=x.dataset.sk;REGSORT=REGSORT.k===k?{k,up:!REGSORT.up}:{k,up:k==='p'||k==='n'};INL=null;drawReg(false)});
  if($('regMon'))combo($('regMon'),$('monDrop'),$('monArrow'),
   ()=>months.filter(m=>m.startsWith(yr)).map(m=>({m,label:MONL[+m.slice(5)-1],cur:m===REGMON})).concat([{m:yr,label:'Whole year',cur:REGMON===yr}]),
   ()=>REGMON===yr?'Whole year':MONL[+REGMON.slice(5)-1],
@@ -1451,6 +1468,46 @@ function invPrint(v){const co=(BADGE&&BADGE.name)||(META.book&&META.book.name)||
   '<tr><td style="padding:8px;text-align:right;font-weight:800">Total</td><td style="padding:8px;text-align:right;font-weight:800">'+money(+v.tot)+'</td></tr>'+(+v.paid>0?'<tr><td style="padding:4px 8px;text-align:right">Paid</td><td style="padding:4px 8px;text-align:right">'+money(+v.paid)+'</td></tr><tr><td style="padding:4px 8px;text-align:right;font-weight:800">Balance due</td><td style="padding:4px 8px;text-align:right;font-weight:800">'+money(+v.tot-(+v.paid))+'</td></tr>':'')+'</tbody></table>'+
   (v.note?'<p style="margin-top:24px">'+esc(v.note)+'</p>':'');
  document.body.classList.add('prti');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prti'),300)},30)}
+/* ---------- v0.1.83 Loans: interest rate, payment, payoff table; payments split into principal and interest ---------- */
+let LOANS=[],LOANI=null;
+async function openLoans(){$('ovLoan').classList.add('show');$('loanBody').innerHTML='<div class="loading">Loading…</div>';try{LOANS=(await rpc('books_loans')||[]).filter(l=>!l.closed)}catch(e){$('loanBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}
+ if(!LOANS.length){$('loanBody').innerHTML='<p>No loan accounts yet. Add one in Tools, Manage accounts, kind <b>Loan</b>, with what you owe now.</p>';return}
+ if(!LOANS.some(l=>l.id===LOANI))LOANI=LOANS[0].id;loanDraw()}
+function amort(bal,rate,pay,max){const r=(+rate||0)/1200,out=[];let b=Math.abs(+bal||0),n=0;if(!(pay>0))return out;
+ while(b>0.005&&n<(max||600)){const i=Math.round(b*r*100)/100;let p=Math.round((pay-i)*100)/100;if(p<=0)return null;if(p>b)p=Math.round(b*100)/100;b=Math.round((b-p)*100)/100;n++;out.push({n,i,p,b})}return out}
+function loanDraw(){const L=LOANS.find(x=>x.id===LOANI),exp=Object.values(CATS).filter(c=>c.kind==='expense').sort((a,b)=>a.path.localeCompare(b.path)),src=(META.accounts||[]).filter(a=>a.kind==='bank'||a.kind==='cash'||a.kind==='card');
+ const icDef=L.ic||(exp.find(c=>/interest/i.test(c.path))||{}).id||'',rows=amort(L.bal,L.rate,+L.pay),owe=Math.abs(+L.bal||0),i1=Math.round(owe*(+L.rate||0)/1200*100)/100,p1=Math.max(0,Math.min(owe,Math.round(((+L.pay||0)-i1)*100)/100));
+ const start=new Date(today()+'T12:00'),mo=k=>{const d=new Date(start.getFullYear(),start.getMonth()+k,1);return MON[d.getMonth()]+' '+d.getFullYear()};
+ let sum='';if(owe<0.005)sum='<p><b>Paid off.</b></p>';else if(!(+L.pay>0))sum='<p class="rpnote">Type the interest rate and monthly payment to see the payoff table.</p>';else if(rows===null)sum='<p class="err">That payment doesn\'t cover the monthly interest ('+money(i1)+'), so the loan never pays off.</p>';
+ else sum='<div class="inout" style="margin:6px 0 10px;gap:22px;flex-wrap:wrap"><span>Owed now <b>'+money(owe)+'</b></span><span>Payments left <b>'+rows.length+'</b></span><span>Paid off about <b>'+mo(rows.length)+'</b></span><span>Interest still to pay <b>'+money(rows.reduce((t,x)=>t+x.i,0))+'</b></span></div>';
+ $('loanBody').innerHTML=(LOANS.length>1?'<div class="spmode" style="margin:0 0 12px">'+LOANS.map(l=>'<button type="button" data-ln="'+l.id+'" class="'+(l.id===LOANI?'on':'')+'">'+esc(l.name)+'</button>').join('')+'</div>':'<h3 style="margin:0 0 10px">'+esc(L.name)+'</h3>')+
+  '<div class="bform"><div><label>Interest rate (% a year)</label><input class="inp" id="lnR" inputmode="decimal" value="'+(L.rate!=null?+L.rate:'')+'"></div><div><label>Monthly payment</label><input class="inp" id="lnP" inputmode="decimal" value="'+(L.pay!=null?(+L.pay).toFixed(2):'')+'"></div>'+
+  '<div><label>Interest goes to category</label><select class="inp" id="lnC"><option value="">Pick…</option>'+exp.map(c=>'<option value="'+c.id+'"'+(c.id===icDef?' selected':'')+'>'+esc(c.path)+'</option>').join('')+'</select></div><div><label>Usually paid from</label><select class="inp" id="lnF">'+src.map(a=>'<option value="'+a.id+'"'+(a.id===L.from?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></div></div>'+
+  '<div style="display:flex;justify-content:flex-end;margin:8px 0"><button class="btn2" id="lnSave" style="width:auto;margin:0;padding:7px 16px;color:var(--blue2);border-color:#c9d2e0">Save loan details</button></div>'+sum+
+  (owe>0.005&&+L.pay>0&&rows?'<h3 style="margin:14px 0 6px;font-size:16px">Record a payment</h3><div class="bform"><div><label>Date</label><input class="inp" type="date" id="lpD" value="'+today()+'"></div><div><label>Paid from</label><select class="inp" id="lpF">'+src.map(a=>'<option value="'+a.id+'"'+(a.id===L.from?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></div><div><label>Principal (lowers what you owe)</label><input class="inp" id="lpP" inputmode="decimal" value="'+p1.toFixed(2)+'"></div><div><label>Interest (an expense)</label><input class="inp" id="lpI" inputmode="decimal" value="'+i1.toFixed(2)+'"></div></div>'+
+   '<p class="rpnote">Interest is figured on what you owe now. If your lender\'s statement shows different numbers, type theirs. The principal moves to the loan account as a transfer; the interest goes to its category.</p><p class="err" id="lpErr"></p><div style="display:flex;justify-content:flex-end"><button class="btn" id="lpOk" style="width:auto;margin:0;padding:8px 22px">Record payment</button></div>':'')+
+  (rows&&rows.length?'<h3 style="margin:18px 0 6px;font-size:16px">Payoff table</h3><table class="rpt"><thead><tr><th>Payment</th><th>Month</th><th>Interest</th><th>Principal</th><th>Still owed</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.n+'</td><td>'+mo(x.n)+'</td><td>'+money(x.i)+'</td><td>'+money(x.p)+'</td><td>'+money(x.b)+'</td></tr>').join('')+'</tbody></table>':'');
+ $('loanBody').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{LOANI=b.dataset.ln;loanDraw()});
+ const num=id=>{const v=String($(id).value).replace(/[$,%\s]/g,'');return v===''?null:parseFloat(v)};
+ $('lnSave').onclick=async()=>{try{await rpc('books_loan_set',{p_acct:L.id,p_rate:num('lnR')||0,p_pay:num('lnP'),p_ic:$('lnC').value||null,p_from:$('lnF').value||null});toast('Loan details saved');openLoans()}catch(e){toast(e.message)}};
+ if($('lpOk'))$('lpOk').onclick=async()=>{try{await rpc('books_loan_pay',{p_loan:L.id,p_from:$('lpF').value,p_date:$('lpD').value,p_principal:num('lpP')||0,p_interest:num('lpI')||0});toast('Payment recorded');RDIRTY=true;await reloadQuiet();openLoans()}catch(e){$('lpErr').textContent=e.message}}}
+/* ---------- Undo last change (each press steps back one more) ---------- */
+async function doUndo(){let u;try{u=await rpc('books_undo_info')}catch(e){toast(e.message);return}
+ if(!u){toast('Nothing to undo');return}
+ const parts=[];if(+u.added)parts.push(u.added+' line'+(u.added>1?'s':'')+' added');if(+u.changed)parts.push(u.changed+' change'+(u.changed>1?'s':''));if(+u.deleted)parts.push(u.deleted+' line'+(u.deleted>1?'s':'')+' deleted');
+ const when=new Date(u.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ if(!(await ask('Undo the last change?',when+': '+(parts.join(', ')||'a change')+((u.payees||[]).length?' ('+u.payees.slice(0,4).join(', ')+')':'')+'. It goes back the way it was.','Undo')))return;
+ try{await rpc('books_undo',{p_xid:u.xid});toast('Undone');RDIRTY=true;await reloadQuiet()}catch(e){toast(e.message)}}
+/* ---------- Back up and restore ---------- */
+async function backupBlob(){const j=await rpc('books_backup');return new Blob([JSON.stringify(j)],{type:'application/json'})}
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+async function doBackup(){toast('Making the backup…');try{saveBlob(await backupBlob(),'Books backup '+today()+'.json');toast('Backup saved to your Downloads')}catch(e){toast(e.message)}}
+$('rstFile').onchange=async()=>{const f=$('rstFile').files[0];$('rstFile').value='';if(!f)return;let j;
+ try{j=JSON.parse(await f.text())}catch(_){toast('That file is not a Books backup');return}
+ if(!j||j.app!=='Books'||!Array.isArray(j.txns)){toast('That file is not a Books backup');return}
+ const made=j.made?new Date(j.made).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'an unknown date';
+ if(!(await ask('Restore this backup?','It puts your books back the way they were on '+made+' ('+j.txns.length+' lines, '+(j.accounts||[]).length+' accounts). Anything entered after that is taken out. A backup of your books as they are now downloads first, just in case.','Restore')))return;
+ try{toast('Saving a backup of how things are now…');saveBlob(await backupBlob(),'Books backup before restore '+today()+'.json');const r=await rpc('books_restore',{p:j});toast('Restored '+r.lines+' lines');RDIRTY=true;await reloadQuiet()}catch(e){toast(e.message)}};
 /* ---------- Renaming rules (Tools menu): how bank download names turn into your payee names ---------- */
 async function openRules(){$('ovRules').classList.add('show');$('rulesBody').innerHTML='<div class="loading">Loading…</div>';
  let L=[];try{L=await rpc('books_rules')||[]}catch(e){$('rulesBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}
@@ -2076,6 +2133,10 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'bot':openNw('time');break;
   case 'tax':openTax();break;
   case 'inv':openInv();break;
+  case 'loan':openLoans();break;
+  case 'undo':doUndo();break;
+  case 'bkup':doBackup();break;
+  case 'rest':$('rstFile').click();break;
   case 'sched':schedOpenLine();break;
   case 'docs':{const row=$('iRow');if(row&&$('iDocs'))$('iDocs').click();else toast('Open a line first, then attach a file.');break}
   case 'logout':$('logout').click();break;
@@ -2606,8 +2667,10 @@ function goToTxn(acct,id){const go=async()=>{const r=REGROWS.find(x=>x.id===id);
  if(acct!==REGACCT){REGACCT=acct;REGMON=null;INL=null;saveUI();if(TAB!=='reg'){TAB='reg';document.body.classList.add('onreg');$('tReview').classList.remove('on');$('tReg').classList.add('on')}
   rpc('books_register',{p_acct:acct}).then(rows=>{REGROWS=rows||[];go()}).catch(e=>toast(e.message))}else go()}
 function openFind(){$('fq').value='';$('fres').innerHTML='';$('fn').textContent='Type to search every line in '+(ACCTS[REGACCT]?ACCTS[REGACCT].name:'this account')+'.';$('ovFind').classList.add('show');setTimeout(()=>$('fq').focus(),30)}
+function findHit(r,q){return [r.p,r.m,r.n,r.g,catName(r.c),r.t?acctName(r.t):'',Math.abs(r.a).toFixed(2),money(r.a)].concat((r.s||[]).map(x=>catName(x.c)+' '+(x.m||''))).join(' \u0001 ').toLowerCase().includes(q)}
+$('fOnly').onclick=()=>{const q=$('fq').value.trim();if(!q)return;REGFILT=q;INL=null;$('ovFind').classList.remove('show');drawReg(false)};
 $('fq').oninput=()=>{const q=$('fq').value.trim().toLowerCase();if(!q){$('fres').innerHTML='';return}
- const hits=REGROWS.filter(r=>[r.p,r.m,r.n,r.g,catName(r.c),r.t?acctName(r.t):'',Math.abs(r.a).toFixed(2),money(r.a)].concat((r.s||[]).map(x=>catName(x.c)+' '+(x.m||''))).join(' \u0001 ').toLowerCase().includes(q)).slice().reverse();
+ const hits=REGROWS.filter(r=>findHit(r,q)).slice().reverse();
  $('fn').textContent=hits.length+' found'+(hits.length>200?' (showing the newest 200)':'');
  $('fres').innerHTML=hits.slice(0,200).map(r=>'<div class="fr" data-f="'+r.id+'"><div>'+isoToUS(r.d)+'</div><div><div>'+esc(r.p||'')+'</div><div class="s">'+esc(catLabelOf(r).t)+(r.m?' · '+esc(r.m):'')+'</div></div><div class="a">'+money(r.a,true)+'</div></div>').join('');
  $('fres').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{$('ovFind').classList.remove('show');goToTxn(REGACCT,x.dataset.f)})};
