@@ -192,6 +192,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .sprow .amt{text-align:right;font-weight:600}
 #ovSplit.spout .sprow .amt{color:#9b1209;background:#f5c6c1}#ovSplit.spin .sprow .amt{color:#145f26;background:#bfe6ca}
 #ovSplit.spout .sprow .amt:focus{outline:2px solid #c9473f;background:#f2b8b2}#ovSplit.spin .sprow .amt:focus{outline:2px solid #2e8b3e;background:#b0e0bd}.sprow .cc{position:relative}.sprow .cc .clistbox{top:35px;left:0;right:auto;width:320px;max-height:240px}
+.spmh{display:flex;min-width:0}.spmh [data-pm]{flex:1}.spmh .sphr{flex:none;width:84px;text-align:right;background:#fdf1e1}
 .sprow .sx{border:0;background:#fff;color:var(--sub);font-size:18px;cursor:pointer;padding:0}
 #spRows{max-height:212px;overflow-y:auto}
 .spfoot{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px}
@@ -508,8 +509,12 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.65';
+const VERSION='0.1.66';
 const HISTORY=[
+ {v:'0.1.66',d:'Dec 14, 2026',items:[
+  ['Split lines say Split in the Tag too.','Like the category, the tag on a split line reads Split (2). Each part has its own tag: Truck on the diesel part, Generator on the reefer part.'],
+  ['Hours box in the split window.','A Fuel: Reefer row in the split window has an Hours box for the hour meter.'],
+  ['Saving a split keeps the fuel numbers.','Gallons, hours and Full or Partial on each part stay put when you change and save a split.']]},
  {v:'0.1.65',d:'Dec 14, 2026',items:[
   ['The account you pick in Receipt Box is used.','When Receipt Box asks which account a receipt was paid from, Books puts it there.']]},
  {v:'0.1.64',d:'Dec 14, 2026',items:[
@@ -1164,7 +1169,7 @@ let SP=null;
 const spNum=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0;
 function openSplit(ctx){
  SP=ctx;
- SP.rows=ctx.s&&ctx.s.length?ctx.s.map(x=>({c:x.c,g:x.g||'',m:x.m||'',a:Math.abs(x.a).toFixed(2)})):[{c:ctx.first||null,g:'',m:'',a:Math.abs(ctx.a).toFixed(2)}];
+ SP.rows=ctx.s&&ctx.s.length?ctx.s.map(x=>({c:x.c,g:x.g||'',m:x.m||'',a:Math.abs(x.a).toFixed(2),gl:x.gl??null,h:x.h??null,f:x.f??null})):[{c:ctx.first||null,g:'',m:'',a:Math.abs(ctx.a).toFixed(2)}];
  $('spErr').textContent='';
  $('spTitle').textContent='Split: '+(ctx.p||'(no payee)');
  $('ovSplit').classList.toggle('spout',ctx.a<0);$('ovSplit').classList.toggle('spin',ctx.a>0);$('spAmtH').textContent=ctx.a<0?'Amount (Out)':'Amount (In)';
@@ -1181,7 +1186,7 @@ function spRowEl(i){
  const x=SP.rows[i],d=document.createElement('div');d.className='sprow';d.dataset.i=i;
  d.innerHTML='<div class="sn">'+(i+1)+'.</div><div class="cc"><input data-pc autocomplete="off"  value="'+esc(catName(x.c)||'')+'"><div class="clistbox"></div></div>'+
   '<input data-pg list="spTags" autocomplete="off" value="'+esc(x.g)+'">'+
-  '<input data-pm autocomplete="off" value="'+esc(x.m)+'">'+
+  (isReeferCat(x.c)?'<div class="spmh"><input data-pm autocomplete="off" value="'+esc(x.m)+'"><input data-ph class="sphr" inputmode="decimal" autocomplete="off" placeholder="Hours" title="Reefer hour meter" value="'+esc(x.h??'')+'"></div>':'<input data-pm autocomplete="off" value="'+esc(x.m)+'">')+
   '<input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" value="'+esc(x.a)+'">'+
   '<button class="sx" tabindex="-1" aria-label="Remove line">×</button>';
  const row=()=>SP.rows[+d.dataset.i];
@@ -1193,7 +1198,8 @@ function spRowEl(i){
   drop.innerHTML=items.length?items.map((c,k)=>'<button data-k="'+k+'" class="'+(k?'':'hi')+'">'+esc(c.path)+'</button>').join(''):'<div class="none">Nothing matches.</div>';
   drop.style.display='block';drop.querySelectorAll('[data-k]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(items[+b.dataset.k]);d.querySelector('[data-pg]').focus()})};
  const mark=()=>{drop.querySelectorAll('[data-k]').forEach((b,k)=>b.classList.toggle('hi',k===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})};
- const pick=c=>{drop.style.display='none';dirty=false;if(c){row().c=c.id;ci.value=c.path}else ci.value=catName(row().c)||''};
+ const pick=c=>{drop.style.display='none';dirty=false;const was=isReeferCat(row().c);if(c){row().c=c.id;ci.value=c.path}else ci.value=catName(row().c)||'';
+  if(was!==isReeferCat(row().c)){const nd=spRowEl(+d.dataset.i);d.replaceWith(nd);setTimeout(()=>{const t=nd.querySelector('[data-pg]');t&&t.focus()},0)}};
  const settle=()=>{if(!dirty){ci.value=catName(row().c)||'';return}if(!ci.value.trim()){row().c=null;dirty=false;return}pick(items[hi]||null)};
  ci.onfocus=()=>ci.select();ci.oninput=()=>{dirty=true;show()};
  ci.onblur=()=>setTimeout(()=>{drop.style.display='none';settle()},120);
@@ -1208,6 +1214,7 @@ function spRowEl(i){
   else if(t.hasAttribute('data-pa')){row().a=up.a;t.value=up.a;spTotals()}},true);
  d.querySelector('[data-pg]').oninput=e=>{row().g=e.target.value};
  d.querySelector('[data-pm]').oninput=e=>{row().m=e.target.value};
+ const hi2=d.querySelector('[data-ph]');if(hi2)hi2.oninput=()=>{const v=hi2.value.replace(/[^\d.]/g,'');row().h=v===''?null:v};
  const ai=d.querySelector('[data-pa]');
  ai.oninput=()=>{row().a=ai.value;spTotals()};
  ai.onchange=()=>spFillRem(+d.dataset.i);
@@ -1253,7 +1260,8 @@ $('spSave').onclick=async()=>{
  if(rows.length){const r=spRem();if(r!==0)return err.textContent='The remainder has to be $0.00 ('+(r>0?money(r/100)+' left over':'over by '+money(-r/100))+').'}
  const sg=SP.a<0?-1:1;$('spSave').disabled=true;
  try{if(rows.length<=1)await saveSplit([],rows[0]&&rows[0].c);
-  else await saveSplit(rows.map(x=>({c:x.c,g:x.g.trim(),m:x.m.trim(),a:Math.round(spNum(x.a)*100)/100*sg})))}catch(e){err.textContent=e.message}
+  else{if(rows.some(x=>x.h!=null&&x.h!==''&&!isFinite(+x.h))){$('spSave').disabled=false;return err.textContent='Hours should be a number, like 7640.7.'}
+   await saveSplit(rows.map(x=>({c:x.c,g:x.g.trim(),m:x.m.trim(),a:Math.round(spNum(x.a)*100)/100*sg,gl:x.gl??null,h:isReeferCat(x.c)?(x.h??null):null,f:x.f??null})))}}catch(e){err.textContent=e.message}
  $('spSave').disabled=false;
 };
 /* ---------- Quicken-style line editing (laptop) ---------- */
@@ -1273,7 +1281,7 @@ function wideLineHTML(r){
  const cl=catLabelOf(r);
  return '<div class="wl line'+(SEL.has(r.id)?' sel':'')+'" data-r="'+r.id+'"><div class="s">'+isoToUS(r.d)+'</div><div class="s'+(r.n?'':' aref')+'">'+esc(r.n||autoRef(r))+'</div>'+
   '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+'">'+esc(cl.t)+'</div></div>'+
-  '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub">'+esc(r.g||'')+'</div></div>'+
+  '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub'+(r.s&&r.s.length?' sp':'')+'">'+esc(r.s&&r.s.length?'Split ('+r.s.length+')':(r.g||''))+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
   '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.hr!=null||r.f!=null&&fuelRow(r)?'<div class="sub" title="'+(isReeferCat(r.c)?'Hour meter':'Odometer')+'" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(isReeferCat(r.c)?(r.hr!=null?'Hrs '+Number(r.hr).toLocaleString('en-US',{maximumFractionDigits:1}):''):(r.o!=null?'Odo '+odoTxt(r.o):''))+(r.f!=null&&fuelRow(r)?((isReeferCat(r.c)?r.hr!=null:r.o!=null)?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
   '<div class="inb"><div class="in">'+(r.a>0?money(+r.a):'&nbsp;')+'</div><div class="sub">'+money(r.bal)+'</div></div></div>';
@@ -1289,7 +1297,7 @@ function inlineHTML(r){
   '<div'+at(1,3)+'><div class="ilab">Payee</div><input id="iP" list="iPList" autocomplete="off" value="'+esc(v.p)+'"></div>'+
   '<div'+at(1,4)+'><div class="ilab">Memo</div><input id="iM" autocomplete="off" value="'+esc(v.m)+'"></div>'+
   '<div class="icat"'+at(2,3)+'><div class="ilab">Category</div>'+(isSp?'<input id="iC" class="issplit" readonly value="'+esc('⑂ Split ('+r.s.length+')')+'" title="Click to change the split">':'<input id="iC" autocomplete="off" value="'+esc(inlCatLabel(v.c))+'">')+'<div class="clistbox" id="iCDrop"></div></div>'+
-  '<div'+at(2,4)+'><div class="ilab">Tag</div><input id="iT" list="iTList" autocomplete="off" value="'+esc(v.g)+'"></div>'+
+  '<div'+at(2,4)+'><div class="ilab">Tag</div>'+(isSp?'<input id="iT" class="issplit" readonly value="'+esc('⑂ Split ('+r.s.length+')')+'" title="Each part of the split has its own tag. Click to see them.">':'<input id="iT" list="iTList" autocomplete="off" value="'+esc(v.g)+'">')+'</div>'+
   '<div class="ifill" id="iFillBox" style="grid-row:2;grid-column:5;display:none"><div class="ilab" style="text-align:center">Fill</div><button type="button" id="iF" class="ifbtn" data-v="'+(v.f===false?'0':'1')+'" title="Full if you filled the tanks, Partial if you didn\'t. Miles per gallon counts from one Full to the next. Click to switch.">'+(v.f===false?'Partial':'Full')+'</button></div>'+
   '<div class="iodo" id="iOdoBox" style="grid-row:2;grid-column:6;display:none"><div class="ilab" id="iOLab" style="text-align:right">Odometer</div><input id="iO" inputmode="numeric" autocomplete="off" value="'+esc(odoTxt(v.o))+'" placeholder="miles" title="Truck odometer for this fuel or repair stop. It shows up when the category is Fuel or Maint &amp; Repairs."></div>'+
   '<div'+at(1,5)+'><div class="ilab" style="text-align:center">Clr</div><input id="iClr" class="iclr" maxlength="1" autocomplete="off" value="'+esc(v.cl)+'" title="c = cleared, R = reconciled. Click to change."></div>'+
@@ -1319,6 +1327,7 @@ function bindInline(r,focusId){
   if(!o&&!n){err.textContent='Type the amount in Out or In first.';return null}if(o&&n){err.textContent='Use Out or In, not both.';return null}
   return {id:r?r.id:null,acct:REGACCT,d,p:$('iP').value.trim(),a:Math.round((n||-o)*100)/100,m:$('iM').value,s:r&&r.s,t:r&&r.t,first:(catVal&&!String(catVal).startsWith('acct:'))?catVal:null,from:'reg'}}
  const goSplit=()=>{const c=inlCtx();if(c)openSplit(c)};
+ if($('iT').readOnly)$('iT').onclick=goSplit;
  row._cat=()=>{if(isSplit){goSplit();return}ci.focus();showCats()};
  row._snap=()=>[...row.querySelectorAll('input')].map(x=>x.value).join('\u0001');row._snap0=null;setTimeout(()=>{row._snap0=row._snap()},30);
  row._dirty=()=>row._snap0!==null&&row._snap()!==row._snap0;
@@ -1400,7 +1409,7 @@ function bindInline(r,focusId){
   try{
    let id=r?r.id:null;
    if(r&&r.t&&!xa)await rpc('books_link',{p_id:id,p_to:null});
-   id=await rpc('books_save',{p_id:id,p_acct:REGACCT,p_date:d,p_num:$('iN').value,p_payee:p,p_memo:memo,p_amount:amt,p_cat:cat,p_tag:$('iT').value,p_cleared:$('iClr').value})||id;
+   id=await rpc('books_save',{p_id:id,p_acct:REGACCT,p_date:d,p_num:$('iN').value,p_payee:p,p_memo:memo,p_amount:amt,p_cat:cat,p_tag:$('iT').readOnly?'':$('iT').value,p_cleared:$('iClr').value})||id;
    if(xa&&xa!==(r&&r.t))await rpc('books_link',{p_id:id,p_to:xa});
    if(reeferOn()){const hv=parseFloat($('iO').value),hn=isFinite(hv)?hv:null;if(hn!==((r&&r.hr!=null)?+r.hr:null))await rpc('books_set_hours',{p_id:id,p_hours:hn})}
    else if(odoOn()){const ov=$('iO').value.replace(/[^\d]/g,''),on=ov?+ov:null;if(on!==((r&&r.o!=null)?+r.o:null))await rpc('books_set_odo',{p_id:id,p_odo:on})}
@@ -1446,7 +1455,7 @@ function bindAcctPills(){drawBadge();if(!$('regAcct'))return;
 /* ---------- entry add / edit ---------- */
 let E=null;
 function openEntry(row){
- E=row?{id:row.id,acct:row.acct||REGACCT,cat:row.c,xa:row.t||null,xa0:row.t||null,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||''})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,xa:null,xa0:null,sign:-1,had:false,sp:null};
+ E=row?{id:row.id,acct:row.acct||REGACCT,cat:row.c,xa:row.t||null,xa0:row.t||null,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||'',g:x.g||'',gl:x.gl??null,h:x.h??null,f:x.f??null})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,xa:null,xa0:null,sign:-1,had:false,sp:null};
  $('entTitle').textContent=row?'Change entry':'New entry';
  $('eP').value=row?row.p:'';$('eA').value=row?Math.abs(row.a).toFixed(2):'';$('eD').value=row?row.d:today();$('eM').value=row?(row.m||''):'';
  $('eErr').textContent='';$('eSugg').style.display='none';$('eDel').style.display=row?'block':'none';$('eDel').textContent='Delete';$('eDel').dataset.arm='';
@@ -1504,7 +1513,7 @@ $('eSave').onclick=async()=>{
   if(E.sp.some(x=>!x.c))return $('eErr').textContent='Pick a category on every split line.';
   if(E.sp.some(x=>!(parseFloat(String(x.a).replace(/[$,\s]/g,''))>0)))return $('eErr').textContent='Type an amount on every split line.';
   const l=splitLeft();if(l!==0)return $('eErr').textContent=(l>0?'There is still ':'The split is over by ')+money(Math.abs(l)/100)+(l>0?' left to assign.':'.');
-  rows=E.sp.map(x=>({c:x.c,a:Math.round(parseFloat(String(x.a).replace(/[$,\s]/g,''))*100)/100*E.sign,m:x.m.trim()}));
+  rows=E.sp.map(x=>({c:x.c,a:Math.round(parseFloat(String(x.a).replace(/[$,\s]/g,''))*100)/100*E.sign,m:x.m.trim(),g:x.g||'',gl:x.gl??null,h:x.h??null,f:x.f??null}));
  }
  const amt=Math.round(a*100)/100*E.sign;$('eSave').disabled=true;
  try{
