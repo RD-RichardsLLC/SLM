@@ -525,8 +525,12 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.75';
+const VERSION='0.1.76';
 const HISTORY=[
+ {v:'0.1.76',d:'Dec 15, 2026',items:[
+  ['Settlements come in by order now.','Each order (reg number) is its own line in your Reliable account, with that order\'s pay items as its splits. An order with just one item is a plain line.'],
+  ['Charges stand on their own.','The satellite fee, highway use tax and any other charge with no order number each get their own line with their own category. EFS fuel still comes in as a transfer to the EFS account.'],
+  ['The Dec 4 settlement was redone this way.','Same total as before, $10,372.77.']]},
  {v:'0.1.75',d:'Dec 15, 2026',items:[
   ['Close an old account.','In Manage accounts, click Change, then Close this account. It drops off your account lists but keeps every line, so your history stays.'],
   ['Reopen it any time.','Closed accounts are listed at the bottom of Manage accounts with a Reopen button.']]},
@@ -1663,7 +1667,7 @@ function openImport(){
  $('ovImp').classList.add('show');
 }
 async function readImport(f){
- if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){$('impBody').innerHTML='<div class="empty">Reliable statement PDFs are coming in the next version.<br>For now this takes bank CSV downloads.</div>';return}
+ if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){$('impBody').innerHTML='<div class="empty">This picker takes a bank CSV download.<br>For a Reliable settlement, close this and use From your Reliable statements.</div>';return}
  const rows=parseCSV(await f.text());if(rows.length<2){$('impBody').innerHTML='<div class="empty">That file looks empty.</div>';return}
  const H=rows[0].map(h=>h.trim().toLowerCase()),col=(...n)=>{for(const x of n){const i=H.indexOf(x);if(i>=0)return i}return -1};
  const cD=col('posting date','date','transaction date'),cA=col('amount'),cI=col('credit debit indicator'),cP=col('description','payee','name'),cC=col('category'),cN=col('check serial number','check number'),
