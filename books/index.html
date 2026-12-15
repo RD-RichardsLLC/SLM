@@ -508,8 +508,12 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.63';
+const VERSION='0.1.64';
 const HISTORY=[
+ {v:'0.1.64',d:'Dec 14, 2026',items:[
+  ['Fuel tickets go to the EFS Fuel Card.','A Receipt Box ticket with gallons now lands in EFS Fuel Card, unless the ticket shows cash (Cash Business) or the last 4 of another card.'],
+  ['The invoice number goes in Ref.','So the same ticket can\'t come in twice.'],
+  ['Truck and reefer on one ticket become one split line.','Fuel: Diesel with the truck gallons, odometer and Full or Partial, and Fuel: Reefer with the reefer gallons and hour meter.']]},
  {v:'0.1.63',d:'Dec 14, 2026',items:[
   ['Reefer fuel from EFS is in.','All 21 reefer purchases from January 14 to September 21 are in the EFS Fuel Card account, with their invoice numbers and, where your sheet had them, the hour meter.'],
   ['Shared tickets are splits.','When reefer and truck diesel were on the same ticket, that line is now split between Fuel: Diesel and Fuel: Reefer, so one invoice stays one line.'],
@@ -974,14 +978,19 @@ function clipHTML(r){return r.rc?'<button class="clip" data-pic="'+esc(r.rc.phot
 function rcGuess(x){
  const k=payKey(x.store),hist=k?PAYEES.find(p=>sameKey(payKey(p.p),k)):null;
  const accts=Object.values(ACCTS);let acct='';
- if(x.pw==='Fuel card'){const a=accts.find(a=>/efs|fuel card/i.test(a.name));if(a)acct=a.id}
+ /* a fuel ticket (truck or reefer gallons) goes on the EFS fuel card unless it shows cash or another card */
+ if(+x.gal>0||+x.rg>0){const efs=accts.find(a=>a.kind==='fuel'||/efs|fuel card/i.test(a.name));
+  if(x.pw==='Cash'){const a=accts.find(a=>/cash business/i.test(a.name));if(a)acct=a.id}
+  else if(x.l4){const a=accts.find(a=>a.name.includes(x.l4));if(a)acct=a.id}
+  if(!acct&&efs)acct=efs.id}
+ if(!acct&&x.pw==='Fuel card'){const a=accts.find(a=>/efs|fuel card/i.test(a.name));if(a)acct=a.id}
  if(!acct&&x.l4){const a=accts.find(a=>a.name.includes(x.l4));if(a)acct=a.id}
  if(!acct&&x.pw==='Cash'){const a=accts.find(a=>/cash business/i.test(a.name));if(a)acct=a.id}
  if(!acct&&hist&&ACCTS[hist.acct])acct=hist.acct;
  return {acct,payee:hist?hist.p:(x.store||''),cat:x.cid||(hist&&hist.c)||catByPath(x.cat||'')||catByPath(RBCAT[x.cat]||'')||null};
 }
 function openReceipts(){
- RCX={};RCPTS.forEach(x=>{const g=rcGuess(x),m=x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':''].filter(Boolean).join(' · ')}});
+ RCX={};RCPTS.forEach(x=>{const g=rcGuess(x),m=x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':'',+x.rg>0?'reefer '+x.rg+' gal':''].filter(Boolean).join(' · ')}});
  $('ovRcpt').classList.add('show');drawReceipts();
  picUrls(RCPTS.map(x=>x.thumb||x.photo).filter(p=>p&&!/\.pdf$/i.test(p))).then(drawReceipts);
 }

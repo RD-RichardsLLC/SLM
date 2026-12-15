@@ -285,8 +285,13 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.14';
+const VERSION='0.1.15';
 const NEWS=[
+ {v:'0.1.15',d:'Dec 14, 2026',items:[
+  ['Truck fuel and reefer fuel are read apart.','When a fuel ticket has a reefer line, the reader keeps the truck diesel and the reefer separate, each with its own gallons and dollars.'],
+  ['The pop-up shows both.','After a ticket is read you see Truck and Reefer on their own lines. If there\'s reefer, type the reefer hour meter in the box before you tap Yes or No.'],
+  ['Books gets one split line.','In Books the ticket lands as one line split between Fuel: Diesel and Fuel: Reefer, with the invoice number in Ref. State Line Miles only gets the truck side, so reefer stays out of IFTA and miles per gallon.'],
+  ['Fix it on the receipt.','Open a fuel ticket to change the reefer gallons, the reefer dollars or the hour meter.']]},
  {v:'0.1.14',d:'Dec 14, 2026',items:[
   ['New Statement button.','It\'s the brown button under Take photo. Use it for your weekly settlement sheet instead of Take photo, so it goes to the statement reader instead of the receipt reader.'],
   ['Snap every page.','Tap Snap page 1, then Snap page 2 and so on. Each page shows as a little picture you can ✕ if it came out bad. Then tap Read it.'],
@@ -646,7 +651,7 @@ async function sendQueue(){
     await up(base+'.'+ext,x.photo,x.type);
     if(x.thumb)await up(base+'_t.jpg',x.thumb,'image/jpeg');
     await rpc('rb_add',{p_id:x.id,p_photo:base+'.'+ext,p_thumb:x.thumb?base+'_t.jpg':null});
-    if(x.again)await rpc('rb_save',{p_id:x.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',receipt_no:'',memo:''}});
+    if(x.again)await rpc('rb_save',{p_id:x.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});
     await qDel(x.id);
     FRESH.add(x.id);
     readIt(x.id);
@@ -682,13 +687,16 @@ function okNext(){
  $('okBody').innerHTML='<div class="hd'+(bad?' bad':'')+'" id="okHd">'+(bad?'Saved, but it couldn\'t read this one':'✓ Saved in Receipt Box')+'</div>'+
   '<div class="rw"><div class="pic" '+(t?'style="background-image:url(\''+t+'\')"':'')+'></div><dl>'+
   row('Store',r.store)+row('Date',r.rdate?fd(r.rdate):'')+row('Total',r.amount!=null?money(r.amount):'')+row('Category',r.category)+
-  row('Gallons',r.gallons)+row('State',r.state)+row('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'')+'</dl></div>'+
+  (+r.ref_gal>0?row('Truck',(+r.gallons>0?r.gallons+' gal':'none')+(+r.gallons>0&&r.amount!=null?' · '+money(+r.amount-(+r.ref_amt||0)):''))+row('Reefer',r.ref_gal+' gal'+(r.ref_amt!=null?' · '+money(r.ref_amt):'')):row('Gallons',r.gallons))+
+  row('State',r.state)+row('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'')+'</dl></div>'+
+  (!bad&&+r.ref_gal>0?'<div class="f" style="margin-top:10px"><label for="okHrs">Reefer hour meter</label><input id="okHrs" inputmode="decimal" placeholder="Like 7640.7" value="'+esc(r.hours??'')+'"></div>':'')+
   (bad?'<button class="save" id="okFix">Fill it in</button><div class="row"><button id="okLater">Later</button></div>'
-     :isFuel(r)?'<div class="q">Was this a fill-up?</div><div class="yn"><button class="y" id="okY">Yes</button><button class="n" id="okN">No</button></div><div class="hint" style="text-align:center">Tap one and it sends to '+sendTo(r)+'.</div><div class="row"><button id="okFix">Fix something first</button><button id="okLater">Later</button></div>'
+     :isFuel(r)?'<div class="q">Was the truck a fill-up?</div><div class="yn"><button class="y" id="okY">Yes</button><button class="n" id="okN">No</button></div><div class="hint" style="text-align:center">Tap one and it sends to '+sendTo(r)+'.</div><div class="row"><button id="okFix">Fix something first</button><button id="okLater">Later</button></div>'
      :'<div class="q">OK to send to '+sendTo(r)+'?</div><button class="save" id="okGo">OK — send it</button><div class="row"><button id="okFix">Fix something first</button><button id="okLater">Later</button></div>');
  $('okSh').classList.add('show');
- if($('okGo'))$('okGo').onclick=()=>okSend(r);
- const yn=async full=>{$('okY').disabled=$('okN').disabled=true;try{await rpc('rb_save',{p_id:r.id,f:{fill:full}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i].fill=full;await okSend(REC[i]||r)}catch(e){toast('Didn\'t send: '+e.message);$('okY').disabled=$('okN').disabled=false}};
+ const hrs=async()=>{const h=$('okHrs');if(!h)return;const v=h.value.replace(/[^\d.]/g,'');if(v&&!isFinite(+v))return;await rpc('rb_save',{p_id:r.id,f:{hours:v}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i].hours=v?+v:null};
+ if($('okGo'))$('okGo').onclick=async()=>{try{await hrs()}catch(e){toast('Didn\'t save the hours: '+e.message);return}okSend(r)};
+ const yn=async full=>{$('okY').disabled=$('okN').disabled=true;try{await hrs();await rpc('rb_save',{p_id:r.id,f:{fill:full}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i].fill=full;await okSend(REC[i]||r)}catch(e){toast('Didn\'t send: '+e.message);$('okY').disabled=$('okN').disabled=false}};
  if($('okY')){$('okY').onclick=()=>yn(true);$('okN').onclick=()=>yn(false)}
  $('okFix').onclick=()=>{$('okSh').classList.remove('show');OKON=null;openRec(r.id)};
  $('okLater').onclick=()=>{toast('It\'s in the box. Open it anytime to send it.');okNext()};
@@ -803,6 +811,7 @@ async function openRec(id,refresh){
   '<div class="two">'+fld('card_last4','Card last 4',r.card_last4,'text','inputmode="numeric" maxlength="4"')+fld('gallons','Gallons',r.gallons,'text','inputmode="decimal"')+'</div>'+
   '<div class="two">'+fld('city','City',r.city)+fld('state','State',r.state,'text','maxlength="2" style="text-transform:uppercase"')+'</div>'+
   '<div class="two">'+fld('odo','Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'','text','inputmode="numeric" placeholder="Truck miles"')+fld('receipt_no','Receipt #',r.receipt_no)+'</div>'+
+  ((+r.gallons>0||+r.ref_gal>0||/^Fuel/.test(r.category||''))?'<div class="two">'+fld('ref_gal','Reefer gallons',r.ref_gal,'text','inputmode="decimal" placeholder="If any"')+fld('ref_amt','Reefer $',r.ref_amt!=null?(+r.ref_amt).toFixed(2):'','text','inputmode="decimal" placeholder="That line\'s amount"')+'</div>'+fld('hours','Reefer hour meter',r.hours,'text','inputmode="decimal" placeholder="Like 7640.7"'):'')+
   (+r.gallons>0?'<div class="f"><label for="f_fill">Fill-up?</label><select id="f_fill"><option value=""'+(r.fill==null?' selected':'')+'></option><option value="true"'+(r.fill===true?' selected':'')+'>Yes, a fill-up</option><option value="false"'+(r.fill===false?' selected':'')+'>No, a partial</option></select></div>':'')+
   fld('memo','Notes',r.memo)+
   '<button class="save" id="recSave">'+(r.sent_at||r.txn_id?'Save':'Save and send')+'</button>'+
@@ -814,7 +823,7 @@ async function openRec(id,refresh){
  $('recSave').onclick=()=>saveRec(r);
  $('recRead').onclick=async()=>{
   $('recRead').disabled=true;$('recRead').textContent='Reading…';
-  try{await rpc('rb_save',{p_id:r.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',receipt_no:'',memo:''}});await load(true);openRec(r.id,true);readIt(r.id)}
+  try{await rpc('rb_save',{p_id:r.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});await load(true);openRec(r.id,true);readIt(r.id)}
   catch(e){toast(e.message);$('recRead').disabled=false;$('recRead').textContent='Read again'}
  };
  $('recDel').onclick=async()=>{
@@ -834,6 +843,10 @@ async function saveRec(r){
  const cid=$('f_category').value==='__new'?'':$('f_category').value;
  const f={store:v('store'),rdate:v('rdate'),amount:amt,category_id:cid,category:cid?catPath(cid):'',tag:v('tag'),paid_with:v('paid_with'),card_last4:v('card_last4').replace(/\D/g,''),gallons:gal,odo,city:v('city'),state:v('state').toUpperCase(),receipt_no:v('receipt_no'),memo:v('memo')};
  if($('f_fill'))f.fill=$('f_fill').value;
+ if($('f_ref_gal')){const rg=v('ref_gal').replace(/[,\s]/g,''),ra=v('ref_amt').replace(/[$,\s]/g,''),hr=v('hours').replace(/[,\s]/g,'');
+  if((rg&&!isFinite(+rg))||(ra&&!isFinite(+ra))||(hr&&!isFinite(+hr))){toast('Reefer gallons, dollars and hours should be numbers');b.disabled=false;b.textContent='Save';return}
+  if(ra&&amt&&+ra>+amt){toast('The reefer amount is more than the whole ticket');b.disabled=false;b.textContent='Save';return}
+  f.ref_gal=rg;f.ref_amt=ra;f.hours=hr}
  if(+gal>0&&r.status!=='reading'&&!r.sent_at&&!r.txn_id&&!f.fill){const a=await askFill();if(a==null){b.disabled=false;b.textContent='Save and send';return}f.fill=String(a);if($('f_fill'))$('f_fill').value=f.fill}
  if(r.status!=='reading')f.status='checked';
  try{
