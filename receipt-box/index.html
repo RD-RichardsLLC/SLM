@@ -110,7 +110,7 @@ input[type=file]{display:none}
 .okc .hd{font-size:20px;font-weight:800;color:var(--ok);margin-bottom:10px}
 .okc .hd.bad{color:#b3261e}
 .okc .rw{display:flex;gap:12px;align-items:flex-start}
-.okc .pic{width:84px;height:110px;border-radius:10px;background:#ddd center/cover;flex:none}
+.okc .pic{cursor:pointer;width:84px;height:110px;border-radius:10px;background:#ddd center/cover;flex:none}
 .okc dl{margin:0;flex:1;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:16px}
 .okc dt{color:var(--mute)}
 .okc dd{margin:0;font-weight:700;word-break:break-word}
@@ -153,6 +153,9 @@ input[type=file]{display:none}
 .zoom.show{display:block}
 .zoom img{display:block;width:100%;height:auto}
 .zoom.big img{width:220%}
+.zoom .zpl{color:#fff;font-size:14px;font-weight:700;padding:14px 14px 6px;opacity:.85}
+.zoom .zpl:first-child{padding-top:calc(18px + env(safe-area-inset-top))}
+.bt{cursor:pointer}
 .zoom button{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;background:rgba(0,0,0,.6);color:#fff;border:2px solid #fff;border-radius:10px;padding:8px 14px;font-weight:700}
 .login{max-width:400px;margin:40px auto;padding:0 20px;text-align:center}
 .login img{width:110px;height:110px;border-radius:24px}
@@ -222,7 +225,7 @@ input[type=file]{display:none}
  </div>
 </div>
 
-<div class="zoom" id="zoom"><button id="zoomX">✕ Close</button><img id="zoomImg" alt="Receipt"></div>
+<div class="zoom" id="zoom"><button id="zoomX">✕ Close</button><div id="zoomPgs"></div></div>
 <!-- cigar box: plays every time receipts are saved -->
 <div class="cbox" id="cbox" role="status" aria-live="polite">
  <svg id="scene" viewBox="-175 -300 350 430" aria-hidden="true">
@@ -292,8 +295,13 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.19';
+const VERSION='0.1.20';
 const NEWS=[
+ {v:'0.1.20',d:'Dec 15, 2026',items:[
+  ['See every page of a receipt.','Tap a receipt in the ready tray, before you tap Done, and every page shows, one under the other. Scroll down for page 2.'],
+  ['Same on a saved receipt.','Open a receipt with more than one page and tap the picture. All the pages show right there, no PDF to open.'],
+  ['And on the check pop-up.','When a receipt comes back read and the pop-up asks you to look it over, tap its little picture to see all the pages.'],
+  ['Tap a page to make it bigger.','Tap again to go back.']]},
  {v:'0.1.19',d:'Dec 14, 2026',items:[
   ['You look over every line before a statement is saved.','After a statement is read, it shows the week, the net pay and each order and each line taken out, one by one, the same way Car Hauler Solutions does. Nothing is saved yet.'],
   ['Keep it or throw it out.','Tap Looks right, keep it to save it to Books and Car Hauler Solutions. Tap Throw it out (then tap again) and nothing is saved anywhere.'],
@@ -484,6 +492,8 @@ async function drawBatch(){
  $('bStrip').innerHTML=B.map(b=>{const u=URL.createObjectURL(b.thumb);BURLS.push(u);
   return '<div class="bt" style="background-image:url('+u+')">'+(b.pages.length>1?'<span class="pg">'+b.pages.length+' pg</span>':'')+'<button class="x" data-b="'+b.id+'" aria-label="Remove this one">✕</button></div>'}).join('');
  $('bStrip').scrollLeft=$('bStrip').scrollWidth;
+ $('bStrip').querySelectorAll('.bt').forEach((el,i)=>el.onclick=e=>{if(e.target.closest('.x'))return;const b=B[i];if(!b)return;
+  showPages(b.pages.map(pg=>{const u=URL.createObjectURL(pg);BURLS.push(u);return u}))});
  $('bStrip').querySelectorAll('.x').forEach(x=>x.onclick=async()=>{
   if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Remove';setTimeout(()=>{if(x.isConnected){x.classList.remove('sure');x.textContent='✕'}},4000);return}
   await bDel(x.dataset.b);toast('Removed');drawBatch();
@@ -776,7 +786,8 @@ function okRows(r,kind){const tr=+r.gallons>0?r.gallons+' gal'+(r.amount!=null?'
  if(kind==='reefer')return base+okRow('Reefer',r.ref_gal+' gal'+(r.ref_amt!=null?' · '+money(r.ref_amt):''))+okRow('Ticket total',r.amount!=null?money(r.amount):'');
  if(kind==='truck')return base+okRow('Total',r.amount!=null?money(r.amount):'')+okRow('Truck',tr)+okRow('State',r.state)+okRow('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'');
  return base+okRow('Total',r.amount!=null?money(r.amount):'')+okRow('Category',r.category)+okRow('Gallons',r.gallons)+okRow('State',r.state)+okRow('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'')}
-function okHead(r,title,bad,rows){const t=THUMBS[r.thumb_path];
+let OKCUR=null;
+function okHead(r,title,bad,rows){const t=THUMBS[r.thumb_path];OKCUR=r;
  return '<div class="hd'+(bad?' bad':'')+'" id="okHd">'+title+'</div><div class="rw"><div class="pic" '+(t?'style="background-image:url(\''+t+'\')"':'')+'></div><dl>'+rows+'</dl></div>'}
 const okBtns='<div class="row"><button id="okFix">Fix something first</button><button id="okLater">Later</button></div>';
 function okWire(r){$('okFix').onclick=()=>{$('okSh').classList.remove('show');OKON=null;openRec(r.id)};
@@ -922,7 +933,7 @@ async function openRec(id,refresh){
  const opt=(arr,v)=>'<option value=""></option>'+arr.map(a=>'<option'+(a===v?' selected':'')+'>'+a+'</option>').join('')+(v&&!arr.includes(v)?'<option selected>'+esc(v)+'</option>':'');
  const fld=(k,lab,v,type,extra)=>'<div class="f"><label for="f_'+k+'">'+lab+'</label><input id="f_'+k+'" type="'+(type||'text')+'" value="'+esc(v??'')+'" '+(extra||'')+'></div>';
  $('recBody').innerHTML=
-  (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'')+'<a class="from" href="'+src+'" target="_blank" rel="noopener">'+(r.thumb_path?'Open all the pages':'Open the PDF')+'</a>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
+  (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" id="recImg" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'<button class="from" id="recImg" type="button" style="border:0;background:none">Show the pages</button>')+'<div class="hint">Tap the picture to see every page</div>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
   (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
   (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
   fld('store','Store',r.store)+
@@ -938,7 +949,7 @@ async function openRec(id,refresh){
   fld('memo','Notes',r.memo)+
   '<button class="save" id="recSave">'+(r.sent_at||r.txn_id?'Save':'Save and send')+'</button>'+
   '<div class="row"><button id="recRead">Read again</button><button class="del" id="recDel">Delete</button></div>';
- if($('recImg'))$('recImg').onclick=()=>{$('zoomImg').src=src;$('zoom').classList.add('show');history.pushState({z:1},'')};
+ if($('recImg'))$('recImg').onclick=()=>viewRec(r);
  $('f_category').onchange=()=>{const n=$('f_category').value==='__new';$('newCat').hidden=!n;if(n)$('nc_name').focus()};
  $('nc_add').onclick=async()=>{const nm=$('nc_name').value.trim();if(!nm){toast('Type a name for the new category');return}
   try{const id=await rpc('cats_add',{p_name:nm,p_parent:$('nc_parent').value||null,p_side:''});await loadCats();$('f_category').innerHTML=catOptions(id,'');$('newCat').hidden=true;toast('Added '+catPath(id)+' — it\'s in Books too')}catch(e){toast('Couldn\'t add it: '+e.message)}};
@@ -980,7 +991,23 @@ async function saveRec(r){
 }
 $('recBack').onclick=()=>history.back();
 $('zoomX').onclick=()=>history.back();
-$('zoomImg').onclick=()=>$('zoom').classList.toggle('big');
+/* v0.1.20: the viewer shows every page, one under the other */
+function showPages(srcs){const n=srcs.length;
+ $('zoomPgs').innerHTML=srcs.map((u,i)=>(n>1?'<div class="zpl">Page '+(i+1)+' of '+n+'</div>':'')+'<img src="'+u+'" alt="Page '+(i+1)+'">').join('');
+ $('zoomPgs').querySelectorAll('img').forEach(im=>im.onclick=()=>$('zoom').classList.toggle('big'));
+ $('zoom').scrollTop=0;$('zoom').classList.remove('big');$('zoom').classList.add('show');history.pushState({z:1},'')}
+let PDFJS=null;const PDFPG={};
+function loadPdfJs(){if(PDFJS)return PDFJS;PDFJS=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+ sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)};sc.onerror=()=>{PDFJS=null;no(new Error('Need a signal to open the pages'))};document.head.appendChild(sc)});return PDFJS}
+async function pdfPages(url,key){if(PDFPG[key])return PDFPG[key];
+ const lib=await loadPdfJs(),buf=await (await fetch(url)).arrayBuffer(),doc=await lib.getDocument({data:buf}).promise,out=[];
+ for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),sc=Math.min(2.5,1400/vp.width),v=pg.getViewport({scale:sc}),c=document.createElement('canvas');
+  c.width=Math.round(v.width);c.height=Math.round(v.height);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;out.push(c.toDataURL('image/jpeg',.85))}
+ return PDFPG[key]=out}
+async function viewRec(r){if(!r||!r.photo_path)return;await signUrls([r.photo_path]);const src=THUMBS[r.photo_path];if(!src){toast('Couldn\'t load the picture');return}
+ if(!/\.pdf$/.test(r.photo_path))return showPages([src]);
+ toast('Opening the pages…');try{showPages(await pdfPages(src,r.photo_path))}catch(e){toast(e.message||'Couldn\'t open the pages')}}
+document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('#okSh .pic');if(p&&OKCUR)viewRec(OKCUR)});
 
 /* ---------- cigar box: plays when receipts are saved ---------- */
 let AC=null;
