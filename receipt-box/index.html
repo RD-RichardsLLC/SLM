@@ -286,8 +286,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.17';
+const VERSION='0.1.18';
 const NEWS=[
+ {v:'0.1.18',d:'Dec 14, 2026',items:[
+  ['It remembers your fuel account.','Once you pick an account for a fuel ticket, the next fuel tickets go to that same account without asking, unless a ticket says cash or shows another card. It learns from your own tickets only.']]},
  {v:'0.1.17',d:'Dec 14, 2026',items:[
   ['Already in Books? It tells you.','If a ticket\'s invoice number is already a line in Books, a pop-up shows that line before anything is sent. Tap Add to that line to put this ticket\'s photo, total and gallons on it, or Cancel to keep it in the box. Nothing goes in twice.'],
   ['The reefer gets its own fill-up question.','The reefer pop-up now asks Was the reefer a fill-up? with Yes and No, just like the truck. Leave the hour meter blank to skip it.']]},
@@ -690,13 +692,21 @@ function okAsk(id){if(!OKQ.includes(id)&&OKON!==id)OKQ.push(id);if(!OKON)okNext(
 /* 0.1.16: a truck pop-up, then a reefer pop-up only when the ticket has reefer fuel; asks for the account when the ticket doesn't show it */
 let ACC=null;
 async function loadAccts(){if(ACC)return;try{const m=await rpc('books_meta');ACC=(m&&m.accounts)||[]}catch(e){ACC=[]}}
+/* 0.1.18: remembers the account he picked for his last fuel ticket (his own receipts only), unless this one shows cash or a card */
+function fuelAcct(r){if(!(+r.gallons>0||+r.ref_gal>0)||r.paid_with==='Cash'||r.card_last4)return null;
+ const p=REC.filter(x=>x.id!==r.id&&x.acct_id&&(+x.gallons>0||+x.ref_gal>0)).sort((a,b)=>String(b.taken_at||'').localeCompare(String(a.taken_at||'')))[0];
+ return p&&(ACC||[]).some(a=>a.id===p.acct_id)?p.acct_id:null}
 function acctKnown(r){if(r.acct_id)return true;const A=ACC||[],l4=String(r.card_last4||'');
  if(r.paid_with==='Fuel card'&&A.some(a=>a.kind==='fuel'||/efs|fuel card/i.test(a.name)))return true;
  if(r.paid_with==='Cash'&&A.some(a=>/cash business/i.test(a.name)))return true;
  if(l4&&A.some(a=>a.name.includes(l4)))return true;
+ if(fuelAcct(r))return true;
  return false}
 const acctPick=r=>acctKnown(r)||!(ACC&&ACC.length)?'':'<div class="f" style="margin-top:10px"><label for="okAcct">Which account was it paid from?</label><select id="okAcct"><option value="">Pick one…</option>'+ACC.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join('')+'</select></div>';
-async function acctSave(r){const s=$('okAcct');if(!s)return true;if(!s.value){toast('Pick the account it was paid from first');s.focus();return false}
+async function acctSave(r){const s=$('okAcct');
+ if(!s){const fa=!r.acct_id&&r.paid_with!=='Fuel card'&&fuelAcct(r);
+  if(fa){await rpc('rb_save',{p_id:r.id,f:{acct_id:fa}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i].acct_id=fa;r.acct_id=fa}
+  return true}if(!s.value){toast('Pick the account it was paid from first');s.focus();return false}
  await rpc('rb_save',{p_id:r.id,f:{acct_id:s.value}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i].acct_id=s.value;r.acct_id=s.value;return true}
 function okNext(){
  const id=OKQ.shift();if(!id){OKON=null;$('okSh').classList.remove('show');return}
