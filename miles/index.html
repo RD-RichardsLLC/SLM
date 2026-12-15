@@ -214,6 +214,12 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
       <div id="rates" style="display:none;margin-top:10px"></div>
     </div>
     <div class="card">
+      <h2>Invoice numbers</h2>
+      <div class="note" style="margin-top:0">Fills in the Invoice # on fuel tickets already in your log, from the invoice list saved with your account (your Access fuel table). It matches by date and gallons and never changes a number that's already there.</div>
+      <button class="btn alt" id="invFill">Fill in invoice numbers from Access</button>
+      <div class="note" id="invOut" style="display:none"></div>
+    </div>
+    <div class="card">
       <h2>Back up your log</h2>
       <div class="note" style="margin-top:0">Your entries are saved in this browser on this device. Save a backup file now and then, so nothing is lost.</div>
       <button class="btn alt" id="bkSave">Save a backup file</button>
@@ -386,9 +392,14 @@ tfoot td{font-weight:800;border-top:2px solid var(--line)}
 <script>
 (function(){
 'use strict';
-var VERSION='0.2.36';
+var VERSION='0.2.37';
 (function(){ var a=document.getElementById('verTop'), b=document.getElementById('spVer'); if(a) a.textContent='v'+VERSION; if(b) b.textContent='Version '+VERSION; })();
 var HISTORY=[
+  {v:'0.2.37',d:'2026-12-14',items:[
+    '<b>Fill in invoice numbers from Access.</b> In Settings, under Invoice numbers, tap the button and every fuel ticket in your log with a blank Invoice # gets its number from your Access fuel table, matched by date and gallons.',
+    '<b>Nothing gets overwritten.</b> Tickets that already have an invoice number are left alone. If one has a different number than Access, it\'s listed so you can check it.',
+    '<b>It tells you where you stand.</b> It shows how many it filled, anything in Access that isn\'t in your log, and the date of your last fuel ticket, so you know where to start adding new ones.'
+  ]},
   {v:'0.2.36',d:'2026-12-14',items:[
     '<b>Fuel tickets from Receipt Box come in as a fill-up or a partial.</b> Receipt Box now asks Was this a fill-up? with the same green Yes and red No, and your answer comes over with the ticket, so a fill-up no longer lands as a partial.',
     '<b>Change it in Receipt Box and it changes here.</b> If you fix the fill-up answer on a ticket in Receipt Box, the line in your log updates the next time you open State Line Miles.'
@@ -1192,6 +1203,30 @@ $('rbGo').onclick=function(){ var b=this; b.disabled=true; $('rbErr').style.disp
   rbAuth({email:$('rbEm').value.trim(),password:$('rbPw').value},'password').then(function(){ $('rbPw').value=''; $('ovRbIn').classList.remove('on'); toast('Signed in'); rbSetDraw(); rbCheck(); })
   .catch(function(e){ $('rbErr').textContent=e.message; $('rbErr').style.display='block'; }).then(function(){ b.disabled=false; }); };
 $('rbPw').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('rbGo').click(); } });
+/* v0.2.37: fill blank Invoice # boxes from the invoice list saved with the account (Access FuelPurchasesT) */
+function dDays(a,b){ return Math.abs((Date.parse(a+'T12:00:00')-Date.parse(b+'T12:00:00'))/864e5); }
+function invFill(){ var out=$('invOut'), btn=$('invFill');
+  if(!RBS){ toast('Sign in with your Receipt Box account first (the Receipt Box card on this page).'); return; }
+  btn.disabled=true; btn.textContent='Checking…';
+  rbRpc('slm_invoice_list').then(function(list){ list=list||[]; var used={}, filled=0, had=0, diff=[], nomatch=0;
+    var lo=list.length?list[0].d:'', hi=list.length?list[list.length-1].d:'';
+    var fuel=DB.entries.filter(function(e){ return e.type==='fuel'; });
+    fuel.forEach(function(e){ var best=null;
+      list.forEach(function(t,i){ if(used[i]||!e.date||e.gal==null) return; if(Math.abs((+e.gal)-(+t.g))>=0.06) return; var dd=dDays(e.date,t.d); if(dd>1) return; if(!best||dd<best.dd) best={i:i,t:t,dd:dd}; });
+      if(!best){ if(e.date&&e.date>=lo&&e.date<=hi) nomatch++; return; }
+      used[best.i]=1; var inv=String(best.t.inv).toUpperCase();
+      if(!e.inv){ e.inv=inv; filled++; } else if(invKey(e.inv)===invKey(inv)) had++; else diff.push(e.date+' '+e.gal+' gal: log has '+e.inv+', Access has '+inv); });
+    var missing=list.filter(function(t,i){ return !used[i]; }), last=fuel.reduce(function(m,e){ return e.date&&e.date>m?e.date:m; },''), us=function(d){ return d?(+d.slice(5,7))+'/'+(+d.slice(8))+'/'+d.slice(0,4):'none'; };
+    if(filled) save(); render();
+    out.style.display='block';
+    out.innerHTML='<b>'+filled+' invoice number'+(filled===1?'':'s')+' filled in.</b> '+had+' already had the right one.'+
+      (diff.length?'<br><b>'+diff.length+' have a different number</b> (left as they are): '+diff.map(esc).join('; '):'')+
+      (nomatch?'<br>'+nomatch+' fuel ticket'+(nomatch===1?'':'s')+' in your log didn\'t match anything in the Access list.':'')+
+      (missing.length?'<br>'+missing.length+' in the Access list aren\'t in your log: '+missing.slice(0,12).map(function(t){ return us(t.d)+' '+t.g+' gal'; }).join(', ')+(missing.length>12?'…':''):'')+
+      '<br><b>Last fuel ticket in your log: '+us(last)+'.</b> The Access list goes to '+us(hi)+'.';
+    btn.disabled=false; btn.textContent='Fill in invoice numbers from Access';
+  }).catch(function(e){ btn.disabled=false; btn.textContent='Fill in invoice numbers from Access'; toast('Couldn\'t get the invoice list: '+e.message); }); }
+$('invFill').onclick=invFill;
 function rbMatch(t){ return DB.entries.find(function(e){ return e.type==='fuel'&&!e.rbid&&e.date===t.d&&e.state===t.st&&((e.inv&&t.inv&&String(e.inv).toUpperCase()===String(t.inv).toUpperCase())||Math.abs((e.gal||0)-(+t.gal||0))<0.06); }); }
 function rbCheck(){ if(!RBS){ rbCardDraw(); return; }
   rbRpc('slm_fuel_tickets').then(function(list){ var have={}, skip=(DB.set.rbSkip||{}), linked=0;
