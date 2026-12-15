@@ -109,6 +109,7 @@ input[type=file]{display:none}
 .okc dt{color:var(--mute)}
 .okc dd{margin:0;font-weight:700;word-break:break-word}
 .okc .q{font-size:17px;font-weight:700;margin:14px 0 2px;text-align:center}
+.okc .dupdl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 10px}.okc .dupdl dt{color:var(--mute)}.okc .dupdl dd{margin:0;font-weight:700}
 .okc .row{display:flex;gap:8px;margin-top:10px}
 .okc .yn{display:flex;gap:10px;margin-top:10px}.okc .yn button{flex:1;padding:16px;border:0;border-radius:14px;color:#fff;font-size:20px;font-weight:800}.okc .yn .y{background:var(--ok);box-shadow:0 4px 0 #1f5527}.okc .yn .n{background:var(--red);box-shadow:0 4px 0 #7a1a16}
 .okc .row button{flex:1;padding:13px;border-radius:12px;border:2px solid var(--gold);background:var(--paper);font-weight:700;font-size:16px;color:var(--ink)}
@@ -285,8 +286,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.16';
+const VERSION='0.1.17';
 const NEWS=[
+ {v:'0.1.17',d:'Dec 14, 2026',items:[
+  ['Already in Books? It tells you.','If a ticket\'s invoice number is already a line in Books, a pop-up shows that line before anything is sent. Tap Add to that line to put this ticket\'s photo, total and gallons on it, or Cancel to keep it in the box. Nothing goes in twice.'],
+  ['The reefer gets its own fill-up question.','The reefer pop-up now asks Was the reefer a fill-up? with Yes and No, just like the truck. Leave the hour meter blank to skip it.']]},
  {v:'0.1.16',d:'Dec 14, 2026',items:[
   ['Two pop-ups for fuel tickets.','The truck pop-up shows the truck gallons and asks Was the truck a fill-up? If the ticket also has reefer fuel, a second pop-up shows the reefer. If there\'s no reefer, you only see the truck one.'],
   ['The hour meter can be skipped.','In the reefer pop-up, type the hour meter and tap Save and send, or tap Skip the hours.'],
@@ -728,15 +732,16 @@ function okStep(r,step){
   $('okY').onclick=()=>yn(true);$('okN').onclick=()=>yn(false);
  }else if(step==='reefer'){
   $('okBody').innerHTML=okHead(r,'Reefer fuel',false,okRows(r,'reefer'))+acctPick(r)+
-   '<div class="f" style="margin-top:10px"><label for="okHrs">Reefer hour meter</label><input id="okHrs" inputmode="decimal" placeholder="Like 7640.7" value="'+esc(r.hours??'')+'"></div>'+
-   '<button class="save" id="okRfSave">Save and send</button><div class="row"><button id="okRfSkip">Skip the hours</button></div>'+okBtns;
-  const go=async withHrs=>{const b1=$('okRfSave'),b2=$('okRfSkip');b1.disabled=b2.disabled=true;
+   '<div class="f" style="margin-top:10px"><label for="okHrs">Reefer hour meter</label><input id="okHrs" inputmode="decimal" placeholder="Leave blank to skip" value="'+esc(r.hours??'')+'"></div>'+
+   '<div class="q">Was the reefer a fill-up?</div><div class="yn"><button class="y" id="okRY">Yes</button><button class="n" id="okRN">No</button></div>'+
+   '<div class="hint" style="text-align:center">Tap one and it sends to Books.</div>'+okBtns;
+  const go=async full=>{const b1=$('okRY'),b2=$('okRN');b1.disabled=b2.disabled=true;
    try{if(!(await acctSave(r))){b1.disabled=b2.disabled=false;return}
-    if(withHrs){const v=$('okHrs').value.replace(/[^\d.]/g,'');if(v&&!isFinite(+v)){toast('The hour meter should be a number, like 7640.7');b1.disabled=b2.disabled=false;return}
-     if(v){await rpc('rb_save',{p_id:r.id,f:{hours:v}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i].hours=+v}}
+    const v=$('okHrs').value.replace(/[^\d.]/g,'');if(v&&!isFinite(+v)){toast('The hour meter should be a number, like 7640.7');b1.disabled=b2.disabled=false;return}
+    await rpc('rb_save',{p_id:r.id,f:{hours:v,ref_fill:full}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0){REC[i].hours=v?+v:null;REC[i].ref_fill=full}
     await okSend(REC.find(x=>x.id===r.id)||r)}
    catch(e){toast('Didn\'t send: '+e.message);b1.disabled=b2.disabled=false}};
-  $('okRfSave').onclick=()=>go(true);$('okRfSkip').onclick=()=>go(false);
+  $('okRY').onclick=()=>go(true);$('okRN').onclick=()=>go(false);
  }else{
   $('okBody').innerHTML=okHead(r,'✓ Saved in Receipt Box',false,okRows(r,'plain'))+acctPick(r)+
    '<div class="q">OK to send to '+sendTo(r)+'?</div><button class="save" id="okGo">OK — send it</button>'+okBtns;
@@ -744,7 +749,18 @@ function okStep(r,step){
  }
  okWire(r);$('okSh').classList.add('show');
 }
+/* 0.1.17: if the invoice is already a line in Books, say so and let him add it to that line or cancel */
+function dupAsk(r,d){return new Promise(res=>{const sh=$('okSh');
+ $('okBody').innerHTML='<div class="hd bad" id="okHd">This invoice is already in Books</div>'+
+  '<dl class="dupdl"><dt>Invoice</dt><dd>'+esc(r.receipt_no)+'</dd><dt>Date</dt><dd>'+(d.d?fd(d.d):'')+'</dd><dt>Payee</dt><dd>'+esc(d.p||'')+'</dd><dt>Amount</dt><dd>'+money(Math.abs(+d.a))+'</dd><dt>Account</dt><dd>'+esc(d.acct||'')+'</dd></dl>'+
+  '<div class="hint" style="text-align:left;font-size:15px">'+(d.rc?'That line already has a receipt on it. Cancel keeps this one in the box.':'Add to that line puts this ticket\'s photo, total and gallons on the line that\'s already there. Nothing goes in twice.')+'</div>'+
+  (d.rc?'':'<button class="save" id="dupAdd">Add to that line</button>')+'<div class="row"><button id="dupX">Cancel</button></div>';
+ sh.classList.add('show');
+ if($('dupAdd'))$('dupAdd').onclick=()=>res(true);$('dupX').onclick=()=>res(false)})}
 async function okSend(r,quiet){
+ if(r.receipt_no){let d=null;try{d=await rpc('rb_invoice_check',{p_inv:r.receipt_no})}catch(e){}
+  if(d&&d.id){const go=await dupAsk(r,d);if(!go){if(quiet)throw new Error('kept in the box, nothing sent');okDone('Kept in Receipt Box. Nothing was sent.');draw();okNext();return}
+   if(!quiet)$('okSh').classList.add('show')}}
  const b=$('okGo');if(b&&!quiet){b.disabled=true;b.textContent='Sending…'}
  try{const at=await rpc('rb_send',{p_id:r.id});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],status:'checked',sent_at:at||new Date().toISOString()};
   const rr=REC[i]||r,msg='Your receipt\'s been sent to '+sendTo(rr)+(isFuel(rr)&&rr.fill!=null?' as a '+(rr.fill?'fill-up':'partial'):'')+'.';
