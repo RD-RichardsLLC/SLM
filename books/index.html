@@ -533,8 +533,12 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.79';
+const VERSION='0.1.80';
 const HISTORY=[
+ {v:'0.1.80',d:'Dec 15, 2026',items:[
+  ['Memorized payees work on lines already in the register.','Change a line\'s payee to a memorized one and, if the line has no category yet, it fills in, split and all.'],
+  ['Memorized payees can have rules.','When you press Ctrl+M, pick Use this only when: the account the line is in, or an amount range. That makes a separate version, like a different split for a big bill. The version that fits the line wins, for typed lines and bank downloads.'],
+  ['Lock a memorized payee.','In Memorized payees (Tools), click Rules / lock. A locked payee is never changed by Ctrl+M or Remember this split. You can set or change a rule there too.']]},
  {v:'0.1.79',d:'Dec 15, 2026',items:[
   ['Attach files to any line.','Open a line and click the paper clip button next to Split, or Edit, then Attach a file to the open line. Pictures, PDFs or documents, as many as you like.'],
   ['One paper clip shows every file on a line.','Its Receipt Box picture, its settlement statement, and files you added. With more than one, the clip shows how many and opens a list.'],
@@ -1483,8 +1487,10 @@ function bindInline(r,focusId){
   if(ref)f.push({k:'ref',l:'Ref',v:ref});
   if(sp)f.push({k:'split',l:'Split',v:'Split ('+r.s.length+'): '+r.s.map(x=>catName(x.c)||'?').join(', ')});else if(cat)f.push({k:'cat',l:'Category',v:catName(cat)});
   if(tag)f.push({k:'tag',l:'Tag',v:tag});if(memo)f.push({k:'memo',l:'Memo',v:memo});if(a)f.push({k:'amt',l:'Amount',v:(a<0?'Out ':'In ')+money(Math.abs(a))});
-  const pick=await memWin(p,f);if(!pick)return;
-  try{await rpc('books_memorize',{p_name:p,p_cat:pick.cat?cat:null,p_amount:pick.amt?a:null,p_memo:pick.memo?memo:'',p_splits:pick.split&&sp?JSON.parse(sp):null,p_ref:pick.ref?ref:'',p_tag:pick.tag?tag:''});PAYEES=await rpc('books_payees')||PAYEES;toast('Memorized: '+p)}catch(e){$('iErr').textContent=e.message}};
+  const pick=await memWin(p,f,acctName(REGACCT));if(!pick)return;
+  try{await rpc('books_memorize',{p_name:p,p_cat:pick.cat?cat:null,p_amount:pick.amt?a:null,p_memo:pick.memo?memo:'',p_splits:pick.split&&sp?JSON.parse(sp):null,p_ref:pick.ref?ref:'',p_tag:pick.tag?tag:'',
+    p_acct:pick.ruleAcct?REGACCT:null,p_min:pick.min??null,p_max:pick.max??null});PAYEES=await rpc('books_payees')||PAYEES;
+   toast('Memorized: '+p+(pick.ruleAcct||pick.min!=null||pick.max!=null?' (with a rule)':''))}catch(e){$('iErr').textContent=e.message}};
  const allItems=()=>{const own=REGACCT;const a=Object.values(ACCTS).filter(x=>x.id!==own).map(x=>({v:'acct:'+x.id,label:'['+x.name+']',acc:1}));
   return a.concat(Object.values(CATS).map(c=>({v:c.id,label:c.path})))};
  function showCats(){const q=ci.value.trim().toLowerCase().replace(/^\[/,'').replace(/\]$/,'');
@@ -1511,7 +1517,7 @@ function bindInline(r,focusId){
   else if(e.key==='Escape'){e.stopPropagation();if(drop.style.display==='block'){drop.style.display='none';ci.value=inlCatLabel(catVal);dirtyCat=false}else cancel()}};
  }
  // payee memory for new lines
- if(!r)$('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);if(!m)return;
+ $('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);if(!m)return;if(r&&(catVal||isSplit))return;
   if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
   if(!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}
   if(m.mm&&!$('iM').value)$('iM').value=m.mm;if(m.rf&&!$('iN').value)$('iN').value=m.rf;if(m.tg&&!$('iT').value)$('iT').value=m.tg});
@@ -1557,8 +1563,8 @@ function bindInline(r,focusId){
    if(reeferOn()){const hv=parseFloat($('iO').value),hn=isFinite(hv)?hv:null;if(hn!==((r&&r.hr!=null)?+r.hr:null))await rpc('books_set_hours',{p_id:id,p_hours:hn})}
    else if(odoOn()){const ov=$('iO').value.replace(/[^\d]/g,''),on=ov?+ov:null;if(on!==((r&&r.o!=null)?+r.o:null))await rpc('books_set_odo',{p_id:id,p_odo:on})}
    if(fuelOn()){const fv=$('iF').dataset.v==='1';if(!r||r.f!==fv)await rpc('books_set_fill',{p_id:id,p_fill:fv})}
-   let msp=0;if(!r&&!cat&&!xa&&!isSplit){try{msp=await rpc('books_apply_memo',{p_txn:id})||0}catch(_){}}
-   toast(r?(ruled?'Saved. Future downloads of "'+r.p+'" will come in as '+p+'.':'Saved'):msp?'Added, split the way you remembered it':'Added');
+   let msp=0;if((!r||(r.p||'')!==p)&&!cat&&!xa&&!isSplit){try{msp=await rpc('books_apply_memo',{p_txn:id})||0}catch(_){}}
+   toast(r?(ruled?'Saved. Future downloads of "'+r.p+'" will come in as '+p+'.':msp?'Saved, filled in from the memorized payee':'Saved'):msp?'Added, filled in from the memorized payee':'Added');
    if(r)INL=null;else{INL='new';INLDATE=d;INLFOCUS='iP'}
    await reloadQuiet();window.scrollTo(0,r?y:0);
   }catch(e){err.textContent=e.message;busy=false;if($('iSave'))$('iSave').disabled=false}
@@ -2369,10 +2375,18 @@ function openKeys(){$('keysBody').innerHTML='<p class="note" style="margin-top:0
   return '<div class="kr"><div>'+esc(k[0])+'</div><div>'+k[1].split(/\s{2}or\s{2}|\s{2}\/\s{2}/).map(x=>'<kbd>'+esc(x)+'</kbd>').join(' ')+'</div><div class="q'+(k[2]!=='—'&&!same&&!/Alt\+N|Ctrl\+N/.test(k[2]+k[1])?'':'')+(k[1].includes('Alt+')&&!k[2].includes('Alt')&&k[2]!=='—'?' dif':'')+'">'+esc(k[2])+'</div></div>'}).join('')).join('');
  $('ovKeys').classList.add('show')}
 let MEMR=null;
-function memWin(p,f){return new Promise(res=>{MEMR=res;$('memT').textContent='Memorize '+p;
- $('memRows').innerHTML='<div class="mrow payee"><span>✓</span><span class="l">Payee</span><span class="v"><b>'+esc(p)+'</b></span></div>'+(f.length?f.map(x=>'<label class="mrow"><input type="checkbox" data-mk="'+x.k+'" checked><span class="l">'+x.l+'</span><span class="v">'+esc(x.v)+'</span></label>').join(''):'<p style="color:var(--sub)">Only the payee name will be remembered.</p>');
+function memWin(p,f,acctName){return new Promise(res=>{MEMR=res;$('memT').textContent='Memorize '+p;
+ $('memRows').innerHTML='<div class="mrow payee"><span>✓</span><span class="l">Payee</span><span class="v"><b>'+esc(p)+'</b></span></div>'+(f.length?f.map(x=>'<label class="mrow"><input type="checkbox" data-mk="'+x.k+'" checked><span class="l">'+x.l+'</span><span class="v">'+esc(x.v)+'</span></label>').join(''):'<p style="color:var(--sub)">Only the payee name will be remembered.</p>')+
+  /* v0.1.80: rules, like Quicken's conditional memorized payees */
+  '<div style="margin-top:12px;font-weight:600;font-size:14px">Use this only when (optional)</div>'+
+  (acctName?'<label class="mrow"><input type="checkbox" id="memAc"><span class="l">Account</span><span class="v">It\'s in '+esc(acctName)+'</span></label>':'')+
+  '<div class="mrow" style="cursor:default"><input type="checkbox" id="memAm"><span class="l">Amount</span><span class="v">from $<input id="memMn" inputmode="decimal" style="width:80px;height:30px;border:1px solid #c9d2e0;border-radius:6px;padding:0 6px"> to $<input id="memMx" inputmode="decimal" style="width:80px;height:30px;border:1px solid #c9d2e0;border-radius:6px;padding:0 6px"></span></div>'+
+  '<p style="color:var(--sub);font-size:12px;margin:6px 0 0">Leave these off for the everyday version. Turn one on to make a separate version, like a different split for a big bill.</p>';
+ ['memMn','memMx'].forEach(k=>$(k).oninput=()=>{$('memAm').checked=!!($('memMn').value||$('memMx').value)});
  $('ovMem').classList.add('show');setTimeout(()=>$('memOk').focus(),30)})}
-function memDone(ok){$('ovMem').classList.remove('show');const f=MEMR;MEMR=null;if(!f)return;if(!ok)return f(null);const o={};$('memRows').querySelectorAll('[data-mk]').forEach(c=>o[c.dataset.mk]=c.checked);f(o)}
+function memDone(ok){$('ovMem').classList.remove('show');const f=MEMR;MEMR=null;if(!f)return;if(!ok)return f(null);const o={};$('memRows').querySelectorAll('[data-mk]').forEach(c=>o[c.dataset.mk]=c.checked);
+ o.ruleAcct=!!($('memAc')&&$('memAc').checked);const n=v=>{const x=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinite(x)?Math.abs(x):null};
+ if($('memAm').checked){o.min=n($('memMn').value);o.max=n($('memMx').value)}f(o)}
 $('memOk').onclick=()=>memDone(true);$('memNo').onclick=()=>memDone(false);$('memX').onclick=()=>memDone(false);
 $('ovMem').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();memDone(false)}else if(e.key==='Enter'&&e.target.tagName!=='INPUT'||e.key==='Enter'&&e.target.type==='checkbox'){e.preventDefault();e.stopPropagation();memDone(document.activeElement!==$('memNo'))}},true);
 let ASKR=null;
@@ -2400,7 +2414,15 @@ async function openTags(){$('lsT').textContent='Tag list';$('lsBody').innerHTML=
  try{const t=await rpc('books_tags')||[];$('lsBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Tags you\'ve used or kept. Type a new tag on any line to add one.</p>'+(t.length?t.map(x=>'<div class="lsr"><div>'+esc(x)+'</div><div></div></div>').join(''):'<div class="empty">No tags yet.</div>')}catch(e){$('lsBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
 async function openMemo(){$('lsT').textContent='Memorized payees';$('lsBody').innerHTML='<div class="loading">Loading…</div>';$('ovList').classList.add('show');
  try{const t=await rpc('books_memorized')||[];
-  $('lsBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Payees you memorized with Ctrl+M. When you type one of these on a line, its category, amount and memo fill in.</p>'+(t.length?t.map(x=>'<div class="lsr"><div><div>'+esc(x.p)+'</div><div class="s">'+esc([x.rf?'Ref '+x.rf:'',x.s&&x.s.length?'Split ('+x.s.length+')':(catName(x.c)||''),x.tg?'Tag '+x.tg:'',x.m||'',x.a?money(x.a,true):''].filter(Boolean).join(' · ')||'Payee name only')+'</div></div><button data-md="'+x.id+'">Remove</button></div>').join(''):'<div class="empty">Nothing memorized yet. Open a line and press Ctrl+M.</div>');
+  const rule=x=>[x.ac?'only in '+acctName(x.ac):'',x.mn!=null&&x.mx!=null?'only for '+money(+x.mn)+' to '+money(+x.mx):x.mn!=null?'only for '+money(+x.mn)+' or more':x.mx!=null?'only up to '+money(+x.mx):''].filter(Boolean).join(', ');
+  $('lsBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Payees you memorized with Ctrl+M, or with Remember this split. When you type one of these on a line, or one comes in from the bank, it fills in. A version with a rule (account or amount) wins when the line fits it. A locked one is never changed by Ctrl+M or Remember this split.</p>'+(t.length?t.map(x=>'<div class="lsr"><div><div>'+(x.lk?'🔒 ':'')+esc(x.p)+(rule(x)?' <span style="color:var(--blue2);font-size:12px">· '+esc(rule(x))+'</span>':'')+'</div><div class="s">'+esc([x.rf?'Ref '+x.rf:'',x.s&&x.s.length?'Split ('+x.s.length+')':(catName(x.c)||''),x.tg?'Tag '+x.tg:'',x.m||'',x.a?money(x.a,true):''].filter(Boolean).join(' · ')||'Payee name only')+'</div><div class="mrule" id="mr-'+x.id+'" style="display:none"></div></div><div style="display:flex;gap:6px;align-self:start"><button data-mr="'+x.id+'" style="border-color:#c9d2e0;color:var(--blue2)">Rules / lock</button><button data-md="'+x.id+'">Remove</button></div></div>').join(''):'<div class="empty">Nothing memorized yet. Open a line and press Ctrl+M.</div>');
+  $('lsBody').querySelectorAll('[data-mr]').forEach(b=>b.onclick=()=>{const x=t.find(y=>y.id===b.dataset.mr),box=$('mr-'+x.id);if(box.style.display==='block'){box.style.display='none';return}
+   box.style.display='block';box.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px">Account <select data-ra style="height:30px;border:1px solid #c9d2e0;border-radius:6px"><option value="">Any account</option>'+(META.accounts||[]).map(a=>'<option value="'+a.id+'"'+(a.id===x.ac?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>'+
+    'Amount from $<input data-rn value="'+(x.mn??'')+'" style="width:76px;height:30px;border:1px solid #c9d2e0;border-radius:6px;padding:0 6px"> to $<input data-rx value="'+(x.mx??'')+'" style="width:76px;height:30px;border:1px solid #c9d2e0;border-radius:6px;padding:0 6px">'+
+    '<label style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-rl'+(x.lk?' checked':'')+'> Lock</label><button data-rs style="border:1px solid #c9d2e0;background:var(--blue2);color:#fff;border-radius:8px;padding:4px 12px;cursor:pointer">Save</button></div>';
+   const n=v=>{const z=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinite(z)?Math.abs(z):null};
+   box.querySelector('[data-rs]').onclick=async()=>{try{await rpc('books_memo_rule',{p_id:x.id,p_acct:box.querySelector('[data-ra]').value||null,p_min:n(box.querySelector('[data-rn]').value),p_max:n(box.querySelector('[data-rx]').value),p_locked:box.querySelector('[data-rl]').checked});
+    PAYEES=await rpc('books_payees')||PAYEES;toast('Saved');openMemo()}catch(e){toast(e.message)}}});
   $('lsBody').querySelectorAll('[data-md]').forEach(b=>b.onclick=async()=>{const x=t.find(y=>y.id===b.dataset.md);if(!(await ask('Remove '+x.p+'?','It won\'t fill in from the memorized list anymore. Your past lines aren\'t changed.','Remove')))return;
    try{await rpc('books_memorized_del',{p_id:x.id});PAYEES=await rpc('books_payees')||PAYEES;openMemo()}catch(e){toast(e.message)}})}
  catch(e){$('lsBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
