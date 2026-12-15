@@ -80,7 +80,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .badge .brow{display:flex;gap:8px}.badge .brow button{flex:1;height:34px;border-radius:8px;border:1px solid #c9d2e0;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--blue2)}
  .badge .brow button.no{color:var(--sub);font-weight:500}
  .regbar{display:flex;align-items:center;gap:16px;margin-bottom:10px}
- .iline,.whead,.wl{display:grid;grid-template-columns:104px 72px minmax(0,1.5fr) minmax(0,1fr) 38px 92px 100px;column-gap:8px}
+ .iline,.whead,.wl{display:grid;grid-template-columns:104px 72px minmax(0,1.5fr) minmax(0,1fr) 66px 92px 100px;column-gap:8px}
  .iline{row-gap:8px;padding:10px 14px 10px 10px;background:#f4f8fc;border-left:4px solid var(--blue2);border-top:1px solid var(--line)}
  .wreg{padding:0;overflow:visible}.whead{padding:9px 14px;font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
  .wl{padding:9px 14px;border-top:1px solid var(--line);align-items:start;font-size:14px}.wreg .wl:first-of-type{border-top:0}
@@ -91,7 +91,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .iline .ibal{align-self:end;text-align:right;font-size:13px;color:var(--sub);padding-bottom:9px}.iline .ibal b{color:var(--txt);font-size:15px}.iline .ibal .hint{font-size:12px}
  .iline .iodo input{text-align:right}
 .ifill .ilab{padding-left:0}
-.ifbtn{width:100%;height:34px;padding:0;font-size:15px;border:1px solid #9fd3ae;border-radius:6px;background:#e6f5ea;color:#13803d;font:inherit;font-weight:700;cursor:pointer}.ifbtn.part{border-color:#f0c48a;background:#fdf1e1;color:#a35a00}.iline .iodo input::placeholder{color:#c3c9d2;opacity:1}.iline .ibal.two{line-height:1.25;flex-direction:column;align-items:flex-end;justify-content:flex-end;font-size:12px}.iline .ibal.two b{display:block}.wl .out .sub{color:var(--sub);font-weight:400}
+.ifbtn{width:100%;height:34px;padding:0;font-size:13px;border:1px solid #9fd3ae;border-radius:6px;background:#e6f5ea;color:#13803d;font:inherit;font-weight:700;cursor:pointer}.ifbtn.part{border-color:#f0c48a;background:#fdf1e1;color:#a35a00}.iline .iodo input::placeholder{color:#c3c9d2;opacity:1}.iline .ibal.two{line-height:1.25;flex-direction:column;align-items:flex-end;justify-content:flex-end;font-size:12px}.iline .ibal.two b{display:block}.wl .out .sub{color:var(--sub);font-weight:400}
  .iline input{height:38px;border:1px solid #c9d2e0;border-radius:7px;padding:0 8px;font:inherit;font-size:15px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
  .iline input:focus{outline:none;border-color:var(--blue2);box-shadow:0 0 0 2px #cfe3f5}
  .iline .iout{background:#f7cfcb;border-color:#d9776e;color:#9b1209;font-weight:600}.iline .iin{background:#c8ebd1;border-color:#6dbb83;color:#16692a;font-weight:600}
@@ -508,10 +508,12 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.59';
+const VERSION='0.1.60';
 const HISTORY=[
+ {v:'0.1.60',d:'Dec 14, 2026',items:[
+  ['Full or Partial spelled out.','The box next to the odometer says Full or Partial again. The Clr column is a little wider to make room, and Tag stays full width.']]},
  {v:'0.1.59',d:'Dec 14, 2026',items:[
-  ['Full or Partial on fuel lines.','When a line\'s category is Fuel, a small box right next to the odometer shows F for Full in green or P for Partial in orange. Click it to switch. Miles per gallon counts from one Full to the next, so you can check and fix it right on the line. The Tag box keeps its full width.'],
+  ['Full or Partial on fuel lines.','When a line\'s category is Fuel, a small box right next to the odometer shows Full in green or Partial in orange. Click it to switch. Miles per gallon counts from one Full to the next, so you can check and fix it right on the line. The Tag box keeps its full width.'],
   ['The odometer box is narrower.','On fuel and repair lines it\'s now the same width as Out, to make room for Full or Partial.'],
   ['Saved fuel lines show it too.','Under the Out amount it reads like Odo 313,236 · Full.'],
   ['EFS Fuel Card has your 2026 fuel.','All 112 purchases from January 12 to November 27 are in, with the invoice number in Ref, plus gallons, odometer and Full or Partial.'],
@@ -1264,7 +1266,7 @@ function inlineHTML(r){
   '<div'+at(1,4)+'><div class="ilab">Memo</div><input id="iM" autocomplete="off" value="'+esc(v.m)+'"></div>'+
   '<div class="icat"'+at(2,3)+'><div class="ilab">Category</div>'+(isSp?'<input id="iC" class="issplit" readonly value="'+esc('⑂ Split ('+r.s.length+')')+'" title="Click to change the split">':'<input id="iC" autocomplete="off" value="'+esc(inlCatLabel(v.c))+'">')+'<div class="clistbox" id="iCDrop"></div></div>'+
   '<div'+at(2,4)+'><div class="ilab">Tag</div><input id="iT" list="iTList" autocomplete="off" value="'+esc(v.g)+'"></div>'+
-  '<div class="ifill" id="iFillBox" style="grid-row:2;grid-column:5;display:none"><div class="ilab" style="text-align:center">Fill</div><button type="button" id="iF" class="ifbtn" data-v="'+(v.f===false?'0':'1')+'" title="F = Full (you filled the tanks), P = Partial. Miles per gallon counts from one Full to the next. Click to switch.">'+(v.f===false?'P':'F')+'</button></div>'+
+  '<div class="ifill" id="iFillBox" style="grid-row:2;grid-column:5;display:none"><div class="ilab" style="text-align:center">Fill</div><button type="button" id="iF" class="ifbtn" data-v="'+(v.f===false?'0':'1')+'" title="Full if you filled the tanks, Partial if you didn\'t. Miles per gallon counts from one Full to the next. Click to switch.">'+(v.f===false?'Partial':'Full')+'</button></div>'+
   '<div class="iodo" id="iOdoBox" style="grid-row:2;grid-column:6;display:none"><div class="ilab" style="text-align:right">Odometer</div><input id="iO" inputmode="numeric" autocomplete="off" value="'+esc(odoTxt(v.o))+'" placeholder="miles" title="Truck odometer for this fuel or repair stop. It shows up when the category is Fuel or Maint &amp; Repairs."></div>'+
   '<div'+at(1,5)+'><div class="ilab" style="text-align:center">Clr</div><input id="iClr" class="iclr" maxlength="1" autocomplete="off" value="'+esc(v.cl)+'" title="c = cleared, R = reconciled. Click to change."></div>'+
   '<div'+at(1,6)+'><div class="ilab" style="text-align:right">Out</div><input id="iOut" class="iout" inputmode="decimal" autocomplete="off" value="'+(v.a<0?amt(v.a):'')+'"></div>'+
@@ -1281,7 +1283,7 @@ function bindInline(r,focusId){
  const isSplit=!!(r&&r.s&&r.s.length);
  const odoOn=()=>isSplit?r.s.some(x=>isOdoCat(x.c)):isOdoCat(catVal);
  const fuelOn=()=>isSplit?r.s.some(x=>isFuelCat(x.c)):isFuelCat(catVal);
- $('iF').onclick=()=>{const b=$('iF'),nv=b.dataset.v==='1'?'0':'1';b.dataset.v=nv;b.textContent=nv==='1'?'F':'P';b.classList.toggle('part',nv==='0')};if(r&&r.f===false)$('iF').classList.add('part');
+ $('iF').onclick=()=>{const b=$('iF'),nv=b.dataset.v==='1'?'0':'1';b.dataset.v=nv;b.textContent=nv==='1'?'Full':'Partial';b.classList.toggle('part',nv==='0')};if(r&&r.f===false)$('iF').classList.add('part');
  function updOdo(){const on=odoOn(),b=$('iBal');$('iOdoBox').style.display=on?'':'none';$('iFillBox').style.display=fuelOn()?'':'none';b.style.gridColumn=on?'7':'5 / 8';b.classList.toggle('two',on);
   if(r)b.innerHTML=on?'Balance<b>'+money(r.bal)+'</b>':'Balance <b>'+money(r.bal)+'</b>';else b.innerHTML=on?'':'<span class="hint">Tab to move · Enter to save · Esc to cancel</span>'}
  row._updOdo=updOdo;
