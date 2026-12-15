@@ -376,7 +376,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="mpg">Miles per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Account list<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Reefer hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -474,6 +474,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="sb"><p class="rbp">Each line gets its own number like R-0001 in the Ref column and goes in the Reimbursable category, so it isn't counted as an expense or as income when you're paid back.</p>
   <label for="rbmReg">Reg # (order number) for the carrier's form</label><input class="inp" id="rbmReg" autocomplete="off" list="rbRegs" placeholder="Optional, you can add it later"><datalist id="rbRegs"></datalist>
   <div class="err" id="rbmErr"></div><button class="btn" id="rbmGo" style="margin-top:14px">Mark reimbursable</button></div></div></div>
+<div class="ov" id="ovGph"><div class="sheet"><div class="sh"><h2>Reefer hours per gallon</h2><button class="x" data-close="ovGph">×</button></div><div class="sb" id="gphBody" style="padding-top:6px"></div></div></div>
 <div class="ov" id="ovMpg"><div class="sheet"><div class="sh"><h2>Miles per gallon</h2><button class="x" data-close="ovMpg">×</button></div><div class="sb" id="mpgBody" style="padding-top:6px"></div></div></div>
 <div class="ov" id="ovRbl"><div class="sheet"><div class="sh"><h2>Reimbursables</h2><button class="x" data-close="ovRbl">×</button></div><div class="sb" id="rblBody" style="padding-top:6px"></div></div></div>
 <div class="ov" id="ovFb"><div class="sheet"><div class="sh"><h2 id="fbT">Form builder</h2><button class="x" data-close="ovFb">×</button></div><div class="sb" id="fbBody"></div></div></div>
@@ -510,8 +511,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.68';
+const VERSION='0.1.69';
 const HISTORY=[
+ {v:'0.1.69',d:'Dec 14, 2026',items:[
+  ['New Reefer hours per gallon page.','It\'s under Reports, next to Miles per gallon. It shows hours per gallon, gallons per hour and cost per hour for the year and for the last stretch, plus every reefer fuel buy with its hour meter and the hours run since the one before.']]},
  {v:'0.1.68',d:'Dec 14, 2026',items:[
   ['Reefer hour meter lines up.','In the split window, the Reefer hour meter label sits under the Tag column and the box under Memo.']]},
  {v:'0.1.67',d:'Dec 14, 2026',items:[
@@ -1696,6 +1699,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'rpt':openRpt();break;
   case 'dt':openRpt(null,'dt');break;
   case 'mpg':openMpg();break;
+  case 'gph':openGph();break;
   case 'rbm':openRbMark();break;case 'rbl':openRbl();break;case 'fb':openFb();break;
   case 'keys':openKeys();break;case 'hist':$('gear').click();break;
   case 'find':openFind();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
@@ -1936,6 +1940,32 @@ $('rbmGo').onclick=async()=>{const ids=rbTargets();$('rbmGo').disabled=true;
  catch(e){$('rbmErr').textContent=e.message}finally{$('rbmGo').disabled=false}};
 $('rbmReg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rbmGo').click()}});
 async function loadForms(){try{FORMS=await rpc('books_forms')||[]}catch(e){FORMS=FORMS||[]}}
+/* ---------- Reefer hours per gallon: hour meter and gallons from each Fuel: Reefer line or split part ---------- */
+let GPH=[];
+async function openGph(){$('ovGph').classList.add('show');$('gphBody').innerHTML='<div class="loading">Loading…</div>';
+ try{GPH=await rpc('books_gph')||[]}catch(e){$('gphBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}gphDraw()}
+function gphCalc(rows){let last=null,gal=0,cost=0,th=0,tg=0,tc=0;const segs=[];
+ rows.forEach(r=>{const g=+r.g||0,a=Math.abs(+r.a||0),h=r.h!=null?+r.h:null;r._hr=null;r._first=false;r._roll=false;
+  if(last==null){if(h!=null&&r.f!==false){last=h;r._first=true}return}
+  gal+=g;cost+=a;
+  if(h==null||r.f===false){r._roll=true;return}
+  const hr=h-last;if(hr>0&&gal>0){r._hr=hr;r._gal=gal;r._cost=cost;th+=hr;tg+=gal;tc+=cost;segs.push(r)}
+  last=h;gal=0;cost=0});
+ return {th,tg,tc,segs}}
+function gphDraw(){const C=gphCalc(GPH),f2=n=>(Math.round(n*100)/100).toFixed(2),last=C.segs[C.segs.length-1],
+  num=(n,d)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),
+  row=r=>'<tr><td>'+isoToUS(r.d)+'</td><td>'+esc(r.p||'')+(r.m?'<div style="font-size:12px;color:var(--sub)">'+esc(r.m)+'</div>':'')+'</td>'+
+   '<td class="r">'+(r.g!=null?num(r.g,2):'')+'</td><td class="r">'+money(Math.abs(+r.a||0))+'</td>'+
+   '<td class="r">'+(+r.g>0?'$'+(Math.abs(+r.a)/+r.g).toFixed(3):'')+'</td>'+
+   '<td class="r">'+(r.h!=null?num(r.h,1):'<span style="color:var(--orange);font-size:12px;white-space:nowrap">No reading</span>')+'</td>'+
+   '<td class="r">'+(r._hr!=null?num(r._hr,1):r._first?'<span style="color:var(--sub);font-size:12px">Start</span>':r._roll?'<span style="color:var(--sub);font-size:12px;white-space:nowrap">With next</span>':'')+'</td>'+
+   '<td class="r"><b>'+(r._hr!=null?f2(r._hr/r._gal):'')+'</b></td>'+
+   '<td class="r">'+(r._hr!=null?f2(r._gal/r._hr):'')+'</td>'+
+   '<td class="r">'+(r._hr!=null?'$'+f2(r._cost/r._hr):'')+'</td></tr>';
+ $('gphBody').innerHTML='<p class="rbp">Every Fuel: Reefer line and split part, in date order. Hours run is the hour meter minus the last reading. The gallons bought at that stop cover those hours. A buy with no hour reading rolls its gallons into the next one that has a reading.</p>'+
+  '<div class="mpgtop"><div><span>Hours per gallon</span><b>'+(C.tg>0?f2(C.th/C.tg):'—')+'</b></div><div><span>Gallons per hour</span><b>'+(C.th>0?f2(C.tg/C.th):'—')+'</b></div><div><span>Cost per hour</span><b>'+(C.th>0?'$'+f2(C.tc/C.th):'—')+'</b></div><div><span>Last stretch, hrs/gal</span><b>'+(last?f2(last._hr/last._gal):'—')+'</b></div><div><span>Hours run</span><b>'+(C.th?num(C.th,1):'—')+'</b></div><div><span>Gallons counted</span><b>'+(C.tg?num(C.tg,2):'—')+'</b></div></div>'+
+  (GPH.length?'<table class="rbt"><thead><tr><th>Date</th><th>Where</th><th class="r">Gallons</th><th class="r">Cost</th><th class="r">Per gal</th><th class="r">Hour meter</th><th class="r">Hours run</th><th class="r">Hrs/gal</th><th class="r">Gal/hr</th><th class="r">Cost/hr</th></tr></thead><tbody>'+GPH.map(row).join('')+'</tbody></table>'
+  :'<div class="empty">No reefer fuel yet. Lines with the Fuel: Reefer category show up here.</div>')}
 /* ---------- Miles per gallon: gallons, odometer and fill-up come over from Receipt Box in their own fields ---------- */
 let MPG=[];
 async function openMpg(){$('ovMpg').classList.add('show');$('mpgBody').innerHTML='<div class="loading">Loading…</div>';
