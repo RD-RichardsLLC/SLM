@@ -425,6 +425,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div class="fld"><label for="adL4">Last 4 digits of the number</label><input class="inp" id="adL4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234"></div></div>
  <div class="two"><div class="fld"><label for="adRate">Interest rate (%)</label><input class="inp" id="adRate" inputmode="decimal" autocomplete="off" placeholder="24.99"></div>
   <div class="fld" id="adLimF"><label for="adLim">Credit limit</label><input class="inp" id="adLim" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
+ <div class="two" id="adCardF"><div class="fld"><label for="adDue">Payment due (day of the month)</label><input class="inp" id="adDue" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="15"></div>
+  <div class="fld"><label for="adMin">Minimum payment</label><input class="inp" id="adMin" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
+ <div class="two"><div class="fld"><label for="adClose">Statement closes (day of the month)</label><input class="inp" id="adClose" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="28"></div>
+  <div class="fld"><label for="adDesc">Description</label><input class="inp" id="adDesc" autocomplete="off" placeholder="Like fuel and repairs card"></div></div>
  <div class="fld"><label for="adNote">Notes</label><textarea class="inp" id="adNote" rows="2" style="height:auto;resize:vertical"></textarea></div>
  <div style="font-size:13px;color:var(--sub);margin-top:-4px">Only the last 4 digits of a card or account number are kept, so the full number is never stored online.</div>
  <p class="err" id="anErr"></p>
@@ -500,18 +504,36 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div>
 
 <!-- reconcile -->
-<div class="ov" id="ovRec1"><div class="sheet" style="max-width:440px"><div class="sh"><h2>Reconcile</h2><button class="x" data-close="ovRec1">×</button></div>
+<div class="ov" id="ovRec1"><div class="sheet" style="max-width:480px"><div class="sh"><h2>Reconcile</h2><button class="x" data-close="ovRec1">×</button></div>
  <div class="sb rec1"><div id="r1Acct" style="font-weight:700"></div>
+  <div id="r1Owe" style="font-size:13px;color:var(--sub);margin-top:4px;display:none">Type the balances the way the statement shows them: what you owe.</div>
   <label for="r1Open">Statement opening balance</label><input class="inp" id="r1Open" inputmode="decimal" autocomplete="off" placeholder="0.00">
   <div id="r1OpenNote" style="font-size:13px;color:var(--sub);margin-top:4px"></div>
   <label for="r1Date">Statement ending date</label><input class="inp" id="r1Date" autocomplete="off" placeholder="12/31/2026">
   <label for="r1Bal">Statement ending balance</label><input class="inp" id="r1Bal" inputmode="decimal" autocomplete="off" placeholder="0.00">
+  <div style="font-weight:700;margin:14px 0 2px;border-top:1px solid #e2e7ef;padding-top:10px" id="r1ChgH">Service charge (optional)</div>
+  <div class="two"><div><label for="r1Sc">Amount</label><input class="inp" id="r1Sc" inputmode="decimal" autocomplete="off" placeholder="0.00"></div><div><label for="r1ScD">Date</label><input class="inp" id="r1ScD" autocomplete="off" placeholder="12/31/2026"></div></div>
+  <label for="r1ScC">Category</label><select class="inp" id="r1ScC"></select>
+  <div id="r1IntF"><div style="font-weight:700;margin:14px 0 2px;border-top:1px solid #e2e7ef;padding-top:10px">Interest earned (optional)</div>
+  <div class="two"><div><label for="r1In">Amount</label><input class="inp" id="r1In" inputmode="decimal" autocomplete="off" placeholder="0.00"></div><div><label for="r1InD">Date</label><input class="inp" id="r1InD" autocomplete="off" placeholder="12/31/2026"></div></div>
+  <label for="r1InC">Category</label><select class="inp" id="r1InC"></select></div>
   <div class="err" id="r1Err"></div>
   <button class="btn" id="r1Go" style="margin-top:14px">OK</button></div>
 </div></div>
 <div class="ov" id="ovRec"><div class="sheet"><div class="sh"><h2 id="recTitle">Reconcile</h2><button class="x" data-close="ovRec">×</button></div>
  <div class="sb" id="recBody" style="padding-top:0"></div>
- <div id="recFoot"><div class="nums" id="recNums"></div><div class="btns"><button class="btn2" id="recAll">Mark all</button><button class="btn2" id="recLater">Finish later</button><button class="btn" id="recDone">Finish</button></div></div>
+ <div id="recFoot"><div class="nums" id="recNums"></div><div class="btns"><button class="btn2" id="recBack" title="Change the statement balances and date">Back</button><button class="btn2" id="recNew" title="Add a line that's on the statement but not in your books">New</button><button class="btn2" id="recEdit" title="Change the highlighted line (or double-click it)">Edit</button><button class="btn2" id="recAll">Mark all</button><button class="btn2" id="recLater">Finish later</button><button class="btn" id="recDone">Finish</button></div></div>
+</div></div>
+<div class="ov" id="ovRecAdj"><div class="sheet" style="max-width:460px"><div class="sh"><h2>It doesn't balance yet</h2><button class="x" data-close="ovRecAdj">×</button></div>
+ <div class="sb"><p id="raTxt"></p><p style="color:var(--sub);font-size:14px">Go back and look for a line you missed or one that's off, or add a Balance Adjustment so your books match the statement.</p>
+  <div class="err" id="raErr"></div>
+  <button class="btn" id="raBack">Go back and look</button>
+  <button class="btn2" id="raAdj" style="width:100%;margin-top:10px">Add a Balance Adjustment and finish</button></div>
+</div></div>
+<div class="ov" id="ovRecRpt"><div class="sheet" style="max-width:640px"><div class="sh"><h2>Reconciliation report</h2><button class="x" data-close="ovRecRpt">×</button></div>
+ <div class="sb" id="rrBody"></div>
+ <div style="display:flex;gap:10px;padding:0 18px 18px"><button class="btn2" id="rrPrint">Print</button><button class="btn" id="rrOk">Done</button></div>
+</div></div>
 </div></div>
 
 <!-- reports -->
@@ -561,8 +583,15 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.84';
+const VERSION='0.1.85';
 const HISTORY=[
+ {v:'0.1.85',d:'Dec 15, 2026',items:[
+  ['Reconcile works like Quicken.','The first window takes the statement opening balance, ending date and ending balance, plus a service charge and interest earned (or a finance charge on a card), each with its date and category. Those lines are added and checked for you.'],
+  ['Cards and loans: type what you owe.','On a credit card or loan, type the balances the way the statement shows them. The window shows Charges and Payments instead of Payments and Deposits.'],
+  ['Back, New and Edit.','In the reconcile window, Back changes the statement balances, New adds a line that\'s on the statement but not in your books, and Edit (or double-click, or Enter) changes the highlighted line. Your checks stay put.'],
+  ['When it won\'t balance.','Finish tells you the difference and lets you go back and look, or add a Balance Adjustment so your books match the statement.'],
+  ['Reconciliation report.','When you finish, a report shows the balances and every line that cleared. Print it if you want a copy.'],
+  ['More account details.','Payment due day, minimum payment, statement closing day and a description, along with the company, address, phone, last 4 digits, interest rate and credit limit.']]},
  {v:'0.1.84',d:'Dec 15, 2026',items:[
   ['Type the statement opening balance when you reconcile.','The Reconcile window now has boxes for the statement opening balance, ending date and ending balance, like Quicken. The opening balance starts as the last statement\'s ending balance. If it doesn\'t match your books, it tells you by how much.'],
   ['Space bar checks a line and moves down.','In the Reconcile window, press the space bar to check or uncheck the highlighted line and drop to the next one. The up and down arrows move without checking.'],
@@ -746,7 +775,7 @@ const HISTORY=[
  {v:'0.1.41',d:'Dec 14, 2026',items:[
   ['New Split button picture again.','One long line across the top with shorter lines stacked under it, like one amount split into several.']]},
  {v:'0.1.40',d:'Dec 14, 2026',items:[
-  ['Reconcile (Ctrl+R).','In the Register, press Ctrl+R or pick Tools, then Reconcile. Type the statement opening balance, ending date and ending balance and click OK. Click each line that\'s on the statement, or press the space bar to check the highlighted line and move down (arrows move up and down). The Difference counts down, and when it hits $0.00 click Finish to mark them R. Finish later saves your checks as c so you can come back.'],
+  ['Reconcile (Ctrl+R).','In the Register, press Ctrl+R or pick Tools, then Reconcile. Type the statement opening balance, ending date and ending balance, plus any service charge and interest, and click OK. On a card or loan, type what you owe. Click each line that\'s on the statement, or press the space bar to check the highlighted line and move down (arrows move up and down). The Difference counts down, and when it hits $0.00 click Finish to mark them R. Finish later saves your checks as c so you can come back.'],
   ['Menu bar (laptop).','File, Edit, Tools and Help across the blue bar, like Quicken. Each item shows its shortcut key next to it.']]},
  {v:'0.1.39',d:'Dec 14, 2026',items:[
   ['New Split button picture.','A long line across the top with short lines under it, so it no longer looks like a Share button.'],
@@ -1871,7 +1900,7 @@ function openAcNew(a){ANEDIT=a&&a.id?a:null;const ed=!!ANEDIT,owe=ed&&(a.kind===
  $('anTitle').textContent=ed?'Change account':'New account';$('anGo').textContent=ed?'Save changes':'Add the account';
  $('anName').value=ed?a.name:'';$('anBal').value=ed&&+a.open?(owe?-a.open:+a.open).toFixed(2):'';$('anDate').value=ed&&a.od?a.od:new Date().toLocaleDateString('en-CA');$('anErr').textContent='';
  const pick=(g,v)=>$(g).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',v?b.dataset.k===v:i===0));pick('anKind',ed&&a.kind);pick('anSide',ed&&a.side);
- const D=(ed&&a.dt)||{};$('adCo').value=D.company||'';$('adAddr').value=D.address||'';$('adPh').value=D.phone||'';$('adWeb').value=D.website||'';$('adCt').value=D.contact||'';$('adL4').value=D.last4||'';$('adRate').value=D.rate!=null?D.rate:'';$('adLim').value=ed&&a.lim!=null?(+a.lim).toFixed(2):'';$('adNote').value=D.notes||'';
+ const D=(ed&&a.dt)||{};$('adCo').value=D.company||'';$('adAddr').value=D.address||'';$('adPh').value=D.phone||'';$('adWeb').value=D.website||'';$('adCt').value=D.contact||'';$('adL4').value=D.last4||'';$('adRate').value=D.rate!=null?D.rate:'';$('adLim').value=ed&&a.lim!=null?(+a.lim).toFixed(2):'';$('adNote').value=D.notes||'';$('adDue').value=D.due||'';$('adMin').value=D.min!=null?(+D.min).toFixed(2):'';$('adClose').value=D.close||'';$('adDesc').value=D.desc||'';
  anBalLab();$('anDel').style.display=ed?'':'none';$('anClose').style.display=$('anCloseNote').style.display=ed?'':'none';$('anDel').textContent='Delete this account';$('anDel').classList.remove('sure');$('ovAcNew').classList.add('show');setTimeout(()=>$('anName').focus(),50)}
 $('anClose').onclick=async()=>{const a=ANEDIT;if(!a)return;$('anClose').disabled=true;
  try{await rpc('books_acct_close',{p_id:a.id,p_closed:true});$('ovAcNew').classList.remove('show');toast(a.name+' closed');
@@ -1906,7 +1935,10 @@ $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();l
  if(l4&&l4.length!==4){$('anErr').textContent='Type just the last 4 digits of the number.';return}
  if(rt&&isNaN(+rt)){$('anErr').textContent='Type the interest rate as a number, like 24.99.';return}
  if(lm&&isNaN(+lm)){$('anErr').textContent='Type the credit limit as a number.';return}
- const det={company:$('adCo').value,address:$('adAddr').value,phone:$('adPh').value,website:$('adWeb').value,contact:$('adCt').value,last4:l4,rate:rt,notes:$('adNote').value};
+ const due=$('adDue').value.replace(/\D/g,''),cls=$('adClose').value.replace(/\D/g,''),mn=$('adMin').value.replace(/[$,\s]/g,'');
+ if((due&&(+due<1||+due>31))||(cls&&(+cls<1||+cls>31))){$('anErr').textContent='Type the due day and closing day as a day of the month, 1 to 31.';return}
+ if(mn&&isNaN(+mn)){$('anErr').textContent='Type the minimum payment as a number.';return}
+ const det={due,close:cls,min:mn,desc:$('adDesc').value,company:$('adCo').value,address:$('adAddr').value,phone:$('adPh').value,website:$('adWeb').value,contact:$('adCt').value,last4:l4,rate:rt,notes:$('adNote').value};
  $('anGo').disabled=true;$('anErr').textContent='';
  try{const args={p_name:n,p_kind:k,p_side:anVal('anSide'),p_bal:Math.round(bal*100)/100,p_date:$('anDate').value||null};
   const saveDet=id=>rpc('books_acct_details',{p_id:id,p_details:det,p_limit:lm?Math.round(+lm*100)/100:null});
@@ -2097,59 +2129,131 @@ $('impGo').onclick=async()=>{
  $('impGo').disabled=false;
 };
 
-/* ---------- reconcile (Ctrl+R) ---------- */
+/* ---------- reconcile (Ctrl+R) ----------
+   0.1.85: works like Quicken. Statement opening and ending balance, service charge and interest added right from the
+   first window, card and loan balances typed as what you owe, Back / New / Edit in the reconcile window, a Balance
+   Adjustment when it won't balance, and a reconciliation report at the end. */
 let REC=null;
+const recOwe=id=>{const k=(ACCTS[id]||{}).kind;return k==='card'||k==='loan'};
+const recNum=v=>{const s=String(v||'').replace(/[$,\s]/g,'');if(!s)return null;const n=parseFloat(s.replace(/^\((.*)\)$/,'-$1'));return isNaN(n)?NaN:Math.round(n*100)/100};
+function recCatOpts(sel,kind,re){const L=((META&&META.cats)||[]).filter(c=>!c.h&&c.kind===kind);
+ const pick=L.find(c=>re.test(c.path));sel.innerHTML='<option value="">(no category)</option>'+L.map(c=>'<option value="'+c.id+'"'+(pick&&pick.id===c.id?' selected':'')+'>'+esc(c.path)+'</option>').join('')}
 function openRec(){
  if(TAB!=='reg'||!REGACCT||!ACCTS[REGACCT]){toast('Open the account in the Register first.');return}
- const a=ACCTS[REGACCT],open=(+a.open||0)+REGROWS.filter(r=>r.cl==='R').reduce((t,r)=>t+ +r.a,0);
- REC={acct:REGACCT,open:Math.round(open*100)/100};
- /* 0.1.84: opening balance is typed from the statement, like Quicken. It starts as the last statement's ending balance. */
- $('r1Acct').textContent=a.name;$('r1Open').value=REC.open.toFixed(2);$('r1OpenNote').textContent='Your books show '+money(REC.open)+' already reconciled.';$('r1Err').textContent='';
- rpc('books_rec_last',{p_acct:REGACCT}).then(L=>{if(L&&L.bal!=null&&REC&&REC.acct===a.id){$('r1Open').value=(+L.bal).toFixed(2);$('r1OpenNote').textContent='Last statement ('+isoToUS(L.d)+') ended at '+money(+L.bal)+'. Your books show '+money(REC.open)+' already reconciled.'}}).catch(()=>{});
- if(!$('r1Date').value)$('r1Date').value=isoToUS(today());$('r1Bal').value='';
+ const a=ACCTS[REGACCT],owe=recOwe(REGACCT),open=(+a.open||0)+REGROWS.filter(r=>r.cl==='R').reduce((t,r)=>t+ +r.a,0);
+ const sh=v=>owe?-v:v;
+ if(REC&&REC.acct===REGACCT&&REC.end&&REC.back){REC.back=false}else REC={acct:REGACCT};
+ REC.open=Math.round(open*100)/100;REC.owe=owe;
+ $('r1Acct').textContent=a.name;$('r1Owe').style.display=owe?'':'none';$('r1Err').textContent='';
+ $('r1ChgH').textContent=owe?'Finance charge or interest (optional)':'Service charge (optional)';$('r1IntF').style.display=owe?'none':'';
+ recCatOpts($('r1ScC'),'expense',owe?/interest|finance/i:/bank|service|fee/i);recCatOpts($('r1InC'),'income',/interest/i);
+ if(REC.end){$('r1Open').value=sh(REC.stOpen).toFixed(2);$('r1Date').value=isoToUS(REC.end);$('r1Bal').value=sh(REC.bal).toFixed(2)}
+ else{
+  $('r1Open').value=sh(REC.open).toFixed(2);$('r1OpenNote').textContent='Your books show '+money(sh(REC.open))+' already reconciled.';
+  rpc('books_rec_last',{p_acct:REGACCT}).then(L=>{if(L&&L.bal!=null&&REC&&REC.acct===a.id&&!REC.end){$('r1Open').value=sh(+L.bal).toFixed(2);$('r1OpenNote').textContent='Last statement ('+isoToUS(L.d)+') ended at '+money(sh(+L.bal))+'. Your books show '+money(sh(REC.open))+' already reconciled.'}}).catch(()=>{});
+  if(!$('r1Date').value)$('r1Date').value=isoToUS(today());$('r1Bal').value='';}
+ ['r1Sc','r1ScD','r1In','r1InD'].forEach(k=>$(k).value='');
  $('ovRec1').classList.add('show');setTimeout(()=>$('r1Open').select(),30);
 }
-$('r1Go').onclick=()=>{const d=usToISO($('r1Date').value),b=parseFloat(String($('r1Bal').value).replace(/[$,\s]/g,'')),o=parseFloat(String($('r1Open').value).replace(/[$,\s]/g,''));
- if(isNaN(o))return $('r1Err').textContent='Type the opening balance from the statement.';
- if(!d)return $('r1Err').textContent='Type the statement ending date like 12/31/2026.';
- if(isNaN(b))return $('r1Err').textContent='Type the ending balance from the statement.';
- REC.end=d;REC.bal=Math.round(b*100)/100;REC.stOpen=Math.round(o*100)/100;REC.cur=0;
- REC.rows=REGROWS.filter(r=>r.cl!=='R'&&r.d<=d).slice().sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
- REC.on=new Set(REC.rows.filter(r=>r.cl==='c').map(r=>r.id));
+$('r1Go').onclick=async()=>{
+ const owe=REC.owe,sh=v=>owe?-v:v,d=usToISO($('r1Date').value),b=recNum($('r1Bal').value),o=recNum($('r1Open').value),err=t=>{$('r1Err').textContent=t};
+ if(o===null||isNaN(o))return err('Type the opening balance from the statement.');
+ if(!d)return err('Type the statement ending date like 12/31/2026.');
+ if(b===null||isNaN(b))return err('Type the ending balance from the statement.');
+ const sc=recNum($('r1Sc').value),inn=owe?null:recNum($('r1In').value);
+ if(isNaN(sc)||isNaN(inn))return err('Type the charge and interest as amounts, like 12.50.');
+ const scD=$('r1ScD').value.trim()?usToISO($('r1ScD').value):d,inD=$('r1InD').value.trim()?usToISO($('r1InD').value):d;
+ if(!scD||!inD)return err('Type the dates like 12/31/2026.');
+ REC.end=d;REC.bal=sh(b);REC.stOpen=sh(o);REC.cur=REC.cur||0;
+ const add=[];
+ $('r1Go').disabled=true;
+ try{
+  if(sc)add.push(await rpc('books_add',{p_acct:REC.acct,p_date:scD,p_payee:owe?'Finance Charge':'Service Charge',p_amount:-Math.abs(sc),p_cat:$('r1ScC').value||null,p_memo:'Added while reconciling'}));
+  if(inn)add.push(await rpc('books_add',{p_acct:REC.acct,p_date:inD,p_payee:'Interest Earned',p_amount:Math.abs(inn),p_cat:$('r1InC').value||null,p_memo:'Added while reconciling'}));
+  if(add.length)await rpc('books_set_cleared',{p_ids:add,p_val:'c'});
+  await recLoad(add);
+ }catch(e){$('r1Go').disabled=false;return err(e.message)}
+ $('r1Go').disabled=false;
  $('ovRec1').classList.remove('show');$('recTitle').textContent='Reconcile: '+ACCTS[REC.acct].name+' — statement ending '+isoToUS(d);recDraw();$('ovRec').classList.add('show')};
-$('ovRec1').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('r1Go').click()}});
+$('ovRec1').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='SELECT'){e.preventDefault();$('r1Go').click()}});
+/* fresh lines from the server, keeping your checks */
+async function recLoad(also){
+ const rows=await rpc('books_register',{p_acct:REC.acct})||[];if(REC.acct===REGACCT)REGROWS=rows;
+ const had=REC.on||new Set(rows.filter(r=>r.cl==='c').map(r=>r.id));(also||[]).forEach(id=>had.add(id));
+ REC.rows=rows.filter(r=>r.cl!=='R'&&r.d<=REC.end).slice().sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
+ const ids=new Set(REC.rows.map(r=>r.id));REC.on=new Set([...had].filter(id=>ids.has(id)));
+ REC.cur=Math.min(REC.cur||0,Math.max(0,REC.rows.length-1))}
 function recDraw(){
- $('recBody').innerHTML='<div class="rech"><div></div><div>Date</div><div>Ref</div><div>Payee</div><div class="r">Payment</div><div class="r">Deposit</div></div>'+
-  (REC.rows.length?REC.rows.map((r,i)=>'<div class="recr'+(REC.on.has(r.id)?' on':'')+(i===REC.cur?' cur':'')+'" data-rc="'+r.id+'" data-ri="'+i+'"><input type="checkbox" tabindex="-1"'+(REC.on.has(r.id)?' checked':'')+'><div>'+isoToUS(r.d)+'</div><div>'+esc(r.n||autoRef(r))+'</div><div>'+esc(r.p||'')+'</div><div class="o">'+(r.a<0?money(-r.a):'')+'</div><div class="i">'+(r.a>0?money(+r.a):'')+'</div></div>').join(''):'<div class="empty">Nothing left to reconcile up to that date.</div>');
- $('recBody').querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{recCur(+x.dataset.ri);recFlip(+x.dataset.ri)});
+ const owe=REC.owe;
+ $('recBody').innerHTML='<div class="rech"><div></div><div>Date</div><div>Ref</div><div>Payee</div><div class="r">'+(owe?'Charge':'Payment')+'</div><div class="r">'+(owe?'Payment':'Deposit')+'</div></div>'+
+  (REC.rows.length?REC.rows.map((r,i)=>'<div class="recr'+(REC.on.has(r.id)?' on':'')+(i===REC.cur?' cur':'')+'" data-rc="'+r.id+'" data-ri="'+i+'"><input type="checkbox" tabindex="-1"'+(REC.on.has(r.id)?' checked':'')+'><div>'+isoToUS(r.d)+'</div><div>'+esc(r.n||autoRef(r))+'</div><div>'+esc(r.p||'')+(r.m?'<span style="color:var(--sub);font-size:12px"> · '+esc(r.m)+'</span>':'')+'</div><div class="o">'+(r.a<0?money(-r.a):'')+'</div><div class="i">'+(r.a>0?money(+r.a):'')+'</div></div>').join(''):'<div class="empty">Nothing left to reconcile up to that date.</div>');
+ $('recBody').querySelectorAll('[data-rc]').forEach(x=>{x.onclick=()=>{recCur(+x.dataset.ri);recFlip(+x.dataset.ri)};x.ondblclick=e=>{e.preventDefault();recCur(+x.dataset.ri);recEdit()}});
  recNums()}
-/* 0.1.84: keyboard like Quicken. Space checks or unchecks the highlighted line and moves down. Up and down arrows move. */
+/* keyboard like Quicken. Space checks or unchecks the highlighted line and moves down. Arrows move. Enter edits. */
 function recRow(i){return $('recBody').querySelector('[data-ri="'+i+'"]')}
 function recCur(i){if(!REC||!REC.rows.length)return;i=Math.max(0,Math.min(REC.rows.length-1,i));const o=recRow(REC.cur);if(o)o.classList.remove('cur');REC.cur=i;const n=recRow(i);if(n){n.classList.add('cur');n.scrollIntoView({block:'nearest'})}}
 function recFlip(i){const r=REC.rows[i];if(!r)return;if(REC.on.has(r.id))REC.on.delete(r.id);else REC.on.add(r.id);const x=recRow(i);if(x){x.classList.toggle('on',REC.on.has(r.id));x.querySelector('input').checked=REC.on.has(r.id)}recNums()}
-document.addEventListener('keydown',e=>{if(!REC||!$('ovRec').classList.contains('show')||!REC.rows)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.type!=='checkbox')return;
+document.addEventListener('keydown',e=>{if(!REC||!$('ovRec').classList.contains('show')||!REC.rows)return;
+ if(['ovEntry','ovRecAdj','ovRecRpt','ovRec1'].some(k=>$(k).classList.contains('show')))return;
+ const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.type!=='checkbox')return;
  if(e.key===' '||e.code==='Space'){e.preventDefault();recFlip(REC.cur);recCur(REC.cur+1)}
  else if(e.key==='ArrowDown'){e.preventDefault();recCur(REC.cur+1)}
  else if(e.key==='ArrowUp'){e.preventDefault();recCur(REC.cur-1)}
+ else if(e.key==='PageDown'){e.preventDefault();recCur(REC.cur+10)}
+ else if(e.key==='PageUp'){e.preventDefault();recCur(REC.cur-10)}
  else if(e.key==='Home'){e.preventDefault();recCur(0)}
- else if(e.key==='End'){e.preventDefault();recCur(REC.rows.length-1)}});
+ else if(e.key==='End'){e.preventDefault();recCur(REC.rows.length-1)}
+ else if(e.key==='Enter'){e.preventDefault();recEdit()}});
+function recTot(){let dep=0,pay=0,nd=0,np=0;REC.rows.forEach(r=>{if(!REC.on.has(r.id))return;if(r.a>0){dep+= +r.a;nd++}else{pay+= +r.a;np++}});
+ dep=Math.round(dep*100)/100;pay=Math.round(pay*100)/100;const cleared=Math.round((REC.open+dep+pay)*100)/100;return {dep,pay,nd,np,cleared,diff:Math.round((REC.bal-cleared)*100)/100}}
 function recNums(){
- let dep=0,pay=0,nd=0,np=0;REC.rows.forEach(r=>{if(!REC.on.has(r.id))return;if(r.a>0){dep+= +r.a;nd++}else{pay+= +r.a;np++}});
- const cleared=Math.round((REC.open+dep+pay)*100)/100,diff=Math.round((REC.bal-cleared)*100)/100;
- $('recNums').innerHTML='<div>Opening balance</div><div>Deposits ('+nd+')</div><div>Payments ('+np+')</div><div>Cleared balance</div>'+
-  '<b>'+money(REC.open)+'</b><b>'+money(dep)+'</b><b>'+money(pay)+'</b><b>'+money(cleared)+'</b>'+
-  '<div>Statement ending balance</div><div class="diff'+(diff===0?' zero':'')+'" style="grid-column:2 / 5">Difference <b>'+money(diff)+'</b></div><b>'+money(REC.bal)+'</b>'+
-  (REC.stOpen!=null&&REC.stOpen!==REC.open?'<div style="grid-column:1 / -1;color:#b42318;font-weight:600;font-size:13px">The statement opening balance ('+money(REC.stOpen)+') doesn\'t match your books ('+money(REC.open)+'). Off by '+money(Math.round((REC.stOpen-REC.open)*100)/100)+'. A line from an earlier statement may be missing or unreconciled.</div>':'');
- $('recDone').disabled=diff!==0;$('recDone').title=diff===0?'Mark the checked lines reconciled (R)':'The difference has to be $0.00 to finish';
+ const T=recTot(),owe=REC.owe,sh=v=>owe?-v:v;
+ $('recNums').innerHTML='<div>Opening balance</div><div>'+(owe?'Payments':'Deposits')+' ('+(owe?T.nd:T.nd)+')</div><div>'+(owe?'Charges':'Payments')+' ('+T.np+')</div><div>Cleared balance</div>'+
+  '<b>'+money(sh(REC.open))+'</b><b>'+money(T.dep)+'</b><b>'+money(-T.pay)+'</b><b>'+money(sh(T.cleared))+'</b>'+
+  '<div>Statement ending balance</div><div class="diff'+(T.diff===0?' zero':'')+'" style="grid-column:2 / 5">Difference <b>'+money(sh(T.diff))+'</b></div><b>'+money(sh(REC.bal))+'</b>'+
+  (REC.stOpen!=null&&REC.stOpen!==REC.open?'<div style="grid-column:1 / -1;color:#b42318;font-weight:600;font-size:13px">The statement opening balance ('+money(sh(REC.stOpen))+') doesn\'t match your books ('+money(sh(REC.open))+'). Off by '+money(Math.abs(Math.round((REC.stOpen-REC.open)*100)/100))+'. A line from an earlier statement may be missing, changed or not reconciled.</div>':'');
+ $('recDone').title=T.diff===0?'Mark the checked lines reconciled (R)':'The difference isn\'t $0.00 yet';
 }
 $('recAll').onclick=()=>{const all=REC.rows.every(r=>REC.on.has(r.id));REC.rows.forEach(r=>all?REC.on.delete(r.id):REC.on.add(r.id));recDraw()};
-async function recSave(final){
+$('recBack').onclick=()=>{REC.back=true;$('ovRec').classList.remove('show');openRec()};
+/* New and Edit open the normal entry window; when it closes, the list comes back fresh with your checks kept */
+function recWaitEntry(){const t=setInterval(async()=>{if($('ovEntry').classList.contains('show'))return;clearInterval(t);if(!REC)return;
+ try{await recLoad();recDraw()}catch(e){toast(e.message)}},400)}
+$('recNew').onclick=()=>{if(typeof openEntry!=='function')return;openEntry(null);E.acct=REC.acct;if(typeof drawEntryBits==='function')drawEntryBits();$('eD').value=REC.end;recWaitEntry()};
+function recEdit(){const r=REC&&REC.rows[REC.cur];if(!r){toast('Highlight a line first.');return}openEntry({...r,acct:REC.acct});recWaitEntry()}
+$('recEdit').onclick=recEdit;
+async function recMark(final){
  const on=[...REC.on],off=REC.rows.filter(r=>!REC.on.has(r.id)&&r.cl==='c').map(r=>r.id);
- try{if(on.length)await rpc('books_set_cleared',{p_ids:on,p_val:final?'R':'c'});if(off.length)await rpc('books_set_cleared',{p_ids:off,p_val:''});
-  if(final)try{await rpc('books_rec_save',{p_acct:REC.acct,p_date:REC.end,p_bal:REC.bal})}catch(e){}
-  $('ovRec').classList.remove('show');toast(final?'Reconciled '+on.length+' line'+(on.length===1?'':'s'):'Saved. Pick up where you left off with Ctrl+R.');REC=null;await reloadQuiet()}
- catch(e){toast(e.message)}}
-$('recDone').onclick=()=>recSave(true);$('recLater').onclick=()=>recSave(false);
+ if(on.length)await rpc('books_set_cleared',{p_ids:on,p_val:final?'R':'c'});if(off.length)await rpc('books_set_cleared',{p_ids:off,p_val:''});
+ return on.length}
+async function recFinish(adj){
+ const T=recTot(),R={...REC,rows:REC.rows.filter(r=>REC.on.has(r.id)),T,adj:adj||0,name:ACCTS[REC.acct].name};
+ const n=await recMark(true);
+ try{await rpc('books_rec_save',{p_acct:REC.acct,p_date:REC.end,p_bal:REC.bal})}catch(e){}
+ $('ovRec').classList.remove('show');toast('Reconciled '+n+' line'+(n===1?'':'s'));REC=null;await reloadQuiet();recReport(R)}
+$('recDone').onclick=async()=>{const T=recTot();
+ if(T.diff===0){try{await recFinish(0)}catch(e){toast(e.message)}return}
+ const sh=v=>REC.owe?-v:v;
+ $('raTxt').innerHTML='The difference is <b>'+money(sh(T.diff))+'</b>. Your cleared balance is '+money(sh(T.cleared))+' and the statement says '+money(sh(REC.bal))+'.';
+ $('raErr').textContent='';$('ovRecAdj').classList.add('show')};
+$('raBack').onclick=()=>$('ovRecAdj').classList.remove('show');
+$('raAdj').onclick=async()=>{const T=recTot(),b=$('raAdj');b.disabled=true;
+ try{const id=await rpc('books_add',{p_acct:REC.acct,p_date:REC.end,p_payee:'Balance Adjustment',p_amount:T.diff,p_cat:null,p_memo:'Added by reconcile so the books match the statement'});
+  REC.on.add(id);await recLoad([id]);$('ovRecAdj').classList.remove('show');await recFinish(T.diff)}
+ catch(e){$('raErr').textContent=e.message}b.disabled=false};
+$('recLater').onclick=async()=>{try{await recMark(false);$('ovRec').classList.remove('show');toast('Saved. Pick up where you left off with Ctrl+R.');REC=null;await reloadQuiet()}catch(e){toast(e.message)}};
+/* reconciliation report, like Quicken's: summary and the lines that cleared */
+function recReport(R){
+ const sh=v=>R.owe?-v:v,dep=R.rows.filter(r=>r.a>0),pay=R.rows.filter(r=>r.a<0);
+ const tbl=(t,L)=>'<h3 style="margin:16px 0 6px">'+t+' ('+L.length+')</h3>'+(L.length?'<table style="width:100%;border-collapse:collapse;font-size:14px">'+L.map(r=>'<tr><td style="padding:3px 6px">'+isoToUS(r.d)+'</td><td style="padding:3px 6px">'+esc(r.n||'')+'</td><td style="padding:3px 6px">'+esc(r.p||'')+'</td><td style="padding:3px 6px;text-align:right">'+money(Math.abs(r.a))+'</td></tr>').join('')+'</table>':'<div style="color:var(--sub)">None</div>');
+ $('rrBody').innerHTML='<div id="rrDoc"><h2 style="margin:0">'+esc(R.name)+'</h2><div style="color:var(--sub)">Statement ending '+isoToUS(R.end)+' · reconciled '+new Date().toLocaleDateString('en-US')+'</div>'+
+  '<table style="margin-top:12px;font-size:15px;border-collapse:collapse">'+
+  [['Statement opening balance',sh(R.stOpen)],['Books opening balance',sh(R.open)],[(R.owe?'Payments and credits':'Deposits and other credits')+' ('+R.T.nd+')',R.T.dep],[(R.owe?'Charges':'Checks and payments')+' ('+R.T.np+')',-R.T.pay],(R.adj?['Balance Adjustment added',sh(R.adj)]:null),['Statement ending balance',sh(R.bal)]].filter(Boolean).map(x=>'<tr><td style="padding:3px 18px 3px 0">'+x[0]+'</td><td style="text-align:right"><b>'+money(x[1])+'</b></td></tr>').join('')+'</table>'+
+  tbl(R.owe?'Payments and credits':'Deposits and other credits',dep)+tbl(R.owe?'Charges':'Checks and payments',pay)+'</div>';
+ $('ovRecRpt').classList.add('show')}
+$('rrOk').onclick=()=>$('ovRecRpt').classList.remove('show');
+$('rrPrint').onclick=()=>{const w=window.open('','_blank');if(!w){toast('Allow pop-ups to print.');return}
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Reconciliation report</title><style>body{font:14px Arial,sans-serif;margin:24px;color:#111}td{border-bottom:1px solid #eee}</style></head><body>'+$('rrDoc').innerHTML+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),300)};
 /* ---------- menu bar ---------- */
 document.querySelectorAll('#menubar .mnu').forEach(m=>{const t=m.querySelector('.mt');
  t.onclick=e=>{e.stopPropagation();const was=m.classList.contains('open');document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));if(!was){m.classList.add('open');menuState()}};
