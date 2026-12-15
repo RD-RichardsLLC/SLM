@@ -94,7 +94,7 @@ th{color:#555;font-size:12px}
     <button id="bRep">Reports</button>
   </div>
 
-  <div class="foot">Fill-ups come from the reefer or APU fuel you save in State Line Miles.<br>
+  <div class="foot"><span id="srcNote">Fill-ups come from the generator fuel in Books.</span><br><button id="bSign" style="display:none">Sign in to Books</button>
     <button id="bSet">Settings</button><button id="bNew">History of changes</button>
   </div>
 </div>
@@ -103,7 +103,7 @@ th{color:#555;font-size:12px}
 <div class="ov" id="ovHist"><div class="pg">
   <button class="x" data-close="ovHist" aria-label="Close">&times;</button>
   <h2>History</h2>
-  <div class="note" style="margin-top:0">Every APU fill-up, newest first. Hours per gallon is the hours it ran since the fill-up before, divided by the gallons it took. A partial\u2019s hours and gallons are added into the next fill-up.</div>
+  <div class="note" style="margin-top:0">Every APU fill-up, newest first. Hours per gallon is the hours it ran since the fill-up before, divided by the gallons it took. A partial’s hours and gallons are added into the next fill-up.</div>
   <div id="histList"></div>
 </div></div>
 
@@ -140,6 +140,17 @@ th{color:#555;font-size:12px}
   <div class="note" id="impNote"></div>
 </div></div>
 
+<!-- Sign in to Books -->
+<div class="ov" id="ovSign"><div class="pg set">
+  <button class="x" data-close="ovSign" aria-label="Close">&times;</button>
+  <h2>Sign in to Books</h2>
+  <div class="note">Same email and password as Receipt Box and Books.</div>
+  <label for="sgE">Email</label><input id="sgE" type="email" autocomplete="username">
+  <label for="sgP">Password</label><input id="sgP" type="password" autocomplete="current-password">
+  <button class="pbtn" id="sgGo">Sign in</button>
+  <div class="note" id="sgErr"></div>
+</div></div>
+
 <!-- History of changes -->
 <div class="ov" id="ovNew"><div class="pg">
   <button class="x" data-close="ovNew" aria-label="Close">&times;</button>
@@ -150,8 +161,13 @@ th{color:#555;font-size:12px}
 
 <script>
 (function(){
-var VERSION='1.0.5';
+var VERSION='1.0.6';
 var HISTORY=[
+  {v:'1.0.6',d:'2026-12-14',items:[
+    '<b>APUG reads your generator fuel from Books now.</b> Every Fuel: Reefer buy in Books comes in with its gallons, cost and hour meter, the same lines as the Generator hours per gallon report. Nothing gets typed twice.',
+    '<b>Uses the same sign-in as Receipt Box.</b> If Receipt Box is signed in on this phone, APUG is too. If not, tap Sign in to Books at the bottom.',
+    '<b>A buy with no hour reading counts as a partial.</b> Its gallons roll into the next buy that has a reading.',
+    '<b>Your old DDS log stays as history</b> for anything before the first buy in Books.']},
   {v:'1.0.5',d:'2026-12-12',items:[
     '<b>APUG installs as its own app now.</b> It used to get mixed up with State Line Miles, which kept its icon off your home screen. Open APUG in Chrome and add it to your home screen again.']},
   {v:'1.0.4',d:'2026-12-11',items:[
@@ -180,6 +196,24 @@ var $=function(id){ return document.getElementById(id); };
 var AKEY='apug_v1', SLMKEY='slm_v1';
 var A={set:{tank:52,keep:2,rate:2.0,lastMeter:null,lastId:null,now:''},meters:{},fills:{},gals:{},old:[]};
 try{ var x=JSON.parse(localStorage.getItem(AKEY)||'null'); if(x&&x.set){ A=x; A.meters=A.meters||{}; A.fills=A.fills||{}; A.gals=A.gals||{}; A.old=A.old||[]; } }catch(e){}
+/* v1.0.6: generator fuel comes from Books (books_gph), signed in with the same session as Receipt Box */
+var SB='https://hxaulplnagqzbgdxamww.supabase.co', SBKEY='sb_publishable_D8V4KYgzPV-syy_ePVLCaQ_IL8nIDFd';
+function sess(){ try{ return JSON.parse(localStorage.getItem('rb_sess')||'null'); }catch(e){ return null; } }
+function putSess(x){ try{ localStorage.setItem('rb_sess',JSON.stringify(x)); }catch(e){} }
+function authReq(body,grant){ return fetch(SB+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if(!r.ok) throw new Error(j.error_description||j.msg||j.message||'Sign in failed');
+    var x={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:j.user&&j.user.id,email:j.user&&j.user.email}; putSess(x); return x; }); }); }
+function token(){ var x=sess(); if(!x) return Promise.reject(new Error('signed out')); if(Date.now()<x.exp) return Promise.resolve(x.at);
+  return authReq({refresh_token:x.rt},'refresh_token').then(function(y){ return y.at; }); }
+var PULLING=false;
+function pullBooks(){ if(PULLING) return; PULLING=true;
+  token().then(function(at){ return fetch(SB+'/rest/v1/rpc/books_gph',{method:'POST',headers:{apikey:SBKEY,Authorization:'Bearer '+at,'Content-Type':'application/json'},body:'{}'}); })
+  .then(function(r){ if(!r.ok) throw new Error('Books said '+r.status); return r.json(); })
+  .then(function(rows){ A.bk=Array.isArray(rows)?rows:[]; A.bkAt=Date.now(); save(); calc(); checkNew(); srcNote(); })
+  .catch(function(e){ srcNote(e.message==='signed out'||/40[13]/.test(e.message)||/refresh|grant|token/i.test(e.message)?'signin':'off'); })
+  .then(function(){ PULLING=false; }); }
+function srcNote(st){ var t=A.bk?'Fill-ups come from the generator fuel in Books'+(A.bkAt?', last checked '+new Date(A.bkAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'')+'.':'Fill-ups come from State Line Miles until APUG reads Books.';
+  if(st==='off') t+=' Couldn’t reach Books just now.'; $('srcNote').textContent=t; $('bSign').style.display=st==='signin'?'':'none'; }
 function save(){ try{ localStorage.setItem(AKEY,JSON.stringify(A)); }catch(e){ toast('Couldn’t save on this phone'); } }
 function toast(m){ var t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(function(){ t.style.display='none'; },3000); }
 function num(v){ var n=parseFloat(String(v==null?'':v).replace(/[$,\s]/g,'')); return isFinite(n)?n:null; }
@@ -192,14 +226,18 @@ function slmFills(){ var db=null; try{ db=JSON.parse(localStorage.getItem(SLMKEY
   if(!db||!db.entries) return [];
   return db.entries.filter(function(e){ return e.type==='fuel'&&e.refGal>0; }).map(function(e){
     return {id:e.id,date:e.date,time:e.time||'',gal:A.gals[e.id]!=null?A.gals[e.id]:e.refGal,cost:e.refTot,hrs:e.refHrs>0?e.refHrs:null,meter:A.meters[e.id]!=null?A.meters[e.id]:null,espar:null,src:'SLM',fill:A.fills[e.id]!==false,where:e.city||e.state||''}; }); }
-function allFills(){ var L=A.old.map(function(o,i){ return {id:'old'+i,date:o.date,time:'',gal:o.gal,cost:o.cost,hrs:null,meter:o.meter,espar:o.espar,src:'old',fill:o.fill!==false}; }).concat(slmFills());
+function bkFills(){ return (A.bk||[]).map(function(r){ var id='bk'+r.id, m=A.meters[id]!=null?A.meters[id]:(r.h!=null?+r.h:null);
+    return {id:id,date:r.d,time:'',gal:+r.g||0,cost:Math.abs(+r.a||0)||null,hrs:null,meter:m,espar:null,src:'Books',fill:A.fills[id]!=null?A.fills[id]:(m==null?false:r.f!==false),where:r.p||''}; }); }
+function newFills(){ return A.bk?bkFills():slmFills(); }
+function allFills(){ var first=A.bk&&A.bk.length?A.bk.reduce(function(m,r){ return r.d<m?r.d:m; },A.bk[0].d):null;
+  var L=A.old.filter(function(o){ return !first||o.date<first; }).map(function(o,i){ return {id:'old'+i,date:o.date,time:'',gal:o.gal,cost:o.cost,hrs:null,meter:o.meter,espar:o.espar,src:'old',fill:o.fill!==false}; }).concat(newFills());
   L.sort(function(a,b){ var k=(a.date+' '+a.time).localeCompare(b.date+' '+b.time); return k||((a.meter||0)-(b.meter||0)); });
   /* hours ran: what State Line Miles saved, or the hour meter since the fill-up before. Partials roll into the next fill-up. */
   /* v1.0.1: a partial's gallons and hours are added back in, so the next fill-up works out the true hours per gallon */
   var lastM=null, galSince=0, hrsSince=0, okSince=true;
   L.forEach(function(r){ galSince+=r.gal||0;
     if(r.hrs==null&&r.meter!=null&&lastM!=null&&r.meter>lastM) r.hrs=r.meter-lastM;
-    if(r.hrs>0) hrsSince+=r.hrs; else okSince=false;
+    if(r.hrs>0) hrsSince+=r.hrs; else if(!(r.fill===false&&r.meter==null)) okSince=false;
     if(r.fill===false){ r.partial=true; }
     else { if(okSince&&hrsSince>0&&galSince>0){ r.hpg=hrsSince/galSince; r.segHrs=hrsSince; r.segGal=galSince; } galSince=0; hrsSince=0; okSince=true; }
     r.meterAt=r.meter!=null?r.meter:(lastM!=null&&r.hrs>0?lastM+r.hrs:null);
@@ -245,11 +283,11 @@ $('now').addEventListener('input',function(){ A.set.now=this.value; save(); calc
 
 /* ---- a new fill-up in State Line Miles? ask for its hour meter ---- */
 var PEND=null;
-function checkNew(){ var s=slmFills(); if(!s.length) return; s.sort(function(a,b){ return (a.date+' '+a.time).localeCompare(b.date+' '+b.time); });
-  var n=s[s.length-1]; if(A.set.lastId===n.id||A.meters[n.id]!=null) return;
+function checkNew(){ var s=newFills(); if(!s.length) return; s.sort(function(a,b){ return (a.date+' '+a.time).localeCompare(b.date+' '+b.time); });
+  var n=s[s.length-1]; if(A.set.lastId===n.id||A.meters[n.id]!=null||(n.src==='Books'&&n.meter!=null)) return;
   PEND=n; var prev=null; allFills().forEach(function(r){ if(r.id!==n.id&&r.meterAt!=null) prev=r.meterAt; });
   var guess=prev!=null&&n.hrs?prev+n.hrs:(num(A.set.now)||'');
-  $('fillNote').innerHTML='State Line Miles has APU fuel on <b>'+md(n.date)+'</b>: '+f(n.gal,1)+' gallons'+(n.hrs?' after '+f(n.hrs,1)+' hours':'')+'.<br>What did the hour meter read?';
+  $('fillNote').innerHTML=(n.src==='Books'?'Books has generator fuel':'State Line Miles has APU fuel')+' on <b>'+md(n.date)+'</b>: '+f(n.gal,1)+' gallons'+(n.hrs?' after '+f(n.hrs,1)+' hours':'')+'.<br>What did the hour meter read?';
   $('fillMeter').value=guess?Number(guess).toFixed(1):''; $('ovFill').classList.add('on'); }
 function saveFill(full){ var v=num($('fillMeter').value); if(v==null){ toast('Type the hour meter first'); $('fillMeter').focus(); return; }
   A.meters[PEND.id]=v; A.fills[PEND.id]=full; if(full) A.set.lastMeter=v; A.set.lastId=PEND.id; save(); $('ovFill').classList.remove('on'); calc(); toast((full?'Fill-up':'Partial')+' saved at '+f(v,1)+' hours'); }
@@ -260,9 +298,9 @@ $('fillSkip').onclick=function(){ A.set.lastId=PEND.id; save(); $('ovFill').clas
 
 /* ---- History ---- */
 $('bHist').onclick=function(){ var L=allFills().slice().reverse(), h='';
-  if(!L.length) h='<div class="note">No fill-ups yet. Save reefer or APU fuel in State Line Miles, or bring in your old log from Settings.</div>';
+  if(!L.length) h='<div class="note">No fill-ups yet. Scan generator fuel tickets in Receipt Box, or bring in your old log from Settings.</div>';
   L.forEach(function(r){ h+='<div class="row"><span>'+md(r.date)+' · '+f(r.gal,1)+' gal'+(r.cost?' · $'+f(r.cost,2):'')+
-    '<small>'+[r.meter!=null?f(r.meter,1)+' on the meter':'',r.hrs?f(r.hrs,1)+' hrs ran':'',r.espar?'Espar':'',r.partial?'Partial':'',r.src==='SLM'?'from SLM':''].filter(Boolean).join(' · ')+'</small></span>'+
+    '<small>'+[r.meter!=null?f(r.meter,1)+' on the meter':'',r.hrs?f(r.hrs,1)+' hrs ran':'',r.espar?'Espar':'',r.partial?'Partial':'',r.src==='SLM'?'from SLM':r.src==='Books'?'from Books':''].filter(Boolean).join(' · ')+'</small></span>'+
     '<b>'+(r.hpg?f(r.hpg,2)+' HPG':'')+'</b></div>'; });
   $('histList').innerHTML=h; $('ovHist').classList.add('on'); };
 
@@ -325,9 +363,12 @@ $('bNew').onclick=function(){ $('newList').innerHTML=HISTORY.map(function(h){ re
 [].forEach.call(document.querySelectorAll('.ov'),function(o){ o.addEventListener('click',function(e){ if(e.target===o&&o.id!=='ovFill') o.classList.remove('on'); }); });
 
 $('ver').textContent='v'+VERSION; if($('spVer')) $('spVer').textContent='Version '+VERSION;
-$('now').value=A.set.now||''; drawMeter(null); calc(); checkNew();
-window.addEventListener('pageshow',function(){ calc(); checkNew(); });
-document.addEventListener('visibilitychange',function(){ if(!document.hidden){ calc(); checkNew(); } });
+$('bSign').onclick=function(){ var x=sess(); $('sgE').value=x&&x.email||''; $('sgP').value=''; $('sgErr').textContent=''; $('ovSign').classList.add('on'); };
+$('sgGo').onclick=function(){ $('sgErr').textContent='Signing in…'; authReq({email:$('sgE').value.trim(),password:$('sgP').value},'password')
+  .then(function(){ $('ovSign').classList.remove('on'); pullBooks(); }).catch(function(e){ $('sgErr').textContent=e.message; }); };
+$('now').value=A.set.now||''; drawMeter(null); srcNote(); calc(); checkNew(); pullBooks();
+window.addEventListener('pageshow',function(){ calc(); checkNew(); pullBooks(); });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ calc(); checkNew(); pullBooks(); } });
 
 /* updates itself: a newer version.json on the site reloads a fresh copy once */
 try{ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
