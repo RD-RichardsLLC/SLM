@@ -247,6 +247,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovPic img{max-width:96vw;max-height:90vh;border-radius:8px;background:#fff}
 #ovPic .x{position:fixed;top:12px;right:16px;color:#fff;font-size:34px}
 #ovCR .sheet{max-width:860px;height:94vh}
+#ovGph{align-items:stretch}#ovGph .sheet{max-width:none;width:100%;height:100vh;max-height:100vh;border-radius:0}#ovGph .sb{padding:4px 24px 24px}#ovGph .mpgtop div{min-width:150px}#ovGph table{width:100%}
 .cr h3{margin:18px 0 4px;font-size:16px}.cr h3:first-child{margin-top:0}
 .cr .note{color:var(--sub);font-size:13px;margin:0 0 8px}
 .cr .flt{display:flex;gap:6px;margin:0 0 8px}.cr .flt button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 12px;font-size:13px;color:var(--sub)}.cr .flt button.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -511,8 +512,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.70';
+const VERSION='0.1.71';
 const HISTORY=[
+ {v:'0.1.71',d:'Dec 14, 2026',items:[
+  ['Generator hours per gallon opens full screen.','The report now fills the whole screen instead of a small window, so the whole table is easy to read. The × at the top right closes it.']]},
  {v:'0.1.70',d:'Dec 14, 2026',items:[
   ['Renamed to Generator hours per gallon.','The reefer report under Reports is now called Generator hours per gallon. Nothing else changed.']]},
  {v:'0.1.69',d:'Dec 14, 2026',items:[
