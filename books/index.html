@@ -198,6 +198,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .spfoot{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px}
 .spfoot .lnk{background:none;border:1px solid #c9d2e0;border-radius:6px;color:var(--blue2);font-weight:600;font-size:13px;padding:5px 12px;cursor:pointer}
 .sptot div{display:flex;justify-content:flex-end;gap:18px;font-size:14px;line-height:1.75}.sptot b{min-width:96px;text-align:right}.sptot b.bad{color:#b42318}
+.spmode{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--sub)}.spmode button{border:1px solid #c9d2e0;background:#fff;color:var(--blue2);border-radius:6px;padding:4px 12px;font-weight:600;font-size:13px;cursor:pointer}.spmode button.on{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+.spmem{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px;cursor:pointer}.spmem input{width:16px;height:16px}
 .spbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.spbtns .ok{height:36px;padding:0 26px}
 .spbtns .spc{height:36px;padding:0 18px;border:1px solid #c9d2e0;background:#fff;border-radius:10px;font-weight:600;cursor:pointer}
 .iline input.issplit{cursor:pointer;color:var(--blue2);font-weight:600;background:#f8fafc}
@@ -428,8 +430,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovSplit"><div class="sheet"><div class="sh"><h2 id="spTitle">Split</h2><button class="x" data-close="ovSplit">×</button></div><div class="sb">
  <div class="sptable"><div class="sphead"><span></span><span>Category</span><span>Tag</span><span>Memo</span><span class="r" id="spAmtH">Amount</span><span></span></div><div id="spRows"></div></div>
  <div class="sphrs" id="spHrsLine"><label for="spHrs">Reefer hour meter:</label><input id="spHrs" inputmode="decimal" autocomplete="off" placeholder="Like 7640.7"></div>
+ <div class="spmode"><span>Split by:</span><button type="button" id="spByAmt" class="on">Amounts</button><button type="button" id="spByPct">Percent</button></div>
  <div class="spfoot"><button class="lnk" id="spClear">Clear All</button><div class="sptot"><div><span>Split Total:</span><b id="spTot"></b></div><div><span>Remainder:</span><b id="spRem"></b></div><div><span>Transaction Total:</span><b id="spTx"></b></div></div></div>
  <div class="err" id="spErr"></div>
+ <label class="spmem"><input type="checkbox" id="spMem"> Remember this split for next time</label>
  <div class="spbtns"><button class="ok" id="spSave">OK</button><button class="spc" id="spCancel">Cancel</button></div>
  <datalist id="spTags"></datalist>
 </div></div></div>
@@ -525,8 +529,13 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.76';
+const VERSION='0.1.77';
 const HISTORY=[
+ {v:'0.1.77',d:'Dec 15, 2026',items:[
+  ['Split by percent.','In the split window, Split by: Percent lets you type 75 and 25 instead of dollars. The dollars work themselves out from the total, so when the bill goes up the split still comes out right.'],
+  ['Remember this split for next time.','Check that box in the split window and Books remembers the split, in dollars or percent. The next line for that payee, whether you type it or it comes in from a bank download, comes in already split.'],
+  ['Settlement charges remember by their code.','Split the insurance line from a Reliable settlement once with the box checked, and every settlement after brings the insurance in already split.'],
+  ['If remembered dollars don\'t match the new total,','the difference goes on the last line and the line shows up on the Review tab for you to check.']]},
  {v:'0.1.76',d:'Dec 15, 2026',items:[
   ['Settlements come in by order now.','Each order (reg number) is its own line in your Reliable account, with that order\'s pay items as its splits. An order with just one item is a plain line.'],
   ['Charges stand on their own.','The satellite fee, highway use tax and any other charge with no order number each get their own line with their own category. EFS fuel still comes in as a transfer to the EFS account.'],
@@ -1213,7 +1222,7 @@ const spNum=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0;
 function openSplit(ctx){
  SP=ctx;
  SP.rows=ctx.s&&ctx.s.length?ctx.s.map(x=>({c:x.c,g:x.g||'',m:x.m||'',a:Math.abs(x.a).toFixed(2),gl:x.gl??null,h:x.h??null,f:x.f??null})):[{c:ctx.first||null,g:'',m:'',a:Math.abs(ctx.a).toFixed(2)}];
- $('spErr').textContent='';
+ $('spErr').textContent='';SP.pct=false;SP.rows.forEach(x=>{x.p=''});$('spMem').checked=false;spModeBtns();
  $('spTitle').textContent='Split: '+(ctx.p||'(no payee)');
  $('ovSplit').classList.toggle('spout',ctx.a<0);$('ovSplit').classList.toggle('spin',ctx.a>0);$('spAmtH').textContent=ctx.a<0?'Amount (Out)':'Amount (In)';
  rpc('books_tags').then(t=>{$('spTags').innerHTML=(t||[]).map(x=>'<option value="'+esc(x)+'">').join('')}).catch(()=>{});
@@ -1221,16 +1230,29 @@ function openSplit(ctx){
  $('ovSplit').classList.add('show');
  setTimeout(()=>{const z=$('spRows').querySelector('[data-pa="0"]');z&&(z.focus(),z.select())},30);
 }
-const spBlank=x=>!x.c&&!String(x.a).trim()&&!x.m.trim()&&!x.g.trim();
-function spRem(){return Math.round(Math.abs(SP.a)*100)-SP.rows.reduce((t,x)=>t+Math.round(spNum(x.a)*100),0)}
-function spTotals(){const tx=Math.round(Math.abs(SP.a)*100),rem=spRem();
+const spBlank=x=>!x.c&&!String(x.a).trim()&&!String(x.p||'').trim()&&!x.m.trim()&&!x.g.trim();
+function spRem(){if(SP.pct)return 10000-SP.rows.reduce((t,x)=>t+Math.round(spNum(x.p)*100),0);return Math.round(Math.abs(SP.a)*100)-SP.rows.reduce((t,x)=>t+Math.round(spNum(x.a)*100),0)}
+/* v0.1.77: percent mode. Each line's dollars come from its percent of the total; the last line takes the pennies left over */
+function spPctAmts(){const tx=Math.round(Math.abs(SP.a)*100),live=SP.rows.filter(x=>String(x.p).trim()!=='');let used=0;
+ live.forEach((x,i)=>{const c=i<live.length-1||spRem()!==0?Math.round(tx*spNum(x.p)/100):tx-used;used+=c;x.a=(c/100).toFixed(2)});
+ SP.rows.filter(x=>String(x.p).trim()==='').forEach(x=>{x.a=''})}
+function spTotals(){const tx=Math.round(Math.abs(SP.a)*100);
+ if(SP.pct){spPctAmts();const rem=spRem(),sum=SP.rows.reduce((t,x)=>t+Math.round(spNum(x.a)*100),0);
+  $('spTot').textContent=money(sum/100)+' · '+((10000-rem)/100)+'%';$('spTx').textContent=money(tx/100);$('spRem').textContent=(rem/100)+'%';$('spRem').className=rem?'bad':'';$('spTot').className=rem?'bad':'';
+  $('spRows').querySelectorAll('.sprow').forEach(el=>{const x=SP.rows[+el.dataset.i],o=el.querySelector('.pctamt');if(o)o.textContent=x&&x.a?money(+x.a):''});return}
+ const rem=spRem();
  $('spTot').textContent=money((tx-rem)/100);$('spTx').textContent=money(tx/100);$('spRem').textContent=money(rem/100);$('spRem').className=rem?'bad':'';$('spTot').className=rem?'bad':''}
+function spModeBtns(){$('spByAmt').classList.toggle('on',!SP.pct);$('spByPct').classList.toggle('on',!!SP.pct);$('spAmtH').textContent=SP.pct?'Percent':(SP.a<0?'Amount (Out)':'Amount (In)')}
+function spSetMode(pct){if(!!SP.pct===pct)return;const tx=Math.abs(SP.a)||1;
+ if(pct)SP.rows.forEach(x=>{x.p=String(x.a).trim()===''?'':String(Math.round(spNum(x.a)/tx*10000)/100)});
+ SP.pct=pct;spModeBtns();$('spRows').innerHTML='';SP.rows.forEach((x,k)=>$('spRows').appendChild(spRowEl(k)));spTotals()}
+$('spByAmt').onclick=()=>spSetMode(false);$('spByPct').onclick=()=>spSetMode(true);
 function spRowEl(i){
  const x=SP.rows[i],d=document.createElement('div');d.className='sprow';d.dataset.i=i;
  d.innerHTML='<div class="sn">'+(i+1)+'.</div><div class="cc"><input data-pc autocomplete="off"  value="'+esc(catName(x.c)||'')+'"><div class="clistbox"></div></div>'+
   '<input data-pg list="spTags" autocomplete="off" value="'+esc(x.g)+'">'+
   '<input data-pm autocomplete="off" value="'+esc(x.m)+'">'+
-  '<input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" value="'+esc(x.a)+'">'+
+  (SP.pct?'<div style="position:relative"><input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" value="'+esc(x.p)+'" placeholder="%" style="width:100%;padding-right:62px"><span class="pctamt" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--sub);pointer-events:none"></span></div>':'<input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" value="'+esc(x.a)+'">')+
   '<button class="sx" tabindex="-1" aria-label="Remove line">×</button>';
  const row=()=>SP.rows[+d.dataset.i];
  // category cell: type to find
@@ -1254,17 +1276,17 @@ function spRowEl(i){
   if(t.hasAttribute('data-pc')){row().c=up.c;t.value=catName(up.c)||'';dirty=false;drop.style.display='none'}
   else if(t.hasAttribute('data-pg')){row().g=up.g;t.value=up.g}
   else if(t.hasAttribute('data-pm')){row().m=up.m;t.value=up.m}
-  else if(t.hasAttribute('data-pa')){row().a=up.a;t.value=up.a;spTotals()}},true);
+  else if(t.hasAttribute('data-pa')){if(SP.pct){row().p=up.p;t.value=up.p}else{row().a=up.a;t.value=up.a}spTotals()}},true);
  d.querySelector('[data-pg]').oninput=e=>{row().g=e.target.value};
  d.querySelector('[data-pm]').oninput=e=>{row().m=e.target.value};
 
  const ai=d.querySelector('[data-pa]');
- ai.oninput=()=>{row().a=ai.value;spTotals()};
+ ai.oninput=()=>{if(SP.pct)row().p=ai.value;else row().a=ai.value;spTotals()};
  ai.onchange=()=>spFillRem(+d.dataset.i);
  ai.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey){const i=+d.dataset.i;spFillRem(i);
-  if(i===SP.rows.length-1&&!spBlank(SP.rows[i])){SP.rows.push({c:null,g:'',m:'',a:''});$('spRows').appendChild(spRowEl(SP.rows.length-1))}
+  if(i===SP.rows.length-1&&!spBlank(SP.rows[i])){SP.rows.push({c:null,g:'',m:'',a:'',p:''});$('spRows').appendChild(spRowEl(SP.rows.length-1))}
   const nx=$('spRows').querySelector('.sprow[data-i="'+(i+1)+'"] [data-pc]');if(nx){e.preventDefault();nx.focus();nx.scrollIntoView({block:'nearest'})}}};
- d.querySelector('.sx').onclick=()=>{SP.rows.splice(+d.dataset.i,1);if(!SP.rows.length||!spBlank(SP.rows[SP.rows.length-1]))SP.rows.push({c:null,g:'',m:'',a:''});
+ d.querySelector('.sx').onclick=()=>{SP.rows.splice(+d.dataset.i,1);if(!SP.rows.length||!spBlank(SP.rows[SP.rows.length-1]))SP.rows.push({c:null,g:'',m:'',a:'',p:''});
   $('spRows').innerHTML='';SP.rows.forEach((x,k)=>$('spRows').appendChild(spRowEl(k)));spTotals();spHrsDraw()};
  return d;
 }
@@ -1272,10 +1294,12 @@ function spRowEl(i){
 function spHrsDraw(){const r=SP&&SP.rows.find(x=>isReeferCat(x.c));$('spHrsLine').classList.toggle('on',!!r);if(r)$('spHrs').value=r.h??''}
 $('spHrs').oninput=()=>{const r=SP&&SP.rows.find(x=>isReeferCat(x.c));if(!r)return;const v=$('spHrs').value.replace(/[^\d.]/g,'');r.h=v===''?null:v};
 function spFillRem(i){const rem=spRem();if(rem<=0)return;const n=SP.rows[i+1];
+ if(SP.pct){const v=String(rem/100);if(n&&!String(n.p).trim()){n.p=v;const el=$('spRows').querySelector('.sprow[data-i="'+(i+1)+'"] [data-pa]');if(el)el.value=v}
+  else if(!n){SP.rows.push({c:null,g:'',m:'',a:'',p:v});$('spRows').appendChild(spRowEl(SP.rows.length-1))}spTotals();return}
  if(n&&!String(n.a).trim()){n.a=(rem/100).toFixed(2);const el=$('spRows').querySelector('.sprow[data-i="'+(i+1)+'"] [data-pa]');if(el)el.value=n.a}
  else if(!n){SP.rows.push({c:null,g:'',m:'',a:(rem/100).toFixed(2)});$('spRows').appendChild(spRowEl(SP.rows.length-1))}
  spTotals()}
-$('spClear').onclick=()=>{SP.rows=[{c:null,g:'',m:'',a:''}];$('spRows').innerHTML='';$('spRows').appendChild(spRowEl(0));spTotals();spHrsDraw();$('spRows').querySelector('[data-pc]').focus()};
+$('spClear').onclick=()=>{SP.rows=[{c:null,g:'',m:'',a:'',p:''}];$('spRows').innerHTML='';$('spRows').appendChild(spRowEl(0));spTotals();spHrsDraw();$('spRows').querySelector('[data-pc]').focus()};
 $('spCancel').onclick=()=>$('ovSplit').classList.remove('show');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ovSplit').classList.contains('show')){e.stopPropagation();$('ovSplit').classList.remove('show')}},true);
 /* Escape closes the top pop-up window, the same as its × button (like Quicken). Only the top one closes. */
@@ -1289,25 +1313,29 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented|
  const ae=document.activeElement;if(ae&&ae.onkeydown&&top.contains(ae))return;
  const x=top.querySelector('.sh .x, .x, [data-close]');if(x){e.preventDefault();x.click()}});
 $('ovSplit').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('spSave').click()}});
-async function saveSplit(rows,cat){
+async function saveSplit(rows,cat,mem){
  const c=SP;let id=c.id;
  if(!id)id=await rpc('books_add',{p_acct:c.acct,p_date:c.d,p_payee:c.p,p_amount:c.a,p_cat:null,p_memo:c.m});
  else if(c.t)await rpc('books_link',{p_id:id,p_to:null});
  await rpc('books_set_splits',{p_txn:id,p_rows:rows});
  await rpc('books_edit',{p_id:id,p_date:c.d,p_payee:c.p,p_amount:c.a,p_cat:rows.length?null:(cat||null),p_memo:c.m});
- $('ovSplit').classList.remove('show');INL=null;toast(rows.length?'Split saved':'Saved with one category');await reloadQuiet();
+ let note='';if(mem&&rows.length>1){try{const k=await rpc('books_remember_split',{p_txn:id,p_parts:mem});note=String(k).startsWith('code:')?' and remembered for every settlement':' and remembered for '+(c.p||'this payee')}catch(e){note=' (couldn\'t remember it: '+e.message+')'}}
+ $('ovSplit').classList.remove('show');INL=null;toast((rows.length?'Split saved':'Saved with one category')+note);await reloadQuiet();
 }
 $('spSave').onclick=async()=>{
  const err=$('spErr');err.textContent='';
  if(!SP.p)return err.textContent='Type who you paid on the register line first.';
+ if(SP.pct){const r=spRem();if(r!==0)return err.textContent='The percents have to add up to 100% ('+(r>0?(r/100)+'% left over':'over by '+(-r/100)+'%')+').';spPctAmts()}
  const rows=SP.rows.filter(x=>!spBlank(x));
  if(rows.some(x=>!x.c))return err.textContent='Pick a category on every line.';
- if(rows.some(x=>!(spNum(x.a)>0)))return err.textContent='Type an amount on every line.';
- if(rows.length){const r=spRem();if(r!==0)return err.textContent='The remainder has to be $0.00 ('+(r>0?money(r/100)+' left over':'over by '+money(-r/100))+').'}
+ if(rows.some(x=>!(spNum(SP.pct?x.p:x.a)>0)))return err.textContent=SP.pct?'Type a percent on every line.':'Type an amount on every line.';
+ if(rows.length&&!SP.pct){const r=spRem();if(r!==0)return err.textContent='The remainder has to be $0.00 ('+(r>0?money(r/100)+' left over':'over by '+money(-r/100))+').'}
+ const mem=$('spMem').checked?rows.map(x=>SP.pct?{c:x.c,m:x.m.trim(),g:x.g.trim(),p:spNum(x.p)}:{c:x.c,m:x.m.trim(),g:x.g.trim(),a:Math.round(spNum(x.a)*100)/100}):null;
+ if(mem&&rows.length<2)return err.textContent='A split needs two or more lines to remember.';
  const sg=SP.a<0?-1:1;$('spSave').disabled=true;
  try{if(rows.length<=1)await saveSplit([],rows[0]&&rows[0].c);
   else{if(rows.some(x=>x.h!=null&&x.h!==''&&!isFinite(+x.h))){$('spSave').disabled=false;return err.textContent='Hours should be a number, like 7640.7.'}
-   await saveSplit(rows.map(x=>({c:x.c,g:x.g.trim(),m:x.m.trim(),a:Math.round(spNum(x.a)*100)/100*sg,gl:x.gl??null,h:isReeferCat(x.c)?(x.h??null):null,f:x.f??null})))}}catch(e){err.textContent=e.message}
+   await saveSplit(rows.map(x=>({c:x.c,g:x.g.trim(),m:x.m.trim(),a:Math.round(spNum(x.a)*100)/100*sg,gl:x.gl??null,h:isReeferCat(x.c)?(x.h??null):null,f:x.f??null})),null,mem)}}catch(e){err.textContent=e.message}
  $('spSave').disabled=false;
 };
 /* ---------- Quicken-style line editing (laptop) ---------- */
@@ -1460,7 +1488,8 @@ function bindInline(r,focusId){
    if(reeferOn()){const hv=parseFloat($('iO').value),hn=isFinite(hv)?hv:null;if(hn!==((r&&r.hr!=null)?+r.hr:null))await rpc('books_set_hours',{p_id:id,p_hours:hn})}
    else if(odoOn()){const ov=$('iO').value.replace(/[^\d]/g,''),on=ov?+ov:null;if(on!==((r&&r.o!=null)?+r.o:null))await rpc('books_set_odo',{p_id:id,p_odo:on})}
    if(fuelOn()){const fv=$('iF').dataset.v==='1';if(!r||r.f!==fv)await rpc('books_set_fill',{p_id:id,p_fill:fv})}
-   toast(r?'Saved':'Added');
+   let msp=0;if(!r&&!cat&&!xa&&!isSplit){try{msp=await rpc('books_apply_memo',{p_txn:id})||0}catch(_){}}
+   toast(r?'Saved':msp?'Added, split the way you remembered it':'Added');
    if(r)INL=null;else{INL='new';INLDATE=d;INLFOCUS='iP'}
    await reloadQuiet();window.scrollTo(0,r?y:0);
   }catch(e){err.textContent=e.message;busy=false;if($('iSave'))$('iSave').disabled=false}
@@ -1614,7 +1643,8 @@ $('eSave').onclick=async()=>{
   else id=await rpc('books_add',{p_acct:E.acct,p_date:d,p_payee:p,p_amount:amt,p_cat:rows||xa?null:E.cat,p_memo:$('eM').value});
   if(xa&&xa!==E.xa0)await rpc('books_link',{p_id:id,p_to:xa});
   if(rows||E.had)await rpc('books_set_splits',{p_txn:id,p_rows:rows||[]});
-  $('ovEntry').classList.remove('show');toast(E.id?'Saved':'Added');
+  let msp=0;if(!E.id&&!rows&&!xa&&!E.cat){try{msp=await rpc('books_apply_memo',{p_txn:id})||0}catch(_){}}
+  $('ovEntry').classList.remove('show');toast(E.id?'Saved':msp?'Added, split the way you remembered it':'Added');
   if(!E.id)REGACCT=E.acct;await reloadQuiet();
  }catch(e){$('eErr').textContent=e.message}
  $('eSave').disabled=false;
