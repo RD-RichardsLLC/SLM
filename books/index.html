@@ -523,8 +523,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.73';
+const VERSION='0.1.74';
 const HISTORY=[
+ {v:'0.1.74',d:'Dec 15, 2026',items:[
+  ['The + Add an account line is gone from the register.','Adding an account is in Tools, then Manage accounts (or File, then New account), so the left side stays clean.']]},
  {v:'0.1.73',d:'Dec 15, 2026',items:[
   ['New Manage accounts window.','Tools, then Manage accounts (or Ctrl+A) opens a window with every account, its kind, business or personal, and its balance.'],
   ['Add an account from there.','The + Add an account button is at the top of the list.'],
@@ -532,7 +534,7 @@ const HISTORY=[
   ['Delete an account.','Click Change, then Delete this account, and tap again to make sure. An account with lines in it can\'t be deleted until those lines are moved or deleted, so nothing gets lost by accident.'],
   ['Open a register from the list.','Click an account\'s name to go to its register.']]},
  {v:'0.1.72',d:'Dec 15, 2026',items:[
-  ['You can add an account now.','Tap + Add an account under the account box, or use File, then New account. Give it a name, pick the kind (Bank, Credit card, Cash, Fuel card or Loan), business or personal, and a starting balance if it has one. For a credit card, put the last 4 digits in the name, like Visa 3274, so Receipt Box knows which card paid.']]},
+  ['You can add an account now.','Use File, then New account. Give it a name, pick the kind (Bank, Credit card, Cash, Fuel card or Loan), business or personal, and a starting balance if it has one. For a credit card, put the last 4 digits in the name, like Visa 3274, so Receipt Box knows which card paid.']]},
  {v:'0.1.71',d:'Dec 14, 2026',items:[
   ['Generator hours per gallon opens full screen.','The report now fills the whole screen instead of a small window, so the whole table is easy to read. The × at the top right closes it.']]},
  {v:'0.1.70',d:'Dec 14, 2026',items:[
@@ -1116,7 +1118,7 @@ function badgePick(){const f=document.createElement('input');f.type='file';f.acc
  f.click()}
 /* ---------- register ---------- */
 async function drawReg(fetchRows){
- let side='<div id="badgeBox"></div><div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div><button type="button" id="acNewLink" style="border:0;background:none;color:var(--blue2);font-size:14px;font-weight:600;padding:0 2px 10px;cursor:pointer">＋ Add an account</button><button class="impbtn" id="impBtn">⇪ Import statement</button>';
+ let side='<div id="badgeBox"></div><div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button>';
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+ls+'</section></div>';
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=wrap(side,'<div class="empty">No accounts yet.</div>');bindAcctPills();return}
