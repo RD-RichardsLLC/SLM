@@ -78,7 +78,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .badge.empty .bname::placeholder{color:#a0a8b4;font-weight:400}
  .badge .btools{position:absolute;top:6px;right:6px;display:flex;gap:4px;opacity:0;transition:opacity .15s}.badge:hover .btools,.badge:focus-within .btools{opacity:1}
  .badge .btools button{border:0;border-radius:7px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:4px 8px;cursor:pointer}
- .badge .brow{display:flex;gap:8px}.badge .brow button{flex:1;height:34px;border-radius:8px;border:1px solid #c9d2e0;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--blue2)}
+ .badge.nameonly .bname{padding:12px}
+.badge.nameonly .btools{top:50%;transform:translateY(-50%)}
+.badge .brow{display:flex;gap:8px}.badge .brow button{flex:1;height:34px;border-radius:8px;border:1px solid #c9d2e0;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--blue2)}
  .badge .brow button.no{color:var(--sub);font-weight:500}
  .regbar{display:flex;align-items:center;gap:16px;margin-bottom:10px}
  .iline,.whead,.wl{display:grid;grid-template-columns:104px 72px minmax(0,1.5fr) minmax(0,1fr) 48px 92px 100px;column-gap:8px}
@@ -591,8 +593,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.90';
+const VERSION='0.1.91';
 const HISTORY=[
+ {v:'0.1.91',d:'Dec 15, 2026',items:[['Company name without a photo.','Once you type a company name and press Enter, the box shows just the name, with no buttons. Point at it to add a photo later. Tools, then Company badge still hides it.']]},
  {v:'0.1.90',d:'Dec 15, 2026',items:[
   ['New Per diem and miles page.','Under Planning. For each month, type the full days you were away from home, the days you left or came home, and your starting and ending odometer. It shows each month and the year\'s total: days, miles, gallons, MPG, the per diem, and the 80% you can deduct. Starting odometer fills in from last month\'s ending one, and gallons fill in from the fuel tickets you scanned that month, or type your own.'],
   ['Per diem goes into the tax estimate.','The 80% you can deduct comes off your profit in the tax estimate.'],
@@ -1288,9 +1291,10 @@ let BADGE=null;
 function drawBadge(){const box=$('badgeBox');if(!box)return;if(!BADGE||!BADGE.on){box.innerHTML='';return}
  const nm='<input class="bname" id="bName" maxlength="40" autocomplete="off" placeholder="Type your company name" value="'+esc(BADGE.name||'')+'">';
  if(BADGE.photo)box.innerHTML='<div class="badge" id="badgeEl"><div class="bphoto" style="background-image:url(\''+BADGE.photo+'\')"><div class="btools"><button id="bPic" title="Pick a different photo">Change photo</button><button id="bDel" title="Take the photo out">Remove</button></div></div>'+nm+'</div>';
+ else if(BADGE.name)box.innerHTML='<div class="badge nameonly" id="badgeEl">'+nm+'<div class="btools"><button id="bPic" title="Add a photo above the name">Add photo</button></div></div>';
  else box.innerHTML='<div class="badge empty" id="badgeEl">'+nm+'<div class="brow"><button id="bPic">Import photo</button><button class="no" id="bOff">Don\'t use</button></div></div>';
  const n=$('bName');n.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();if(e.key==='Escape')n.value=BADGE.name||'';n.blur()}};
- n.onchange=async()=>{const v=n.value.trim();BADGE.name=v;try{await rpc('books_badge_set',{p:{name:v}});toast('Company name saved')}catch(e){toast(e.message)}};
+ n.onchange=async()=>{const v=n.value.trim(),was=!!BADGE.name;BADGE.name=v;try{await rpc('books_badge_set',{p:{name:v}});toast('Company name saved');if(!BADGE.photo&&was!==!!v)drawBadge()}catch(e){toast(e.message)}};
  $('bPic').onclick=badgePick;
  if($('bOff'))$('bOff').onclick=async()=>{if(!(await ask('Don\'t use the company badge?','The box goes away and the left column goes back to how it was. You can turn it back on anytime under Tools, then Company badge.','Hide it')))return;badgeSet(false)};
  if($('bDel'))$('bDel').onclick=async()=>{if(!(await ask('Remove the photo?','The company name stays. You can import a different photo after.','Remove')))return;
