@@ -597,8 +597,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.95';
+const VERSION='0.1.96';
 const HISTORY=[
+ {v:'0.1.96',d:'Dec 16, 2026',items:[['The paper clip stands up.','A little smaller and standing up on every line, here and on the phone.']]},
  {v:'0.1.95',d:'Dec 15, 2026',items:[['A new paper clip.','Bigger, a little thicker, and lying on its side, so it looks like a paper clip.'],['Invoices open from the register.','An invoice line and its payment line both get the paper clip. Click it to see the invoice, with Print and Close buttons. In Tools, Invoices, click any invoice to open it too.'],['PAID stamp.','A paid-in-full invoice gets a red rubber-stamp PAID with the date it was paid and your company initials, on screen and when printed.']]},
  {v:'0.1.94',d:'Dec 15, 2026',items:[['Fewer false warnings on a settlement PDF.','The adds-up check now compares the lines to the net pay itself, so a misread gross no longer sets off the warning.']]},
  {v:'0.1.93',d:'Dec 15, 2026',items:[['Totals when you read a settlement PDF.','Look it over now ends with a Total row under the lines, and a box with Gross pay, Taken out, Net pay on the statement, and the total of the lines, with a check mark when they match.']]},
@@ -1195,7 +1196,7 @@ function showDoc(x){if(x.inv)invView(x.inv);else showPic(x.k)}
 function clipHTML(r){const d=lineDocs(r);if(!d.length)return '';
  return '<button class="clip" data-docs="'+r.id+'" title="'+(d.length>1?'See the '+d.length+' files on this line':'See '+esc(d[0].n.toLowerCase()))+'" aria-label="See the files on this line">'+CLIPSVG+(d.length>1?'<small style="font-size:10px">'+d.length+'</small>':'')+'</button>'}
 function myUid(){try{return JSON.parse(atob(S.at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch(e){return null}}
-const CLIPSVG='<svg class="clipi" width="30" height="15" viewBox="0 0 38 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M30 1.5H8.5a7.5 7.5 0 0 0 0 15H30a5.75 5.75 0 0 0 0-11.5H12a3.75 3.75 0 0 0 0 7.5H26"/></svg>';
+const CLIPSVG='<svg class="clipi" width="11" height="23" viewBox="0 0 18 38" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><g transform="translate(18 0) rotate(90)"><path d="M30 1.5H8.5a7.5 7.5 0 0 0 0 15H30a5.75 5.75 0 0 0 0-11.5H12a3.75 3.75 0 0 0 0 7.5H26"/></g></svg>';
 let DOCROW=null;
 function openDocs(id){const r=REGROWS.find(x=>x.id===id);if(!r)return;DOCROW=r;docsDraw();$('ovDocs').classList.add('show')}
 function docsDraw(){const r=DOCROW,d=lineDocs(r);
