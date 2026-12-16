@@ -256,7 +256,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .rcpt .rin{flex:1 1 160px}.rcpt select{flex:1 1 160px}
 .rcpt .lk{background:none;border:0;color:var(--blue2);font-size:13px;padding:6px 0;text-decoration:underline;margin-right:14px}
 .rcpt .lk.sk{color:var(--sub)}
-.clip{background:none;border:0;padding:0 0 0 6px;font-size:15px;cursor:zoom-in;vertical-align:baseline}
+.clip{background:none;border:0;padding:0 0 0 6px;font-size:15px;cursor:zoom-in;vertical-align:middle;color:#3f4b5e;line-height:0}
+.clip:hover{color:var(--blue2)}.clipi{display:inline-block;vertical-align:middle}
+.invdoc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:28px;color:#111;font-family:system-ui,Arial,sans-serif}
+.pstamp{position:absolute;right:18%;top:150px;transform:rotate(-14deg);border:4px double #c0262d;color:#c0262d;border-radius:8px;padding:4px 16px 6px;text-align:center;opacity:.82;pointer-events:none;mix-blend-mode:multiply}
+.pstamp .pw{font:900 44px/1 Arial Black,Arial,sans-serif;letter-spacing:.12em}.pstamp .pd{font:700 13px Arial,sans-serif;letter-spacing:.06em;margin-top:2px}
 #ovPic{align-items:center;background:rgba(0,0,0,.85)}
 #ovPic img{max-width:96vw;max-height:90vh;border-radius:8px;background:#fff}
 #ovPic .x{position:fixed;top:12px;right:16px;color:#fff;font-size:34px}
@@ -593,8 +597,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.94';
+const VERSION='0.1.95';
 const HISTORY=[
+ {v:'0.1.95',d:'Dec 15, 2026',items:[['A new paper clip.','Bigger, a little thicker, and lying on its side, so it looks like a paper clip.'],['Invoices open from the register.','An invoice line and its payment line both get the paper clip. Click it to see the invoice, with Print and Close buttons. In Tools, Invoices, click any invoice to open it too.'],['PAID stamp.','A paid-in-full invoice gets a red rubber-stamp PAID with the date it was paid and your company initials, on screen and when printed.']]},
  {v:'0.1.94',d:'Dec 15, 2026',items:[['Fewer false warnings on a settlement PDF.','The adds-up check now compares the lines to the net pay itself, so a misread gross no longer sets off the warning.']]},
  {v:'0.1.93',d:'Dec 15, 2026',items:[['Totals when you read a settlement PDF.','Look it over now ends with a Total row under the lines, and a box with Gross pay, Taken out, Net pay on the statement, and the total of the lines, with a check mark when they match.']]},
  {v:'0.1.92',d:'Dec 15, 2026',items:[['Import a settlement PDF right from the register.','File, then Import statement. Pick the statement file takes a settlement PDF saved on your computer as well as a bank CSV, and the Reliable statements list has a Pick a settlement PDF button. Books reads it, you look it over, keep it, then enter it. No phone or Receipt Box needed. A week that\'s already in is never saved twice.'],['Settlements go to your settlements account.','If you have no account named Reliable, a statement goes into the account with Settlement in its name.']]},
@@ -1184,10 +1189,13 @@ function lineDocs(r){const d=[];if(!r)return d;
  if(r.rc&&r.rc.photo)d.push({k:docKey('receipt-box',r.rc.photo),n:'Receipt picture'});
  if(r.st&&r.st.path)d.push({k:docKey('statements',r.st.path),n:'Settlement statement, week ending '+isoToUS(r.st.week)});
  (r.att||[]).forEach(a=>d.push({k:docKey('books-files',a.path),n:a.name||'File',id:a.id}));
+ if(INVTX[r.id]){const v=INVS.find(x=>x.id===INVTX[r.id]);d.push({inv:INVTX[r.id],n:'Invoice #'+(v?v.no:'')})}
  return d}
+function showDoc(x){if(x.inv)invView(x.inv);else showPic(x.k)}
 function clipHTML(r){const d=lineDocs(r);if(!d.length)return '';
- return '<button class="clip" data-docs="'+r.id+'" title="'+(d.length>1?'See the '+d.length+' files on this line':'See '+esc(d[0].n.toLowerCase()))+'" aria-label="See the files on this line">📎'+(d.length>1?'<small style="font-size:10px">'+d.length+'</small>':'')+'</button>'}
+ return '<button class="clip" data-docs="'+r.id+'" title="'+(d.length>1?'See the '+d.length+' files on this line':'See '+esc(d[0].n.toLowerCase()))+'" aria-label="See the files on this line">'+CLIPSVG+(d.length>1?'<small style="font-size:10px">'+d.length+'</small>':'')+'</button>'}
 function myUid(){try{return JSON.parse(atob(S.at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch(e){return null}}
+const CLIPSVG='<svg class="clipi" width="30" height="15" viewBox="0 0 38 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M30 1.5H8.5a7.5 7.5 0 0 0 0 15H30a5.75 5.75 0 0 0 0-11.5H12a3.75 3.75 0 0 0 0 7.5H26"/></svg>';
 let DOCROW=null;
 function openDocs(id){const r=REGROWS.find(x=>x.id===id);if(!r)return;DOCROW=r;docsDraw();$('ovDocs').classList.add('show')}
 function docsDraw(){const r=DOCROW,d=lineDocs(r);
@@ -1195,7 +1203,7 @@ function docsDraw(){const r=DOCROW,d=lineDocs(r);
  $('docsBody').innerHTML=(d.length?d.map((x,i)=>'<div class="docrow"><span>'+esc(x.n)+'</span><button data-dopen="'+i+'">Open</button>'+(x.id?'<button class="rm" data-ddel="'+esc(x.id)+'">Remove</button>':'')+'</div>').join(''):'<p style="color:var(--sub)">No files on this line yet.</p>')+
   '<label class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:14px;cursor:pointer">Attach a file…<input type="file" id="docsFile" multiple accept="image/*,application/pdf,.pdf,.csv,.xlsx,.xls,.doc,.docx,.txt" style="display:none"></label>'+
   '<p style="color:var(--sub);font-size:13px;margin-top:8px">Pictures, PDFs or documents. They stay with this line, even if the receipt is deleted in Receipt Box.</p><p class="err" id="docsErr"></p>';
- $('docsBody').querySelectorAll('[data-dopen]').forEach(b=>b.onclick=()=>showPic(d[+b.dataset.dopen].k));
+ $('docsBody').querySelectorAll('[data-dopen]').forEach(b=>b.onclick=()=>{const x=d[+b.dataset.dopen];if(x.inv)$('ovDocs').classList.remove('show');showDoc(x)});
  $('docsBody').querySelectorAll('[data-ddel]').forEach(b=>b.onclick=async()=>{if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Click again';return}
   try{const path=await rpc('books_attach_del',{p_id:b.dataset.ddel});if(path)fetch(SB+'/storage/v1/object/books-files/'+path,{method:'DELETE',headers:{apikey:KEY,Authorization:'Bearer '+S.at}}).catch(()=>{});
    DOCROW.att=(DOCROW.att||[]).filter(a=>a.id!==b.dataset.ddel);docsDraw();toast('Removed');RDIRTY=true}catch(e){$('docsErr').textContent=e.message}});
@@ -1239,7 +1247,7 @@ function drawReceipts(){
   const th=x.thumb&&PICS[x.thumb],pdf=/\.pdf$/i.test(x.photo||'');
   const m=st.mode==='match'&&x.m&&x.m[st.mi];
   const c=catName(st.cat);
-  h+='<div class="card rcpt"><div class="th" data-pic="'+esc(x.photo)+'" '+(th?'style="background-image:url(\''+th+'\')"':'')+'>'+(th?'':pdf?'PDF':'📎')+'</div><div class="bd">'+
+  h+='<div class="card rcpt"><div class="th" data-pic="'+esc(x.photo)+'" '+(th?'style="background-image:url(\''+th+'\')"':'')+'>'+(th?'':pdf?'PDF':CLIPSVG)+'</div><div class="bd">'+
    '<div class="t1"><b>'+esc(x.store||'Receipt')+'</b><span class="amt">'+(x.a!=null?money(-x.a):'')+'</span></div>'+
    '<div class="meta">'+(x.d?fd(x.d)+', '+x.d.slice(0,4):'No date')+(x.city?' · '+esc(x.city)+(x.st?', '+esc(x.st):''):'')+(x.pw?' · '+esc(x.pw):'')+(x.l4?' ··'+esc(x.l4):'')+(x.odo!=null?' · Odo '+odoTxt(x.odo):'')+'</div>';
   if(x.a==null){h+='<div class="nofound">Receipt Box couldn\'t read the total. Open it in Receipt Box and type it in, or add it here.</div>'}
@@ -1260,7 +1268,7 @@ function drawReceipts(){
  $('rcBody').innerHTML=h;
  const B=$('rcBody'),X=id=>RCPTS.find(r=>r.id===id);
  B.querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>showPic(b.dataset.pic));
- B.querySelectorAll('[data-docs]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=REGROWS.find(x=>x.id===b.dataset.docs);const d=lineDocs(r);if(d.length===1)showPic(d[0].k);else openDocs(b.dataset.docs)});
+ B.querySelectorAll('[data-docs]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=REGROWS.find(x=>x.id===b.dataset.docs);const d=lineDocs(r);if(d.length===1)showDoc(d[0]);else openDocs(b.dataset.docs)});
  B.querySelectorAll('[data-acct]').forEach(e=>e.onchange=()=>RCX[e.dataset.acct].acct=e.value);
  B.querySelectorAll('[data-payee]').forEach(e=>e.oninput=()=>RCX[e.dataset.payee].payee=e.value);
  B.querySelectorAll('[data-memo]').forEach(e=>e.oninput=()=>RCX[e.dataset.memo].memo=e.value);
@@ -1318,7 +1326,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+ls+'</section></div>';
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=wrap(side,'<div class="empty">No accounts yet.</div>');bindAcctPills();return}
- if(fetchRows){$('main').innerHTML=wrap(side,'<div class="loading">Loading…</div>');bindAcctPills();try{REGROWS=await rpc('books_register',{p_acct:REGACCT})||[]}catch(e){toast(e.message);REGROWS=[]}}
+ if(fetchRows){$('main').innerHTML=wrap(side,'<div class="loading">Loading…</div>');bindAcctPills();try{const [rr,iv]=await Promise.all([rpc('books_register',{p_acct:REGACCT}),rpc('books_invoices').catch(()=>null)]);REGROWS=rr||[];if(iv){INVS=iv;invMap()}}catch(e){toast(e.message);REGROWS=[]}}
  /* 0.1.87: like Quicken, cards and loans show what you owe as a plus number, and the register shows today's, cleared and ending balances */
  const owe=a.kind==='card'||a.kind==='loan',sh=v=>owe?-v:v,tdy=today();
  let bal=+a.open||0,cur=+a.open||0,clr=+a.open||0;REGROWS.forEach(r=>{bal+= +r.a;r.bal=sh(bal);if(r.d<=tdy)cur+= +r.a;if(r.cl==='c'||r.cl==='R')clr+= +r.a});
@@ -1367,7 +1375,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
   a=>{REGMON=a.m;INL=null;drawReg(false)});
  $('main').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;if(!y)return;const ms=months.filter(m=>m.startsWith(y));REGMON=ms[ms.length-1]||y;INL=null;drawReg(false)});
  $('main').querySelectorAll('[data-pic]').forEach(b=>b.onclick=e=>{e.stopPropagation();showPic(b.dataset.pic)});
- $('main').querySelectorAll('[data-docs]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=REGROWS.find(x=>x.id===b.dataset.docs);const d=lineDocs(r);if(d.length===1)showPic(d[0].k);else openDocs(b.dataset.docs)});
+ $('main').querySelectorAll('[data-docs]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=REGROWS.find(x=>x.id===b.dataset.docs);const d=lineDocs(r);if(d.length===1)showDoc(d[0]);else openDocs(b.dataset.docs)});
  $('main').querySelectorAll('[data-r]').forEach(b=>{b.onmousedown=e=>{if(e.shiftKey&&WIDE())e.preventDefault()};b.onclick=e=>{const r=REGROWS.find(x=>x.id===b.dataset.r);
   if(WIDE()&&(e.ctrlKey||e.metaKey||e.shiftKey)&&!b.classList.contains('iline')){selClick(b.dataset.r,e.shiftKey);return}
   if(SEL.size){SEL.clear();SELA=null}
@@ -1516,15 +1524,17 @@ async function taxDraw(){$('taxBody').innerHTML='<div class="loading">Loading…
  $('txPrint').onclick=()=>{document.body.classList.add('prt');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prt'),300)},30)};
  $('txCsv').onclick=()=>csvSave('Tax summary '+F.n+' '+TAXY,[[F.n+' '+TAXY],[],['Line','Amount']].concat(F.l.filter(l=>byLine[l]!=null).map(l=>[l,Math.abs(byLine[l]).toFixed(2)]),[[]],[['Category','Tax line',TAXY+' total']],cats.map(c=>[c.path,lines[c.id]||'',byCat[c.id].toFixed(2)])))}
 /* ---------- Invoices: an Invoices account holds what customers owe you ---------- */
-let INVS=[];
-async function openInv(){$('ovInv').classList.add('show');try{INVS=await rpc('books_invoices')||[]}catch(e){$('invBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}invList()}
+let INVS=[],INVTX={};
+function invMap(){INVTX={};INVS.forEach(v=>{if(v.txn)INVTX[v.txn]=v.id;(v.ptx||[]).forEach(t=>INVTX[t]=v.id)})}
+async function openInv(){$('ovInv').classList.add('show');try{INVS=await rpc('books_invoices')||[];invMap()}catch(e){$('invBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}invList()}
 function invState(v){const bal=+v.tot-(+v.paid);if(bal<=0.004)return ['Paid','#1f8a3a'];if(v.due&&daysTo(v.due)<0)return ['Overdue','#b42318'];return [+v.paid>0?'Part paid':'Open','#9a6700']}
 function invList(){const ia=(META.accounts||[]).filter(a=>a.kind==='invoice');
  $('invBody').innerHTML=(ia.length?'':'<p style="background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:10px">First add an account for invoices: Tools, Manage accounts, + Add an account, kind <b>Invoices</b>. It keeps track of what customers owe you.</p>')+
   '<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn" id="invNew" style="width:auto;margin:0;padding:8px 18px"'+(ia.length?'':' disabled')+'>+ New invoice</button></div>'+
-  (INVS.length?INVS.map(v=>{const [st,co]=invState(v),bal=+v.tot-(+v.paid);return '<div class="ivl"><div>'+isoToUS(v.d)+'<div class="s">'+(v.due?'due '+isoToUS(v.due):'')+'</div></div><div><b>#'+esc(v.no)+'</b></div><div><b>'+esc(v.cust)+'</b><div class="s" style="color:'+co+';font-weight:700">'+st+'</div></div><div class="r" style="text-align:right">'+money(+v.tot)+'<div class="s">total</div></div><div style="text-align:right">'+money(bal)+'<div class="s">still owed</div></div>'+
+  (INVS.length?INVS.map(v=>{const [st,co]=invState(v),bal=+v.tot-(+v.paid);return '<div class="ivl" data-iopen="'+v.id+'" style="cursor:pointer"><div>'+isoToUS(v.d)+'<div class="s">'+(v.due?'due '+isoToUS(v.due):'')+'</div></div><div><b>#'+esc(v.no)+'</b></div><div><b>'+esc(v.cust)+'</b><div class="s" style="color:'+co+';font-weight:700">'+st+'</div></div><div class="r" style="text-align:right">'+money(+v.tot)+'<div class="s">total</div></div><div style="text-align:right">'+money(bal)+'<div class="s">still owed</div></div>'+
    '<div class="btns">'+(bal>0.004?'<button data-ip="'+v.id+'">Payment</button>':'')+'<button data-iv="'+v.id+'">Print</button><button data-ie="'+v.id+'">Edit</button></div></div>'}).join(''):'<div class="empty">No invoices yet.</div>');
  if($('invNew'))$('invNew').onclick=()=>invForm(null);
+ $('invBody').querySelectorAll('[data-iopen]').forEach(r=>r.onclick=e=>{if(e.target.closest('button'))return;invView(r.dataset.iopen)});
  $('invBody').querySelectorAll('[data-ie]').forEach(b=>b.onclick=()=>invForm(INVS.find(x=>x.id===b.dataset.ie)));
  $('invBody').querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>invPrint(INVS.find(x=>x.id===b.dataset.iv)));
  $('invBody').querySelectorAll('[data-ip]').forEach(b=>b.onclick=()=>invPay(INVS.find(x=>x.id===b.dataset.ip)))}
@@ -1552,12 +1562,22 @@ function invPay(v){const bal=+v.tot-(+v.paid),dep=(META.accounts||[]).filter(a=>
  $('invBody').innerHTML='<h3 style="margin-top:0">Payment on invoice #'+esc(v.no)+', '+esc(v.cust)+'</h3><div class="bform"><div><label>Went into</label><select class="inp" id="ipA">'+dep.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join('')+'</select></div><div><label>Date</label><input class="inp" type="date" id="ipD" value="'+today()+'"></div><div><label>Amount</label><input class="inp" id="ipAmt" inputmode="decimal" value="'+bal.toFixed(2)+'"></div></div><p class="rpnote">The money moves from the Invoices account into that account, as a transfer, so it isn\'t counted as income twice. The income was counted when the invoice was made.</p><p class="err" id="ipErr"></p>'+
   '<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn2" id="ipNo" style="width:auto;margin:0;padding:8px 16px;color:var(--sub);border-color:#c9d2e0">Cancel</button><button class="btn" id="ipOk" style="width:auto;margin:0;padding:8px 22px">Record payment</button></div>';
  $('ipNo').onclick=invList;$('ipOk').onclick=async()=>{const a=parseFloat($('ipAmt').value.replace(/[$,\s]/g,''));try{await rpc('books_invoice_pay',{p_id:v.id,p_acct:$('ipA').value,p_date:$('ipD').value,p_amount:a});toast('Payment recorded');RDIRTY=true;await reloadQuiet();openInv()}catch(e){$('ipErr').textContent=e.message}}}
-function invPrint(v){const co=(BADGE&&BADGE.name)||(META.book&&META.book.name)||'';
- $('invPrint').innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:26px;font-weight:800">'+esc(co)+'</div></div><div style="text-align:right"><div style="font-size:30px;font-weight:800;letter-spacing:.04em">INVOICE</div><div>No. '+esc(v.no)+'</div><div>Date '+isoToUS(v.d)+'</div>'+(v.due?'<div>Due '+isoToUS(v.due)+'</div>':'')+'</div></div>'+
+/* v0.1.95: a paid-in-full invoice gets a red rubber-stamp PAID with the date and the company's initials */
+function invStamp(v,co){if(!(+v.tot>0)||+v.tot-(+v.paid)>0.004)return '';
+ const ini=String(co||'').replace(/\b(llc|inc|co|corp|ltd)\b\.?/ig,'').split(/\s+/).filter(w=>/[a-z]/i.test(w)).map(w=>w.replace(/[^a-z]/ig,'')[0]).join('').toUpperCase().slice(0,3);
+ return '<div class="pstamp" aria-label="Paid"><div class="pw">PAID</div><div class="pd">'+(v.pd?isoToUS(v.pd):'')+(ini?' &middot; '+esc(ini):'')+'</div></div>'}
+function invDocHTML(v){const co=(BADGE&&BADGE.name)||(META.book&&META.book.name)||'';
+ return '<div style="position:relative">'+invStamp(v,co)+'<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:26px;font-weight:800">'+esc(co)+'</div></div><div style="text-align:right"><div style="font-size:30px;font-weight:800;letter-spacing:.04em">INVOICE</div><div>No. '+esc(v.no)+'</div><div>Date '+isoToUS(v.d)+'</div>'+(v.due?'<div>Due '+isoToUS(v.due)+'</div>':'')+'</div></div>'+
   '<div style="margin:28px 0 18px"><div style="font-size:12px;color:#555;font-weight:700">BILL TO</div><div style="font-weight:700">'+esc(v.cust)+'</div><div style="white-space:pre-line">'+esc(v.to||'')+'</div></div>'+
-  '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;border-bottom:2px solid #111;padding:6px">Description</th><th style="text-align:right;border-bottom:2px solid #111;padding:6px">Amount</th></tr></thead><tbody>'+(v.items||[]).map(x=>'<tr><td style="padding:6px;border-bottom:1px solid #ddd">'+esc(x.desc||'')+'</td><td style="padding:6px;border-bottom:1px solid #ddd;text-align:right">'+money(+x.a)+'</td></tr>').join('')+
+  '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;border-bottom:2px solid #111;padding:6px">Description</th><th style="text-align:right;border-bottom:2px solid #111;padding:6px">Amount</th></tr></thead><tbody>'+(v.items||[]).map(x=>'<tr><td style="padding:6px;border-bottom:1px solid #ddd">'+esc(x.desc||x.d||'')+'</td><td style="padding:6px;border-bottom:1px solid #ddd;text-align:right">'+money(+x.a)+'</td></tr>').join('')+
   '<tr><td style="padding:8px;text-align:right;font-weight:800">Total</td><td style="padding:8px;text-align:right;font-weight:800">'+money(+v.tot)+'</td></tr>'+(+v.paid>0?'<tr><td style="padding:4px 8px;text-align:right">Paid</td><td style="padding:4px 8px;text-align:right">'+money(+v.paid)+'</td></tr><tr><td style="padding:4px 8px;text-align:right;font-weight:800">Balance due</td><td style="padding:4px 8px;text-align:right;font-weight:800">'+money(+v.tot-(+v.paid))+'</td></tr>':'')+'</tbody></table>'+
-  (v.note?'<p style="margin-top:24px">'+esc(v.note)+'</p>':'');
+  (v.note?'<p style="margin-top:24px">'+esc(v.note)+'</p>':'')+'</div>'}
+function invView(id){const show=v=>{$('invT').textContent='Invoice #'+v.no;
+  $('invBody').innerHTML='<div class="invdoc">'+invDocHTML(v)+'</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn2" id="ivvPrint" style="width:auto;margin:0;padding:8px 18px;color:var(--blue2);border-color:#c9d2e0">Print</button><button class="btn" id="ivvClose" style="width:auto;margin:0;padding:8px 22px">Close</button></div>';
+  $('ivvPrint').onclick=()=>invPrint(v);$('ivvClose').onclick=()=>$('ovInv').classList.remove('show');$('ovInv').classList.add('show')};
+ const v=INVS.find(x=>x.id===id);if(v){show(v);return}
+ rpc('books_invoices').then(L=>{INVS=L||[];invMap();const w=INVS.find(x=>x.id===id);if(w)show(w)}).catch(e=>toast(e.message))}
+function invPrint(v){$('invPrint').innerHTML=invDocHTML(v);
  document.body.classList.add('prti');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prti'),300)},30)}
 /* ---------- v0.1.83 Loans: interest rate, payment, payoff table; payments split into principal and interest ---------- */
 let LOANS=[],LOANI=null;
@@ -1761,7 +1781,7 @@ function usToISO(t,base){t=String(t||'').trim();if(!t)return null;let m=t.match(
  const dt=new Date(+y,mo-1,da);if(dt.getMonth()!==mo-1)return null;return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0')}
 function inlCatLabel(v){if(!v)return '';if(String(v).startsWith('acct:'))return '['+acctName(v.slice(5))+']';return catName(v)||''}
 const INLBTNS=r=>'<button class="ib save" id="iSave" title="Save (Enter)" aria-label="Save"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="#1f8a3a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="iSplit" title="Split into more than one category (Ctrl+S)" aria-label="Split"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1471b3" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 4.5h19" stroke-width="2.8"/><path d="M5 4.5v15" stroke-width="1.6"/><path d="M5 10h4M5 14.5h4M5 19h4" stroke-width="1.6"/><path d="M10.5 10h9M10.5 14.5h9M10.5 19h9" stroke-width="2.4"/></svg></button>'+
-  (r?'<button class="ib" id="iDocs" title="Files on this line: attach a picture, PDF or document" aria-label="Files">📎</button>':'')+'<button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#c9302c" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry (Ctrl+D). Void is Ctrl+V." aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'');
+  (r?'<button class="ib" id="iDocs" title="Files on this line: attach a picture, PDF or document" aria-label="Files">'+CLIPSVG+'</button>':'')+'<button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#c9302c" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry (Ctrl+D). Void is Ctrl+V." aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'');
 const isRel=()=>{const a=ACCTS[REGACCT];return !!(a&&/reliable/i.test(a.name))};
 function numLabel(){return isRel()?'Invoice #':'Ref'}
 function autoRef(r){if(!r||isRel())return '';return r.t?'TXFR':(+r.a>0?'DEP':'')}
@@ -2837,9 +2857,9 @@ function rblDraw(){const list=RBL.filter(x=>RBF==='all'||x.st===RBF),owed=RBL.fi
   '<div class="rbsum">Still owed to you: <b>'+money(ot)+'</b> on '+owed.length+' item'+(owed.length===1?'':'s')+(owed.length?' · oldest '+old+' day'+(old===1?'':'s'):'')+'</div>'+
   '<div class="rbbtns"><button class="pri" id="rbFill">Fill a form…</button><button id="rbSub">Mark submitted</button><button id="rbPaid">Mark paid</button><button id="rbUn">Back to unclaimed</button><button id="rbRm">Not reimbursable</button></div>'+
   (list.length?'<table class="rbt"><thead><tr><th><input type="checkbox" id="rbAll"></th><th>Ref</th><th>Date</th><th>Payee</th><th>Reg #</th><th class="r">Amount</th><th>Status</th><th class="r">Age</th></tr></thead><tbody>'+
-   list.map(x=>'<tr><td><input type="checkbox" data-s="'+x.id+'"'+(RBSEL.has(x.id)?' checked':'')+'></td><td>'+esc(x.rid)+'</td><td>'+isoToUS(x.d)+'</td><td>'+esc(x.p||'')+(x.rc?' 📎':'')+(x.m?'<div style="font-size:12px;color:var(--sub)">'+esc(x.m)+'</div>':'')+'</td><td><input class="rg" data-rg="'+x.id+'" value="'+esc(x.reg||'')+'" placeholder="Add"></td><td class="r">'+money(-x.a)+'</td><td><span class="rbst '+x.st+'">'+x.st[0].toUpperCase()+x.st.slice(1)+'</span>'+(x.st==='submitted'&&x.sub?'<div style="font-size:11px;color:var(--sub)">'+isoToUS(x.sub)+'</div>':x.st==='paid'&&x.paid?'<div style="font-size:11px;color:var(--sub)">'+isoToUS(x.paid)+'</div>':'')+'</td><td class="r">'+(x.st==='paid'?'':daysAgo(x.d)+'d')+'</td></tr>').join('')+'</tbody></table>'
+   list.map(x=>'<tr><td><input type="checkbox" data-s="'+x.id+'"'+(RBSEL.has(x.id)?' checked':'')+'></td><td>'+esc(x.rid)+'</td><td>'+isoToUS(x.d)+'</td><td>'+esc(x.p||'')+(x.rc?' '+CLIPSVG:'')+(x.m?'<div style="font-size:12px;color:var(--sub)">'+esc(x.m)+'</div>':'')+'</td><td><input class="rg" data-rg="'+x.id+'" value="'+esc(x.reg||'')+'" placeholder="Add"></td><td class="r">'+money(-x.a)+'</td><td><span class="rbst '+x.st+'">'+x.st[0].toUpperCase()+x.st.slice(1)+'</span>'+(x.st==='submitted'&&x.sub?'<div style="font-size:11px;color:var(--sub)">'+isoToUS(x.sub)+'</div>':x.st==='paid'&&x.paid?'<div style="font-size:11px;color:var(--sub)">'+isoToUS(x.paid)+'</div>':'')+'</td><td class="r">'+(x.st==='paid'?'':daysAgo(x.d)+'d')+'</td></tr>').join('')+'</tbody></table>'
    :'<div class="empty">'+(RBL.length?'Nothing here.':'No reimbursables yet. In the register, pick the lines, then Edit, then Mark as reimbursable.')+'</div>')+
-  '<p class="ffnote">Mark paid when the credit shows on your settlement statement. 📎 means a receipt photo is clipped to it.</p>';
+  '<p class="ffnote">Mark paid when the credit shows on your settlement statement. The paper clip means a receipt photo is clipped to it.</p>';
  const B=$('rblBody');B.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{RBF=b.dataset.f;RBSEL.clear();rblDraw()});
  B.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{c.checked?RBSEL.add(c.dataset.s):RBSEL.delete(c.dataset.s);rblBtns()});
  if($('rbAll'))$('rbAll').onchange=()=>{list.forEach(x=>$('rbAll').checked?RBSEL.add(x.id):RBSEL.delete(x.id));rblDraw()};
