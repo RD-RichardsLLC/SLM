@@ -598,8 +598,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.2.2';
+const VERSION='0.2.3';
 const HISTORY=[
+ {v:'0.2.3',d:'Dec 16, 2026',items:[['Arrow keys can back up.','After Ctrl+click, the down arrow picks the next line. If you go too far, the up arrow un-picks it again, like picking files in Windows. Starting with the up arrow picks lines above instead.']]},
  {v:'0.2.2',d:'Dec 16, 2026',items:[['The number column is called Reference.','On every account, including the Reliable one that said Invoice #, the number column on the register and the open line is now Reference. It holds a check number, an order number or any other reference.']]},
  {v:'0.2.1',d:'Dec 16, 2026',items:[['Pick a run of lines with the arrow keys.','Ctrl+click a line, then press the down arrow (or up arrow) to add the next line each time, with or without Ctrl or Shift held. Then press Delete, or use the bar at the bottom, to delete or move them all at once.']]},
  {v:'0.2.0',d:'Dec 16, 2026',items:[['Hover over a memo to see all of it.','On the register, rest the mouse on a line\'s memo (or the memo box of a line you have open) and a pop-up shows the whole memo, plus every part of a split with its category, amount and memo.'],['Click goes where you clicked.','Clicking a line opens it with the cursor in the box you clicked, like the memo or the amount, instead of always the payee.'],['Read a statement again.','If you take a statement\'s lines out of your books and pick its PDF again, the new reading replaces the old one, so it comes in with everything the reader picks up now.'],['Vehicle lines say 1 vehicle.','When a statement goes in, each vehicle pay line (code INTER) says 1 vehicle instead of the statement\'s NA1, and keeps the VIN when the statement shows one, like 1 vehicle @ 56%. Every pay line\'s rate shows after an @.'],['Routes and rates when you look a statement over.','Each order shows its route, like Maumee, OH → San Antonio, TX, and each pay line shows its rate, like NA1 @ 56%.']]},
@@ -1029,7 +1030,7 @@ document.addEventListener('keydown',e=>{
 });
 let REGSORT={k:'d',up:false},REGFILT='';
 const OWEACCT=()=>{const a=ACCTS[REGACCT];return !!a&&(a.kind==='card'||a.kind==='loan')};
-let JUST=-1,META=null,CATS={},CATN={},SEL=new Set(),SELA=null,SELC=null,ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
+let JUST=-1,META=null,CATS={},CATN={},SEL=new Set(),SELA=null,ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
 try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
 const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').replace(/^PenFed\b/i,'PenFed Credit Union');
@@ -1416,14 +1417,18 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
 }
 /* ---------- pick several lines (Ctrl/Shift click) ---------- */
+/* v0.2.3: the arrows stretch a run from the line you Ctrl+clicked; going back the other way un-picks the lines you went past */
+let SELRUN=null;
 function selStep(dir){const els=[...$('main').querySelectorAll('.wl[data-r]')],ids=els.map(x=>x.dataset.r);if(!ids.length)return;
- let at=ids.indexOf(SELC&&SEL.has(SELC)?SELC:SELA);if(at<0)at=dir>0?-1:ids.length;const nx=at+dir;if(nx<0||nx>=ids.length)return;
- SEL.add(ids[nx]);SELC=ids[nx];els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));els[nx].scrollIntoView({block:'nearest'});drawSelBar()}
+ if(!SELRUN||!ids.includes(SELRUN.anchor)){const an=ids.includes(SELA)?SELA:[...SEL].find(i=>ids.includes(i));if(!an)return;SELRUN={anchor:an,cur:an,base:new Set(SEL)}}
+ const nx=ids.indexOf(SELRUN.cur)+dir;if(nx<0||nx>=ids.length)return;SELRUN.cur=ids[nx];
+ const a=ids.indexOf(SELRUN.anchor),c=nx;SEL=new Set(SELRUN.base);ids.slice(Math.min(a,c),Math.max(a,c)+1).forEach(i=>SEL.add(i));
+ els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));els[nx].scrollIntoView({block:'nearest'});drawSelBar()}
 function selClick(id,range){
  const els=[...$('main').querySelectorAll('.wl[data-r]')],ids=els.map(x=>x.dataset.r);
  if(range&&SELA&&ids.includes(SELA)){const a=ids.indexOf(SELA),b=ids.indexOf(id);ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach(i=>SEL.add(i))}
  else{if(SEL.has(id))SEL.delete(id);else SEL.add(id);SELA=id}
- SELC=id;
+ SELRUN=null;
  els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));drawSelBar();
 }
 /* 0.1.87: like Quicken, changing or deleting a reconciled (R) line asks first, because the statement it was checked against won't match anymore */
