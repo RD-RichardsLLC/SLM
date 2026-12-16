@@ -606,8 +606,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.6';
+const VERSION='0.3.7';
 const HISTORY=[
+ {v:'0.3.7',d:'Dec 16, 2026',items:[['Put this month in early.','Once last month is in, Planning, Days away and odometer opens on the month you\'re in, so you can put it in the evening you finish, before the reminder.']]},
  {v:'0.3.6',d:'Dec 16, 2026',items:[['Days away is one small box.','Planning, Days away and odometer opens a small box for one month with just two things: days away from home and ending odometer. Save it and the report pops up with days home, miles, per diem and what you can write off. Pick another month at the top to fix one.']]},
  {v:'0.3.5',d:'Dec 16, 2026',items:[['Odometer goes with your days away.','Planning, Per diem and odometer: each month has Days away and Ending odometer, and Books works out days home, miles, per diem and the write-off. The first time, it asks for your starting odometer once; after that each month starts where the last one ended. Gallons and MPG stay with the fuel, under Miles per gallon.'],['A reminder once a month.','The first time you open Books in a new month, it asks once for last month\'s days away and ending odometer, then waits in the bell until they\'re in.']]},
  {v:'0.3.4',d:'Dec 16, 2026',items:[['Per diem is just days away.','Planning, Per diem now asks only for the days you were away each month. Books works out your days home, your per diem and the 80% you can write off, and shows them in a little report when you put a month in.'],['Odometer and gallons have their own window.','They moved to Planning, Monthly miles and odometer.']]},
@@ -2611,7 +2612,7 @@ let PDY=null,PDM=[];
 /* 0.3.6: a small box for one month: days away and ending odometer, then the report */
 let PDE=null;
 async function openPd(ym){const td=today(),d=new Date(td+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-1);
- ym=ym||(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));$('ovPd').classList.add('show');pdEntry(ym)}
+ ym=ym||(PDNEED?(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')):td.slice(0,7));$('ovPd').classList.add('show');pdEntry(ym)}
 async function pdMonths(y){try{return (await rpc('books_months',{p_year:y}))||[]}catch(e){return []}}
 async function pdEntry(ym){const B=$('pdBody');B.innerHTML='<div class="loading">Loading…</div>';const y=+ym.slice(0,4),mo=+ym.slice(5,7);
  PDM=await pdMonths(y);PDY=y;const m=PDM.find(x=>String(x.ym).slice(0,7)===ym)||{ym:ym+'-01',rate:(PDM.find(x=>x.rate)||{}).rate||80};
