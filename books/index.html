@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.14';
+const VERSION='0.3.15';
 const HISTORY=[
+ {v:'0.3.15',d:'Dec 16, 2026',items:[['Bring in a bunch of statements at once.','In Settlement statements, Pick settlement PDFs lets you pick one or a bunch. Books reads them a few at a time, oldest first, and puts each one into review, with a list showing how each went. One that\'s already in your books is skipped. Nothing goes into your register until you enter it.']]},
  {v:'0.3.14',d:'Dec 16, 2026',items:[['Take statements out of review.','In Settlement statements, each one on hold has a check box, with Check all on hold at the top. Take checked out of review (click it twice) clears them from the list and the bell. It only takes them out of Books; Car Hauler Solutions keeps them. Pick a statement\'s PDF again to bring it back.']]},
  {v:'0.3.13',d:'Dec 16, 2026',items:[['Things you want to track.','Click the gear. Under Things you want to track, pick Reefer, APU, Generator, PTO or Other and give it your own name, like Pony motor. That name becomes a tag.'],['Hours on any line with that tag.','Put the name in the Tag box, on fuel or repairs, and the Odometer box turns into an Hours box for the hour meter. In the split window, a part with that tag gets its own hour meter line.'],['Miles per gallon counts only the truck.','Fuel tagged with something you track stays out of miles per gallon and the monthly truck gallons.'],['Hours per gallon for each one.','Reports, Generator hours per gallon is now called Hours per gallon. If you track more than one thing, pick which one at the top.'],['Your generator fuel moved.','All 25 generator lines moved from Fuel: Reefer to Fuel: Diesel and kept the Generator tag. Generator is set up as your first tracked unit, so the numbers in the report didn\'t change.']]},
  {v:'0.3.12',d:'Dec 16, 2026',items:[['Per diem reports are just per diem.','Miles came out of the per diem reports. The report under Reports is now called Per diem.'],['Miles by month moved to Miles per gallon.','Reports, Miles per gallon now shows the miles you drove each month, from the ending odometer you put in with your days away.'],['Tax advisor line stands out.','In the per diem note, Check with your tax advisor before you file is now in red.']]},
@@ -3275,8 +3276,8 @@ async function stList(){$('impTitle').textContent='Settlement statements';$('imp
   (w?'<div style="display:flex;gap:10px;align-items:center;margin:6px 0"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="stAll"> Check all on hold</label><button class="fbbtn" id="stHide" disabled>Take checked out of review</button></div>':'')+(STMTS.length?'<table class="rbt"><thead><tr><th style="width:26px"></th><th>Week ending</th><th class="r">Gross</th><th class="r">Taken out</th><th class="r">Net pay</th><th></th></tr></thead><tbody>'+
    STMTS.map((x,i)=>'<tr><td>'+(x.in?'':'<input type="checkbox" class="stCk" data-ck="'+i+'">')+'</td><td>'+isoToUS(x.we)+(x.ca?' <span style="color:var(--sub);font-size:12px">'+esc(x.ca)+'</span>':'')+(x.ok===false?' <span class="rbst unclaimed">Check it</span>':'')+'</td><td class="r">'+money(+x.g)+'</td><td class="r">'+money(+x.t)+'</td><td class="r"><b>'+money(+x.n)+'</b></td><td class="r">'+(x.in?'<span class="rbst paid">In your books</span> <button class="fbbtn" data-out="'+i+'" title="Take every line of this statement back out of your books">Take it out</button>':'<button class="fbbtn pri" data-st="'+i+'">Look it over</button>')+'</td></tr>').join('')+'</tbody></table>'
    :'<div class="empty">No statements have come in yet.</div>');
- $('impBody').insertAdjacentHTML('beforeend','<label class="filebtn" style="margin-top:12px">Pick a settlement PDF on this computer<input type="file" id="stPdfFile" accept=".pdf,application/pdf" style="display:none"></label>');
- $('stPdfFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)stPdf(f)};
+ $('impBody').insertAdjacentHTML('beforeend','<label class="filebtn" style="margin-top:12px">Pick settlement PDFs on this computer (one or a bunch)<input type="file" id="stPdfFile" multiple accept=".pdf,application/pdf" style="display:none"></label>');
+ $('stPdfFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length===1)stPdf(fs[0]);else if(fs.length)stPdfMany(fs)};
  $('impBody').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>stShow(+b.dataset.st));
  $('impBody').querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{if(await stTakeOut(STMTS[+b.dataset.out]))stList()});
  /* 0.3.13: take statements out of review in Books (Car Hauler Solutions keeps them); importing the PDF again brings one back */
@@ -3299,6 +3300,27 @@ async function stReread(x){if(!x||!x.fp)return;$('impTitle').textContent='Readin
  catch(e){$('impBody').innerHTML='<p class="err">'+esc(e.message)+'</p><div class="rbbtns"><button id="stPBack">Back to the list</button></div>';$('stPBack').onclick=stList}}
 /* v0.1.92: a settlement PDF saved on this computer reads straight in from here, no Receipt Box needed.
    Same statement reader as Receipt Box and Car Hauler Solutions; a week that's already in is never saved twice. */
+/* 0.3.15: pick a bunch of statement PDFs; Books reads them, a few at a time, and puts each into review. Nothing goes into the register until you enter it. */
+async function stPdfMany(fs){fs=fs.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ $('impTitle').textContent='Bringing in '+fs.length+' statements';$('impFoot').style.display='none';$('ovImp').classList.add('show');
+ const R=fs.map(f=>({f,st:'Waiting',c:''}));let done=0,stop=false;
+ const draw=()=>{if(stop)return;$('impBody').innerHTML='<p class="rbp">Reading '+done+' of '+fs.length+'. Each one takes about a minute, a few at a time. Keep Books open until it\'s done. They go into review, not your register.</p>'+
+  '<table class="rbt"><thead><tr><th>File</th><th>Week ending</th><th>What happened</th></tr></thead><tbody>'+R.map(r=>'<tr><td>'+esc(r.f.name)+'</td><td>'+(r.we?isoToUS(r.we):'')+'</td><td'+(r.c?' style="color:'+r.c+'"':'')+'>'+esc(r.st)+'</td></tr>').join('')+'</tbody></table>'+
+  (done===fs.length?'<div class="rbbtns"><span style="flex:1"></span><button class="pri" id="stMDone">See the review list</button></div>':'');if($('stMDone'))$('stMDone').onclick=stList};
+ const one=async r=>{const f=r.f;r.st='Reading…';draw();
+  try{if(f.size>10e6)throw new Error('Too big (10 MB at most)');const {data}=await fbPrep(f);
+   const j=await fnCall('statements',{file:data,media_type:'application/pdf',preview:true});if(!j.ok)throw new Error(j.error||j.msg||'Couldn\'t read it');if(!j.preview||!j.read)throw new Error('The reader needs an update');
+   const st=j.statement||{};r.we=st.week_ending;if(!st.week_ending)throw new Error('No week ending date found');
+   try{await rpc('books_stmt_unhide',{p_week:st.week_ending})}catch(_){}
+   let have=null;try{have=(await rpc('books_stmt_list')||[]).find(x=>x.we===st.week_ending)}catch(_){}
+   if(have&&have.in){r.st='Already in your books, skipped';r.c='var(--sub)'}
+   else{const k=await fnCall('statements',{file:data,media_type:'application/pdf',keep:j.read});if(!k.ok)throw new Error(k.error||k.msg||'Couldn\'t save it');
+    const G=Array.isArray(st.lines)?st.lines:[],lt=Math.round(G.reduce((t,g)=>t+(g.items||[]).reduce((u,i)=>u+(+i.amount||0),0),0)*100)/100,ok=Math.abs(lt-(+st.net_pay||0))<0.015;
+    r.st=ok?'In review':'In review, check it (lines don\'t add up)';r.c=ok?'#13803d':'var(--orange)'}}
+  catch(e){r.st='Not read: '+String(e.message||e).replace(/^Couldn't read that statement: /,'');r.c='var(--red)'}
+  done++;draw()};
+ draw();let i=0;const lane=async()=>{while(i<R.length){const r=R[i++];await one(r)}};await Promise.all([lane(),lane(),lane()]);
+ STMTS=(await rpc('books_stmt_list').catch(()=>STMTS))||STMTS;bellDraw();draw()}
 async function stPdf(f,pre){
  $('impTitle').textContent='Reading the statement';$('impFoot').style.display='none';$('ovImp').classList.add('show');
  if(f.size>10e6){$('impBody').innerHTML='<p class="err">That file is too big (10 MB at most).</p>';return}
