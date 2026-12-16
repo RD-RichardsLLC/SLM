@@ -399,6 +399,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .mtip{position:fixed;z-index:9999;display:none;max-width:420px;white-space:pre-wrap;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
 #noticeBox{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:31;display:none;align-items:center;gap:12px;max-width:min(640px,92vw);background:#1f2937;color:#fff;padding:12px 12px 12px 18px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:14.5px;line-height:1.4}
 #noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
+#catList .newcat{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px dashed #9db4d6;border-radius:10px;background:#f5f9ff;color:#1d5fa8;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -600,8 +601,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.2.5';
+const VERSION='0.2.6';
 const HISTORY=[
+ {v:'0.2.6',d:'Dec 16, 2026',items:[['New categories from the category picker.','When you pick a category on Review, a receipt, New entry or an import and type a name that isn\'t there, the list now offers Set up new category. Type Parent:Sub to make a sub-category. It asks first, then puts the new category on the line.'],['New categories in Bills, Loans and Invoices.','Their category lists have a last choice, New category…, that opens the same picker so you can set one up without leaving the form.'],['Your own company name in the picker.','The category picker\'s business heading shows your company name from the badge, not RD Richards LLC for everyone.']]},
  {v:'0.2.5',d:'Dec 16, 2026',items:[['Notices stay up until you say Got it.','Every message at the bottom of the screen, like Saved or new IRS numbers waiting for your okay, now stays up until you click Got it, so you have time to read it. The IRS numbers notice also has a Look them over button that takes you straight to them.']]},
  {v:'0.2.4',d:'Dec 16, 2026',items:[['The number column is called Ref #.','Shorter than Reference, and the # makes it clear it holds a number, like a check number or an order number.']]},
  {v:'0.2.3',d:'Dec 16, 2026',items:[['Arrow keys can back up.','After Ctrl+click, the down arrow picks the next line. If you go too far, the up arrow un-picks it again, like picking files in Windows. Starting with the up arrow picks lines above instead.']]},
@@ -1160,24 +1162,33 @@ async function applyGroup(i,cat){
 let catCb=null;
 let catOwn=null;
 function acctName(id){return ACCTS[id]?ACCTS[id].name:'another account'}
+/* v0.2.6: a category drop-down gets a last choice, New category…, that opens the category picker where a new one can be set up */
+function selNewCat(sel){if(!sel||sel._nc)return;sel._nc=1;const o=document.createElement('option');o.value='__new';o.textContent='＋ New category…';sel.appendChild(o);let was=sel.value==='__new'?'':sel.value;
+ sel.addEventListener('focus',()=>{if(sel.value!=='__new')was=sel.value});
+ sel.addEventListener('change',()=>{if(sel.value!=='__new'){was=sel.value;return}sel.value=was;
+  pickCat('',id=>{if(String(id).startsWith('acct:'))return;let op=[...sel.options].find(x=>x.value===id);if(!op){op=document.createElement('option');op.value=id;op.textContent=catName(id)||'';sel.insertBefore(op,o)}sel.value=id;was=id;sel.dispatchEvent(new Event('change'))})})}
 function pickCat(title,cb,own){
- catCb=cb;catOwn=own||null;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';drawCats();$('ovCat').classList.add('show');$('catQ').focus();
+ document.body.appendChild($('ovCat'));catCb=cb;catOwn=own||null;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';drawCats();$('ovCat').classList.add('show');$('catQ').focus();
 }
 function drawCats(){
  const q=$('catQ').value.trim().toLowerCase();let h='',side=null;
  if(catOwn){const ac=Object.values(ACCTS).filter(a=>a.id!==catOwn&&(!q||a.name.toLowerCase().includes(q)||'transfer'.startsWith(q)));
   if(ac.length){h+='<div class="hd">Transfer to or from an account</div>';ac.forEach(a=>h+='<button class="acc" data-id="acct:'+a.id+'">['+esc(a.name)+']</button>')}}
  Object.values(CATS).forEach(c=>{
-  if(q&&!c.path.toLowerCase().includes(q))return;
-  if(c.side!==side){side=c.side;h+='<div class="hd">'+(side==='business'?'Company (RD Richards LLC)':'Personal')+'</div>'}
+  if(q&&!catNorm(c.path).includes(catNorm(q)))return;
+  if(c.side!==side){side=c.side;const co=(BADGE&&BADGE.name)||(META&&META.book&&(META.book.bn||META.book.name))||'';h+='<div class="hd">'+(side==='business'?'Company'+(co?' ('+esc(co)+')':''):'Personal')+'</div>'}
   h+='<button class="'+(c.path.includes(': ')?'sub':'')+'" data-id="'+c.id+'">'+esc(q?c.path:c.path.split(': ').pop())+'</button>';
  });
- $('catList').innerHTML=h||'<div class="empty">No category matches.</div>';
+ /* v0.2.6: a name that isn't in the list can be set up right here, like Quicken (Parent:Sub makes a sub-category) */
+ const raw=$('catQ').value.trim(),exact=raw&&Object.values(CATS).some(c=>catNorm(c.path)===catNorm(raw));
+ const nb=raw&&!exact&&!raw.startsWith('[')?'<button class="newcat" data-new="1">＋ Set up new category: <b>'+esc(raw.split(':').map(x=>x.trim()).filter(Boolean).join(': '))+'</b></button>':'';
+ $('catList').innerHTML=(h||'<div class="empty">No category matches.</div>')+nb;
+ const nbb=$('catList').querySelector('[data-new]');if(nbb)nbb.onclick=async()=>{let id=null;try{id=await catSetUp(raw)}catch(e){toast(e.message)}if(!id)return;$('ovCat').classList.remove('show');catCb&&catCb(id)};
  if(q){const f=$('catList').querySelector('[data-id]');if(f)f.classList.add('first')}
  $('catList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{$('ovCat').classList.remove('show');catCb&&catCb(b.dataset.id)});
 }
 $('catQ').oninput=drawCats;
-$('catQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('catList').querySelector('[data-id]');if(b)b.click()}else if(e.key==='Escape')$('ovCat').classList.remove('show')});
+$('catQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('catList').querySelector('[data-id]')||$('catList').querySelector('[data-new]');if(b)b.click()}else if(e.key==='Escape')$('ovCat').classList.remove('show')});
 
 /* ---------- receipts from Receipt Box ---------- */
 let RCPTS=[],RCX={},PICS={};
@@ -1492,7 +1503,7 @@ function bilForm(x,from){x=x||{};const accts=META.accounts||[];
   '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px">'+(x.id?'<button class="btn2" id="bfDel" style="width:auto;margin:0;padding:8px 16px">Delete</button>':'<span></span>')+'<div style="display:flex;gap:8px"><button class="btn2" id="bfNo" style="width:auto;margin:0;padding:8px 16px;color:var(--sub);border-color:#c9d2e0">Cancel</button><button class="btn" id="bfOk" style="width:auto;margin:0;padding:8px 22px">Save</button></div></div>';
  $('bfNo').onclick=()=>bilDraw('list');
  if($('bfDel'))$('bfDel').onclick=async()=>{if(!(await ask('Delete '+(x.p||'this')+'?','Lines already entered stay in your books.','Delete')))return;try{await rpc('books_sched_del',{p_id:x.id});openBills();dueCheck()}catch(e){$('bfErr').textContent=e.message}};
- quickFill($('bfP'),()=>PAYEES.map(y=>y.p));
+ quickFill($('bfP'),()=>PAYEES.map(y=>y.p));selNewCat($('bfC'));
  $('bfOk').onclick=async()=>{const a=parseFloat($('bfAmt').value.replace(/[$,\s]/g,''));
   try{await rpc('books_sched_save',{p:{id:x.id||'',acct:$('bfA').value,p:$('bfP').value,a:isFinite(a)?Math.abs(a)*(+$('bfS').value):0,c:$('bfC').value,m:$('bfMm').value,s:$('bfC').value?null:(x.s||from&&from.s||null),f:$('bfF').value,nd:$('bfD').value,ed:$('bfE').value,mode:$('bfM').value,rd:$('bfR').value}});
    toast('Saved');openBills();dueCheck()}catch(e){$('bfErr').textContent=e.message}}}
@@ -1596,6 +1607,7 @@ function invForm(v){const ia=(META.accounts||[]).filter(a=>a.kind==='invoice'),i
    '<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" id="invAdd" style="border:1px solid #c9d2e0;background:#fff;border-radius:8px;padding:5px 12px;color:var(--blue2);font-weight:600;cursor:pointer">+ Add a line</button><b id="invTot"></b></div>';
   const tot=()=>{$('invTot').textContent='Total '+money(items.reduce((t,x)=>t+(parseFloat(String(x.a).replace(/[$,\s]/g,''))||0),0))};tot();
   $('invItems').querySelectorAll('[data-x]').forEach(el=>el.oninput=el.onchange=()=>{items[+el.dataset.i][el.dataset.x]=el.dataset.x==='a'?String(el.value).replace(/[$,\s]/g,''):el.value;tot()});
+  $('invItems').querySelectorAll('select[data-x="c"]').forEach(selNewCat);
   $('invItems').querySelectorAll('[data-xr]').forEach(el=>el.onclick=()=>{items.splice(+el.dataset.xr,1);if(!items.length)items.push({desc:'',c:'',a:''});draw()});
   $('invAdd').onclick=()=>{items.push({desc:'',c:(items[items.length-1]||{}).c||'',a:''});draw()}};
  $('invBody').innerHTML='<div class="bform"><div><label>Customer</label><input class="inp" id="ivC" value="'+esc(v.cust||'')+'"></div><div><label>Invoice number</label><input class="inp" id="ivN" value="'+esc(v.no||'')+'"></div>'+
@@ -1651,6 +1663,7 @@ function loanDraw(){const L=LOANS.find(x=>x.id===LOANI),exp=Object.values(CATS).
   (rows&&rows.length?'<h3 style="margin:18px 0 6px;font-size:16px">Payoff table</h3><table class="rpt"><thead><tr><th>Payment</th><th>Month</th><th>Interest</th><th>Principal</th><th>Still owed</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.n+'</td><td>'+mo(x.n)+'</td><td>'+money(x.i)+'</td><td>'+money(x.p)+'</td><td>'+money(x.b)+'</td></tr>').join('')+'</tbody></table>':'');
  $('loanBody').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{LOANI=b.dataset.ln;loanDraw()});
  const num=id=>{const v=String($(id).value).replace(/[$,%\s]/g,'');return v===''?null:parseFloat(v)};
+ selNewCat($('lnC'));
  $('lnSave').onclick=async()=>{try{await rpc('books_loan_set',{p_acct:L.id,p_rate:num('lnR')||0,p_pay:num('lnP'),p_ic:$('lnC').value||null,p_from:$('lnF').value||null});toast('Loan details saved');openLoans()}catch(e){toast(e.message)}};
  if($('lpOk'))$('lpOk').onclick=async()=>{try{await rpc('books_loan_pay',{p_loan:L.id,p_from:$('lpF').value,p_date:$('lpD').value,p_principal:num('lpP')||0,p_interest:num('lpI')||0});toast('Payment recorded');RDIRTY=true;await reloadQuiet();openLoans()}catch(e){$('lpErr').textContent=e.message}}}
 /* ---------- Undo last change (each press steps back one more) ---------- */
