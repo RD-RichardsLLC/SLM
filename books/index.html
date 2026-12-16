@@ -599,7 +599,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <script>
 const VERSION='0.1.97';
 const HISTORY=[
- {v:'0.1.97',d:'Dec 16, 2026',items:[['The split window fills in categories as you type, like Quicken.','Type the first few letters and it fills in the rest of the name, with the added part highlighted. Press Tab to take it, or keep typing.'],['New categories right on the split line.','Type a colon after a category and then a new name, like Insurance (Business):Occupational Health. When you press Tab it asks Set up this new category?, and it is made right there. Nothing you typed gets thrown away, and if you say Cancel your typing stays in the box.']]},
+ {v:'0.1.97',d:'Dec 16, 2026',items:[['Categories fill in as you type, like Quicken.','On a register line and in the split window, type the first few letters and it fills in the rest of the name, with the added part highlighted. Press Tab to take it, or keep typing.'],['New categories right on the line.','Type a colon after a category and then a new name, like Insurance (Business):Occupational Health. When you press Tab, Enter or Save it asks Set up this new category?, and it is made right there. Nothing you typed gets thrown away, and if you say Cancel your typing stays in the box.']]},
  {v:'0.1.96',d:'Dec 16, 2026',items:[['The paper clip stands up.','A little smaller and standing up on every line, here and on the phone.']]},
  {v:'0.1.95',d:'Dec 15, 2026',items:[['A new paper clip.','Bigger, a little thicker, and lying on its side, so it looks like a paper clip.'],['Invoices open from the register.','An invoice line and its payment line both get the paper clip. Click it to see the invoice, with Print and Close buttons. In Tools, Invoices, click any invoice to open it too.'],['PAID stamp.','A paid-in-full invoice gets a red rubber-stamp PAID with the date it was paid and your company initials, on screen and when printed.']]},
  {v:'0.1.94',d:'Dec 15, 2026',items:[['Fewer false warnings on a settlement PDF.','The adds-up check now compares the lines to the net pay itself, so a misread gross no longer sets off the warning.']]},
@@ -1897,27 +1897,41 @@ function bindInline(r,focusId){
    toast('Memorized: '+p+(pick.ruleAcct||pick.min!=null||pick.max!=null?' (with a rule)':''))}catch(e){$('iErr').textContent=e.message}};
  const allItems=()=>{const own=REGACCT;const a=Object.values(ACCTS).filter(x=>x.id!==own).map(x=>({v:'acct:'+x.id,label:'['+x.name+']',acc:1}));
   return a.concat(Object.values(CATS).map(c=>({v:c.id,label:c.path})))};
- function showCats(){const q=ci.value.trim().toLowerCase().replace(/^\[/,'').replace(/\]$/,'');
-  items=allItems().filter(x=>!q||x.label.toLowerCase().includes(q));
-  if(q)items.sort((x,y)=>(y.label.toLowerCase().replace('[','').startsWith(q))-(x.label.toLowerCase().replace('[','').startsWith(q)));
+ /* v0.1.97 (like Quicken): fills in the rest of a name as you type; a category that isn't there asks to be set up */
+ function showCats(){const nq=catNorm(ci.value.slice(0,ci.selectionStart??ci.value.length).trim()).replace(/^\[/,'').replace(/\]$/,'');
+  const lab=x=>catNorm(x.label).replace(/^\[/,'');
+  items=allItems().filter(x=>!nq||lab(x).includes(nq));
+  if(nq)items.sort((x,y)=>((lab(y).startsWith(nq)?2:lab(y).split(':').pop().startsWith(nq)?1:0)-(lab(x).startsWith(nq)?2:lab(x).split(':').pop().startsWith(nq)?1:0)));
   items=items.slice(0,60);hi=0;
-  drop.innerHTML=items.length?items.map((x,i)=>'<button data-i="'+i+'" class="'+(i===hi?'hi ':'')+(x.acc?'acc':'')+'">'+esc(x.label)+'</button>').join(''):'<div class="none">Nothing matches.</div>';
+  drop.innerHTML=items.length?items.map((x,i)=>'<button data-i="'+i+'" class="'+(i===hi?'hi ':'')+(x.acc?'acc':'')+'">'+esc(x.label)+'</button>').join(''):'<div class="none">Not in your list. Press Tab and it asks to set it up.</div>';
   drop.style.display='block';drop.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pickCatI(items[+b.dataset.i]);$('iM').focus()});}
+ function fillCat(){const typed=ci.value.slice(0,ci.selectionStart??ci.value.length),nt=catNorm(typed);if(!nt)return;const br=nt.startsWith('[');
+  const k=items.findIndex(x=>br?catNorm(x.label).startsWith(nt):catNorm(x.label).replace(/^\[/,'').startsWith(nt));if(k<0)return;const x=items[k];
+  const L=x.label,off=(!br&&L.startsWith('['))?1:0,at=off+catCut(L.slice(off),nt.length);ci.value=L;ci.setSelectionRange(at,L.length);hi=k;markHi()}
  function markHi(){drop.querySelectorAll('[data-i]').forEach((b,i)=>b.classList.toggle('hi',i===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})}
  function pickCatI(x){if(x){catVal=x.v;ci.value=x.label}drop.style.display='none';dirtyCat=false;updOdo()}
- function settleCat(){if(!dirtyCat){ci.value=inlCatLabel(catVal);return}
-  if(!ci.value.trim()){catVal='';dirtyCat=false;updOdo();return}
-  pickCatI(items[hi]||null);if(!items.length)ci.value=inlCatLabel(catVal)}
+ let catBusy=false;
+ async function settleCat(){if(catBusy)return false;if(!dirtyCat){ci.value=inlCatLabel(catVal);return true}
+  const v=ci.value.trim();if(!v){catVal='';dirtyCat=false;updOdo();return true}
+  const nv=catNorm(v),exact=allItems().find(x=>catNorm(x.label)===nv);if(exact){pickCatI(exact);return true}
+  if(!v.includes(':')&&items.length){pickCatI(items[hi]);return true}
+  if(v.startsWith('[')){$('iErr').textContent='There is no account named '+v+'.';return false}
+  catBusy=true;drop.style.display='none';
+  try{const id=await catSetUp(v);if(id){pickCatI({v:id,label:catName(id)||v});return true}
+   setTimeout(()=>{ci.focus();ci.setSelectionRange(ci.value.length,ci.value.length)},40);return false}
+  catch(e){$('iErr').textContent=e.message;return false}finally{catBusy=false}}
  if(isSplit){ci.onclick=goSplit;ci.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();goSplit()}else if(e.key==='Escape'){e.stopPropagation();cancel()}}}
  else{
  ci.onfocus=()=>{ci.select()};
- ci.oninput=()=>{dirtyCat=true;showCats()};
- ci.onblur=()=>setTimeout(()=>{drop.style.display='none';settleCat()},120);
+ ci.oninput=e=>{dirtyCat=true;showCats();if(e.inputType&&e.inputType.startsWith('insert'))fillCat()};
+ ci.onblur=()=>setTimeout(()=>{if(document.activeElement===ci||catBusy)return;drop.style.display='none';settleCat()},120);
  ci.onkeydown=e=>{
-  if(e.key==='ArrowDown'){e.preventDefault();if(drop.style.display!=='block')showCats();else{hi=Math.min(hi+1,items.length-1);markHi()}}
-  else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);markHi()}
-  else if(e.key==='Tab'){if(dirtyCat)settleCat();drop.style.display='none'}
-  else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(dirtyCat)settleCat();drop.style.display='none';save()}
+  if(e.key==='ArrowDown'){e.preventDefault();if(drop.style.display!=='block')showCats();else{hi=Math.min(hi+1,items.length-1);markHi();if(items[hi]){ci.value=items[hi].label;dirtyCat=true}}}
+  else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);markHi();if(items[hi]){ci.value=items[hi].label;dirtyCat=true}}
+  else if(e.key==='Tab'&&!e.shiftKey){if(!dirtyCat){drop.style.display='none';return}e.preventDefault();settleCat().then(ok=>{if(ok)$('iM').focus()})}
+  else if(e.key==='Tab'){drop.style.display='none';settleCat()}
+  else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();drop.style.display='none';save()}
+  else if(e.key===':'&&ci.selectionStart!==ci.selectionEnd){e.preventDefault();ci.value=ci.value.trim()+':';ci.setSelectionRange(ci.value.length,ci.value.length);dirtyCat=true;showCats()}
   else if(e.key==='Escape'){e.stopPropagation();if(drop.style.display==='block'){drop.style.display='none';ci.value=inlCatLabel(catVal);dirtyCat=false}else cancel()}};
  }
  // payee memory for new lines
@@ -1947,6 +1961,7 @@ function bindInline(r,focusId){
  let busy=false;
  async function save(){
   if(busy)return;const err=$('iErr');err.textContent='';
+  if(!isSplit&&dirtyCat&&!(await settleCat()))return;
   const d=usToISO($('iD').value,r?r.d:INLDATE),p=$('iP').value.trim(),num=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0;
   const o=num($('iOut').value),n=num($('iIn').value);
   if(!d)return err.textContent='That date doesn\'t look right. Type it like 12/05/2026.';
