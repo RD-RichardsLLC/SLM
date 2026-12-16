@@ -597,8 +597,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.96';
+const VERSION='0.1.97';
 const HISTORY=[
+ {v:'0.1.97',d:'Dec 16, 2026',items:[['The split window fills in categories as you type, like Quicken.','Type the first few letters and it fills in the rest of the name, with the added part highlighted. Press Tab to take it, or keep typing.'],['New categories right on the split line.','Type a colon after a category and then a new name, like Insurance (Business):Occupational Health. When you press Tab it asks Set up this new category?, and it is made right there. Nothing you typed gets thrown away, and if you say Cancel your typing stays in the box.']]},
  {v:'0.1.96',d:'Dec 16, 2026',items:[['The paper clip stands up.','A little smaller and standing up on every line, here and on the phone.']]},
  {v:'0.1.95',d:'Dec 15, 2026',items:[['A new paper clip.','Bigger, a little thicker, and lying on its side, so it looks like a paper clip.'],['Invoices open from the register.','An invoice line and its payment line both get the paper clip. Click it to see the invoice, with Print and Close buttons. In Tools, Invoices, click any invoice to open it too.'],['PAID stamp.','A paid-in-full invoice gets a red rubber-stamp PAID with the date it was paid and your company initials, on screen and when printed.']]},
  {v:'0.1.94',d:'Dec 15, 2026',items:[['Fewer false warnings on a settlement PDF.','The adds-up check now compares the lines to the net pay itself, so a misread gross no longer sets off the warning.']]},
@@ -1031,6 +1032,23 @@ const fuelRow=r=>isFuelCat(r.c)||!!(r.s&&r.s.some(x=>isFuelCat(x.c)&&!isReeferCa
 const isOdoCat=id=>{const n=catName(id);return !!n&&/^(Fuel|Maint & Repairs)(:|$)/.test(n)};
 const odoTxt=o=>o==null||o===''?'':Number(o).toLocaleString('en-US');
 function setCats(list){CATS={};CATN={};(list||[]).forEach(c=>{CATN[c.id]=c;if(!c.h)CATS[c.id]=c})}
+/* v0.1.97: category names compare the same with or without spaces around the colon, any capitals */
+const catNorm=t=>String(t||'').toLowerCase().replace(/\s*:\s*/g,':').replace(/\s+/g,' ').replace(/^ /,'');
+const catHead=(c,nq)=>{const p=catNorm(c.path);return p.startsWith(nq)?2:p.split(':').pop().startsWith(nq)?1:0};
+function catCut(path,n){for(let i=0;i<=path.length;i++)if(catNorm(path.slice(0,i)).length>=n)return i;return path.length}
+/* "Parent:Sub" that isn't in the list: ask, then set up what's missing (the parent too if it's new) */
+async function catSetUp(typed){const parts=typed.split(':').map(x=>x.trim()).filter(Boolean);if(!parts.length)return null;
+ let parent=null,path='',made=[];const plan=[];
+ for(const nm of parts){path=path?path+': '+nm:nm;const have=Object.values(CATS).find(c=>catNorm(c.path)===catNorm(path));if(have){parent=have;plan.push(null)}else plan.push(nm)}
+ const newOnes=plan.filter(Boolean);
+ const msg=parts.length>1?(newOnes.length===parts.length?'"'+parts.join(': ')+'" is new. It sets up '+parts.map(x=>'"'+x+'"').join(', then ')+' under it.':'"'+parts[parts.length-1]+'" goes in as a sub-category under '+(parent?parent.path:parts.slice(0,-1).join(': '))+'.'):'"'+parts[0]+'" is not in your category list.';
+ if(!(await ask('Set up this new category?',msg,'Set it up')))return null;
+ let pid=null;path='';
+ for(let i=0;i<parts.length;i++){path=path?path+': '+parts[i]:parts[i];const have=Object.values(CATS).find(c=>catNorm(c.path)===catNorm(path));
+  if(have){pid=have.id;continue}
+  pid=await rpc('cats_add',{p_name:parts[i],p_parent:pid,p_side:null})}
+ try{const m=await rpc('books_meta');META.cats=m.cats;setCats(m.cats)}catch(e){}
+ toast('New category set up: '+(catName(pid)||parts.join(': ')));return pid}
 
 async function load(){
  $('main').innerHTML='<div class="loading">Loading…</div>';
@@ -1691,23 +1709,41 @@ function spRowEl(i){
   (SP.pct?'<div style="position:relative"><input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" value="'+esc(x.p)+'" placeholder="%" style="width:100%;padding-right:62px"><span class="pctamt" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--sub);pointer-events:none"></span></div>':'<input class="amt" data-pa="'+i+'" inputmode="decimal" autocomplete="off" value="'+esc(x.a)+'">')+
   '<button class="sx" tabindex="-1" aria-label="Remove line">×</button>';
  const row=()=>SP.rows[+d.dataset.i];
- // category cell: type to find
- const ci=d.querySelector('[data-pc]'),drop=d.querySelector('.clistbox');let items=[],hi=0,dirty=false;
- const show=()=>{const q=ci.value.trim().toLowerCase();items=Object.values(CATS).filter(c=>!q||c.path.toLowerCase().includes(q));
-  if(q)items.sort((a,b)=>(b.path.toLowerCase().startsWith(q)||b.path.toLowerCase().split(': ').pop().startsWith(q))-(a.path.toLowerCase().startsWith(q)||a.path.toLowerCase().split(': ').pop().startsWith(q)));
+ // category cell (v0.1.97, like Quicken): it fills in the rest of the name as you type; a name that isn't there asks to be set up
+ const ci=d.querySelector('[data-pc]'),drop=d.querySelector('.clistbox');let items=[],hi=0,dirty=false,busy=false;
+ const show=()=>{const q=ci.value.slice(0,ci.selectionStart??ci.value.length).trim(),nq=catNorm(q);
+  items=Object.values(CATS).filter(c=>!nq||catNorm(c.path).includes(nq)||catNorm(c.path).replace(/[()]/g,'').includes(nq.replace(/[()]/g,'')));
+  items.sort((a,b)=>nq?(catHead(b,nq)-catHead(a,nq))||a.path.localeCompare(b.path):a.path.localeCompare(b.path));
   items=items.slice(0,50);hi=0;
-  drop.innerHTML=items.length?items.map((c,k)=>'<button data-k="'+k+'" class="'+(k?'':'hi')+'">'+esc(c.path)+'</button>').join(''):'<div class="none">Nothing matches.</div>';
+  drop.innerHTML=items.length?items.map((c,k)=>'<button data-k="'+k+'" class="'+(k?'':'hi')+'">'+esc(c.path)+'</button>').join(''):'<div class="none">Not in your list. Press Tab and it asks to set it up.</div>';
   drop.style.display='block';drop.querySelectorAll('[data-k]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(items[+b.dataset.k]);d.querySelector('[data-pg]').focus()})};
  const mark=()=>{drop.querySelectorAll('[data-k]').forEach((b,k)=>b.classList.toggle('hi',k===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})};
  const pick=c=>{drop.style.display='none';dirty=false;const was=isReeferCat(row().c);if(c){row().c=c.id;ci.value=c.path}else ci.value=catName(row().c)||'';
   if(was!==isReeferCat(row().c))spHrsDraw()};
- const settle=()=>{if(!dirty){ci.value=catName(row().c)||'';return}if(!ci.value.trim()){row().c=null;dirty=false;return}pick(items[hi]||null)};
- ci.onfocus=()=>ci.select();ci.oninput=()=>{dirty=true;show()};
- ci.onblur=()=>setTimeout(()=>{drop.style.display='none';settle()},120);
- ci.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();if(drop.style.display!=='block')show();else{hi=Math.min(hi+1,items.length-1);mark()}}
-  else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);mark()}
-  else if(e.key==='Tab'){settle();drop.style.display='none'}
-  else if(e.key==='Enter'&&drop.style.display==='block'){e.preventDefault();e.stopPropagation();pick(items[hi]||null);d.querySelector('[data-pg]').focus()}};
+ /* fill in the rest of the first name that starts with what's typed, with the added part highlighted */
+ const fill=()=>{const typed=ci.value.slice(0,ci.selectionStart??ci.value.length),nt=catNorm(typed);if(!nt)return;
+  const k=items.findIndex(c=>catNorm(c.path).startsWith(nt));if(k<0)return;const c=items[k];
+  const at=catCut(c.path,nt.length);ci.value=c.path;ci.setSelectionRange(at,ci.value.length);hi=k;mark()};
+ /* what to do with the box when you leave it: an exact name, the highlighted one, or ask to set up a new one */
+ const settle=async()=>{if(busy)return false;if(!dirty){ci.value=catName(row().c)||'';return true}
+  const v=ci.value.trim();if(!v){row().c=null;dirty=false;return true}
+  const nv=catNorm(v),exact=Object.values(CATS).find(c=>catNorm(c.path)===nv);if(exact){pick(exact);return true}
+  if(!v.includes(':')&&items.length&&!ci.value.includes(':')){pick(items[hi]);return true}
+  busy=true;row().pend=true;drop.style.display='none';
+  try{const id=await catSetUp(v);if(id){pick(CATS[id]||{id,path:catName(id)||v});return true}
+   setTimeout(()=>{ci.focus();ci.setSelectionRange(ci.value.length,ci.value.length)},40);return false}
+  catch(e){$('spErr').textContent=e.message;return false}finally{busy=false;row().pend=false}};
+ ci.onfocus=()=>ci.select();
+ ci.oninput=e=>{dirty=true;show();if(e.inputType&&e.inputType.startsWith('insert'))fill()};
+ ci.onblur=()=>setTimeout(()=>{if(document.activeElement===ci||busy)return;drop.style.display='none';settle()},120);
+ const next=()=>{const g=d.querySelector('[data-pg]');g&&g.focus()};
+ d._settle=()=>dirty?settle():Promise.resolve(true);
+ ci.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();if(drop.style.display!=='block')show();else{hi=Math.min(hi+1,items.length-1);mark();if(items[hi]){ci.value=items[hi].path;dirty=true}}}
+  else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);mark();if(items[hi]){ci.value=items[hi].path;dirty=true}}
+  else if((e.key==='Tab'&&!e.shiftKey)||e.key==='Enter'){if(!dirty){drop.style.display='none';return}e.preventDefault();e.stopPropagation();settle().then(ok=>{if(ok)next()})}
+  else if(e.key==='Tab'){drop.style.display='none';settle()}
+  else if(e.key===':'&&ci.selectionStart!==ci.selectionEnd){/* a colon after a filled-in name keeps the name and starts the sub-category */
+   e.preventDefault();const t=ci.value.trim();ci.value=t+':';ci.setSelectionRange(ci.value.length,ci.value.length);dirty=true;show()}};
  d.addEventListener('keydown',e=>{if(e.key!=="'"||e.target.tagName!=='INPUT'||e.target.value)return;const i=+d.dataset.i;if(!i)return;const up=SP.rows[i-1],t=e.target;e.preventDefault();
   if(t.hasAttribute('data-pc')){row().c=up.c;t.value=catName(up.c)||'';dirty=false;drop.style.display='none'}
   else if(t.hasAttribute('data-pg')){row().g=up.g;t.value=up.g}
@@ -1737,7 +1773,7 @@ function spFillRem(i){const rem=spRem();if(rem<=0)return;const n=SP.rows[i+1];
  spTotals()}
 $('spClear').onclick=()=>{SP.rows=[{c:null,g:'',m:'',a:'',p:''}];$('spRows').innerHTML='';$('spRows').appendChild(spRowEl(0));spTotals();spHrsDraw();$('spRows').querySelector('[data-pc]').focus()};
 $('spCancel').onclick=()=>$('ovSplit').classList.remove('show');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ovSplit').classList.contains('show')){e.stopPropagation();$('ovSplit').classList.remove('show')}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ovSplit').classList.contains('show')&&!$('ovAsk').classList.contains('show')){e.stopPropagation();$('ovSplit').classList.remove('show')}},true);
 /* Escape closes the top pop-up window, the same as its × button (like Quicken). Only the top one closes. */
 const OVSTACK=[];
 new MutationObserver(ms=>{for(const m of ms){const o=m.target;if(!o.classList||!o.classList.contains('ov'))continue;const i=OVSTACK.indexOf(o);if(o.classList.contains('show')){if(i<0)OVSTACK.push(o)}else if(i>=0)OVSTACK.splice(i,1)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
@@ -1760,6 +1796,8 @@ async function saveSplit(rows,cat,mem){
 }
 $('spSave').onclick=async()=>{
  const err=$('spErr');err.textContent='';
+ if(SP.rows.some(x=>x.pend))return;
+ for(const el of $('spRows').querySelectorAll('.sprow'))if(el._settle&&!(await el._settle()))return;
  if(!SP.p)return err.textContent='Type who you paid on the register line first.';
  if(SP.pct){const r=spRem();if(r!==0)return err.textContent='The percents have to add up to 100% ('+(r>0?(r/100)+'% left over':'over by '+(-r/100)+'%')+').';spPctAmts()}
  const rows=SP.rows.filter(x=>!spBlank(x));
