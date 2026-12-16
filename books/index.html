@@ -593,8 +593,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.91';
+const VERSION='0.1.92';
 const HISTORY=[
+ {v:'0.1.92',d:'Dec 15, 2026',items:[['Import a settlement PDF right from the register.','File, then Import statement. Pick the statement file takes a settlement PDF saved on your computer as well as a bank CSV, and the Reliable statements list has a Pick a settlement PDF button. Books reads it, you look it over, keep it, then enter it. No phone or Receipt Box needed. A week that\'s already in is never saved twice.'],['Settlements go to your settlements account.','If you have no account named Reliable, a statement goes into the account with Settlement in its name.']]},
  {v:'0.1.91',d:'Dec 15, 2026',items:[['Company name without a photo.','Once you type a company name and press Enter, the box shows just the name, with no buttons. Point at it to add a photo later. Tools, then Company badge still hides it.']]},
  {v:'0.1.90',d:'Dec 15, 2026',items:[
   ['New Per diem and miles page.','Under Planning. For each month, type the full days you were away from home, the days you left or came home, and your starting and ending odometer. It shows each month and the year\'s total: days, miles, gallons, MPG, the per diem, and the 80% you can deduct. Starting odometer fills in from last month\'s ending one, and gallons fill in from the fuel tickets you scanned that month, or type your own.'],
@@ -2121,7 +2122,7 @@ let IMP=null;
 function openImport(){
  const a=ACCTS[REGACCT];if(!a)return;IMP={acct:a.id,rows:[]};
  $('impTitle').textContent='Import into '+a.name;$('impFoot').style.display='none';$('impErr').textContent='';
- $('impBody').innerHTML='<button class="rbban" id="impRb" style="cursor:pointer;border-style:solid"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>From Receipt Box</b><small>'+(RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' waiting':'Nothing waiting right now')+'</small></div><span class="go">Review</span></button><p style="font-weight:600;margin:16px 0 8px">Or from a bank file</p><label class="filebtn">Pick the statement file<input type="file" id="impFile" accept=".csv,.pdf,text/csv,application/pdf" style="display:none"></label>'+
+ $('impBody').innerHTML='<button class="rbban" id="impRb" style="cursor:pointer;border-style:solid"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>From Receipt Box</b><small>'+(RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' waiting':'Nothing waiting right now')+'</small></div><span class="go">Review</span></button><p style="font-weight:600;margin:16px 0 8px">Or from a bank file</p><label class="filebtn">Pick the statement file (bank CSV or settlement PDF)<input type="file" id="impFile" accept=".csv,.pdf,text/csv,application/pdf" style="display:none"></label>'+
   '<button class="rbban" id="impSt" style="cursor:pointer;border-style:solid;margin-top:8px"><div style="width:40px;height:40px;border-radius:10px;background:#0e5a91;color:#fff;display:grid;place-items:center;font-weight:800;flex:none">RC</div><div><b>From your Reliable statements</b><small>The weekly settlements that come in by email. Look one over, then enter it.</small></div></button>'+
   '<p style="color:var(--sub);font-size:14px">For a bank account, download the transactions from your bank as a CSV file (Navy Federal calls it "Export, CSV"), then pick it here. Only lines that aren’t already in this account get added, so it’s fine if the dates overlap.</p>';
  $('impFile').onchange=e=>{const f=e.target.files[0];if(f)readImport(f)};
@@ -2130,7 +2131,7 @@ function openImport(){
  $('ovImp').classList.add('show');
 }
 async function readImport(f){
- if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){$('impBody').innerHTML='<div class="empty">This picker takes a bank CSV download.<br>For a Reliable settlement, close this and use From your Reliable statements.</div>';return}
+ if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){stPdf(f);return}
  const rows=parseCSV(await f.text());if(rows.length<2){$('impBody').innerHTML='<div class="empty">That file looks empty.</div>';return}
  const H=rows[0].map(h=>h.trim().toLowerCase()),col=(...n)=>{for(const x of n){const i=H.indexOf(x);if(i>=0)return i}return -1};
  const cD=col('posting date','date','transaction date'),cA=col('amount'),cI=col('credit debit indicator'),cP=col('description','payee','name'),cC=col('category'),cN=col('check serial number','check number'),
@@ -2976,7 +2977,7 @@ function ffDraw(){const f=FORMS.find(x=>x.id===FFST.fid)||FORMS[0],t=f.tpl,items
    toast('Marked '+items.length+' submitted');$('ovFf').classList.remove('show');RBSEL.clear();rblDraw()}catch(e){toast(e.message)}}}
 /* ---------- Reliable settlement statements (the same ones CHS reads) ---------- */
 let STMTS=[],STMAP={};
-function stAcct(){const a=Object.values(ACCTS).find(x=>/reliable/i.test(x.name));return a?a.id:REGACCT}
+function stAcct(){const a=Object.values(ACCTS).find(x=>/reliable/i.test(x.name))||Object.values(ACCTS).find(x=>/settlement/i.test(x.name)&&!x.closed);return a?a.id:REGACCT}
 async function stList(){$('impTitle').textContent='Reliable statements';$('impFoot').style.display='none';$('impBody').innerHTML='<div class="loading">Loading…</div>';
  try{const [l,m]=await Promise.all([rpc('books_stmt_list'),rpc('books_code_map')]);STMTS=l||[];STMAP={};(m||[]).forEach(x=>STMAP[x.code]=x)}catch(e){$('impBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}
  const w=STMTS.filter(x=>!x.in).length;
@@ -2984,7 +2985,35 @@ async function stList(){$('impTitle').textContent='Reliable statements';$('impFo
   (STMTS.length?'<table class="rbt"><thead><tr><th>Week ending</th><th class="r">Gross</th><th class="r">Taken out</th><th class="r">Net pay</th><th></th></tr></thead><tbody>'+
    STMTS.map((x,i)=>'<tr><td>'+isoToUS(x.we)+(x.ok===false?' <span class="rbst unclaimed">Check it</span>':'')+'</td><td class="r">'+money(+x.g)+'</td><td class="r">'+money(+x.t)+'</td><td class="r"><b>'+money(+x.n)+'</b></td><td class="r">'+(x.in?'<span class="rbst paid">In your books</span>':'<button class="fbbtn pri" data-st="'+i+'">Look it over</button>')+'</td></tr>').join('')+'</tbody></table>'
    :'<div class="empty">No statements have come in yet.</div>');
+ $('impBody').insertAdjacentHTML('beforeend','<label class="filebtn" style="margin-top:12px">Pick a settlement PDF on this computer<input type="file" id="stPdfFile" accept=".pdf,application/pdf" style="display:none"></label>');
+ $('stPdfFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)stPdf(f)};
  $('impBody').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>stShow(+b.dataset.st));$('ovImp').classList.add('show')}
+/* v0.1.92: a settlement PDF saved on this computer reads straight in from here, no Receipt Box needed.
+   Same statement reader as Receipt Box and Car Hauler Solutions; a week that's already in is never saved twice. */
+async function stPdf(f){
+ $('impTitle').textContent='Reading the statement';$('impFoot').style.display='none';$('ovImp').classList.add('show');
+ if(f.size>10e6){$('impBody').innerHTML='<p class="err">That file is too big (10 MB at most).</p>';return}
+ $('impBody').innerHTML='<div class="loading">Reading '+esc(f.name)+'… this takes about a minute. Nothing is saved until you say so.</div>';
+ let data,j;
+ try{({data}=await fbPrep(f));j=await fnCall('statements',{file:data,media_type:'application/pdf',preview:true});
+  if(!j.ok)throw new Error(j.error||j.msg||'Couldn\'t read that statement');if(!j.preview||!j.read)throw new Error('The statement reader needs an update. Try again in a minute.')}
+ catch(e){$('impBody').innerHTML='<p class="err">'+esc(String(e.message||e).replace(/^Couldn't read that statement: /,''))+'</p><div class="rbbtns"><button id="stPBack">Back</button></div>';$('stPBack').onclick=stList;return}
+ const st=j.statement||{},G=Array.isArray(st.lines)?st.lines:[];
+ let have=null;try{have=(await rpc('books_stmt_list')||[]).find(x=>x.we===st.week_ending)}catch(_){}
+ if(have){$('impTitle').textContent='Already in your statements';
+  $('impBody').innerHTML='<p class="rbp">The week ending '+isoToUS(st.week_ending)+' is already in your statements'+(have.in?' and in your books':'')+'. Nothing was saved again.</p><div class="rbbtns"><button id="stPBack">Back to the list</button>'+(have.in?'':'<span style="flex:1"></span><button class="pri" id="stPOpen">Look it over</button>')+'</div>';
+  $('stPBack').onclick=stList;if($('stPOpen'))$('stPOpen').onclick=async()=>{await stList();const i=STMTS.findIndex(x=>x.we===st.week_ending);if(i>=0)stShow(i)};return}
+ const rows=G.map(g=>(g.items||[]).map(i=>'<tr><td>'+esc(g.reg||'')+'</td><td>'+esc(i.code||'')+'</td><td>'+esc(i.desc||g.name||'')+'</td><td class="r"'+(+i.amount<0?' style="color:var(--red)"':'')+'>'+money(+i.amount||0)+'</td></tr>').join('')).join('');
+ $('impTitle').textContent='Look it over';
+ $('impBody').innerHTML='<p class="rbp"><b>'+esc(st.carrier||'Settlement')+'</b>, week ending '+(st.week_ending?isoToUS(st.week_ending):'<span style="color:var(--red)">not found</span>')+'. Gross '+money(+st.gross||0)+' · taken out '+money(Math.abs(+st.taken_out||0))+' · net pay <b>'+money(+st.net_pay||0)+'</b>. Nothing is saved yet.</p>'+
+  (st.adds_up?'<p class="rbp" style="color:#13803d;font-weight:700">✓ Every line adds up to the net pay</p>':'<p class="rbp" style="color:var(--orange);font-weight:700">The lines don\'t add up to the net pay. Check them closely.</p>')+
+  '<table class="rbt"><thead><tr><th>Reg #</th><th>Code</th><th>What</th><th class="r">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="rbbtns" style="margin-top:14px"><button id="stPToss">Throw it out</button><span style="flex:1"></span>'+(st.week_ending?'<button class="pri" id="stPKeep">Looks right, keep it</button>':'')+'</div><p class="err" id="stPErr"></p>';
+ $('stPToss').onclick=()=>{toast('Thrown out. Nothing was saved.');stList()};
+ if($('stPKeep'))$('stPKeep').onclick=async()=>{const b=$('stPKeep');b.disabled=true;b.textContent='Saving…';
+  try{const k=await fnCall('statements',{file:data,media_type:'application/pdf',keep:j.read});if(!k.ok)throw new Error(k.error||k.msg||'Couldn\'t save it');
+   toast('Statement saved. Look it over, then enter it.');await stList();const i=STMTS.findIndex(x=>x.we===st.week_ending);if(i>=0)stShow(i)}
+  catch(e){$('stPErr').textContent='Couldn\'t save: '+e.message;b.disabled=false;b.textContent='Looks right, keep it'}}}
 async function stShow(i){const x=STMTS[i];let rb=[];try{rb=(await rpc('books_reimb_list')||[]).filter(r=>r.st!=='paid')}catch(e){}
  const used=new Set(),efsAcct=Object.values(ACCTS).find(a=>a.kind==='fuel');let tot=0,rows='';
  (x.lines||[]).forEach(l=>(l.items||[]).forEach(it=>{const a=Math.round((+it.amount||0)*100)/100,code=String(it.code||'').toUpperCase().trim(),m=STMAP[code];if(!a||(m&&m.skip))return;
