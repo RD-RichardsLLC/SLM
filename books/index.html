@@ -593,8 +593,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.92';
+const VERSION='0.1.93';
 const HISTORY=[
+ {v:'0.1.93',d:'Dec 15, 2026',items:[['Totals when you read a settlement PDF.','Look it over now ends with a Total row under the lines, and a box with Gross pay, Taken out, Net pay on the statement, and the total of the lines, with a check mark when they match.']]},
  {v:'0.1.92',d:'Dec 15, 2026',items:[['Import a settlement PDF right from the register.','File, then Import statement. Pick the statement file takes a settlement PDF saved on your computer as well as a bank CSV, and the Reliable statements list has a Pick a settlement PDF button. Books reads it, you look it over, keep it, then enter it. No phone or Receipt Box needed. A week that\'s already in is never saved twice.'],['Settlements go to your settlements account.','If you have no account named Reliable, a statement goes into the account with Settlement in its name.']]},
  {v:'0.1.91',d:'Dec 15, 2026',items:[['Company name without a photo.','Once you type a company name and press Enter, the box shows just the name, with no buttons. Point at it to add a photo later. Tools, then Company badge still hides it.']]},
  {v:'0.1.90',d:'Dec 15, 2026',items:[
@@ -3003,11 +3004,13 @@ async function stPdf(f){
  if(have){$('impTitle').textContent='Already in your statements';
   $('impBody').innerHTML='<p class="rbp">The week ending '+isoToUS(st.week_ending)+' is already in your statements'+(have.in?' and in your books':'')+'. Nothing was saved again.</p><div class="rbbtns"><button id="stPBack">Back to the list</button>'+(have.in?'':'<span style="flex:1"></span><button class="pri" id="stPOpen">Look it over</button>')+'</div>';
   $('stPBack').onclick=stList;if($('stPOpen'))$('stPOpen').onclick=async()=>{await stList();const i=STMTS.findIndex(x=>x.we===st.week_ending);if(i>=0)stShow(i)};return}
+ const ltot=Math.round(G.reduce((t,g)=>t+(g.items||[]).reduce((u,i)=>u+(+i.amount||0),0),0)*100)/100,lok=Math.abs(ltot-(+st.net_pay||0))<0.015;
  const rows=G.map(g=>(g.items||[]).map(i=>'<tr><td>'+esc(g.reg||'')+'</td><td>'+esc(i.code||'')+'</td><td>'+esc(i.desc||g.name||'')+'</td><td class="r"'+(+i.amount<0?' style="color:var(--red)"':'')+'>'+money(+i.amount||0)+'</td></tr>').join('')).join('');
  $('impTitle').textContent='Look it over';
  $('impBody').innerHTML='<p class="rbp"><b>'+esc(st.carrier||'Settlement')+'</b>, week ending '+(st.week_ending?isoToUS(st.week_ending):'<span style="color:var(--red)">not found</span>')+'. Gross '+money(+st.gross||0)+' · taken out '+money(Math.abs(+st.taken_out||0))+' · net pay <b>'+money(+st.net_pay||0)+'</b>. Nothing is saved yet.</p>'+
   (st.adds_up?'<p class="rbp" style="color:#13803d;font-weight:700">✓ Every line adds up to the net pay</p>':'<p class="rbp" style="color:var(--orange);font-weight:700">The lines don\'t add up to the net pay. Check them closely.</p>')+
-  '<table class="rbt"><thead><tr><th>Reg #</th><th>Code</th><th>What</th><th class="r">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<table class="rbt"><thead><tr><th>Reg #</th><th>Code</th><th>What</th><th class="r">Amount</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3"><b>Total of the lines</b></td><td class="r"><b>'+money(ltot)+'</b></td></tr></tfoot></table>'+
+  '<table class="rbt" style="margin-top:12px;max-width:380px;margin-left:auto"><tbody><tr><td>Gross pay</td><td class="r">'+money(+st.gross||0)+'</td></tr><tr><td>Taken out</td><td class="r" style="color:var(--red)">'+money(-Math.abs(+st.taken_out||0))+'</td></tr><tr><td><b>Net pay on the statement</b></td><td class="r"><b>'+money(+st.net_pay||0)+'</b></td></tr><tr><td>Total of the lines</td><td class="r"'+(lok?'':' style="color:var(--red)"')+'>'+money(ltot)+(lok?' ✓':'')+'</td></tr></tbody></table>'+
   '<div class="rbbtns" style="margin-top:14px"><button id="stPToss">Throw it out</button><span style="flex:1"></span>'+(st.week_ending?'<button class="pri" id="stPKeep">Looks right, keep it</button>':'')+'</div><p class="err" id="stPErr"></p>';
  $('stPToss').onclick=()=>{toast('Thrown out. Nothing was saved.');stList()};
  if($('stPKeep'))$('stPKeep').onclick=async()=>{const b=$('stPKeep');b.disabled=true;b.textContent='Saving…';
