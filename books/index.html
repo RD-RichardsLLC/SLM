@@ -397,6 +397,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .ffnote{color:var(--sub);font-size:13px;margin-top:8px}
 @media print{body.prtf>*{display:none!important}body.prtf>#ovFf{display:block!important;position:static;background:none}body.prtf #ovFf .sh,body.prtf .ffitems,body.prtf .rbbtns,body.prtf .ffnote.np{display:none!important}body.prtf #ovFf .sheet{height:auto;max-height:none;box-shadow:none;max-width:none}body.prtf .fform{border:0;padding:0}}
 .mtip{position:fixed;z-index:9999;display:none;max-width:420px;white-space:pre-wrap;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
+#noticeBox{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:31;display:none;align-items:center;gap:12px;max-width:min(640px,92vw);background:#1f2937;color:#fff;padding:12px 12px 12px 18px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:14.5px;line-height:1.4}
+#noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -598,8 +600,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.2.4';
+const VERSION='0.2.5';
 const HISTORY=[
+ {v:'0.2.5',d:'Dec 16, 2026',items:[['Notices stay up until you say Got it.','Every message at the bottom of the screen, like Saved or new IRS numbers waiting for your okay, now stays up until you click Got it, so you have time to read it. The IRS numbers notice also has a Look them over button that takes you straight to them.']]},
  {v:'0.2.4',d:'Dec 16, 2026',items:[['The number column is called Ref #.','Shorter than Reference, and the # makes it clear it holds a number, like a check number or an order number.']]},
  {v:'0.2.3',d:'Dec 16, 2026',items:[['Arrow keys can back up.','After Ctrl+click, the down arrow picks the next line. If you go too far, the up arrow un-picks it again, like picking files in Windows. Starting with the up arrow picks lines above instead.']]},
  {v:'0.2.2',d:'Dec 16, 2026',items:[['The number column is called Reference.','On every account, including the Reliable one that said Invoice #, the number column on the register and the open line is now Reference. It holds a check number, an order number or any other reference.']]},
@@ -963,7 +966,12 @@ const MONL=['January','February','March','April','May','June','July','August','S
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fd=s=>{const[y,m,d]=s.split('-');return MON[+m-1]+' '+(+d)};
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)}
+/* v0.2.5: every notice stays up until you click Got it (an optional button goes where it points) */
+function notice(t,open,label){let n=$('noticeBox');if(!n){n=document.createElement('div');n.id='noticeBox';document.body.appendChild(n)}
+ n.innerHTML='<div class="ntx"></div>'+(open?'<button class="nop"></button>':'')+'<button class="nx">Got it</button>';n.querySelector('.ntx').textContent=t;
+ if(open){const b=n.querySelector('.nop');b.textContent=label||'Open';b.onclick=()=>{n.style.display='none';open()}}
+ n.querySelector('.nx').onclick=()=>{n.style.display='none'};n.style.display='flex'}
+function toast(t){const e=$('toast');e.textContent=t;notice(t)}
 $('ver').textContent='v'+VERSION;
 
 /* ---------- auth + api ---------- */
@@ -2429,7 +2437,7 @@ let PLAN={tab:'tax',set:{}};
 /* 0.1.89: each fall the server looks up the new IRS numbers; nothing changes for anyone until the Books owner approves them here */
 let TAXP=[];async function taxPendCheck(){try{if(!(await rpc('books_is_admin')))return;$('mTaxAp').style.display='';TAXP=(await rpc('books_tax_pending'))||[];
  planDot();
- if(TAXP.length&&!taxPendCheck.told){taxPendCheck.told=1;toast('New '+TAXP.map(x=>x.year).join(', ')+' IRS numbers are waiting for your okay. Planning, IRS numbers to approve.')}}catch(e){}}
+ if(TAXP.length&&!taxPendCheck.told){taxPendCheck.told=1;notice('New '+TAXP.map(x=>x.year).join(', ')+' IRS numbers are waiting for your okay. You can look them over under Planning, IRS numbers to approve.',openTaxAp,'Look them over')}}catch(e){}}
 async function openTaxAp(){$('ovTaxAp').classList.add('show');await taxPendCheck();taxApDraw()}
 function taxApDraw(){const B=$('taxApBody');
  const tbl=(P,N)=>{const pn=P?P.nums:null,row=(l,a,b)=>'<tr><td>'+l+'</td><td class="r">'+(a==null?'—':a)+'</td><td class="r"><b>'+b+'</b></td>'+'<td class="r" style="color:var(--sub)">'+(a&&a!=='—'&&b?pctCh(a,b):'')+'</td></tr>',m=v=>v==null?'no top':money(+v).replace('.00','');
