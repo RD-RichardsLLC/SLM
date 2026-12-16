@@ -601,8 +601,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.2.6';
+const VERSION='0.2.7';
 const HISTORY=[
+ {v:'0.2.7',d:'Dec 16, 2026',items:[['The next line starts in Date.','After you save a new line with Enter, the next blank line puts you in the Date box, like Quicken. The date is already filled in, so press Tab to move on to Payee.']]},
  {v:'0.2.6',d:'Dec 16, 2026',items:[['New categories from the category picker.','When you pick a category on Review, a receipt, New entry or an import and type a name that isn\'t there, the list now offers Set up new category. Type Parent:Sub to make a sub-category. It asks first, then puts the new category on the line.'],['New categories in Bills, Loans and Invoices.','Their category lists have a last choice, New category…, that opens the same picker so you can set one up without leaving the form.'],['Your own company name in the picker.','The category picker\'s business heading shows your company name from the badge, not RD Richards LLC for everyone.']]},
  {v:'0.2.5',d:'Dec 16, 2026',items:[['Notices stay up until you say Got it.','Every message at the bottom of the screen, like Saved or new IRS numbers waiting for your okay, now stays up until you click Got it, so you have time to read it. The IRS numbers notice also has a Look them over button that takes you straight to them.']]},
  {v:'0.2.4',d:'Dec 16, 2026',items:[['The number column is called Ref #.','Shorter than Reference, and the # makes it clear it holds a number, like a check number or an order number.']]},
@@ -2051,7 +2052,7 @@ function bindInline(r,focusId){
    if(fuelOn()){const fv=$('iF').dataset.v==='1';if(!r||r.f!==fv)await rpc('books_set_fill',{p_id:id,p_fill:fv})}
    let msp=0;if((!r||(r.p||'')!==p)&&!cat&&!xa&&!isSplit){try{msp=await rpc('books_apply_memo',{p_txn:id})||0}catch(_){}}
    toast(r?(ruled?'Saved. Future downloads of "'+r.p+'" will come in as '+p+'.':msp?'Saved, filled in from the memorized payee':'Saved'):msp?'Added, filled in from the memorized payee':'Added');
-   if(r)INL=null;else{INL='new';INLDATE=d;INLFOCUS='iP'}
+   if(r)INL=null;else{INL='new';INLDATE=d;INLFOCUS='iD'}
    await reloadQuiet();window.scrollTo(0,r?y:0);
   }catch(e){err.textContent=e.message;busy=false;if($('iSave'))$('iSave').disabled=false}
  }
