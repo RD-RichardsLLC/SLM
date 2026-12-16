@@ -401,6 +401,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
 #catList .newcat{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px dashed #9db4d6;border-radius:10px;background:#f5f9ff;color:#1d5fa8;font-size:15px;cursor:pointer}
 #impBody .rbbtns{position:sticky;bottom:0;background:#fff;padding:10px 0 4px;z-index:2;border-top:1px solid var(--line)}
+.closebar{display:flex;justify-content:flex-end;margin-top:auto;padding:10px 16px 14px;border-top:1px solid var(--line);flex:none}.closebar button{background:#1d6fd6;color:#fff;border:0;border-radius:10px;padding:9px 22px;font-size:15px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -602,8 +603,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.2.8';
+const VERSION='0.2.9';
 const HISTORY=[
+ {v:'0.2.9',d:'Dec 16, 2026',items:[['A way out of every window.','Every pop-up window has an × in its top corner and closes with Esc. The big viewing windows, like statements, reports, invoices, receipts, budget, planning and settings, also have a blue Close button at the bottom.']]},
  {v:'0.2.8',d:'Dec 16, 2026',items:[['Take a statement back out.','On the statement list, Take it out next to In your books takes every line that statement put in back out, its fuel card lines too, so you can enter it again. Ctrl+Z puts them back. Picking the PDF of a week that\'s already in your books offers the same, then uses the new reading.'],['Statements on hold get a notice.','When statements came in by email but aren\'t in your books, a notice says so when Books opens and stays up until you click Got it. Look them over opens the list.'],['Read it again.','When you look over a statement that isn\'t entered yet, Read it again reads its saved PDF again, so older statements pick up the route and rates.'],['Works for any carrier.','The statement list and the Import button say settlement statements, not Reliable, the list shows each statement\'s carrier, and Books finds the account by the carrier\'s name.'],['Statement entered, with a Close button.','After Enter this statement it says it\'s done, with a blue Close button. The buttons at the bottom of the statement windows stay in view without scrolling.'],['Menus scroll.','A menu longer than the screen, like Tools, now scrolls.']]},
  {v:'0.2.7',d:'Dec 16, 2026',items:[['The next line starts in Date.','After you save a new line with Enter, the next blank line puts you in the Date box, like Quicken. The date is already filled in, so press Tab to move on to Payee.']]},
  {v:'0.2.6',d:'Dec 16, 2026',items:[['New categories from the category picker.','When you pick a category on Review, a receipt, New entry or an import and type a name that isn\'t there, the list now offers Set up new category. Type Parent:Sub to make a sub-category. It asks first, then puts the new category on the line.'],['New categories in Bills, Loans and Invoices.','Their category lists have a last choice, New category…, that opens the same picker so you can set one up without leaving the form.'],['Your own company name in the picker.','The category picker\'s business heading shows your company name from the badge, not RD Richards LLC for everyone.']]},
@@ -1822,6 +1824,9 @@ function spFillRem(i){const rem=spRem();if(rem<=0)return;const n=SP.rows[i+1];
 $('spClear').onclick=()=>{SP.rows=[{c:null,g:'',m:'',a:'',p:''}];$('spRows').innerHTML='';$('spRows').appendChild(spRowEl(0));spTotals();spHrsDraw();$('spRows').querySelector('[data-pc]').focus()};
 $('spCancel').onclick=()=>$('ovSplit').classList.remove('show');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ovSplit').classList.contains('show')&&!$('ovAsk').classList.contains('show')){e.stopPropagation();$('ovSplit').classList.remove('show')}},true);
+/* v0.2.9: every pop-up closes with its × (top corner) or Esc; the big viewing windows also get a Close button at the bottom */
+['ovImp','ovRcpt','ovDocs','ovRules','ovBills','ovBud','ovPd','ovPlan','ovLoan','ovNw','ovTax','ovInv','ovCR','ovRbl','ovRpt','ovList','ovMpg','ovGph','ovGear','ovKeys','ovRecRpt','ovAcList','ovTaxAp'].forEach(id=>{const o=$(id);if(!o)return;const sh=o.querySelector('.sheet'),x=o.querySelector('.x');if(!sh||!x||sh.querySelector(':scope > .closebar'))return;
+ const d=document.createElement('div');d.className='closebar';d.innerHTML='<button type="button">Close</button>';d.firstChild.onclick=()=>x.click();sh.appendChild(d)});
 /* Escape closes the top pop-up window, the same as its × button (like Quicken). Only the top one closes. */
 const OVSTACK=[];
 new MutationObserver(ms=>{for(const m of ms){const o=m.target;if(!o.classList||!o.classList.contains('ov'))continue;const i=OVSTACK.indexOf(o);if(o.classList.contains('show')){if(i<0)OVSTACK.push(o)}else if(i>=0)OVSTACK.splice(i,1)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
