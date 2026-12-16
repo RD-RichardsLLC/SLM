@@ -597,8 +597,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.99';
+const VERSION='0.2.0';
 const HISTORY=[
+ {v:'0.2.0',d:'Dec 16, 2026',items:[['Read a statement again.','If you take a statement\'s lines out of your books and pick its PDF again, the new reading replaces the old one, so it comes in with everything the reader picks up now.'],['Routes and rates when you look a statement over.','Each order shows its route, like Maumee, OH → San Antonio, TX, and each pay line shows its rate, like 56%.']]},
  {v:'0.1.99',d:'Dec 16, 2026',items:[['Payees fill in as you type, like Quicken.','On a register line and in Bills and income, type the first few letters of a payee and the rest of the name fills in, highlighted. Every payee you have used is in the list now, not just the first 400.'],['Statement orders show the route in the memo.','When a statement goes in, an order\'s memo is now its route, like Maumee, OH → San Antonio, TX, instead of the order number (that is already in the Ref box). Each pay line in the split shows its rate when it isn\'t 100%, like NA1 · 56%. This works for statements read from now on.'],['Category box in a report\'s detail list.','It fills in as you type too, and a new name asks Set up this new category? instead of being thrown away.']]},
  {v:'0.1.98',d:'Dec 16, 2026',items:[['Clearer message when a statement already came in.','If you import a statement that already arrived (from your email) but hasn\'t been entered, it now says it has already arrived and is on hold, not in your books yet, and to click Look it over, then Enter this statement. If it is already entered, it says so.']]},
  {v:'0.1.97',d:'Dec 16, 2026',items:[['Categories fill in as you type, like Quicken.','On a register line and in the split window, type the first few letters and it fills in the rest of the name, with the added part highlighted. Press Tab to take it, or keep typing.'],['New categories right on the line.','Type a colon after a category and then a new name, like Insurance (Business):Occupational Health. When you press Tab, Enter or Save it asks Set up this new category?, and it is made right there. Nothing you typed gets thrown away, and if you say Cancel your typing stays in the box.']]},
@@ -3086,13 +3087,15 @@ async function stPdf(f){
  catch(e){$('impBody').innerHTML='<p class="err">'+esc(String(e.message||e).replace(/^Couldn't read that statement: /,''))+'</p><div class="rbbtns"><button id="stPBack">Back</button></div>';$('stPBack').onclick=stList;return}
  const st=j.statement||{},G=Array.isArray(st.lines)?st.lines:[];
  let have=null;try{have=(await rpc('books_stmt_list')||[]).find(x=>x.we===st.week_ending)}catch(_){}
- if(have){$('impTitle').textContent=have.in?'Already in your books':'Statement on hold';
+ /* v0.2.0: a week that's saved but not entered yet takes the new reading (Keep replaces the old one) */
+ if(have&&have.in){$('impTitle').textContent=have.in?'Already in your books':'Statement on hold';
   $('impBody').innerHTML='<p class="rbp">'+(have.in?'The statement for the week ending '+isoToUS(st.week_ending)+' is already entered in your books. Nothing was saved again.':'The statement for the week ending '+isoToUS(st.week_ending)+' has already arrived. It\'s on hold, not in your books yet. Click Look it over, then Enter this statement to put it in.')+'</p><div class="rbbtns"><button id="stPBack">Back to the list</button>'+(have.in?'':'<span style="flex:1"></span><button class="pri" id="stPOpen">Look it over</button>')+'</div>';
   $('stPBack').onclick=stList;if($('stPOpen'))$('stPOpen').onclick=async()=>{await stList();const i=STMTS.findIndex(x=>x.we===st.week_ending);if(i>=0)stShow(i)};return}
  const ltot=Math.round(G.reduce((t,g)=>t+(g.items||[]).reduce((u,i)=>u+(+i.amount||0),0),0)*100)/100,lok=Math.abs(ltot-(+st.net_pay||0))<0.015;
- const rows=G.map(g=>(g.items||[]).map(i=>'<tr><td>'+esc(g.reg||'')+'</td><td>'+esc(i.code||'')+'</td><td>'+esc(i.desc||g.name||'')+'</td><td class="r"'+(+i.amount<0?' style="color:var(--red)"':'')+'>'+money(+i.amount||0)+'</td></tr>').join('')).join('');
+ const route=g=>(g.from||g.to)?'<b>'+esc([g.from,g.to].filter(Boolean).join(' → '))+'</b> · ':'';
+ const rows=G.map(g=>(g.items||[]).map((i,k)=>'<tr><td>'+esc(g.reg||'')+'</td><td>'+esc(i.code||'')+'</td><td>'+(k?'':route(g))+esc(i.desc||g.name||'')+(+i.rate>0&&+i.rate!==1?' · '+Math.round(i.rate*10000)/100+'%':'')+'</td><td class="r"'+(+i.amount<0?' style="color:var(--red)"':'')+'>'+money(+i.amount||0)+'</td></tr>').join('')).join('');
  $('impTitle').textContent='Look it over';
- $('impBody').innerHTML='<p class="rbp"><b>'+esc(st.carrier||'Settlement')+'</b>, week ending '+(st.week_ending?isoToUS(st.week_ending):'<span style="color:var(--red)">not found</span>')+'. Gross '+money(+st.gross||0)+' · taken out '+money(Math.abs(+st.taken_out||0))+' · net pay <b>'+money(+st.net_pay||0)+'</b>. Nothing is saved yet.</p>'+
+ $('impBody').innerHTML='<p class="rbp"><b>'+esc(st.carrier||'Settlement')+'</b>, week ending '+(st.week_ending?isoToUS(st.week_ending):'<span style="color:var(--red)">not found</span>')+(have?'. <b>This replaces the earlier reading of this week</b>':'')+'. Gross '+money(+st.gross||0)+' · taken out '+money(Math.abs(+st.taken_out||0))+' · net pay <b>'+money(+st.net_pay||0)+'</b>. Nothing is saved yet.</p>'+
   (lok?'<p class="rbp" style="color:#13803d;font-weight:700">✓ Every line adds up to the net pay</p>':'<p class="rbp" style="color:var(--orange);font-weight:700">The lines come to '+money(ltot)+', not the '+money(+st.net_pay||0)+' net pay. Check them closely.</p>')+
   '<table class="rbt"><thead><tr><th>Reg #</th><th>Code</th><th>What</th><th class="r">Amount</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3"><b>Total of the lines</b></td><td class="r"><b>'+money(ltot)+'</b></td></tr></tfoot></table>'+
   '<table class="rbt" style="margin-top:12px;max-width:380px;margin-left:auto"><tbody><tr><td>Gross pay</td><td class="r">'+money(+st.gross||0)+'</td></tr><tr><td>Taken out</td><td class="r" style="color:var(--red)">'+money(-Math.abs(+st.taken_out||0))+'</td></tr><tr><td><b>Net pay on the statement</b></td><td class="r"><b>'+money(+st.net_pay||0)+'</b></td></tr><tr><td>Total of the lines</td><td class="r"'+(lok?'':' style="color:var(--red)"')+'>'+money(ltot)+(lok?' ✓':'')+'</td></tr></tbody></table>'+
@@ -3104,13 +3107,13 @@ async function stPdf(f){
   catch(e){$('stPErr').textContent='Couldn\'t save: '+e.message;b.disabled=false;b.textContent='Looks right, keep it'}}}
 async function stShow(i){const x=STMTS[i];let rb=[];try{rb=(await rpc('books_reimb_list')||[]).filter(r=>r.st!=='paid')}catch(e){}
  const used=new Set(),efsAcct=Object.values(ACCTS).find(a=>a.kind==='fuel');let tot=0,rows='';
- (x.lines||[]).forEach(l=>(l.items||[]).forEach(it=>{const a=Math.round((+it.amount||0)*100)/100,code=String(it.code||'').toUpperCase().trim(),m=STMAP[code];if(!a||(m&&m.skip))return;
+ (x.lines||[]).forEach(l=>(l.items||[]).forEach((it,ix)=>{const a=Math.round((+it.amount||0)*100)/100,code=String(it.code||'').toUpperCase().trim(),m=STMAP[code];if(!a||(m&&m.skip))return;
   let where;
   if(code==='EFS'&&efsAcct)where='<span style="color:var(--blue2)">Transfer to '+esc(efsAcct.name)+'</span>';
   else{const hit=a>0&&rb.find(r=>!used.has(r.id)&&Math.round(-r.a*100)/100===a&&(!r.reg||!l.reg||r.reg===l.reg));
    if(hit){used.add(hit.id);where='<span style="color:#13803d;font-weight:700">Pays back '+esc(hit.rid)+'</span>'}
    else where=m&&m.c?esc(catName(m.c)):'<span style="color:var(--orange)">No category yet</span>'}
-  tot+=a;rows+='<tr><td>'+esc(l.reg||'')+'</td><td>'+esc(code)+'</td><td>'+esc(it.desc||'')+'</td><td class="r"'+(a<0?' style="color:var(--red)"':'')+'>'+money(a)+'</td><td>'+where+'</td></tr>'}));
+  tot+=a;rows+='<tr><td>'+esc(l.reg||'')+'</td><td>'+esc(code)+'</td><td>'+(!ix&&(l.from||l.to)?'<b>'+esc([l.from,l.to].filter(Boolean).join(' → '))+'</b> · ':'')+esc(it.desc||'')+(+it.rate>0&&+it.rate!==1?' · '+Math.round(it.rate*10000)/100+'%':'')+'</td><td class="r"'+(a<0?' style="color:var(--red)"':'')+'>'+money(a)+'</td><td>'+where+'</td></tr>'}));
  const off=Math.abs(Math.round(tot*100)-Math.round(+x.n*100))>1;
  $('impTitle').textContent='Statement week ending '+isoToUS(x.we);
  $('impBody').innerHTML='<p class="rbp">Gross '+money(+x.g)+' · taken out '+money(+x.t)+' · net pay <b>'+money(+x.n)+'</b>'+(+x.bf?' · balance forward '+money(+x.bf):'')+'. It goes in as one line in '+esc(acctName(stAcct()))+' split by category, with EFS fuel moved to your fuel card account.</p>'+
