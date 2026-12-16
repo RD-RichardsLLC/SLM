@@ -396,6 +396,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .ffitems{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:#f8fafc}.ffitems .it{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 0;flex-wrap:wrap}.ffitems .it span{flex:1;min-width:180px}.ffitems select{height:30px;border:1px solid #c9d2e0;border-radius:6px;font:inherit}
 .ffnote{color:var(--sub);font-size:13px;margin-top:8px}
 @media print{body.prtf>*{display:none!important}body.prtf>#ovFf{display:block!important;position:static;background:none}body.prtf #ovFf .sh,body.prtf .ffitems,body.prtf .rbbtns,body.prtf .ffnote.np{display:none!important}body.prtf #ovFf .sheet{height:auto;max-height:none;box-shadow:none;max-width:none}body.prtf .fform{border:0;padding:0}}
+.mtip{position:fixed;z-index:9999;display:none;max-width:420px;white-space:pre-wrap;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
 </style>
 </head>
 <body>
@@ -599,7 +600,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <script>
 const VERSION='0.2.0';
 const HISTORY=[
- {v:'0.2.0',d:'Dec 16, 2026',items:[['Hover over a memo to see all of it.','On the register, rest the mouse on a line\'s memo and a pop-up shows the whole memo, plus every part of a split with its category, amount and memo.'],['Read a statement again.','If you take a statement\'s lines out of your books and pick its PDF again, the new reading replaces the old one, so it comes in with everything the reader picks up now.'],['Routes and rates when you look a statement over.','Each order shows its route, like Maumee, OH → San Antonio, TX, and each pay line shows its rate, like 56%.']]},
+ {v:'0.2.0',d:'Dec 16, 2026',items:[['Hover over a memo to see all of it.','On the register, rest the mouse on a line\'s memo (or the memo box of a line you have open) and a pop-up shows the whole memo, plus every part of a split with its category, amount and memo.'],['Click goes where you clicked.','Clicking a line opens it with the cursor in the box you clicked, like the memo or the amount, instead of always the payee.'],['Read a statement again.','If you take a statement\'s lines out of your books and pick its PDF again, the new reading replaces the old one, so it comes in with everything the reader picks up now.'],['Routes and rates when you look a statement over.','Each order shows its route, like Maumee, OH → San Antonio, TX, and each pay line shows its rate, like 56%.']]},
  {v:'0.1.99',d:'Dec 16, 2026',items:[['Payees fill in as you type, like Quicken.','On a register line and in Bills and income, type the first few letters of a payee and the rest of the name fills in, highlighted. Every payee you have used is in the list now, not just the first 400.'],['Statement orders show the route in the memo.','When a statement goes in, an order\'s memo is now its route, like Maumee, OH → San Antonio, TX, instead of the order number (that is already in the Ref box). Each pay line in the split shows its rate when it isn\'t 100%, like NA1 · 56%. This works for statements read from now on.'],['Category box in a report\'s detail list.','It fills in as you type too, and a new name asks Set up this new category? instead of being thrown away.']]},
  {v:'0.1.98',d:'Dec 16, 2026',items:[['Clearer message when a statement already came in.','If you import a statement that already arrived (from your email) but hasn\'t been entered, it now says it has already arrived and is on hold, not in your books yet, and to click Look it over, then Enter this statement. If it is already entered, it says so.']]},
  {v:'0.1.97',d:'Dec 16, 2026',items:[['Categories fill in as you type, like Quicken.','On a register line and in the split window, type the first few letters and it fills in the rest of the name, with the added part highlighted. Press Tab to take it, or keep typing.'],['New categories right on the line.','Type a colon after a category and then a new name, like Insurance (Business):Occupational Health. When you press Tab, Enter or Save it asks Set up this new category?, and it is made right there. Nothing you typed gets thrown away, and if you say Cancel your typing stays in the box.']]},
@@ -1406,7 +1407,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  $('main').querySelectorAll('[data-r]').forEach(b=>{b.onmousedown=e=>{if(e.shiftKey&&WIDE())e.preventDefault()};b.onclick=e=>{const r=REGROWS.find(x=>x.id===b.dataset.r);
   if(WIDE()&&(e.ctrlKey||e.metaKey||e.shiftKey)&&!b.classList.contains('iline')){selClick(b.dataset.r,e.shiftKey);return}
   if(SEL.size){SEL.clear();SELA=null}
-  if(WIDE()){INL=r.id;INLFOCUS='iP';drawReg(false)}else openEntry(r)}});
+  if(WIDE()){INL=r.id;INLFOCUS=clickField(e.target,b);drawReg(false)}else openEntry(r)}});
  {const ids=new Set([...$('main').querySelectorAll('[data-r]')].map(x=>x.dataset.r));[...SEL].forEach(i=>{if(!ids.has(i))SEL.delete(i)});drawSelBar()}
  if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
 }
@@ -1836,11 +1837,29 @@ const isRel=()=>{const a=ACCTS[REGACCT];return !!(a&&/reliable/i.test(a.name))};
 function numLabel(){return isRel()?'Invoice #':'Ref'}
 function autoRef(r){if(!r||isRel())return '';return r.t?'TXFR':(+r.a>0?'DEP':'')}
 function catLabelOf(r){if(r.t)return {t:'['+acctName(r.t)+']',k:'xf'};if(r.s&&r.s.length)return {t:'⑂ Split ('+r.s.length+')',k:'sp'};const c=catName(r.c);return c?{t:c,k:''}:{t:'No category',k:'none'}}
+/* v0.2.0: clicking a line opens it with the cursor in the box you clicked (like Quicken), not always the payee */
+function clickField(t,row){const cell=t.closest('.wl > div, .wl > .inb > div');if(!cell)return 'iP';
+ if(cell.classList.contains('mt'))return t.closest('.sub')?'iT':'iM';
+ if(cell.classList.contains('pc'))return t.closest('.sub')?'iC':'iP';
+ if(cell.classList.contains('clr'))return 'iP';
+ if(cell.classList.contains('out'))return 'iOut';
+ if(cell.classList.contains('in'))return 'iIn';
+ if(cell.classList.contains('s')){const ss=[...row.querySelectorAll(':scope > .s')];return ss.indexOf(cell)===1?'iN':'iD'}
+ return 'iP'}
+/* v0.2.0: memo pop-up shows at once when the mouse rests on a memo (the line on the register or the open line's memo box) */
+let MTIP=null;function tipShow(el,text){if(!text)return;if(!MTIP){MTIP=document.createElement('div');MTIP.className='mtip';document.body.appendChild(MTIP)}
+ MTIP.textContent=text;const b=el.getBoundingClientRect();MTIP.style.display='block';
+ const w=MTIP.offsetWidth,h=MTIP.offsetHeight;let x=Math.min(b.left,innerWidth-w-8),y=b.bottom+6;if(y+h>innerHeight-8)y=b.top-h-6;MTIP.style.left=Math.max(8,x)+'px';MTIP.style.top=Math.max(8,y)+'px'}
+function tipHide(){if(MTIP)MTIP.style.display='none'}
+document.addEventListener('mouseover',e=>{const m=e.target.closest&&e.target.closest('.wl .mt');if(m){const r=REGROWS.find(x=>x.id===m.closest('.wl').dataset.r);if(r)tipShow(m,memoTip(r));return}
+ const im=e.target.id==='iM'?e.target:null;if(im){const r=REGROWS.find(x=>x.id===INL);tipShow(im,memoTip({...(r||{}),m:im.value}))}});
+document.addEventListener('mouseout',e=>{if(e.target.closest&&(e.target.closest('.wl .mt')||e.target.id==='iM'))tipHide()});
+document.addEventListener('mousedown',tipHide,true);
 function wideLineHTML(r){
  const cl=catLabelOf(r);
  return '<div class="wl line'+(SEL.has(r.id)?' sel':'')+'" data-r="'+r.id+'"><div class="s">'+isoToUS(r.d)+'</div><div class="s'+(r.n?'':' aref')+'">'+esc(r.n||autoRef(r))+'</div>'+
   '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+'">'+esc(cl.t)+'</div></div>'+
-  '<div class="mt" title="'+esc(memoTip(r))+'"><div>'+esc(r.m||'')+'</div><div class="sub'+(r.s&&r.s.length?' sp':'')+'">'+esc(r.s&&r.s.length?'Split ('+r.s.length+')':(r.g||''))+'</div></div>'+
+  '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub'+(r.s&&r.s.length?' sp':'')+'">'+esc(r.s&&r.s.length?'Split ('+r.s.length+')':(r.g||''))+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
   '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.hr!=null||r.f!=null&&fuelRow(r)?'<div class="sub" title="'+(isReeferCat(r.c)?'Hour meter':'Odometer')+'" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(isReeferCat(r.c)?(r.hr!=null?'Hrs '+Number(r.hr).toLocaleString('en-US',{maximumFractionDigits:1}):''):(r.o!=null?'Odo '+odoTxt(r.o):''))+(r.f!=null&&fuelRow(r)?((isReeferCat(r.c)?r.hr!=null:r.o!=null)?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
   '<div class="inb"><div class="in">'+(r.a>0?money(+r.a):'&nbsp;')+'</div><div class="sub">'+money(r.bal)+'</div></div></div>';
