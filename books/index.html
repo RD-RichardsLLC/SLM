@@ -295,7 +295,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .mnu{position:relative}
  .mnu .mt{background:transparent;border:0;color:rgba(255,255,255,.9);font-size:15px;padding:8px 12px;border-radius:8px;cursor:pointer}
  .mnu .mt:hover,.mnu.open .mt{background:rgba(255,255,255,.18);color:#fff}
- .mnu .md{display:none;position:absolute;left:0;top:calc(100% + 4px);min-width:290px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;z-index:20}
+ .mnu .md{display:none;position:absolute;left:0;top:calc(100% + 4px);min-width:290px;max-height:calc(100vh - 80px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;z-index:20}
  .mnu.open .md{display:block}
  .mnu .md button{display:flex;justify-content:space-between;gap:18px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 12px;font-size:15px;color:var(--txt);cursor:pointer}
  .mnu .md button:hover{background:#eef5fc}.mnu .md button:disabled{color:#aab4be;background:none;cursor:default}
@@ -400,6 +400,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #noticeBox{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:31;display:none;align-items:center;gap:12px;max-width:min(640px,92vw);background:#1f2937;color:#fff;padding:12px 12px 12px 18px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:14.5px;line-height:1.4}
 #noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
 #catList .newcat{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px dashed #9db4d6;border-radius:10px;background:#f5f9ff;color:#1d5fa8;font-size:15px;cursor:pointer}
+#impBody .rbbtns{position:sticky;bottom:0;background:#fff;padding:10px 0 4px;z-index:2;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -601,8 +602,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.2.7';
+const VERSION='0.2.8';
 const HISTORY=[
+ {v:'0.2.8',d:'Dec 16, 2026',items:[['Take a statement back out.','On the statement list, Take it out next to In your books takes every line that statement put in back out, its fuel card lines too, so you can enter it again. Ctrl+Z puts them back. Picking the PDF of a week that\'s already in your books offers the same, then uses the new reading.'],['Statements on hold get a notice.','When statements came in by email but aren\'t in your books, a notice says so when Books opens and stays up until you click Got it. Look them over opens the list.'],['Read it again.','When you look over a statement that isn\'t entered yet, Read it again reads its saved PDF again, so older statements pick up the route and rates.'],['Works for any carrier.','The statement list and the Import button say settlement statements, not Reliable, the list shows each statement\'s carrier, and Books finds the account by the carrier\'s name.'],['Statement entered, with a Close button.','After Enter this statement it says it\'s done, with a blue Close button. The buttons at the bottom of the statement windows stay in view without scrolling.'],['Menus scroll.','A menu longer than the screen, like Tools, now scrolls.']]},
  {v:'0.2.7',d:'Dec 16, 2026',items:[['The next line starts in Date.','After you save a new line with Enter, the next blank line puts you in the Date box, like Quicken. The date is already filled in, so press Tab to move on to Payee.']]},
  {v:'0.2.6',d:'Dec 16, 2026',items:[['New categories from the category picker.','When you pick a category on Review, a receipt, New entry or an import and type a name that isn\'t there, the list now offers Set up new category. Type Parent:Sub to make a sub-category. It asks first, then puts the new category on the line.'],['New categories in Bills, Loans and Invoices.','Their category lists have a last choice, New category…, that opens the same picker so you can set one up without leaving the form.'],['Your own company name in the picker.','The category picker\'s business heading shows your company name from the badge, not RD Richards LLC for everyone.']]},
  {v:'0.2.5',d:'Dec 16, 2026',items:[['Notices stay up until you say Got it.','Every message at the bottom of the screen, like Saved or new IRS numbers waiting for your okay, now stays up until you click Got it, so you have time to read it. The IRS numbers notice also has a Look them over button that takes you straight to them.']]},
@@ -1084,7 +1086,7 @@ async function load(){
   let ran=0;try{ran=await rpc('books_sched_run')||0}catch(_){}
   const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
   META=m;ACCTS={};setCats(m.cats);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);
-  REVIEW=r||[];PAYEES=p||[];loadReceipts();taxPendCheck();pdNudge();if(ran)toast(ran+(ran===1?' scheduled line was':' scheduled lines were')+' entered for you');dueCheck();
+  REVIEW=r||[];PAYEES=p||[];loadReceipts();taxPendCheck();pdNudge();stHoldCheck();if(ran)toast(ran+(ran===1?' scheduled line was':' scheduled lines were')+' entered for you');dueCheck();
   if(!BADGE){const b=m.book||{};BADGE={name:b.bn||'',on:b.bon!==false,photo:null};if(b.bp)rpc('books_badge').then(x=>{if(x&&x.photo){BADGE.photo=x.photo;drawBadge()}}).catch(()=>{})}
   if(!REGACCT||!ACCTS[REGACCT]){const a=(m.accounts||[]).filter(a=>a.n>0).sort((x,y)=>y.n-x.n)[0]||(m.accounts||[])[0];REGACCT=a&&a.id}
   await render();
@@ -1869,7 +1871,7 @@ function usToISO(t,base){t=String(t||'').trim();if(!t)return null;let m=t.match(
 function inlCatLabel(v){if(!v)return '';if(String(v).startsWith('acct:'))return '['+acctName(v.slice(5))+']';return catName(v)||''}
 const INLBTNS=r=>'<button class="ib save" id="iSave" title="Save (Enter)" aria-label="Save"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="#1f8a3a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib" id="iSplit" title="Split into more than one category (Ctrl+S)" aria-label="Split"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#1471b3" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 4.5h19" stroke-width="2.8"/><path d="M5 4.5v15" stroke-width="1.6"/><path d="M5 10h4M5 14.5h4M5 19h4" stroke-width="1.6"/><path d="M10.5 10h9M10.5 14.5h9M10.5 19h9" stroke-width="2.4"/></svg></button>'+
   (r?'<button class="ib" id="iDocs" title="Files on this line: attach a picture, PDF or document" aria-label="Files">'+CLIPSVG+'</button>':'')+'<button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#c9302c" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry (Ctrl+D). Void is Ctrl+V." aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'');
-const isRel=()=>{const a=ACCTS[REGACCT];return !!(a&&/reliable/i.test(a.name))};
+const isRel=()=>{const a=stFind();return !!(a&&a.id===REGACCT)};
 function numLabel(){return 'Ref #'}
 function autoRef(r){if(!r||isRel())return '';return r.t?'TXFR':(+r.a>0?'DEP':'')}
 function catLabelOf(r){if(r.t)return {t:'['+acctName(r.t)+']',k:'xf'};if(r.s&&r.s.length)return {t:'⑂ Split ('+r.s.length+')',k:'sp'};const c=catName(r.c);return c?{t:c,k:''}:{t:'No category',k:'none'}}
@@ -2266,7 +2268,7 @@ function openImport(){
  const a=ACCTS[REGACCT];if(!a)return;IMP={acct:a.id,rows:[]};
  $('impTitle').textContent='Import into '+a.name;$('impFoot').style.display='none';$('impErr').textContent='';
  $('impBody').innerHTML='<button class="rbban" id="impRb" style="cursor:pointer;border-style:solid"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>From Receipt Box</b><small>'+(RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' waiting':'Nothing waiting right now')+'</small></div><span class="go">Review</span></button><p style="font-weight:600;margin:16px 0 8px">Or from a bank file</p><label class="filebtn">Pick the statement file (bank CSV or settlement PDF)<input type="file" id="impFile" accept=".csv,.pdf,text/csv,application/pdf" style="display:none"></label>'+
-  '<button class="rbban" id="impSt" style="cursor:pointer;border-style:solid;margin-top:8px"><div style="width:40px;height:40px;border-radius:10px;background:#0e5a91;color:#fff;display:grid;place-items:center;font-weight:800;flex:none">RC</div><div><b>From your Reliable statements</b><small>The weekly settlements that come in by email. Look one over, then enter it.</small></div></button>'+
+  '<button class="rbban" id="impSt" style="cursor:pointer;border-style:solid;margin-top:8px"><div style="width:40px;height:40px;border-radius:10px;background:#0e5a91;color:#fff;display:grid;place-items:center;font-weight:800;flex:none">ST</div><div><b>From your settlement statements</b><small>The weekly statements that come in by email. Look one over, then enter it.</small></div></button>'+
   '<p style="color:var(--sub);font-size:14px">For a bank account, download the transactions from your bank as a CSV file (Navy Federal calls it "Export, CSV"), then pick it here. Only lines that aren’t already in this account get added, so it’s fine if the dates overlap.</p>';
  $('impFile').onchange=e=>{const f=e.target.files[0];if(f)readImport(f)};
  $('impRb').onclick=()=>{$('ovImp').classList.remove('show');openReceipts()};
@@ -3121,24 +3123,43 @@ function ffDraw(){const f=FORMS.find(x=>x.id===FFST.fid)||FORMS[0],t=f.tpl,items
    toast('Marked '+items.length+' submitted');$('ovFf').classList.remove('show');RBSEL.clear();rblDraw()}catch(e){toast(e.message)}}}
 /* ---------- Reliable settlement statements (the same ones CHS reads) ---------- */
 let STMTS=[],STMAP={};
-function stAcct(){const a=Object.values(ACCTS).find(x=>/reliable/i.test(x.name))||Object.values(ACCTS).find(x=>/settlement/i.test(x.name)&&!x.closed);return a?a.id:REGACCT}
-async function stList(){$('impTitle').textContent='Reliable statements';$('impFoot').style.display='none';$('impBody').innerHTML='<div class="loading">Loading…</div>';
+/* v0.2.8: the account statements go into: one named for the carrier on the statements, else one with settlement or statement in its name */
+/* v0.2.8: statements that came in but aren't in the books get a notice that stays up until Got it */
+async function stHoldCheck(){if(stHoldCheck.told)return;try{const l=await rpc('books_stmt_list')||[];STMTS=l;const w=l.filter(x=>!x.in);if(!w.length)return;stHoldCheck.told=1;
+ notice(w.length===1?'A statement is on hold: the week ending '+isoToUS(w[0].we)+' came in but isn\'t in your books yet.':w.length+' statements are on hold: they came in but aren\'t in your books yet. The newest is the week ending '+isoToUS(w[0].we)+'.',stList,'Look them over')}catch(e){}}
+function stFind(){const cs=[...new Set((STMTS||[]).map(x=>String(x.ca||'').toLowerCase().split(/\s+/)[0]).filter(Boolean))];const A=Object.values(ACCTS).filter(x=>!x.closed);
+ return A.find(x=>cs.some(c=>c.length>2&&x.name.toLowerCase().includes(c)))||A.find(x=>/reliable/i.test(x.name))||A.find(x=>/settlement|statement/i.test(x.name))||null}
+function stAcct(){const a=stFind();return a?a.id:REGACCT}
+async function stList(){$('impTitle').textContent='Settlement statements';$('impFoot').style.display='none';$('impBody').innerHTML='<div class="loading">Loading…</div>';
  try{const [l,m]=await Promise.all([rpc('books_stmt_list'),rpc('books_code_map')]);STMTS=l||[];STMAP={};(m||[]).forEach(x=>STMAP[x.code]=x)}catch(e){$('impBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}
  const w=STMTS.filter(x=>!x.in).length;
- $('impBody').innerHTML='<p class="rbp">These come in by email each week, the same statements Car Hauler Solutions reads. '+(w?w+' not in your books yet. ':'They\'re all in your books. ')+'Look one over, then enter it into '+esc(acctName(stAcct()))+'.</p>'+
+ $('impBody').innerHTML='<p class="rbp">These come in by email each week, or from a PDF you pick below. '+(w?w+' not in your books yet. ':'They\'re all in your books. ')+'Look one over, then enter it into '+esc(acctName(stAcct()))+'.</p>'+
   (STMTS.length?'<table class="rbt"><thead><tr><th>Week ending</th><th class="r">Gross</th><th class="r">Taken out</th><th class="r">Net pay</th><th></th></tr></thead><tbody>'+
-   STMTS.map((x,i)=>'<tr><td>'+isoToUS(x.we)+(x.ok===false?' <span class="rbst unclaimed">Check it</span>':'')+'</td><td class="r">'+money(+x.g)+'</td><td class="r">'+money(+x.t)+'</td><td class="r"><b>'+money(+x.n)+'</b></td><td class="r">'+(x.in?'<span class="rbst paid">In your books</span>':'<button class="fbbtn pri" data-st="'+i+'">Look it over</button>')+'</td></tr>').join('')+'</tbody></table>'
+   STMTS.map((x,i)=>'<tr><td>'+isoToUS(x.we)+(x.ca?' <span style="color:var(--sub);font-size:12px">'+esc(x.ca)+'</span>':'')+(x.ok===false?' <span class="rbst unclaimed">Check it</span>':'')+'</td><td class="r">'+money(+x.g)+'</td><td class="r">'+money(+x.t)+'</td><td class="r"><b>'+money(+x.n)+'</b></td><td class="r">'+(x.in?'<span class="rbst paid">In your books</span> <button class="fbbtn" data-out="'+i+'" title="Take every line of this statement back out of your books">Take it out</button>':'<button class="fbbtn pri" data-st="'+i+'">Look it over</button>')+'</td></tr>').join('')+'</tbody></table>'
    :'<div class="empty">No statements have come in yet.</div>');
  $('impBody').insertAdjacentHTML('beforeend','<label class="filebtn" style="margin-top:12px">Pick a settlement PDF on this computer<input type="file" id="stPdfFile" accept=".pdf,application/pdf" style="display:none"></label>');
  $('stPdfFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)stPdf(f)};
- $('impBody').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>stShow(+b.dataset.st));$('ovImp').classList.add('show')}
+ $('impBody').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>stShow(+b.dataset.st));
+ $('impBody').querySelectorAll('[data-out]').forEach(b=>b.onclick=async()=>{if(await stTakeOut(STMTS[+b.dataset.out]))stList()});$('ovImp').classList.add('show')}
+/* v0.2.8: take an entered statement back out of the books, every line at once (its fuel card lines too), so it can go in again */
+async function stTakeOut(x){if(!x)return false;
+ if(!(await ask('Take the week ending '+isoToUS(x.we)+' out of your books?','Every line this statement put in comes out, including its fuel card lines, and any reimbursables it marked paid go back to unpaid. The statement stays in your list, ready to enter again. Ctrl+Z puts the lines back.','Take it out')))return false;
+ try{const r=await rpc('books_stmt_remove',{p_id:x.id});toast('Took out '+r.lines+' line'+(r.lines===1?'':'s')+(r.reimb?', '+r.reimb+' reimbursable'+(r.reimb>1?'s':'')+' back to unpaid':''));await reloadQuiet();if(TAB==='reg'&&REGACCT)drawReg(true);return true}
+ catch(e){toast(e.message);return false}}
+/* v0.2.8: read a saved statement's PDF again (picks up what the reader finds now, like the route and rate) */
+async function stReread(x){if(!x||!x.fp)return;$('impTitle').textContent='Reading the statement';$('impBody').innerHTML='<div class="loading">Getting the saved PDF…</div>';
+ try{if(Date.now()>S.exp)await auth({refresh_token:S.rt},'refresh_token');
+  const r=await fetch(SB+'/storage/v1/object/authenticated/statements/'+x.fp.split('/').map(encodeURIComponent).join('/'),{headers:{apikey:KEY,Authorization:'Bearer '+S.at}});
+  if(!r.ok)throw new Error('Couldn\'t get the saved PDF ('+r.status+')');const b=await r.blob();stPdf(new File([b],'statement '+x.we+'.pdf',{type:'application/pdf'}))}
+ catch(e){$('impBody').innerHTML='<p class="err">'+esc(e.message)+'</p><div class="rbbtns"><button id="stPBack">Back to the list</button></div>';$('stPBack').onclick=stList}}
 /* v0.1.92: a settlement PDF saved on this computer reads straight in from here, no Receipt Box needed.
    Same statement reader as Receipt Box and Car Hauler Solutions; a week that's already in is never saved twice. */
-async function stPdf(f){
+async function stPdf(f,pre){
  $('impTitle').textContent='Reading the statement';$('impFoot').style.display='none';$('ovImp').classList.add('show');
  if(f.size>10e6){$('impBody').innerHTML='<p class="err">That file is too big (10 MB at most).</p>';return}
  $('impBody').innerHTML='<div class="loading">Reading '+esc(f.name)+'… this takes about a minute. Nothing is saved until you say so.</div>';
  let data,j;
+ if(pre){({data,j}=pre)}else
  try{({data}=await fbPrep(f));j=await fnCall('statements',{file:data,media_type:'application/pdf',preview:true});
   if(!j.ok)throw new Error(j.error||j.msg||'Couldn\'t read that statement');if(!j.preview||!j.read)throw new Error('The statement reader needs an update. Try again in a minute.')}
  catch(e){$('impBody').innerHTML='<p class="err">'+esc(String(e.message||e).replace(/^Couldn't read that statement: /,''))+'</p><div class="rbbtns"><button id="stPBack">Back</button></div>';$('stPBack').onclick=stList;return}
@@ -3147,7 +3168,10 @@ async function stPdf(f){
  /* v0.2.0: a week that's saved but not entered yet takes the new reading (Keep replaces the old one) */
  if(have&&have.in){$('impTitle').textContent=have.in?'Already in your books':'Statement on hold';
   $('impBody').innerHTML='<p class="rbp">'+(have.in?'The statement for the week ending '+isoToUS(st.week_ending)+' is already entered in your books. Nothing was saved again.':'The statement for the week ending '+isoToUS(st.week_ending)+' has already arrived. It\'s on hold, not in your books yet. Click Look it over, then Enter this statement to put it in.')+'</p><div class="rbbtns"><button id="stPBack">Back to the list</button>'+(have.in?'':'<span style="flex:1"></span><button class="pri" id="stPOpen">Look it over</button>')+'</div>';
-  $('stPBack').onclick=stList;if($('stPOpen'))$('stPOpen').onclick=async()=>{await stList();const i=STMTS.findIndex(x=>x.we===st.week_ending);if(i>=0)stShow(i)};return}
+  $('stPBack').onclick=stList;if($('stPOpen'))$('stPOpen').onclick=async()=>{await stList();const i=STMTS.findIndex(x=>x.we===st.week_ending);if(i>=0)stShow(i)};
+  if(have.in){$('stPBack').insertAdjacentHTML('afterend','<span style="flex:1"></span><button class="pri" id="stPOut">Take it out of my books and use this reading</button>');
+   $('stPOut').onclick=async()=>{if(await stTakeOut(have)){have.in=false;stPdf(f,{data,j})}}}
+  return}
  const ltot=Math.round(G.reduce((t,g)=>t+(g.items||[]).reduce((u,i)=>u+(+i.amount||0),0),0)*100)/100,lok=Math.abs(ltot-(+st.net_pay||0))<0.015;
  const route=g=>(g.from||g.to)?'<b>'+esc([g.from,g.to].filter(Boolean).join(' → '))+'</b> · ':'';
  const rows=G.map(g=>(g.items||[]).map((i,k)=>'<tr><td>'+esc(g.reg||'')+'</td><td>'+esc(i.code||'')+'</td><td>'+(k?'':route(g))+esc(i.desc||g.name||'')+(+i.rate>0&&+i.rate!==1?' @ '+Math.round(i.rate*10000)/100+'%':'')+'</td><td class="r"'+(+i.amount<0?' style="color:var(--red)"':'')+'>'+money(+i.amount||0)+'</td></tr>').join('')).join('');
@@ -3176,10 +3200,14 @@ async function stShow(i){const x=STMTS[i];let rb=[];try{rb=(await rpc('books_rei
  $('impBody').innerHTML='<p class="rbp">Gross '+money(+x.g)+' · taken out '+money(+x.t)+' · net pay <b>'+money(+x.n)+'</b>'+(+x.bf?' · balance forward '+money(+x.bf):'')+'. It goes in as one line in '+esc(acctName(stAcct()))+' split by category, with EFS fuel moved to your fuel card account.</p>'+
   '<table class="rbt"><thead><tr><th>Reg #</th><th>Code</th><th>What</th><th class="r">Amount</th><th>Goes to</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3"><b>Total</b></td><td class="r"><b>'+money(tot)+'</b></td><td>'+(off?'<span style="color:var(--red)">Doesn\'t match the net pay</span>':'<span style="color:#13803d">✓ Matches the net pay</span>')+'</td></tr></tfoot></table>'+
   (x.pb?'<p class="ffnote" style="color:var(--orange)">The statement reader noted: '+esc(x.pb)+'</p>':'')+
-  '<div class="rbbtns" style="margin-top:14px"><button id="stBack">Back to the list</button><span style="flex:1"></span><button class="pri" id="stGo">Enter this statement</button></div>';
- $('stBack').onclick=stList;
+  '<div class="rbbtns" style="margin-top:14px"><button id="stBack">Back to the list</button>'+(x.fp?'<button id="stRe" title="Read the saved PDF again, for the route, rate and anything else the reader picks up now">Read it again</button>':'')+'<span style="flex:1"></span><button class="pri" id="stGo">Enter this statement</button></div>';
+ $('stBack').onclick=stList;if($('stRe'))$('stRe').onclick=()=>stReread(x);
  $('stGo').onclick=async()=>{if(!(await ask('Enter the statement for week ending '+isoToUS(x.we)+'?','It goes into '+acctName(stAcct())+' for '+money(tot)+'.'+(used.size?' '+used.size+' reimbursable'+(used.size>1?'s get':' gets')+' marked paid.':''),'Enter it')))return;
-  $('stGo').disabled=true;try{const r=await rpc('books_stmt_import',{p_id:x.id,p_acct:stAcct()});toast('Entered '+r.lines+' lines'+(r.paid?', '+r.paid+' reimbursable'+(r.paid>1?'s':'')+' paid':''));await reloadQuiet();if(TAB==='reg'&&REGACCT)drawReg(true);stList()}
+  $('stGo').disabled=true;try{const r=await rpc('books_stmt_import',{p_id:x.id,p_acct:stAcct()});await reloadQuiet();if(TAB==='reg'&&REGACCT)drawReg(true);
+   /* v0.2.8: says it's done, with a Close button, instead of jumping back to the list */
+   $('impTitle').textContent='Statement entered';
+   $('impBody').innerHTML='<p class="rbp" style="font-size:16px">✓ The week ending '+isoToUS(x.we)+' is in your books: '+r.lines+' line'+(r.lines===1?'':'s')+' in '+esc(acctName(stAcct()))+(r.paid?', and '+r.paid+' reimbursable'+(r.paid>1?'s':'')+' marked paid':'')+'.</p><div class="rbbtns"><button id="stDoneList">Back to the list</button><span style="flex:1"></span><button class="pri" id="stDone" style="background:#1d6fd6;border-color:#1d6fd6">Close</button></div>';
+   $('stDoneList').onclick=stList;$('stDone').onclick=()=>$('ovImp').classList.remove('show')}
   catch(e){toast(e.message);$('stGo').disabled=false}}}
 /* ---------- shortcuts panel, ask, find, go to, lists ---------- */
 const KEYLIST=[
