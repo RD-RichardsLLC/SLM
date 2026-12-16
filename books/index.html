@@ -606,8 +606,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.1';
+const VERSION='0.3.2';
 const HISTORY=[
+ {v:'0.3.2',d:'Dec 16, 2026',items:[['Got it means got it.','Once you click Got it on the statements-on-hold or IRS numbers notice, it doesn\'t pop up again when you open or refresh Books. It waits in the bell until you handle it. A new statement or new IRS numbers pop up once.']]},
  {v:'0.3.1',d:'Dec 16, 2026',items:[['The notice list has an × and a Close button.','The bell\'s list now closes with the × at its top right, the Close button at the bottom, Esc, or a click anywhere else.']]},
  {v:'0.3.0',d:'Dec 16, 2026',items:[['The notice bell.','A bell at the top right keeps everything that\'s waiting for you, with a red count: statements on hold, IRS numbers to okay, bills due, receipts to add and per diem to fill in. Click it to see the list, and each one has a button that takes you there. Got it on a pop-up only closes the pop-up; the bell keeps the notice until you\'ve handled it, then it clears by itself.']]},
  {v:'0.2.9',d:'Dec 16, 2026',items:[['A way out of every window.','Every pop-up window has an × in its top corner and closes with Esc. The big viewing windows, like statements, reports, invoices, receipts, budget, planning and settings, also have a blue Close button at the bottom.']]},
@@ -979,10 +980,16 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const fd=s=>{const[y,m,d]=s.split('-');return MON[+m-1]+' '+(+d)};
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 /* v0.2.5: every notice stays up until you click Got it (an optional button goes where it points) */
-function notice(t,open,label){let n=$('noticeBox');if(!n){n=document.createElement('div');n.id='noticeBox';document.body.appendChild(n)}
+/* v0.3.2: a notice with a key, once Got it is clicked, doesn't pop up again; it waits in the bell. A new thing (a new statement, a new year of IRS numbers) has a new key, so it pops up once. */
+function noticeSeen(k){try{return (JSON.parse(localStorage.getItem('books_seen')||'[]')).includes(k)}catch(_){return false}}
+function noticeMark(k){try{const a=JSON.parse(localStorage.getItem('books_seen')||'[]');if(!a.includes(k)){a.push(k);localStorage.setItem('books_seen',JSON.stringify(a.slice(-300)))}}catch(_){}}
+let NQ=[];
+function notice(t,open,label,key,done){if(key&&noticeSeen(key))return;let n=$('noticeBox');if(!n){n=document.createElement('div');n.id='noticeBox';document.body.appendChild(n)}
+ if(n.style.display==='flex'&&n._busy){if(!NQ.some(q=>q[0]===t))NQ.push([t,open,label,key,done]);return}
+ n._busy=1;const fin=()=>{n.style.display='none';n._busy=0;if(key)noticeMark(key);done&&done();const nx=NQ.shift();if(nx)notice(...nx)};
  n.innerHTML='<div class="ntx"></div>'+(open?'<button class="nop"></button>':'')+'<button class="nx">Got it</button>';n.querySelector('.ntx').textContent=t;
- if(open){const b=n.querySelector('.nop');b.textContent=label||'Open';b.onclick=()=>{n.style.display='none';open()}}
- n.querySelector('.nx').onclick=()=>{n.style.display='none'};n.style.display='flex'}
+ if(open){const bt=n.querySelector('.nop');bt.textContent=label||'Open';bt.onclick=()=>{fin();open()}}
+ n.querySelector('.nx').onclick=fin;n.style.display='flex'}
 function toast(t){const e=$('toast');e.textContent=t;notice(t)}
 $('ver').textContent='v'+VERSION;
 
@@ -2463,7 +2470,7 @@ let PLAN={tab:'tax',set:{}};
 /* 0.1.89: each fall the server looks up the new IRS numbers; nothing changes for anyone until the Books owner approves them here */
 let TAXP=[];async function taxPendCheck(){try{if(!(await rpc('books_is_admin')))return;$('mTaxAp').style.display='';TAXP=(await rpc('books_tax_pending'))||[];
  planDot();bellDraw();
- if(TAXP.length&&!taxPendCheck.told){taxPendCheck.told=1;notice('New '+TAXP.map(x=>x.year).join(', ')+' IRS numbers are waiting for your okay. You can look them over under Planning, IRS numbers to approve.',openTaxAp,'Look them over')}}catch(e){}}
+ if(TAXP.length&&!taxPendCheck.told){taxPendCheck.told=1;notice('New '+TAXP.map(x=>x.year).join(', ')+' IRS numbers are waiting for your okay. You can look them over under Planning, IRS numbers to approve.',openTaxAp,'Look them over','irs:'+TAXP.map(x=>x.id||x.year).join(','))}}catch(e){}}
 async function openTaxAp(){$('ovTaxAp').classList.add('show');await taxPendCheck();taxApDraw()}
 function taxApDraw(){const B=$('taxApBody');
  const tbl=(P,N)=>{const pn=P?P.nums:null,row=(l,a,b)=>'<tr><td>'+l+'</td><td class="r">'+(a==null?'—':a)+'</td><td class="r"><b>'+b+'</b></td>'+'<td class="r" style="color:var(--sub)">'+(a&&a!=='—'&&b?pctCh(a,b):'')+'</td></tr>',m=v=>v==null?'no top':money(+v).replace('.00','');
@@ -3154,7 +3161,8 @@ document.addEventListener('click',e=>{const B=$('bellBox');if(B&&B.style.display
 document.addEventListener('keydown',e=>{const B=$('bellBox');if(e.key==='Escape'&&B&&B.style.display==='block'){B.style.display='none';e.stopPropagation()}},true);
 /* v0.2.8: statements that came in but aren't in the books get a notice that stays up until Got it */
 async function stHoldCheck(){if(stHoldCheck.told){bellDraw();return}try{const l=await rpc('books_stmt_list')||[];STMTS=l;bellDraw();const w=l.filter(x=>!x.in);if(!w.length)return;stHoldCheck.told=1;
- notice(w.length===1?'A statement is on hold: the week ending '+isoToUS(w[0].we)+' came in but isn\'t in your books yet.':w.length+' statements are on hold: they came in but aren\'t in your books yet. The newest is the week ending '+isoToUS(w[0].we)+'.',stList,'Look them over')}catch(e){}}
+ const fresh=w.filter(x=>!noticeSeen('st:'+x.id));if(!fresh.length)return;
+ notice(w.length===1?'A statement is on hold: the week ending '+isoToUS(w[0].we)+' came in but isn\'t in your books yet.':w.length+' statements are on hold: they came in but aren\'t in your books yet. The newest is the week ending '+isoToUS(w[0].we)+'.',stList,'Look them over',null,()=>w.forEach(x=>noticeMark('st:'+x.id)))}catch(e){}}
 function stFind(){const cs=[...new Set((STMTS||[]).map(x=>String(x.ca||'').toLowerCase().split(/\s+/)[0]).filter(Boolean))];const A=Object.values(ACCTS).filter(x=>!x.closed);
  return A.find(x=>cs.some(c=>c.length>2&&x.name.toLowerCase().includes(c)))||A.find(x=>/reliable/i.test(x.name))||A.find(x=>/settlement|statement/i.test(x.name))||null}
 function stAcct(){const a=stFind();return a?a.id:REGACCT}
