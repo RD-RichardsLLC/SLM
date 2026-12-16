@@ -598,8 +598,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.2.0';
+const VERSION='0.2.1';
 const HISTORY=[
+ {v:'0.2.1',d:'Dec 16, 2026',items:[['Pick a run of lines with the arrow keys.','Ctrl+click a line, then press the down arrow (or up arrow) to add the next line each time, with or without Ctrl or Shift held. Then press Delete, or use the bar at the bottom, to delete or move them all at once.']]},
  {v:'0.2.0',d:'Dec 16, 2026',items:[['Hover over a memo to see all of it.','On the register, rest the mouse on a line\'s memo (or the memo box of a line you have open) and a pop-up shows the whole memo, plus every part of a split with its category, amount and memo.'],['Click goes where you clicked.','Clicking a line opens it with the cursor in the box you clicked, like the memo or the amount, instead of always the payee.'],['Read a statement again.','If you take a statement\'s lines out of your books and pick its PDF again, the new reading replaces the old one, so it comes in with everything the reader picks up now.'],['Vehicle lines say 1 vehicle.','When a statement goes in, each vehicle pay line (code INTER) says 1 vehicle instead of the statement\'s NA1, and keeps the VIN when the statement shows one, like 1 vehicle @ 56%. Every pay line\'s rate shows after an @.'],['Routes and rates when you look a statement over.','Each order shows its route, like Maumee, OH → San Antonio, TX, and each pay line shows its rate, like NA1 @ 56%.']]},
  {v:'0.1.99',d:'Dec 16, 2026',items:[['Payees fill in as you type, like Quicken.','On a register line and in Bills and income, type the first few letters of a payee and the rest of the name fills in, highlighted. Every payee you have used is in the list now, not just the first 400.'],['Statement orders show the route in the memo.','When a statement goes in, an order\'s memo is now its route, like Maumee, OH → San Antonio, TX, instead of the order number (that is already in the Ref box). Each pay line in the split shows its rate when it isn\'t 100%, like NA1 · 56%. This works for statements read from now on.'],['Category box in a report\'s detail list.','It fills in as you type too, and a new name asks Set up this new category? instead of being thrown away.']]},
  {v:'0.1.98',d:'Dec 16, 2026',items:[['Clearer message when a statement already came in.','If you import a statement that already arrived (from your email) but hasn\'t been entered, it now says it has already arrived and is on hold, not in your books yet, and to click Look it over, then Enter this statement. If it is already entered, it says so.']]},
@@ -1001,6 +1002,8 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey&&e.altKey&&k==='t'){e.preventDefault();openMemo();return}
  if(e.key==='Escape'&&SEL.size&&!row){SEL.clear();SELA=null;drawReg(false);return}
  if(e.key==='Delete'&&SEL.size&&!row&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){e.preventDefault();selDelete();return}
+ /* v0.2.1: with lines picked (Ctrl+click), the down or up arrow adds the next line, with or without Ctrl or Shift held */
+ if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.altKey&&SEL.size&&!row&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&TAB==='reg'){e.preventDefault();selStep(e.key==='ArrowDown'?1:-1);return}
  if(!e.ctrlKey&&!e.altKey&&inRow&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&ae&&['iD','iN','iM','iClr','iOut','iIn','iO'].includes(ae.id)){e.preventDefault();moveLine(e.key==='ArrowDown'?1:-1);return}
  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
  if(e.shiftKey&&k==='c'){e.preventDefault();$('hcOpen').click();return}
@@ -1025,7 +1028,7 @@ document.addEventListener('keydown',e=>{
 });
 let REGSORT={k:'d',up:false},REGFILT='';
 const OWEACCT=()=>{const a=ACCTS[REGACCT];return !!a&&(a.kind==='card'||a.kind==='loan')};
-let JUST=-1,META=null,CATS={},CATN={},SEL=new Set(),SELA=null,ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
+let JUST=-1,META=null,CATS={},CATN={},SEL=new Set(),SELA=null,SELC=null,ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
 try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
 const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').replace(/^PenFed\b/i,'PenFed Credit Union');
@@ -1412,10 +1415,14 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
 }
 /* ---------- pick several lines (Ctrl/Shift click) ---------- */
+function selStep(dir){const els=[...$('main').querySelectorAll('.wl[data-r]')],ids=els.map(x=>x.dataset.r);if(!ids.length)return;
+ let at=ids.indexOf(SELC&&SEL.has(SELC)?SELC:SELA);if(at<0)at=dir>0?-1:ids.length;const nx=at+dir;if(nx<0||nx>=ids.length)return;
+ SEL.add(ids[nx]);SELC=ids[nx];els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));els[nx].scrollIntoView({block:'nearest'});drawSelBar()}
 function selClick(id,range){
  const els=[...$('main').querySelectorAll('.wl[data-r]')],ids=els.map(x=>x.dataset.r);
  if(range&&SELA&&ids.includes(SELA)){const a=ids.indexOf(SELA),b=ids.indexOf(id);ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach(i=>SEL.add(i))}
  else{if(SEL.has(id))SEL.delete(id);else SEL.add(id);SELA=id}
+ SELC=id;
  els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));drawSelBar();
 }
 /* 0.1.87: like Quicken, changing or deleting a reconciled (R) line asks first, because the statement it was checked against won't match anymore */
