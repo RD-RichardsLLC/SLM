@@ -498,7 +498,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovBills"><div class="sheet" style="max-width:860px"><div class="sh"><h2 id="bilT">Bills and income</h2><button class="x" data-close="ovBills">×</button></div><div class="sb" id="bilBody"></div></div></div>
 <div class="ov" id="ovBud"><div class="sheet" style="max-width:860px"><div class="sh"><h2>Budget</h2><button class="x" data-close="ovBud">×</button></div><div class="sb" id="budBody"></div></div></div>
 <div class="ov" id="ovTaxAp"><div class="sheet" style="max-width:860px"><div class="sh"><h2>IRS numbers to approve</h2><button class="x" data-close="ovTaxAp">×</button></div><div class="sb" id="taxApBody"></div></div></div>
-<div class="ov" id="ovPd"><div class="sheet" style="max-width:420px"><div class="sh"><h2>Days away and odometer</h2><button class="x" data-close="ovPd">×</button></div><div class="sb" id="pdBody"></div><div class="closebar" style="gap:8px"><button data-close="ovPd" style="background:#fff;color:#333;border:1px solid var(--line)">Cancel</button><button id="pdSv">Save</button></div></div></div><div class="ov" id="ovPdO"><div class="sheet" style="max-width:420px"><div class="sh"><h2>Starting odometer</h2><button class="x" data-close="ovPdO">×</button></div><div class="sb"><p id="pdOQ" style="margin-top:0"></p><input class="plI" id="pdOI" inputmode="decimal" style="width:160px;height:38px;text-align:right"><p class="err" id="pdOE"></p></div><div class="closebar" style="gap:8px"><button data-close="ovPdO" style="background:#fff;color:#333;border:1px solid var(--line)">Cancel</button><button id="pdOK">Save</button></div></div></div><div class="ov" id="ovPdR"><div class="sheet" style="max-width:420px"><div class="sh"><h2 id="pdRT">Per diem</h2><button class="x" data-close="ovPdR">×</button></div><div class="sb" id="pdRB"></div><div class="closebar"><button data-close="ovPdR">Close</button></div></div></div>
+<div class="ov" id="ovPd"><div class="sheet" style="max-width:420px"><div class="sh"><h2 id="pdT">Days away and odometer</h2><button class="x" data-close="ovPd">×</button></div><div class="sb" id="pdBody"></div><div class="closebar" style="gap:8px"><button data-close="ovPd" style="background:#fff;color:#333;border:1px solid var(--line)">Cancel</button><button id="pdSv">Save</button></div></div></div><div class="ov" id="ovPdO"><div class="sheet" style="max-width:420px"><div class="sh"><h2>Starting odometer</h2><button class="x" data-close="ovPdO">×</button></div><div class="sb"><p id="pdOQ" style="margin-top:0"></p><input class="plI" id="pdOI" inputmode="decimal" style="width:160px;height:38px;text-align:right"><p class="err" id="pdOE"></p></div><div class="closebar" style="gap:8px"><button data-close="ovPdO" style="background:#fff;color:#333;border:1px solid var(--line)">Cancel</button><button id="pdOK">Save</button></div></div></div><div class="ov" id="ovPdR"><div class="sheet" style="max-width:420px"><div class="sh"><h2 id="pdRT">Per diem</h2><button class="x" data-close="ovPdR">×</button></div><div class="sb" id="pdRB"></div><div class="closebar" style="gap:8px"><button id="pdRU" style="background:#fff;color:#b42318;border:1px solid #e3b4ae">Cancel, don't keep it</button><button data-close="ovPdR">Close</button></div></div></div>
 <div class="ov" id="ovPlan"><div class="sheet" style="max-width:980px"><div class="sh"><h2 id="plTitle">Planning</h2><button class="x" data-close="ovPlan">×</button></div><div class="plTabs" role="tablist"><button type="button" role="tab" data-pt="tax">Tax estimate</button><button type="button" role="tab" data-pt="debt">Debt reduction</button><button type="button" role="tab" data-pt="save">Savings goals</button></div><div class="sb" id="plBody"></div></div></div>
 <div class="ov" id="ovLoan"><div class="sheet" style="max-width:900px"><div class="sh"><h2>Loans</h2><button class="x" data-close="ovLoan">×</button></div><div class="sb" id="loanBody"></div></div></div>
 <input type="file" id="rstFile" accept=".json,application/json" style="display:none">
@@ -606,8 +606,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.7';
+const VERSION='0.3.8';
 const HISTORY=[
+ {v:'0.3.8',d:'Dec 16, 2026',items:[['Opens on the month you\'re in.','Days away and odometer now always opens on the month you\'re in, with the month in the title, so you know which one you\'re putting in. The reminder on the 1st opens last month.'],['Change your mind.','The report has Cancel, don\'t keep it, which takes the month back to the way it was before you saved.'],['See the report again or clear a month.','When a month is already in, the box has See the report and Clear this month (click it twice).']]},
  {v:'0.3.7',d:'Dec 16, 2026',items:[['Put this month in early.','Once last month is in, Planning, Days away and odometer opens on the month you\'re in, so you can put it in the evening you finish, before the reminder.']]},
  {v:'0.3.6',d:'Dec 16, 2026',items:[['Days away is one small box.','Planning, Days away and odometer opens a small box for one month with just two things: days away from home and ending odometer. Save it and the report pops up with days home, miles, per diem and what you can write off. Pick another month at the top to fix one.']]},
  {v:'0.3.5',d:'Dec 16, 2026',items:[['Odometer goes with your days away.','Planning, Per diem and odometer: each month has Days away and Ending odometer, and Books works out days home, miles, per diem and the write-off. The first time, it asks for your starting odometer once; after that each month starts where the last one ended. Gallons and MPG stay with the fuel, under Miles per gallon.'],['A reminder once a month.','The first time you open Books in a new month, it asks once for last month\'s days away and ending odometer, then waits in the bell until they\'re in.']]},
@@ -2612,17 +2613,21 @@ let PDY=null,PDM=[];
 /* 0.3.6: a small box for one month: days away and ending odometer, then the report */
 let PDE=null;
 async function openPd(ym){const td=today(),d=new Date(td+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-1);
- ym=ym||(PDNEED?(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')):td.slice(0,7));$('ovPd').classList.add('show');pdEntry(ym)}
+ ym=ym||td.slice(0,7);$('ovPd').classList.add('show');pdEntry(ym)}
 async function pdMonths(y){try{return (await rpc('books_months',{p_year:y}))||[]}catch(e){return []}}
 async function pdEntry(ym){const B=$('pdBody');B.innerHTML='<div class="loading">Loading…</div>';const y=+ym.slice(0,4),mo=+ym.slice(5,7);
  PDM=await pdMonths(y);PDY=y;const m=PDM.find(x=>String(x.ym).slice(0,7)===ym)||{ym:ym+'-01',rate:(PDM.find(x=>x.rate)||{}).rate||80};
  let prev=mo>1?PDM.find(x=>String(x.ym).slice(0,7)===y+'-'+String(mo-1).padStart(2,'0')):((await pdMonths(y-1)).find(x=>String(x.ym).slice(5,7)==='12'));PDE={m,prev};
  const cur=today().slice(0,7),opts=[];for(let k=0;k<24;k++){const dd=new Date(cur+'-15T12:00:00');dd.setMonth(dd.getMonth()-k);const v=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0');opts.push('<option value="'+v+'"'+(v===ym?' selected':'')+'>'+MONL[dd.getMonth()]+' '+dd.getFullYear()+'</option>')}
- const a=pdAway(m),n=v=>v==null?'':String(+v);
+ const a=pdAway(m),n=v=>v==null?'':String(+v),has=a!=null||m.oe!=null;$('pdT').textContent=MONL[mo-1]+' '+y+': days away and odometer';
  B.innerHTML='<label style="display:block;margin-bottom:10px">Month<br><select class="plI" id="pdMo" style="height:36px">'+opts.join('')+'</select></label>'+
   '<label style="display:block;margin-bottom:10px">Days away from home<br><input class="plI" id="pdA" inputmode="decimal" value="'+n(a)+'" style="width:120px;height:38px;text-align:right"></label>'+
-  '<label style="display:block">Ending odometer<br><input class="plI" id="pdOd" inputmode="decimal" value="'+n(m.oe)+'" style="width:160px;height:38px;text-align:right"></label><p class="err" id="pdE"></p>';
+  '<label style="display:block">Ending odometer<br><input class="plI" id="pdOd" inputmode="decimal" value="'+n(m.oe)+'" style="width:160px;height:38px;text-align:right"></label><p class="err" id="pdE"></p>'+
+  (has?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="btn" id="pdSee" style="height:38px;font-size:14px;padding:0 14px">See the report</button><button class="btn" id="pdClr" style="height:38px;font-size:14px;padding:0 14px;background:#fff;color:#b42318;border:1px solid #e3b4ae">Clear this month</button></div>':'');
  $('pdMo').onchange=()=>pdEntry($('pdMo').value);
+ if(has){$('pdSee').onclick=()=>{$('ovPd').classList.remove('show');pdReport(m)};
+  $('pdClr').onclick=async()=>{const b=$('pdClr');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to clear '+MONL[mo-1];return}
+   try{const p={ym:m.ym,fd:null,pd:null,os:null,oe:null,g:m.g};await rpc('books_month_save',{p});Object.assign(m,p);pdNudge();pdEntry(ym)}catch(e){$('pdE').textContent=e.message}}}
  [$('pdA'),$('pdOd')].forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pdEntrySave()}});$('pdSv').onclick=pdEntrySave;setTimeout(()=>$('pdA').focus(),50)}
 async function pdEntrySave(){const {m,prev}=PDE,num=id=>{const r=String($(id).value).replace(/[,\s]/g,'');return r===''?null:parseFloat(r)};
  const a=num('pdA'),o=num('pdOd');$('pdE').textContent='';
@@ -2630,8 +2635,8 @@ async function pdEntrySave(){const {m,prev}=PDE,num=id=>{const r=String($(id).va
  if(a!=null&&a>pdDim(m.ym)){$('pdE').textContent=MONL[+String(m.ym).slice(5,7)-1]+' only has '+pdDim(m.ym)+' days.';return}
  const start=m.os!=null?+m.os:(prev&&prev.oe!=null?+prev.oe:null);
  const go=async os=>{if(os!=null&&o!=null&&o<os){$('pdE').textContent='The ending odometer is lower than the starting one ('+os.toLocaleString('en-US')+').';return false}
-  const p={ym:m.ym,fd:a,pd:null,os:os!=null?os:m.os,oe:o,g:m.g};await rpc('books_month_save',{p});Object.assign(m,p);if(!PDM.includes(m))PDM.push(m);
-  $('ovPd').classList.remove('show');pdNudge();pdReport(m);return true};
+  const was={ym:m.ym,fd:m.fd??null,pd:m.pd??null,os:m.os??null,oe:m.oe??null,g:m.g??null};const p={ym:m.ym,fd:a,pd:null,os:os!=null?os:m.os,oe:o,g:m.g};await rpc('books_month_save',{p});Object.assign(m,p);if(!PDM.includes(m))PDM.push(m);
+  $('ovPd').classList.remove('show');pdNudge();pdReport(m,was);return true};
  try{if(o!=null&&start==null)pdAskStart(m,go);else await go(start)}catch(e){$('pdE').textContent=e.message}}
 async function pdLoad(){pdBox().innerHTML='<div class="loading">Loading…</div>';try{PDM=(await rpc('books_months',{p_year:PDY}))||[]}catch(e){pdBox().innerHTML='<p class="err">'+esc(e.message)+'</p>';return}pdDraw()}
 function pdCalc(m){const fd=+m.fd||0,pd=+m.pd||0,rate=+m.rate||0,days=r2(fd+pd*0.75),amt=r2(days*rate),ded=r2(amt*0.8);
@@ -2640,7 +2645,7 @@ function pdCalc(m){const fd=+m.fd||0,pd=+m.pd||0,rate=+m.rate||0,days=r2(fd+pd*0
 /* 0.3.4: per diem is just days away; days home and the write-off figure themselves. Odometer and gallons have their own window. */
 const pdAway=m=>(m.fd==null&&m.pd==null)?null:r2((+m.fd||0)+(+m.pd||0));
 const pdDim=ym=>{const y=+String(ym).slice(0,4),mo=+String(ym).slice(5,7);return new Date(y,mo,0).getDate()};
-function pdReport(m){const c=pdCalc(m),a=pdAway(m),dim=pdDim(m.ym),mo=+String(m.ym).slice(5,7)-1;
+function pdReport(m,was){const u=$('pdRU');u.style.display=was?'':'none';u.onclick=async()=>{try{await rpc('books_month_save',{p:was});Object.assign(m,was);pdNudge();$('ovPdR').classList.remove('show');toast(MONL[+String(m.ym).slice(5,7)-1]+' was put back the way it was. Nothing was kept.')}catch(e){toast(e.message)}};const c=pdCalc(m),a=pdAway(m),dim=pdDim(m.ym),mo=+String(m.ym).slice(5,7)-1;
  $('pdRT').textContent=MONL[mo]+' '+String(m.ym).slice(0,4)+' per diem';
  const row=(l,v,b)=>'<tr><td style="padding:6px 0">'+l+'</td><td class="r" style="padding:6px 0">'+(b?'<b>'+v+'</b>':v)+'</td></tr>';
  $('pdRB').innerHTML='<table style="width:100%;font-size:15px">'+row('Days away',a==null?'0':a)+row('Days home',r2(dim-(a||0)))+(c.mi!=null?row('Miles',c.mi.toLocaleString('en-US')):'')+row('Per diem rate',money(c.rate)+' a day')+row('Per diem',money(c.amt))+row('You can write off (80%)',money(c.ded),1)+'</table>'+
