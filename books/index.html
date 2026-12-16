@@ -606,8 +606,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.10';
+const VERSION='0.3.11';
 const HISTORY=[
+ {v:'0.3.11',d:'Dec 16, 2026',items:[['Per diem note moved to the top.','The line with the per diem rate, the 80% you can write off and the tax advisor note now sits at the top of both per diem reports, so you see it before a long list of months.']]},
  {v:'0.3.10',d:'Dec 16, 2026',items:[['Per diem reports say it plainly.','At the bottom of the per diem report and the Days away and miles report: the per diem rate for the year, that you can write off 80% of your per diem and how much that is, and to check with your tax advisor.']]},
  {v:'0.3.9',d:'Dec 16, 2026',items:[['Days away and miles report.','Reports, Days away and miles shows your days away, days home, miles, per diem and write-off. Pick one month, a quarter or the whole year, with totals at the bottom.']]},
  {v:'0.3.8',d:'Dec 16, 2026',items:[['Opens on the month you\'re in.','Days away and odometer now always opens on the month you\'re in, with the month in the title, so you know which one you\'re putting in. The reminder on the 1st opens last month.'],['Change your mind.','The report has Cancel, don\'t keep it, which takes the month back to the way it was before you saved.'],['See the report again or clear a month.','When a month is already in, the box has See the report and Clear this month (click it twice).']]},
@@ -2658,18 +2659,18 @@ function pdYDraw(L){const S=PDYS,cur=today().slice(0,7),sel=(id,o,v)=>'<select c
  const rows=idx.map(i=>L[i]).filter(m=>m&&String(m.ym).slice(0,7)<=cur&&(pdAway(m)!=null||m.oe!=null)),T={a:0,h:0,mi:0,amt:0,ded:0};
  const body=rows.map(m=>{const c=pdCalc(m),a=pdAway(m),h=a!=null?r2(pdDim(m.ym)-a):null;T.a+=a||0;T.h+=h||0;if(c.mi)T.mi+=c.mi;T.amt+=c.amt;T.ded+=c.ded;
   return '<tr><td>'+MONL[+String(m.ym).slice(5,7)-1]+'</td><td class="r">'+(a!=null?a:'')+'</td><td class="r">'+(h!=null?h:'')+'</td><td class="r">'+(c.mi!=null?c.mi.toLocaleString('en-US'):'')+'</td><td class="r">'+(c.amt?money(c.amt):'')+'</td><td class="r"><b>'+(c.ded?money(c.ded):'')+'</b></td></tr>'}).join('');
- $('pdYB').innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:6px"><label>Year<br>'+sel('pdYy',yrs,S.y)+'</label><label>Show<br>'+sel('pdYv',[['m','One month'],['q','A quarter'],['y','Whole year']],S.v)+'</label>'+(pick?'<label>'+(S.v==='m'?'Month':'Quarter')+'<br>'+pick+'</label>':'')+'</div>'+
+ $('pdYB').innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:6px"><label>Year<br>'+sel('pdYy',yrs,S.y)+'</label><label>Show<br>'+sel('pdYv',[['m','One month'],['q','A quarter'],['y','Whole year']],S.v)+'</label>'+(pick?'<label>'+(S.v==='m'?'Month':'Quarter')+'<br>'+pick+'</label>':'')+'</div>'+(rows.length?pdFoot(S.y,(rows.find(m=>m.rate)||{}).rate||80,r2(T.amt),r2(T.ded)):'')+
   (rows.length?'<table class="plT"><tr><th>Month</th><th class="r">Days away</th><th class="r">Days home</th><th class="r">Miles</th><th class="r">Per diem</th><th class="r">Write-off (80%)</th></tr>'+body+
   (rows.length>1?'<tr><th>Total</th><th class="r">'+r2(T.a)+'</th><th class="r">'+r2(T.h)+'</th><th class="r">'+Math.round(T.mi).toLocaleString('en-US')+'</th><th class="r">'+money(r2(T.amt))+'</th><th class="r">'+money(r2(T.ded))+'</th></tr>':'')+'</table>':'<p class="plNote">Nothing to show for that time yet.</p>')+
-  (rows.length?pdFoot(S.y,(rows.find(m=>m.rate)||{}).rate||80,r2(T.amt),r2(T.ded)):'');
+  '';
  $('pdYy').onchange=()=>{S.y=+$('pdYy').value;pdYLoad()};$('pdYv').onchange=()=>{S.v=$('pdYv').value;pdYDraw(L)};
  if($('pdYk'))$('pdYk').onchange=()=>{if(S.v==='q')S.q=+$('pdYk').value;else S.k=+$('pdYk').value;pdYDraw(L)}}
-function pdFoot(y,rate,amt,ded){return '<p class="plNote" style="border-top:1px solid var(--line);padding-top:8px">The per diem rate for '+y+' is '+money(rate)+' a day. You can write off 80% of your per diem, which is '+money(ded)+' of the '+money(amt)+'. Check with your tax advisor before you file.</p>'}
+function pdFoot(y,rate,amt,ded){return '<p class="plNote" style="margin-top:0;padding:8px 10px;background:#f3f7fd;border-radius:8px">The per diem rate for '+y+' is '+money(rate)+' a day. You can write off 80% of your per diem, which is '+money(ded)+' of the '+money(amt)+'. Check with your tax advisor before you file.</p>'}
 function pdReport(m,was){const u=$('pdRU');u.style.display=was?'':'none';u.onclick=async()=>{try{await rpc('books_month_save',{p:was});Object.assign(m,was);pdNudge();$('ovPdR').classList.remove('show');toast(MONL[+String(m.ym).slice(5,7)-1]+' was put back the way it was. Nothing was kept.')}catch(e){toast(e.message)}};const c=pdCalc(m),a=pdAway(m),dim=pdDim(m.ym),mo=+String(m.ym).slice(5,7)-1;
  $('pdRT').textContent=MONL[mo]+' '+String(m.ym).slice(0,4)+' per diem';
  const row=(l,v,b)=>'<tr><td style="padding:6px 0">'+l+'</td><td class="r" style="padding:6px 0">'+(b?'<b>'+v+'</b>':v)+'</td></tr>';
- $('pdRB').innerHTML='<table style="width:100%;font-size:15px">'+row('Days away',a==null?'0':a)+row('Days home',r2(dim-(a||0)))+(c.mi!=null?row('Miles',c.mi.toLocaleString('en-US')):'')+row('Per diem rate',money(c.rate)+' a day')+row('Per diem',money(c.amt))+row('You can write off (80%)',money(c.ded),1)+'</table>'+
-  (+m.pd?'<p class="plNote">'+m.pd+' of these days were put in before as leave or come home days, which count three quarters.</p>':'')+pdFoot(String(m.ym).slice(0,4),c.rate,c.amt,c.ded);
+ $('pdRB').innerHTML=pdFoot(String(m.ym).slice(0,4),c.rate,c.amt,c.ded)+'<table style="width:100%;font-size:15px">'+row('Days away',a==null?'0':a)+row('Days home',r2(dim-(a||0)))+(c.mi!=null?row('Miles',c.mi.toLocaleString('en-US')):'')+row('Per diem rate',money(c.rate)+' a day')+row('Per diem',money(c.amt))+row('You can write off (80%)',money(c.ded),1)+'</table>'+
+  (+m.pd?'<p class="plNote">'+m.pd+' of these days were put in before as leave or come home days, which count three quarters.</p>':'');
  $('ovPdR').classList.add('show')}
 async function pdSave(m,k,v,errEl){const o={ym:m.ym,fd:m.fd,pd:m.pd,os:m.os,oe:m.oe,g:m.g};
  if(k==='away'){o.fd=v;o.pd=null}else o[k]=v;
