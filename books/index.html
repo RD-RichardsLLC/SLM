@@ -597,8 +597,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.98';
+const VERSION='0.1.99';
 const HISTORY=[
+ {v:'0.1.99',d:'Dec 16, 2026',items:[['Payees fill in as you type, like Quicken.','On a register line and in Bills and income, type the first few letters of a payee and the rest of the name fills in, highlighted. Every payee you have used is in the list now, not just the first 400.'],['Statement orders show the route in the memo.','When a statement goes in, an order\'s memo is now its route, like Maumee, OH → San Antonio, TX, instead of the order number (that is already in the Ref box). Each pay line in the split shows its rate when it isn\'t 100%, like NA1 · 56%. This works for statements read from now on.'],['Category box in a report\'s detail list.','It fills in as you type too, and a new name asks Set up this new category? instead of being thrown away.']]},
  {v:'0.1.98',d:'Dec 16, 2026',items:[['Clearer message when a statement already came in.','If you import a statement that already arrived (from your email) but hasn\'t been entered, it now says it has already arrived and is on hold, not in your books yet, and to click Look it over, then Enter this statement. If it is already entered, it says so.']]},
  {v:'0.1.97',d:'Dec 16, 2026',items:[['Categories fill in as you type, like Quicken.','On a register line and in the split window, type the first few letters and it fills in the rest of the name, with the added part highlighted. Press Tab to take it, or keep typing.'],['New categories right on the line.','Type a colon after a category and then a new name, like Insurance (Business):Occupational Health. When you press Tab, Enter or Save it asks Set up this new category?, and it is made right there. Nothing you typed gets thrown away, and if you say Cancel your typing stays in the box.']]},
  {v:'0.1.96',d:'Dec 16, 2026',items:[['The paper clip stands up.','A little smaller and standing up on every line, here and on the phone.']]},
@@ -1037,6 +1038,11 @@ function setCats(list){CATS={};CATN={};(list||[]).forEach(c=>{CATN[c.id]=c;if(!c
 const catNorm=t=>String(t||'').toLowerCase().replace(/\s*:\s*/g,':').replace(/\s+/g,' ').replace(/^ /,'');
 const catHead=(c,nq)=>{const p=catNorm(c.path);return p.startsWith(nq)?2:p.split(':').pop().startsWith(nq)?1:0};
 function catCut(path,n){for(let i=0;i<=path.length;i++)if(catNorm(path.slice(0,i)).length>=n)return i;return path.length}
+/* v0.1.99: QuickFill like Quicken for any box: as you type, the first name that starts with what you typed is filled in, the added part highlighted */
+function quickFill(inp,list){inp.addEventListener('input',e=>{if(!e.inputType||!e.inputType.startsWith('insert'))return;
+ const typed=inp.value.slice(0,inp.selectionStart??inp.value.length),nt=catNorm(typed);if(!nt)return;
+ const hit=list().filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).find(x=>catNorm(x).startsWith(nt));if(!hit)return;
+ inp.value=hit;inp.setSelectionRange(catCut(hit,nt.length),hit.length)})}
 /* "Parent:Sub" that isn't in the list: ask, then set up what's missing (the parent too if it's new) */
 async function catSetUp(typed){const parts=typed.split(':').map(x=>x.trim()).filter(Boolean);if(!parts.length)return null;
  let parent=null,path='',made=[];const plan=[];
@@ -1448,7 +1454,7 @@ function bilWire(){$('bilBody').querySelectorAll('[data-bt]').forEach(b=>b.oncli
   $('beOk').onclick=async()=>{const a=parseFloat($('beA').value.replace(/[$,\s]/g,''));try{await rpc('books_sched_enter',{p_id:x.id,p_date:$('beD').value||null,p_amount:isFinite(a)?Math.abs(a)*(x.a<0?-1:1):null});toast(x.p+' entered');RDIRTY=true;await reloadQuiet();openBills();dueCheck()}catch(e){toast(e.message)}}})}
 function bilForm(x,from){x=x||{};const accts=META.accounts||[];
  $('bilBody').innerHTML='<div class="bform">'+
-  '<div style="grid-column:1/3"><label>Paid to or from</label><input class="inp" id="bfP" value="'+esc(x.p||'')+'" list="bfPL"><datalist id="bfPL">'+PAYEES.slice(0,400).map(y=>'<option value="'+esc(y.p)+'">').join('')+'</datalist></div>'+
+  '<div style="grid-column:1/3"><label>Paid to or from</label><input class="inp" id="bfP" value="'+esc(x.p||'')+'" list="bfPL"><datalist id="bfPL">'+PAYEES.map(y=>'<option value="'+esc(y.p)+'">').join('')+'</datalist></div>'+
   '<div><label>Account</label><select class="inp" id="bfA">'+accts.map(a=>'<option value="'+a.id+'"'+(a.id===(x.acct||REGACCT)?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></div>'+
   '<div><label>Money out or in</label><select class="inp" id="bfS"><option value="-1"'+(!(x.a>0)?' selected':'')+'>Money out (a bill)</option><option value="1"'+(x.a>0?' selected':'')+'>Money in (income)</option></select></div>'+
   '<div><label>Amount</label><input class="inp" id="bfAmt" inputmode="decimal" value="'+(x.a?Math.abs(x.a).toFixed(2):'')+'"></div>'+
@@ -1462,6 +1468,7 @@ function bilForm(x,from){x=x||{};const accts=META.accounts||[];
   '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px">'+(x.id?'<button class="btn2" id="bfDel" style="width:auto;margin:0;padding:8px 16px">Delete</button>':'<span></span>')+'<div style="display:flex;gap:8px"><button class="btn2" id="bfNo" style="width:auto;margin:0;padding:8px 16px;color:var(--sub);border-color:#c9d2e0">Cancel</button><button class="btn" id="bfOk" style="width:auto;margin:0;padding:8px 22px">Save</button></div></div>';
  $('bfNo').onclick=()=>bilDraw('list');
  if($('bfDel'))$('bfDel').onclick=async()=>{if(!(await ask('Delete '+(x.p||'this')+'?','Lines already entered stay in your books.','Delete')))return;try{await rpc('books_sched_del',{p_id:x.id});openBills();dueCheck()}catch(e){$('bfErr').textContent=e.message}};
+ quickFill($('bfP'),()=>PAYEES.map(y=>y.p));
  $('bfOk').onclick=async()=>{const a=parseFloat($('bfAmt').value.replace(/[$,\s]/g,''));
   try{await rpc('books_sched_save',{p:{id:x.id||'',acct:$('bfA').value,p:$('bfP').value,a:isFinite(a)?Math.abs(a)*(+$('bfS').value):0,c:$('bfC').value,m:$('bfMm').value,s:$('bfC').value?null:(x.s||from&&from.s||null),f:$('bfF').value,nd:$('bfD').value,ed:$('bfE').value,mode:$('bfM').value,rd:$('bfR').value}});
    toast('Saved');openBills();dueCheck()}catch(e){$('bfErr').textContent=e.message}}}
@@ -1855,7 +1862,7 @@ function inlineHTML(r){
   '<div class="ibtns"'+at(2,'1 / 3')+'>'+INLBTNS(r)+'</div>'+
   '<div class="ibal" id="iBal"'+at(2,'5 / 8')+'>'+(r?'Balance <b>'+money(r.bal)+'</b>':'<span class="hint">Tab to move · Enter to save · Esc to cancel</span>')+'</div>'+
   '<div class="ierr" id="iErr"'+at(3,'1 / 8')+'></div>'+
-  '<datalist id="iPList">'+PAYEES.slice(0,400).map(x=>'<option value="'+esc(x.p)+'">').join('')+'</datalist><datalist id="iTList"></datalist></div>';
+  '<datalist id="iPList">'+PAYEES.map(x=>'<option value="'+esc(x.p)+'">').join('')+'</datalist><datalist id="iTList"></datalist></div>';
 }
 function bindInline(r,focusId){
  const row=$('iRow');if(!row)return;
@@ -1936,6 +1943,7 @@ function bindInline(r,focusId){
   else if(e.key==='Escape'){e.stopPropagation();if(drop.style.display==='block'){drop.style.display='none';ci.value=inlCatLabel(catVal);dirtyCat=false}else cancel()}};
  }
  // payee memory for new lines
+ quickFill($('iP'),()=>PAYEES.map(x=>x.p));
  $('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);if(!m)return;if(r&&(catVal||isSplit))return;
   if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
   if(!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}
@@ -2738,10 +2746,11 @@ function rptDrill(i){const d=RDRILL[i];if(!d)return;const unc=d.unc,rows=d.rows.
    :'<div class="empty">'+(unc?'All done. Every line has a category now.':'Nothing in the report dates. The amount is from the compare dates.')+'</div>')+'<datalist id="rdCats">'+rptCatOpts()+'</datalist>';
   $('lsBody').querySelectorAll('.rdl .rdc').forEach(inp=>{const r=rows[+inp.closest('.rdl').dataset.i];
    const save=async()=>{if(inp._busy)return;const v=inp.value.trim();if(v===(catName(r.c)||''))return;const c=Object.values(CATS).find(x=>x.path.toLowerCase()===v.toLowerCase());
-    if(!c){if(v)toast('Pick a category from the list.');inp.value=catName(r.c)||'';return}
-    inp.disabled=true;inp._busy=true;try{await rpc('books_set',{p_ids:[r.id],p_cat:c.id,p_set_cat:true,p_reviewed:null});RROWS.forEach(x=>{if(x.id===r.id&&!x.sp)x.c=c.id});(RCMP||[]).forEach(x=>{if(x.id===r.id&&!x.sp)x.c=c.id});r.c=c.id;RDIRTY=true;
-     toast('Saved: '+c.path);if(RP.type==='dt'){if(DTLAST)dtDraw(...DTLAST)}else if(RLAST)rptDraw(...RLAST);draw()}catch(e){toast(e.message);inp.disabled=false;inp._busy=false}};
-   inp.addEventListener('change',save);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}})})};
+    let cid=c&&c.id;if(!cid){if(!v){inp.value=catName(r.c)||'';return}inp._busy=true;try{cid=await catSetUp(v)}catch(e){toast(e.message)}inp._busy=false;if(!cid){inp.focus();return}}
+    const cc={id:cid,path:catName(cid)||v};
+    inp.disabled=true;inp._busy=true;try{await rpc('books_set',{p_ids:[r.id],p_cat:cc.id,p_set_cat:true,p_reviewed:null});RROWS.forEach(x=>{if(x.id===r.id&&!x.sp)x.c=cc.id});(RCMP||[]).forEach(x=>{if(x.id===r.id&&!x.sp)x.c=cc.id});r.c=cc.id;RDIRTY=true;
+     toast('Saved: '+cc.path);if(RP.type==='dt'){if(DTLAST)dtDraw(...DTLAST)}else if(RLAST)rptDraw(...RLAST);draw()}catch(e){toast(e.message);inp.disabled=false;inp._busy=false}};
+   quickFill(inp,()=>Object.values(CATS).map(c=>c.path));inp.addEventListener('change',save);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}})})};
  draw();$('ovList').classList.add('show')}
 function rptCsv(title,sub){const q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},n=x=>(Math.round(x*100)/100).toFixed(2),c=RCOLS.length>2&&RCOLS.includes('Difference'),miles=RCOLS.includes('Per mile')?rptMiles():0;
  const L=[[title],[sub],[],RCOLS.map((h,i)=>i?h:'')];
