@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.15';
+const VERSION='0.3.16';
 const HISTORY=[
+ {v:'0.3.16',d:'Dec 16, 2026',items:[['Pick a bunch from Import statement too.','In the register, Import statement, Pick the statement file now lets you pick a bunch of settlement PDFs at once. They all go into review, the same as from the Settlement statements list.']]},
  {v:'0.3.15',d:'Dec 16, 2026',items:[['Bring in a bunch of statements at once.','In Settlement statements, Pick settlement PDFs lets you pick one or a bunch. Books reads them a few at a time, oldest first, and puts each one into review, with a list showing how each went. One that\'s already in your books is skipped. Nothing goes into your register until you enter it.']]},
  {v:'0.3.14',d:'Dec 16, 2026',items:[['Take statements out of review.','In Settlement statements, each one on hold has a check box, with Check all on hold at the top. Take checked out of review (click it twice) clears them from the list and the bell. It only takes them out of Books; Car Hauler Solutions keeps them. Pick a statement\'s PDF again to bring it back.']]},
  {v:'0.3.13',d:'Dec 16, 2026',items:[['Things you want to track.','Click the gear. Under Things you want to track, pick Reefer, APU, Generator, PTO or Other and give it your own name, like Pony motor. That name becomes a tag.'],['Hours on any line with that tag.','Put the name in the Tag box, on fuel or repairs, and the Odometer box turns into an Hours box for the hour meter. In the split window, a part with that tag gets its own hour meter line.'],['Miles per gallon counts only the truck.','Fuel tagged with something you track stays out of miles per gallon and the monthly truck gallons.'],['Hours per gallon for each one.','Reports, Generator hours per gallon is now called Hours per gallon. If you track more than one thing, pick which one at the top.'],['Your generator fuel moved.','All 25 generator lines moved from Fuel: Reefer to Fuel: Diesel and kept the Generator tag. Generator is set up as your first tracked unit, so the numbers in the report didn\'t change.']]},
@@ -2314,10 +2315,10 @@ let IMP=null;
 function openImport(){
  const a=ACCTS[REGACCT];if(!a)return;IMP={acct:a.id,rows:[]};
  $('impTitle').textContent='Import into '+a.name;$('impFoot').style.display='none';$('impErr').textContent='';
- $('impBody').innerHTML='<button class="rbban" id="impRb" style="cursor:pointer;border-style:solid"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>From Receipt Box</b><small>'+(RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' waiting':'Nothing waiting right now')+'</small></div><span class="go">Review</span></button><p style="font-weight:600;margin:16px 0 8px">Or from a bank file</p><label class="filebtn">Pick the statement file (bank CSV or settlement PDF)<input type="file" id="impFile" accept=".csv,.pdf,text/csv,application/pdf" style="display:none"></label>'+
+ $('impBody').innerHTML='<button class="rbban" id="impRb" style="cursor:pointer;border-style:solid"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>From Receipt Box</b><small>'+(RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' waiting':'Nothing waiting right now')+'</small></div><span class="go">Review</span></button><p style="font-weight:600;margin:16px 0 8px">Or from a bank file</p><label class="filebtn">Pick the statement file (bank CSV or settlement PDF)<input type="file" id="impFile" multiple accept=".csv,.pdf,text/csv,application/pdf" style="display:none"></label>'+
   '<button class="rbban" id="impSt" style="cursor:pointer;border-style:solid;margin-top:8px"><div style="width:40px;height:40px;border-radius:10px;background:#0e5a91;color:#fff;display:grid;place-items:center;font-weight:800;flex:none">ST</div><div><b>From your settlement statements</b><small>The weekly statements that come in by email. Look one over, then enter it.</small></div></button>'+
   '<p style="color:var(--sub);font-size:14px">For a bank account, download the transactions from your bank as a CSV file (Navy Federal calls it "Export, CSV"), then pick it here. Only lines that aren’t already in this account get added, so it’s fine if the dates overlap.</p>';
- $('impFile').onchange=e=>{const f=e.target.files[0];if(f)readImport(f)};
+ $('impFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length>1&&fs.every(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'))stPdfMany(fs);else if(fs[0])readImport(fs[0])};
  $('impRb').onclick=()=>{$('ovImp').classList.remove('show');openReceipts()};
  $('impSt').onclick=stList;
  $('ovImp').classList.add('show');
