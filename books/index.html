@@ -597,8 +597,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.1.97';
+const VERSION='0.1.98';
 const HISTORY=[
+ {v:'0.1.98',d:'Dec 16, 2026',items:[['Clearer message when a statement already came in.','If you import a statement that already arrived (from your email) but hasn\'t been entered, it now says it has already arrived and is on hold, not in your books yet, and to click Look it over, then Enter this statement. If it is already entered, it says so.']]},
  {v:'0.1.97',d:'Dec 16, 2026',items:[['Categories fill in as you type, like Quicken.','On a register line and in the split window, type the first few letters and it fills in the rest of the name, with the added part highlighted. Press Tab to take it, or keep typing.'],['New categories right on the line.','Type a colon after a category and then a new name, like Insurance (Business):Occupational Health. When you press Tab, Enter or Save it asks Set up this new category?, and it is made right there. Nothing you typed gets thrown away, and if you say Cancel your typing stays in the box.']]},
  {v:'0.1.96',d:'Dec 16, 2026',items:[['The paper clip stands up.','A little smaller and standing up on every line, here and on the phone.']]},
  {v:'0.1.95',d:'Dec 15, 2026',items:[['A new paper clip.','Bigger, a little thicker, and lying on its side, so it looks like a paper clip.'],['Invoices open from the register.','An invoice line and its payment line both get the paper clip. Click it to see the invoice, with Print and Close buttons. In Tools, Invoices, click any invoice to open it too.'],['PAID stamp.','A paid-in-full invoice gets a red rubber-stamp PAID with the date it was paid and your company initials, on screen and when printed.']]},
@@ -3076,8 +3077,8 @@ async function stPdf(f){
  catch(e){$('impBody').innerHTML='<p class="err">'+esc(String(e.message||e).replace(/^Couldn't read that statement: /,''))+'</p><div class="rbbtns"><button id="stPBack">Back</button></div>';$('stPBack').onclick=stList;return}
  const st=j.statement||{},G=Array.isArray(st.lines)?st.lines:[];
  let have=null;try{have=(await rpc('books_stmt_list')||[]).find(x=>x.we===st.week_ending)}catch(_){}
- if(have){$('impTitle').textContent='Already in your statements';
-  $('impBody').innerHTML='<p class="rbp">The week ending '+isoToUS(st.week_ending)+' is already in your statements'+(have.in?' and in your books':'')+'. Nothing was saved again.</p><div class="rbbtns"><button id="stPBack">Back to the list</button>'+(have.in?'':'<span style="flex:1"></span><button class="pri" id="stPOpen">Look it over</button>')+'</div>';
+ if(have){$('impTitle').textContent=have.in?'Already in your books':'Statement on hold';
+  $('impBody').innerHTML='<p class="rbp">'+(have.in?'The statement for the week ending '+isoToUS(st.week_ending)+' is already entered in your books. Nothing was saved again.':'The statement for the week ending '+isoToUS(st.week_ending)+' has already arrived. It\'s on hold, not in your books yet. Click Look it over, then Enter this statement to put it in.')+'</p><div class="rbbtns"><button id="stPBack">Back to the list</button>'+(have.in?'':'<span style="flex:1"></span><button class="pri" id="stPOpen">Look it over</button>')+'</div>';
   $('stPBack').onclick=stList;if($('stPOpen'))$('stPOpen').onclick=async()=>{await stList();const i=STMTS.findIndex(x=>x.we===st.week_ending);if(i>=0)stShow(i)};return}
  const ltot=Math.round(G.reduce((t,g)=>t+(g.items||[]).reduce((u,i)=>u+(+i.amount||0),0),0)*100)/100,lok=Math.abs(ltot-(+st.net_pay||0))<0.015;
  const rows=G.map(g=>(g.items||[]).map(i=>'<tr><td>'+esc(g.reg||'')+'</td><td>'+esc(i.code||'')+'</td><td>'+esc(i.desc||g.name||'')+'</td><td class="r"'+(+i.amount<0?' style="color:var(--red)"':'')+'>'+money(+i.amount||0)+'</td></tr>').join('')).join('');
