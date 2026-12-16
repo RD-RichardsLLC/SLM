@@ -408,7 +408,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Generator hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <div id="dueBar" style="display:none"></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
@@ -474,7 +474,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <!-- account picker -->
 <div class="ov" id="ovSplit"><div class="sheet"><div class="sh"><h2 id="spTitle">Split</h2><button class="x" data-close="ovSplit">×</button></div><div class="sb">
  <div class="sptable"><div class="sphead"><span></span><span>Category</span><span>Tag</span><span>Memo</span><span class="r" id="spAmtH">Amount</span><span></span></div><div id="spRows"></div></div>
- <div class="sphrs" id="spHrsLine"><label for="spHrs">Reefer hour meter:</label><input id="spHrs" inputmode="decimal" autocomplete="off" placeholder="Like 7640.7"></div>
+ <div class="sphrs" id="spHrsLine"><label for="spHrs" id="spHrsLab">Reefer hour meter:</label><input id="spHrs" inputmode="decimal" autocomplete="off" placeholder="Like 7640.7"></div>
  <div class="spmode"><span>Split by:</span><button type="button" id="spByAmt" class="on">Amounts</button><button type="button" id="spByPct">Percent</button></div>
  <div class="spfoot"><button class="lnk" id="spClear">Clear All</button><div class="sptot"><div><span>Split Total:</span><b id="spTot"></b></div><div><span>Remainder:</span><b id="spRem"></b></div><div><span>Transaction Total:</span><b id="spTx"></b></div></div></div>
  <div class="err" id="spErr"></div>
@@ -569,7 +569,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="sb"><p class="rbp">Each line gets its own number like R-0001 in the Ref column and goes in the Reimbursable category, so it isn't counted as an expense or as income when you're paid back.</p>
   <label for="rbmReg">Reg # (order number) for the carrier's form</label><input class="inp" id="rbmReg" autocomplete="off" list="rbRegs" placeholder="Optional, you can add it later"><datalist id="rbRegs"></datalist>
   <div class="err" id="rbmErr"></div><button class="btn" id="rbmGo" style="margin-top:14px">Mark reimbursable</button></div></div></div>
-<div class="ov" id="ovGph"><div class="sheet"><div class="sh"><h2>Generator hours per gallon</h2><button class="x" data-close="ovGph">×</button></div><div class="sb" id="gphBody" style="padding-top:6px"></div></div></div>
+<div class="ov" id="ovGph"><div class="sheet"><div class="sh"><h2>Hours per gallon</h2><button class="x" data-close="ovGph">×</button></div><div class="sb" id="gphBody" style="padding-top:6px"></div></div></div>
 <div class="ov" id="ovMpg"><div class="sheet"><div class="sh"><h2>Miles per gallon</h2><button class="x" data-close="ovMpg">×</button></div><div class="sb" id="mpgBody" style="padding-top:6px"></div></div></div>
 <div class="ov" id="ovRbl"><div class="sheet"><div class="sh"><h2>Reimbursables</h2><button class="x" data-close="ovRbl">×</button></div><div class="sb" id="rblBody" style="padding-top:6px"></div></div></div>
 <div class="ov" id="ovFb"><div class="sheet"><div class="sh"><h2 id="fbT">Form builder</h2><button class="x" data-close="ovFb">×</button></div><div class="sb" id="fbBody"></div></div></div>
@@ -598,6 +598,15 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <!-- settings / history -->
 <div class="ov" id="ovGear"><div class="sheet"><div class="sh"><h2>Settings</h2><button class="x" data-close="ovGear">×</button></div><div class="sb">
  <p id="who" style="color:var(--sub);margin-top:0"></p>
+ <div class="trk" id="trkBox" style="margin:0 0 18px"><h3 style="margin:0 0 4px">Things you want to track</h3>
+  <p style="margin:0 0 8px;color:var(--sub);font-size:14px">A reefer, APU, generator, PTO or anything else with an hour meter. Give it your own name. That name becomes a tag. Any line with that tag, fuel or repairs, gets an Hours box, and its fuel stays out of miles per gallon.</p>
+  <div id="trkList"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+   <select class="inp" id="trkKind" style="width:auto" aria-label="What it is"><option>Reefer</option><option>APU</option><option>Generator</option><option>PTO</option><option>Other</option></select>
+   <input class="inp" id="trkName" autocomplete="off" maxlength="40" placeholder="Your name for it, like Pony motor" style="flex:1;min-width:180px">
+   <button class="btn2" id="trkAdd" style="margin:0;width:auto;flex:none;padding:8px 20px">Add</button>
+  </div><p class="err" id="trkErr" style="margin:6px 0 0"></p>
+ </div>
  <button class="btn2" id="crOpen" style="margin:0 0 14px">Category review (Quicken list)</button>
  <button class="btn2" id="hcOpen" style="margin:0 0 14px">Show or hide categories</button>
  <button class="btn2" id="keysOpen" style="margin:0 0 14px">Keyboard shortcuts (F1)</button>
@@ -606,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.12';
+const VERSION='0.3.13';
 const HISTORY=[
+ {v:'0.3.13',d:'Dec 16, 2026',items:[['Things you want to track.','Click the gear. Under Things you want to track, pick Reefer, APU, Generator, PTO or Other and give it your own name, like Pony motor. That name becomes a tag.'],['Hours on any line with that tag.','Put the name in the Tag box, on fuel or repairs, and the Odometer box turns into an Hours box for the hour meter. In the split window, a part with that tag gets its own hour meter line.'],['Miles per gallon counts only the truck.','Fuel tagged with something you track stays out of miles per gallon and the monthly truck gallons.'],['Hours per gallon for each one.','Reports, Generator hours per gallon is now called Hours per gallon. If you track more than one thing, pick which one at the top.'],['Your generator fuel moved.','All 25 generator lines moved from Fuel: Reefer to Fuel: Diesel and kept the Generator tag. Generator is set up as your first tracked unit, so the numbers in the report didn\'t change.']]},
  {v:'0.3.12',d:'Dec 16, 2026',items:[['Per diem reports are just per diem.','Miles came out of the per diem reports. The report under Reports is now called Per diem.'],['Miles by month moved to Miles per gallon.','Reports, Miles per gallon now shows the miles you drove each month, from the ending odometer you put in with your days away.'],['Tax advisor line stands out.','In the per diem note, Check with your tax advisor before you file is now in red.']]},
  {v:'0.3.11',d:'Dec 16, 2026',items:[['Per diem note moved to the top.','The line with the per diem rate, the 80% you can write off and the tax advisor note now sits at the top of both per diem reports, so you see it before a long list of months.']]},
  {v:'0.3.10',d:'Dec 16, 2026',items:[['Per diem reports say it plainly.','At the bottom of the per diem report and the Days away and miles report: the per diem rate for the year, that you can write off 80% of your per diem and how much that is, and to check with your tax advisor.']]},
@@ -1076,6 +1086,12 @@ function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGAC
 const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').replace(/^PenFed\b/i,'PenFed Credit Union');
 const catName=id=>id&&CATN[id]?CATN[id].path:null;
 const isReeferCat=id=>{const n=catName(id);return !!n&&/^Fuel: Reefer$/.test(n)};
+/* 0.3.13: things you want to track (reefer, APU, generator, PTO...), named by the driver; a line tagged with one gets an Hours box */
+let TRACKED=[];
+const unitOf=g=>{const t=String(g||'').trim().toLowerCase();return t?TRACKED.find(u=>u.name.toLowerCase()===t)||null:null};
+const isUnitTag=g=>!!unitOf(g);
+const hrsLine=x=>isReeferCat(x.c)||isUnitTag(x.g);
+async function loadTracked(){try{TRACKED=await rpc('books_tracked')||[]}catch(e){TRACKED=[]}}
 const isFuelCat=id=>{const n=catName(id);return !!n&&/^Fuel(:|$)/.test(n)};
 const fuelRow=r=>isFuelCat(r.c)||!!(r.s&&r.s.some(x=>isFuelCat(x.c)&&!isReeferCat(x.c)));
 const isOdoCat=id=>{const n=catName(id);return !!n&&/^(Fuel|Maint & Repairs)(:|$)/.test(n)};
@@ -1111,7 +1127,7 @@ async function load(){
   /* v0.1.81: scheduled lines set to enter themselves are entered first */
   let ran=0;try{ran=await rpc('books_sched_run')||0}catch(_){}
   const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
-  META=m;ACCTS={};setCats(m.cats);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);
+  META=m;ACCTS={};setCats(m.cats);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);await loadTracked();
   REVIEW=r||[];PAYEES=p||[];loadReceipts();taxPendCheck();pdNudge();stHoldCheck();if(ran)toast(ran+(ran===1?' scheduled line was':' scheduled lines were')+' entered for you');dueCheck();
   if(!BADGE){const b=m.book||{};BADGE={name:b.bn||'',on:b.bon!==false,photo:null};if(b.bp)rpc('books_badge').then(x=>{if(x&&x.photo){BADGE.photo=x.photo;drawBadge()}}).catch(()=>{})}
   if(!REGACCT||!ACCTS[REGACCT]){const a=(m.accounts||[]).filter(a=>a.n>0).sort((x,y)=>y.n-x.n)[0]||(m.accounts||[])[0];REGACCT=a&&a.id}
@@ -1792,8 +1808,7 @@ function spRowEl(i){
   drop.innerHTML=items.length?items.map((c,k)=>'<button data-k="'+k+'" class="'+(k?'':'hi')+'">'+esc(c.path)+'</button>').join(''):'<div class="none">Not in your list. Press Tab and it asks to set it up.</div>';
   drop.style.display='block';drop.querySelectorAll('[data-k]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(items[+b.dataset.k]);d.querySelector('[data-pg]').focus()})};
  const mark=()=>{drop.querySelectorAll('[data-k]').forEach((b,k)=>b.classList.toggle('hi',k===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})};
- const pick=c=>{drop.style.display='none';dirty=false;const was=isReeferCat(row().c);if(c){row().c=c.id;ci.value=c.path}else ci.value=catName(row().c)||'';
-  if(was!==isReeferCat(row().c))spHrsDraw()};
+ const pick=c=>{drop.style.display='none';dirty=false;if(c){row().c=c.id;ci.value=c.path}else ci.value=catName(row().c)||'';spHrsDraw()};
  /* fill in the rest of the first name that starts with what's typed, with the added part highlighted */
  const fill=()=>{const typed=ci.value.slice(0,ci.selectionStart??ci.value.length),nt=catNorm(typed);if(!nt)return;
   const k=items.findIndex(c=>catNorm(c.path).startsWith(nt));if(k<0)return;const c=items[k];
@@ -1823,7 +1838,7 @@ function spRowEl(i){
   else if(t.hasAttribute('data-pg')){row().g=up.g;t.value=up.g}
   else if(t.hasAttribute('data-pm')){row().m=up.m;t.value=up.m}
   else if(t.hasAttribute('data-pa')){if(SP.pct){row().p=up.p;t.value=up.p}else{row().a=up.a;t.value=up.a}spTotals()}},true);
- d.querySelector('[data-pg]').oninput=e=>{row().g=e.target.value};
+ d.querySelector('[data-pg]').oninput=e=>{row().g=e.target.value;spHrsDraw()};
  d.querySelector('[data-pm]').oninput=e=>{row().m=e.target.value};
 
  const ai=d.querySelector('[data-pa]');
@@ -1837,8 +1852,8 @@ function spRowEl(i){
  return d;
 }
 /* the reefer hour meter has its own line under the split, shown only when a part is Fuel: Reefer */
-function spHrsDraw(){const r=SP&&SP.rows.find(x=>isReeferCat(x.c));$('spHrsLine').classList.toggle('on',!!r);if(r)$('spHrs').value=r.h??''}
-$('spHrs').oninput=()=>{const r=SP&&SP.rows.find(x=>isReeferCat(x.c));if(!r)return;const v=$('spHrs').value.replace(/[^\d.]/g,'');r.h=v===''?null:v};
+function spHrsDraw(){const r=SP&&SP.rows.find(hrsLine);$('spHrsLine').classList.toggle('on',!!r);if(r){const u=unitOf(r.g);$('spHrsLab').textContent=(u?u.name:'Reefer')+' hour meter:';if(document.activeElement!==$('spHrs'))$('spHrs').value=r.h??''}}
+$('spHrs').oninput=()=>{const r=SP&&SP.rows.find(hrsLine);if(!r)return;const v=$('spHrs').value.replace(/[^\d.]/g,'');r.h=v===''?null:v};
 function spFillRem(i){const rem=spRem();if(rem<=0)return;const n=SP.rows[i+1];
  if(SP.pct){const v=String(rem/100);if(n&&!String(n.p).trim()){n.p=v;const el=$('spRows').querySelector('.sprow[data-i="'+(i+1)+'"] [data-pa]');if(el)el.value=v}
   else if(!n){SP.rows.push({c:null,g:'',m:'',a:'',p:v});$('spRows').appendChild(spRowEl(SP.rows.length-1))}spTotals();return}
@@ -1886,7 +1901,7 @@ $('spSave').onclick=async()=>{
  const sg=SP.a<0?-1:1;$('spSave').disabled=true;
  try{if(rows.length<=1)await saveSplit([],rows[0]&&rows[0].c);
   else{if(rows.some(x=>x.h!=null&&x.h!==''&&!isFinite(+x.h))){$('spSave').disabled=false;return err.textContent='Hours should be a number, like 7640.7.'}
-   await saveSplit(rows.map(x=>({c:x.c,g:x.g.trim(),m:x.m.trim(),a:Math.round(spNum(x.a)*100)/100*sg,gl:x.gl??null,h:isReeferCat(x.c)?(x.h??null):null,f:x.f??null})),null,mem)}}catch(e){err.textContent=e.message}
+   await saveSplit(rows.map(x=>({c:x.c,g:x.g.trim(),m:x.m.trim(),a:Math.round(spNum(x.a)*100)/100*sg,gl:x.gl??null,h:hrsLine(x)?(x.h??null):null,f:x.f??null})),null,mem)}}catch(e){err.textContent=e.message}
  $('spSave').disabled=false;
 };
 /* ---------- Quicken-style line editing (laptop) ---------- */
@@ -1928,7 +1943,7 @@ function wideLineHTML(r){
   '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+'">'+esc(cl.t)+'</div></div>'+
   '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub'+(r.s&&r.s.length?' sp':'')+'">'+esc(r.s&&r.s.length?'Split ('+r.s.length+')':(r.g||''))+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
-  '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.hr!=null||r.f!=null&&fuelRow(r)?'<div class="sub" title="'+(isReeferCat(r.c)?'Hour meter':'Odometer')+'" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(isReeferCat(r.c)?(r.hr!=null?'Hrs '+Number(r.hr).toLocaleString('en-US',{maximumFractionDigits:1}):''):(r.o!=null?'Odo '+odoTxt(r.o):''))+(r.f!=null&&fuelRow(r)?((isReeferCat(r.c)?r.hr!=null:r.o!=null)?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
+  '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.hr!=null||r.f!=null&&fuelRow(r)?'<div class="sub" title="'+(hrsLine(r)?'Hour meter':'Odometer')+'" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(hrsLine(r)?(r.hr!=null?'Hrs '+Number(r.hr).toLocaleString('en-US',{maximumFractionDigits:1}):''):(r.o!=null?'Odo '+odoTxt(r.o):''))+(r.f!=null&&fuelRow(r)?((hrsLine(r)?r.hr!=null:r.o!=null)?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
   '<div class="inb"><div class="in">'+(r.a>0?money(+r.a):'&nbsp;')+'</div><div class="sub">'+money(r.bal)+'</div></div></div>';
 }
 function inlineHTML(r){
@@ -1958,14 +1973,15 @@ function bindInline(r,focusId){
  let catVal=row.dataset.c||'',hi=0,items=[],dirtyCat=false;
  const ci=$('iC'),drop=$('iCDrop');
  const isSplit=!!(r&&r.s&&r.s.length);
- const odoOn=()=>isSplit?r.s.some(x=>isOdoCat(x.c)):isOdoCat(catVal);
- const reeferOn=()=>!isSplit&&isReeferCat(catVal);
+ const reeferOn=()=>!isSplit&&(isReeferCat(catVal)||isUnitTag($('iT').value));
+ const odoOn=()=>isSplit?r.s.some(x=>isOdoCat(x.c)):(isOdoCat(catVal)||reeferOn());
  let HMODE=null,OVAL=$('iO').value,HVAL=(r&&r.hr!=null)?String(r.hr):'';
  const fuelOn=()=>isSplit?r.s.some(x=>isFuelCat(x.c)):isFuelCat(catVal);
  $('iF').onclick=()=>{const b=$('iF'),nv=b.dataset.v==='1'?'0':'1';b.dataset.v=nv;b.textContent=nv==='1'?'Full':'Partial';b.classList.toggle('part',nv==='0')};if(r&&r.f===false)$('iF').classList.add('part');
- function updOdo(){const on=odoOn(),b=$('iBal'),hm=reeferOn();if(hm!==HMODE){const t=$('iO');if(HMODE!==null){if(HMODE)HVAL=t.value;else OVAL=t.value}t.value=hm?HVAL:OVAL;HMODE=hm;$('iOLab').textContent=hm?'Hours':'Odometer';t.placeholder=hm?'hour meter':'miles';t.title=hm?'Reefer or generator hour meter at this fill.':'Truck odometer for this fuel or repair stop.'}$('iOdoBox').style.display=on?'':'none';$('iFillBox').style.display=fuelOn()?'':'none';b.style.gridColumn=on?'7':'5 / 8';b.classList.toggle('two',on);
+ function updOdo(){const on=odoOn(),b=$('iBal'),hm=reeferOn();if(hm!==HMODE){const t=$('iO');if(HMODE!==null){if(HMODE)HVAL=t.value;else OVAL=t.value}t.value=hm?HVAL:OVAL;HMODE=hm;$('iOLab').textContent=hm?'Hours':'Odometer';t.placeholder=hm?'hour meter':'miles';t.title=hm?((unitOf($('iT').value)||{name:'Reefer or generator'}).name+' hour meter on this line.'):'Truck odometer for this fuel or repair stop.'}$('iOdoBox').style.display=on?'':'none';$('iFillBox').style.display=fuelOn()?'':'none';b.style.gridColumn=on?'7':'5 / 8';b.classList.toggle('two',on);
   if(r)b.innerHTML=on?'Balance<b>'+money(r.bal)+'</b>':'Balance <b>'+money(r.bal)+'</b>';else b.innerHTML=on?'':'<span class="hint">Tab to move · Enter to save · Esc to cancel</span>'}
  row._updOdo=updOdo;
+ if(!isSplit){const tg=$('iT');tg.addEventListener('input',updOdo);tg.addEventListener('change',updOdo)}
  $('iO').addEventListener('input',()=>{const t=$('iO');if(HMODE){let v=t.value.replace(/[^\d.]/g,'');const i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'').slice(0,1);t.value=v.slice(0,9);return}const v=t.value.replace(/[^\d]/g,'').slice(0,7);t.value=v?Number(v).toLocaleString('en-US'):''});
  function inlCtx(){const err=$('iErr');err.textContent='';const num=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0;const o=num($('iOut').value),n=num($('iIn').value);
   const d=usToISO($('iD').value,r?r.d:INLDATE);if(!d){err.textContent='That date doesn\'t look right. Type it like 12/05/2026.';return null}
@@ -2066,7 +2082,7 @@ function bindInline(r,focusId){
   if(!p)return err.textContent='Type who you paid (or who paid you).';
   if(!o&&!n)return err.textContent='Type an amount in Out or In.';
   if(o&&n)return err.textContent='Use Out or In, not both.';
-  if(odoOn()&&$('iO').value&&+$('iO').value.replace(/[^\d]/g,'')<1)return err.textContent='The odometer reading doesn\'t look right.';
+  if(odoOn()&&!reeferOn()&&$('iO').value&&+$('iO').value.replace(/[^\d]/g,'')<1)return err.textContent='The odometer reading doesn\'t look right.';
   const amt=Math.round((n||-o)*100)/100,xa=isSplit?null:(String(catVal).startsWith('acct:')?catVal.slice(5):null),cat=(xa||isSplit)?null:(catVal||null),memo=$('iM').value;
   if(isSplit&&Math.abs(amt-(+r.a))>0.004)return err.textContent='The amount changed, so the split lines no longer add up. Click Split… to fix them.';
   if(r&&r.cl==='R'&&$('iClr').value.toUpperCase()==='R'&&(Math.abs(amt-(+r.a))>0.004||d!==r.d)&&!(await recWarn('change')))return;
@@ -2263,7 +2279,7 @@ $('eDel').onclick=async()=>{
 };
 async function reloadQuiet(){
  const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
- META=m;ACCTS={};setCats(m.cats);m.accounts.forEach(a=>ACCTS[a.id]=a);REVIEW=r||[];PAYEES=p||[];OPEN={};bellRefresh();
+ META=m;ACCTS={};setCats(m.cats);m.accounts.forEach(a=>ACCTS[a.id]=a);await loadTracked();REVIEW=r||[];PAYEES=p||[];OPEN={};bellRefresh();
  setTab(TAB,true);
 }
 $('fab').onclick=()=>{if(WIDE()&&TAB==='reg'&&REGACCT){INL='new';INLDATE=INLDATE||today();INLFOCUS='iD';drawReg(false);window.scrollTo(0,0)}else openEntry(null)};
@@ -3002,9 +3018,13 @@ $('rbmGo').onclick=async()=>{const ids=rbTargets();$('rbmGo').disabled=true;
 $('rbmReg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rbmGo').click()}});
 async function loadForms(){try{FORMS=await rpc('books_forms')||[]}catch(e){FORMS=FORMS||[]}}
 /* ---------- Reefer hours per gallon: hour meter and gallons from each Fuel: Reefer line or split part ---------- */
-let GPH=[];
-async function openGph(){$('ovGph').classList.add('show');$('gphBody').innerHTML='<div class="loading">Loading…</div>';
- try{GPH=await rpc('books_gph')||[]}catch(e){$('gphBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}gphDraw()}
+let GPH=[],GPHU='';
+/* 0.3.13: one report for each thing you track, picked at the top; lines are the fuel lines tagged with its name */
+async function openGph(u){$('ovGph').classList.add('show');$('gphBody').innerHTML='<div class="loading">Loading…</div>';
+ await loadTracked();
+ if(!TRACKED.length){GPHU='';GPH=[];$('gphBody').innerHTML='<div class="empty">Nothing to show yet. Click the gear, then add your reefer, APU, generator or PTO under Things you want to track. Then tag its fuel with that name.</div>';return}
+ if(typeof u==='string')GPHU=u;if(!TRACKED.some(x=>x.name===GPHU))GPHU=TRACKED[0].name;
+ try{GPH=await rpc('books_gph',{p_tag:GPHU})||[]}catch(e){$('gphBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}gphDraw()}
 function gphCalc(rows){let last=null,gal=0,cost=0,th=0,tg=0,tc=0;const segs=[];
  rows.forEach(r=>{const g=+r.g||0,a=Math.abs(+r.a||0),h=r.h!=null?+r.h:null;r._hr=null;r._first=false;r._roll=false;
   if(last==null){if(h!=null&&r.f!==false){last=h;r._first=true}return}
@@ -3023,10 +3043,11 @@ function gphDraw(){const C=gphCalc(GPH),f2=n=>(Math.round(n*100)/100).toFixed(2)
    '<td class="r"><b>'+(r._hr!=null?f2(r._hr/r._gal):'')+'</b></td>'+
    '<td class="r">'+(r._hr!=null?f2(r._gal/r._hr):'')+'</td>'+
    '<td class="r">'+(r._hr!=null?'$'+f2(r._cost/r._hr):'')+'</td></tr>';
- $('gphBody').innerHTML='<p class="rbp">Every Fuel: Reefer line and split part, in date order. Hours run is the hour meter minus the last reading. The gallons bought at that stop cover those hours. A buy with no hour reading rolls its gallons into the next one that has a reading.</p>'+
+ $('gphBody').innerHTML=(TRACKED.length>1?'<div style="display:flex;align-items:center;gap:10px;margin:4px 0 6px"><label for="gphU" style="font-weight:600">Showing</label><select class="inp" id="gphU" style="width:auto;min-width:200px">'+TRACKED.map(x=>'<option value="'+esc(x.name)+'"'+(x.name===GPHU?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div>':'<h3 style="margin:4px 0 6px">'+esc(GPHU)+'</h3>')+'<p class="rbp">Every fuel line and split part tagged '+esc(GPHU)+', in date order. Hours run is the hour meter minus the last reading. The gallons bought at that stop cover those hours. A buy with no hour reading rolls its gallons into the next one that has a reading.</p>'+
   '<div class="mpgtop"><div><span>Hours per gallon</span><b>'+(C.tg>0?f2(C.th/C.tg):'—')+'</b></div><div><span>Gallons per hour</span><b>'+(C.th>0?f2(C.tg/C.th):'—')+'</b></div><div><span>Cost per hour</span><b>'+(C.th>0?'$'+f2(C.tc/C.th):'—')+'</b></div><div><span>Last stretch, hrs/gal</span><b>'+(last?f2(last._hr/last._gal):'—')+'</b></div><div><span>Hours run</span><b>'+(C.th?num(C.th,1):'—')+'</b></div><div><span>Gallons counted</span><b>'+(C.tg?num(C.tg,2):'—')+'</b></div></div>'+
   (GPH.length?'<table class="rbt"><thead><tr><th>Date</th><th>Where</th><th class="r">Gallons</th><th class="r">Cost</th><th class="r">Per gal</th><th class="r">Hour meter</th><th class="r">Hours run</th><th class="r">Hrs/gal</th><th class="r">Gal/hr</th><th class="r">Cost/hr</th></tr></thead><tbody>'+GPH.map(row).join('')+'</tbody></table>'
-  :'<div class="empty">No reefer fuel yet. Lines with the Fuel: Reefer category show up here.</div>')}
+  :'<div class="empty">No fuel tagged '+esc(GPHU)+' yet. Put '+esc(GPHU)+' in the Tag box on a fuel line and type the hour meter in the Hours box.</div>');
+ const sel=$('gphU');if(sel)sel.onchange=()=>openGph(sel.value)}
 /* ---------- Miles per gallon: gallons, odometer and fill-up come over from Receipt Box in their own fields ---------- */
 let MPG=[];
 async function openMpg(){$('ovMpg').classList.add('show');$('mpgBody').innerHTML='<div class="loading">Loading…</div>';
@@ -3424,8 +3445,27 @@ function moveLine(step){const row=$('iRow');if(!row)return;if(row._dirty&&row._d
 $('gear').onclick=()=>{
  $('who').textContent=S&&S.email?('Signed in as '+S.email):'';
  $('hist').innerHTML='<h3 style="margin-top:0">History of changes</h3>'+HISTORY.map(h=>'<h3>'+h.v+' <small style="color:var(--sub);font-weight:400">'+h.d+'</small></h3><ul>'+h.items.map(i=>'<li><b>'+esc(i[0])+'</b> '+esc(i[1])+'</li>').join('')+'</ul>').join('');
- $('ovGear').classList.add('show');
+ $('ovGear').classList.add('show');trkDraw();
 };
+/* things you want to track */
+async function trkDraw(){await loadTracked();$('trkErr').textContent='';
+ $('trkList').innerHTML=TRACKED.length?TRACKED.map(x=>'<div class="trkrow" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><b style="flex:1">'+esc(x.name)+'</b><span style="color:var(--sub);font-size:13px">'+esc(x.kind)+'</span><button class="btn2" data-trkren="'+x.id+'" style="margin:0;padding:4px 12px;width:auto;flex:none">Rename</button><button class="btn2" data-trkdel="'+x.id+'" style="margin:0;padding:4px 12px;width:auto;flex:none">Remove</button></div>').join(''):'<p style="margin:0;color:var(--sub);font-size:14px">Nothing yet.</p>';
+ $('trkList').querySelectorAll('[data-trkren]').forEach(b=>b.onclick=()=>trkRename(TRACKED.find(x=>x.id===b.dataset.trkren)));
+ $('trkList').querySelectorAll('[data-trkdel]').forEach(b=>b.onclick=()=>trkDel(TRACKED.find(x=>x.id===b.dataset.trkdel)))}
+$('trkAdd').onclick=async()=>{const k=$('trkKind').value,n=$('trkName').value.trim()||k;$('trkErr').textContent='';
+ if(!(await ask('Track '+n+'?','Lines tagged '+n+' will get an Hours box, and its fuel stays out of miles per gallon.','Add')))return;
+ try{await rpc('books_tracked_save',{p_id:null,p_name:n,p_kind:k});$('trkName').value='';await trkDraw();toast(n+' added. Tag its fuel and repairs '+n+'.')}catch(e){$('trkErr').textContent=e.message}};
+$('trkName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('trkAdd').click()}});
+async function trkRename(u){if(!u)return;const row=[...$('trkList').children].find(d=>d.querySelector('[data-trkren="'+u.id+'"]'));if(!row)return;
+ row.innerHTML='<input class="inp" id="trkRn" maxlength="40" autocomplete="off" value="'+esc(u.name)+'" style="flex:1"><button class="btn2" id="trkRnOk" style="margin:0;padding:4px 12px;width:auto;flex:none">Save</button><button class="btn2" id="trkRnX" style="margin:0;padding:4px 12px;width:auto;flex:none">Cancel</button>';
+ const i=$('trkRn');i.focus();i.select();$('trkRnX').onclick=trkDraw;
+ const go=async()=>{const n=i.value.trim();if(!n||n===u.name)return trkDraw();
+  if(!(await ask('Rename '+u.name+' to '+n+'?','Every line tagged '+u.name+' will be tagged '+n+' instead.','Rename')))return;
+  try{await rpc('books_tracked_save',{p_id:u.id,p_name:n,p_kind:u.kind});await trkDraw();toast('Renamed to '+n+'.');if(REGACCT)reloadQuiet()}catch(e){$('trkErr').textContent=e.message}};
+ $('trkRnOk').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();trkDraw()}}}
+async function trkDel(u){if(!u)return;
+ if(!(await ask('Stop tracking '+u.name+'?','Your lines keep the '+u.name+' tag and their hours. They just won\'t get the Hours box, and its fuel will count in miles per gallon again.','Stop tracking')))return;
+ try{await rpc('books_tracked_delete',{p_id:u.id});await trkDraw();toast('Stopped tracking '+u.name+'.')}catch(e){$('trkErr').textContent=e.message}}
 $('logout').onclick=()=>{saveS(null);$('ovGear').classList.remove('show');META=null;$('main').innerHTML='';showLogin()};
 
 /* ---------- category review ---------- */
