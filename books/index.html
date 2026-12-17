@@ -625,8 +625,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.39';
+const VERSION='0.3.40';
 const HISTORY=[
+ {v:'0.3.40',d:'Dec 17, 2026',items:[['The category list always fits on the screen.','On a register line and in the Split window, the category list opens below the box, or above it when there isn\'t room below, so every match shows, like Fuel: Reefer when you type reefer. It\'s no longer cut off at the bottom of the window.']]},
  {v:'0.3.39',d:'Dec 17, 2026',items:[['The amount fills in only for a memorized payee.','Typing a payee like Love\'s on a new line no longer drops in the amount from the last time you paid them. The amount comes in only when you\'ve memorized that payee with an amount. The category still fills in the same as before.']]},
  {v:'0.3.38',d:'Dec 17, 2026',items:[['A stray click can\'t close the line you\'re working on.','While a line is open in the register, clicking another line does nothing. The open line flashes and a note says Enter saves it, Esc cancels. Once you save or cancel, a click opens any line as usual.']]},
  {v:'0.3.37',d:'Dec 17, 2026',items:[['Account money boxes show dollars and cents.','In New account and Change account, Balance to start with, Credit limit and Minimum payment now show the amount as money, like $1,386.73 or -$1,386.73, as soon as you leave the box. Type a minus sign first for a balance below zero.']]},
@@ -1136,6 +1137,12 @@ function setCats(list){CATS={};CATN={};(list||[]).forEach(c=>{CATN[c.id]=c;if(!c
 /* v0.1.97: category names compare the same with or without spaces around the colon, any capitals */
 const catNorm=t=>String(t||'').toLowerCase().replace(/\s*:\s*/g,':').replace(/\s+/g,' ').replace(/^ /,'');
 const catHead=(c,nq)=>{const p=catNorm(c.path);return p.startsWith(nq)?2:p.split(':').pop().startsWith(nq)?1:0};
+/* v0.3.40: a category list opens where it fits on the screen (above the box if there's no room below) and is never cut off by the window it's in */
+function placeDrop(inp,drop){if(!inp||!drop)return;drop._inp=inp;const r=inp.getBoundingClientRect(),vh=innerHeight,vw=innerWidth,below=vh-r.bottom-10,above=r.top-10,up=below<220&&above>below,
+ mh=Math.max(120,Math.min(340,up?above:below)),w=Math.min(Math.max(r.width,320),vw-16),lf=Math.max(8,Math.min(r.left,vw-w-8));
+ Object.assign(drop.style,{position:'fixed',left:lf+'px',right:'auto',width:w+'px',maxHeight:mh+'px',top:up?'auto':(r.bottom+2)+'px',bottom:up?(vh-r.top+2)+'px':'auto',zIndex:'60'})}
+document.addEventListener('scroll',()=>document.querySelectorAll('.clistbox').forEach(d=>{if(d.style.display==='block'&&d._inp&&d.style.position==='fixed')placeDrop(d._inp,d)}),true);
+addEventListener('resize',()=>document.querySelectorAll('.clistbox').forEach(d=>{if(d.style.display==='block'&&d._inp&&d.style.position==='fixed')placeDrop(d._inp,d)}));
 function catCut(path,n){for(let i=0;i<=path.length;i++)if(catNorm(path.slice(0,i)).length>=n)return i;return path.length}
 /* v0.1.99: QuickFill like Quicken for any box: as you type, the first name that starts with what you typed is filled in, the added part highlighted */
 function quickFill(inp,list){inp.addEventListener('input',e=>{if(!e.inputType||!e.inputType.startsWith('insert'))return;
@@ -1867,7 +1874,7 @@ function spRowEl(i){
   items.sort((a,b)=>nq?(catHead(b,nq)-catHead(a,nq))||a.path.localeCompare(b.path):a.path.localeCompare(b.path));
   items=items.slice(0,50);hi=0;
   drop.innerHTML=items.length?items.map((c,k)=>'<button data-k="'+k+'" class="'+(k?'':'hi')+'">'+esc(c.path)+'</button>').join(''):'<div class="none">Not in your list. Press Tab and it asks to set it up.</div>';
-  drop.style.display='block';drop.querySelectorAll('[data-k]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(items[+b.dataset.k]);d.querySelector('[data-pg]').focus()})};
+  drop.style.display='block';placeDrop(ci,drop);drop.querySelectorAll('[data-k]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(items[+b.dataset.k]);d.querySelector('[data-pg]').focus()})};
  const mark=()=>{drop.querySelectorAll('[data-k]').forEach((b,k)=>b.classList.toggle('hi',k===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})};
  const pick=c=>{drop.style.display='none';dirty=false;if(c){row().c=c.id;ci.value=c.path}else ci.value=catName(row().c)||'';spHrsDraw()};
  /* fill in the rest of the first name that starts with what's typed, with the added part highlighted */
@@ -2095,7 +2102,7 @@ function bindInline(r,focusId){
   if(nq)items.sort((x,y)=>((lab(y).startsWith(nq)?2:lab(y).split(':').pop().startsWith(nq)?1:0)-(lab(x).startsWith(nq)?2:lab(x).split(':').pop().startsWith(nq)?1:0)));
   items=items.slice(0,60);hi=0;
   drop.innerHTML=items.length?items.map((x,i)=>'<button data-i="'+i+'" class="'+(i===hi?'hi ':'')+(x.acc?'acc':'')+'">'+esc(x.label)+'</button>').join(''):'<div class="none">Not in your list. Press Tab and it asks to set it up.</div>';
-  drop.style.display='block';drop.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pickCatI(items[+b.dataset.i]);$('iM').focus()});}
+  drop.style.display='block';placeDrop(ci,drop);drop.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pickCatI(items[+b.dataset.i]);$('iM').focus()});}
  function fillCat(){const typed=ci.value.slice(0,ci.selectionStart??ci.value.length),nt=catNorm(typed);if(!nt)return;const br=nt.startsWith('[');
   const k=items.findIndex(x=>br?catNorm(x.label).startsWith(nt):catNorm(x.label).replace(/^\[/,'').startsWith(nt));if(k<0)return;const x=items[k];
   const L=x.label,off=(!br&&L.startsWith('['))?1:0,at=off+catCut(L.slice(off),nt.length);ci.value=L;ci.setSelectionRange(at,L.length);hi=k;markHi()}
