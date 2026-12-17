@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.26';
+const VERSION='0.3.27';
 const HISTORY=[
+ {v:'0.3.27',d:'Dec 16, 2026',items:[['The bank import shows what it will match.','Before you enter a bank file, Books shows which lines match a transfer already in that account, like your statement pay, so the count of new lines is right. Those get checked off, not added again.']]},
  {v:'0.3.26',d:'Dec 16, 2026',items:[['Your pay moves to your bank by itself.','The first time you enter a statement, Books asks where your pay goes, like your business checking. After that, every statement you enter also moves its pay, the net check, there as a transfer on the statement date. It can add the transfer to the statements already in your books too. Change it any time at the top of Settlement statements review.']]},
  {v:'0.3.25',d:'Dec 16, 2026',items:[['Books learns your statement categories.','When you pick a category on a line that came from a settlement statement, Books remembers it for that pay code. The next statement with that code comes in already in that category, even an older statement you enter later. Lines you had already picked a category on taught it too.']]},
  {v:'0.3.24',d:'Dec 16, 2026',items:[['Only cars get the towns.','Only an order with cars on it (code INTER) shows the pickup and delivery towns. A pay line on an order with no car that week, like a wait time adjustment, comes in as just its own description, with the order number in Ref #.']]},
@@ -2374,22 +2375,25 @@ async function readImport(f){
  if(!out.length){$('impBody').innerHTML='<div class="empty">No lines with dates were found in that file.</div>';return}
  let have=[];try{for(let i=0;i<out.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:IMP.acct,p_ext:out.slice(i,i+400).map(o=>o.x)})||[])}catch(e){$('impBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
  const hs=new Set(have);out.forEach(o=>o.dup=hs.has(o.x));out.sort((a,b)=>b.d.localeCompare(a.d));
+ /* 0.3.27: lines that match a transfer already in this account (same amount, within 5 days) get checked off, not added */
+ try{const ds=out.filter(o=>!o.dup).map(o=>o.d).sort();if(ds.length){const C=(await rpc('books_xfer_candidates',{p_acct:IMP.acct,p_from:ds[0],p_to:ds[ds.length-1]}))||[],used=new Set(),dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
+  out.filter(o=>!o.dup).forEach(o=>{let best=null;C.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const k=dd(c.d,o.d);if(k<=5&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.match=true}})}}catch(_){}
  IMP.rows=out;drawImport();
 }
 function drawImport(){
- const nw=IMP.rows.filter(o=>!o.dup),dup=IMP.rows.length-nw.length;
- let h='<div class="card sum"><div style="flex:1"><div class="big">'+nw.length+' new</div><div class="lbl">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+'</div></div></div>';
- if(!nw.length)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
+ const nw=IMP.rows.filter(o=>!o.dup&&!o.match),dup=IMP.rows.filter(o=>o.dup).length,mt=IMP.rows.filter(o=>!o.dup&&o.match).length;
+ let h='<div class="card sum"><div style="flex:1"><div class="big">'+nw.length+' new</div><div class="lbl">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div></div></div>';
+ if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
  nw.forEach((o,i)=>{const c=catName(o.c);
   h+='<div class="improw"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
  $('impBody').innerHTML=h;
  $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()})});
- $('impFoot').style.display=nw.length?'block':'none';$('impGo').textContent='Enter '+nw.length+(nw.length===1?' line':' lines');
+ $('impFoot').style.display=(nw.length||mt)?'block':'none';$('impGo').textContent=nw.length?'Enter '+nw.length+(nw.length===1?' line':' lines')+(mt?' and check off '+mt:''):'Check off '+mt+(mt===1?' match':' matches');
 }
 $('impGo').onclick=async()=>{
- const nw=IMP.rows.filter(o=>!o.dup);$('impGo').disabled=true;$('impErr').textContent='';
+ const nw=IMP.rows.filter(o=>!o.dup),mt=nw.filter(o=>o.match).length;$('impGo').disabled=true;$('impErr').textContent='';
  try{let n=0;for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
-  $('ovImp').classList.remove('show');toast(n+(n===1?' line':' lines')+' added');REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
+  $('ovImp').classList.remove('show');toast(n+(n===1?' line':' lines')+' added'+(nw.length-n>0?', '+(nw.length-n)+' checked off':''));REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
  catch(e){$('impErr').textContent=e.message}
  $('impGo').disabled=false;
 };
