@@ -625,8 +625,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.36';
+const VERSION='0.3.37';
 const HISTORY=[
+ {v:'0.3.37',d:'Dec 17, 2026',items:[['Account money boxes show dollars and cents.','In New account and Change account, Balance to start with, Credit limit and Minimum payment now show the amount as money, like $1,386.73 or -$1,386.73, as soon as you leave the box. Type a minus sign first for a balance below zero.']]},
  {v:'0.3.36',d:'Dec 17, 2026',items:[['New category button in the category list.','Tools, Category list (show or hide) now has a New category button next to the search box. Type the name, then pick the main category it goes under to make a sub-category, or leave it as its own main category and say if it\'s business or personal, income or expense.']]},
  {v:'0.3.35',d:'Dec 17, 2026',items:[['In-state cars count as cars.','Cars hauled inside one state come on the statement as code LOCAL instead of INTER. Books now treats them the same: the memo says 1 vehicle instead of the VIN, the order shows its towns, and the memo pop-up counts them. They keep their own category, so you can see the in-state loads apart.'],['A category picked on part of a split is learned too.','When a statement brings in a code Books doesn\'t know yet, like LOCAL, and you pick its category on one of the split lines, the next statements use that category by themselves.']]},
  {v:'0.3.34',d:'Dec 17, 2026',items:[['Search box in the category list.','Tools, Category list (show or hide) now has a search box at the top. Type part of a name and the list shows only the categories that match.']]},
@@ -2207,9 +2208,9 @@ function combo(inp,drop,arrow,getItems,curLabel,onPick){let hi=0,list=[];
 let ANEDIT=null;
 function openAcNew(a){ANEDIT=a&&a.id?a:null;const ed=!!ANEDIT,owe=ed&&(a.kind==='card'||a.kind==='loan');
  $('anTitle').textContent=ed?'Change account':'New account';$('anGo').textContent=ed?'Save changes':'Add the account';
- $('anName').value=ed?a.name:'';$('anBal').value=ed&&+a.open?(owe?-a.open:+a.open).toFixed(2):'';$('anDate').value=ed&&a.od?a.od:new Date().toLocaleDateString('en-CA');$('anErr').textContent='';
+ $('anName').value=ed?a.name:'';$('anBal').value=ed&&+a.open?money(owe?-a.open:+a.open):'';$('anDate').value=ed&&a.od?a.od:new Date().toLocaleDateString('en-CA');$('anErr').textContent='';
  const pick=(g,v)=>$(g).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',v?b.dataset.k===v:i===0));pick('anKind',ed&&a.kind);pick('anSide',ed&&a.side);
- const D=(ed&&a.dt)||{};$('adCo').value=D.company||'';$('adAddr').value=D.address||'';$('adPh').value=D.phone||'';$('adWeb').value=D.website||'';$('adCt').value=D.contact||'';$('adL4').value=D.last4||'';$('adRate').value=D.rate!=null?D.rate:'';$('adLim').value=ed&&a.lim!=null?(+a.lim).toFixed(2):'';$('adNote').value=D.notes||'';$('adDue').value=D.due||'';$('adMin').value=D.min!=null?(+D.min).toFixed(2):'';$('adClose').value=D.close||'';$('adDesc').value=D.desc||'';
+ const D=(ed&&a.dt)||{};$('adCo').value=D.company||'';$('adAddr').value=D.address||'';$('adPh').value=D.phone||'';$('adWeb').value=D.website||'';$('adCt').value=D.contact||'';$('adL4').value=D.last4||'';$('adRate').value=D.rate!=null?D.rate:'';$('adLim').value=ed&&a.lim!=null?money(+a.lim):'';$('adNote').value=D.notes||'';$('adDue').value=D.due||'';$('adMin').value=D.min!=null&&D.min!==''?money(+D.min):'';$('adClose').value=D.close||'';$('adDesc').value=D.desc||'';
  anBalLab();$('anDel').style.display=ed?'':'none';$('anClose').style.display=$('anCloseNote').style.display=ed?'':'none';$('anDel').textContent='Delete this account';$('anDel').classList.remove('sure');$('ovAcNew').classList.add('show');setTimeout(()=>$('anName').focus(),50)}
 $('anClose').onclick=async()=>{const a=ANEDIT;if(!a)return;$('anClose').disabled=true;
  try{await rpc('books_acct_close',{p_id:a.id,p_closed:true});$('ovAcNew').classList.remove('show');toast(a.name+' closed');
@@ -2235,6 +2236,11 @@ function alDraw(){const K={bank:'Bank',card:'Credit card',cash:'Cash',fuel:'Fuel
  $('alBody').querySelectorAll('[data-ale]').forEach(b=>b.onclick=()=>openAcNew(ACCTS[b.dataset.ale]));
  $('alBody').querySelectorAll('[data-al]').forEach(x=>x.onclick=e=>{e.preventDefault();REGACCT=x.dataset.al;REGMON=null;INL=null;saveUI();$('ovAcList').classList.remove('show');if(TAB!=='reg')setTab('reg');else drawReg(true)})}
 const anVal=g=>{const b=$(g).querySelector('button.on');return b?b.dataset.k:''};
+/* v0.3.37: money boxes show dollars and cents, like $1,386.73 or -$1,386.73, once you leave the box */
+function moneyBox(el){if(!el||el._mb)return;el._mb=1;el.placeholder='$0.00';
+ el.addEventListener('blur',()=>{const v=String(el.value).trim();if(!v)return;const n=parseFloat(v.replace(/[$,\s]/g,''));if(!isNaN(n))el.value=money(n)});
+ el.addEventListener('focus',()=>{try{el.select()}catch(_){}})}
+['anBal','adLim','adMin'].forEach(i=>moneyBox($(i)));
 function anBalLab(){const k=anVal('anKind');$('anBalL').textContent=k==='card'||k==='loan'?'What you owe now':k==='asset'?'What it\'s worth now':k==='invoice'?'Owed to you now':'Balance to start with'}
 ['anKind','anSide'].forEach(g=>$(g).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(g).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g==='anKind')anBalLab()}));
 $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();let bal=parseFloat($('anBal').value.replace(/[$,\s]/g,''))||0;
