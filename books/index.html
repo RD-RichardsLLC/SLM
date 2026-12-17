@@ -321,7 +321,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fr{display:grid;grid-template-columns:96px minmax(0,1fr) 110px;gap:8px;padding:8px 6px;border-bottom:1px solid #eef0f4;cursor:pointer;font-size:14px}.fr:hover{background:#f1f6fb}.fr .s{color:var(--sub);font-size:12px}.fr .a{text-align:right}
 .lsr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid #eef0f4;font-size:14px}.lsr .s{color:var(--sub);font-size:12px}
 .lsr button{border:1px solid #f0c2b5;background:#fff;color:#b42318;border-radius:8px;padding:4px 10px;cursor:pointer}
-.wl.flash,.hrow.flash{animation:flash 1.6s ease-out}@keyframes flash{from{background:#fff3bf}to{background:transparent}}
+.wl.flash,.hrow.flash,#iRow.flash{animation:flash 1.6s ease-out}@keyframes flash{from{background:#fff3bf}to{background:transparent}}
 
 /* reports */
 #ovRpt .sheet{max-width:1180px;height:94vh}
@@ -625,8 +625,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.37';
+const VERSION='0.3.38';
 const HISTORY=[
+ {v:'0.3.38',d:'Dec 17, 2026',items:[['A stray click can\'t close the line you\'re working on.','While a line is open in the register, clicking another line does nothing. The open line flashes and a note says Enter saves it, Esc cancels. Once you save or cancel, a click opens any line as usual.']]},
  {v:'0.3.37',d:'Dec 17, 2026',items:[['Account money boxes show dollars and cents.','In New account and Change account, Balance to start with, Credit limit and Minimum payment now show the amount as money, like $1,386.73 or -$1,386.73, as soon as you leave the box. Type a minus sign first for a balance below zero.']]},
  {v:'0.3.36',d:'Dec 17, 2026',items:[['New category button in the category list.','Tools, Category list (show or hide) now has a New category button next to the search box. Type the name, then pick the main category it goes under to make a sub-category, or leave it as its own main category and say if it\'s business or personal, income or expense.']]},
  {v:'0.3.35',d:'Dec 17, 2026',items:[['In-state cars count as cars.','Cars hauled inside one state come on the statement as code LOCAL instead of INTER. Books now treats them the same: the memo says 1 vehicle instead of the VIN, the order shows its towns, and the memo pop-up counts them. They keep their own category, so you can see the in-state loads apart.'],['A category picked on part of a split is learned too.','When a statement brings in a code Books doesn\'t know yet, like LOCAL, and you pick its category on one of the split lines, the next statements use that category by themselves.']]},
@@ -1511,8 +1512,10 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  $('main').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=b.dataset.y;if(!y)return;const ms=months.filter(m=>m.startsWith(y));REGMON=ms[ms.length-1]||y;INL=null;drawReg(false)});
  $('main').querySelectorAll('[data-pic]').forEach(b=>b.onclick=e=>{e.stopPropagation();showPic(b.dataset.pic)});
  $('main').querySelectorAll('[data-docs]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=REGROWS.find(x=>x.id===b.dataset.docs);const d=lineDocs(r);if(d.length===1)showDoc(d[0]);else openDocs(b.dataset.docs)});
- $('main').querySelectorAll('[data-r]').forEach(b=>{b.onmousedown=e=>{if(e.shiftKey&&WIDE())e.preventDefault()};b.onclick=e=>{const r=REGROWS.find(x=>x.id===b.dataset.r);
+ $('main').querySelectorAll('[data-r]').forEach(b=>{b.onmousedown=e=>{if(e.shiftKey&&WIDE())e.preventDefault();if(WIDE()&&INL&&INL!==b.dataset.r&&$('iRow'))e.preventDefault()};b.onclick=e=>{const r=REGROWS.find(x=>x.id===b.dataset.r);
   if(WIDE()&&(e.ctrlKey||e.metaKey||e.shiftKey)&&!b.classList.contains('iline')){selClick(b.dataset.r,e.shiftKey);return}
+  /* v0.3.38: while a line is open, a click on another line does nothing, so a stray tap can't throw away what you're typing */
+  if(WIDE()&&INL&&INL!==r.id&&$('iRow')){const o=$('iRow');o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash');toast('Finish this line first: Enter saves it, Esc cancels.');return}
   if(SEL.size){SEL.clear();SELA=null}
   if(WIDE()){INL=r.id;INLFOCUS=clickField(e.target,b);drawReg(false)}else openEntry(r)}});
  {const ids=new Set([...$('main').querySelectorAll('[data-r]')].map(x=>x.dataset.r));[...SEL].forEach(i=>{if(!ids.has(i))SEL.delete(i)});drawSelBar()}
