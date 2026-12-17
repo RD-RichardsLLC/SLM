@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.23';
+const VERSION='0.3.24';
 const HISTORY=[
+ {v:'0.3.24',d:'Dec 16, 2026',items:[['Only cars get the towns.','Only an order with cars on it (code INTER) shows the pickup and delivery towns. A pay line on an order with no car that week, like a wait time adjustment, comes in as just its own description, with the order number in Ref #.']]},
  {v:'0.3.23',d:'Dec 16, 2026',items:[['Vehicles, Extras, Total.','When a load has extra pay mixed in with the cars, like a fuel surcharge, the memo pop-up ends with three lines: the vehicles and their total, Extras with everything else added together, and the Total.']]},
  {v:'0.3.22',d:'Dec 16, 2026',items:[['No VIN on the look-it-over screens either.','When you look a statement over, a vehicle line says 1 vehicle @ 56%, the same as it comes into the register.']]},
  {v:'0.3.21',d:'Dec 16, 2026',items:[['One vehicle shows its amount too.','The memo pop-up on a one-vehicle load shows its category and amount, the same way the bigger loads do, with no total.'],['No VIN in the memo.','Statement vehicle lines come in as just 1 vehicle @ 56%, without the VIN.']]},
@@ -3361,7 +3362,7 @@ async function stPdf(f,pre){
    $('stPOut').onclick=async()=>{if(await stTakeOut(have)){have.in=false;stPdf(f,{data,j})}}}
   return}
  const ltot=Math.round(G.reduce((t,g)=>t+(g.items||[]).reduce((u,i)=>u+(+i.amount||0),0),0)*100)/100,lok=Math.abs(ltot-(+st.net_pay||0))<0.015;
- const route=g=>(g.from||g.to)?'<b>'+esc([g.from,g.to].filter(Boolean).join(' → '))+'</b> · ':'';
+ const route=g=>(g.from||g.to)&&(g.items||[]).some(i=>String(i.code||'').toUpperCase().trim()==='INTER')?'<b>'+esc([g.from,g.to].filter(Boolean).join(' → '))+'</b> · ':'';
  const rows=G.map(g=>(g.items||[]).map((i,k)=>'<tr><td>'+esc(g.reg||'')+'</td><td>'+esc(i.code||'')+'</td><td>'+(k?'':route(g))+esc(String(i.code||'').toUpperCase()==='INTER'?'1 vehicle':(i.desc||g.name||''))+(+i.rate>0&&+i.rate!==1?' @ '+Math.round(i.rate*10000)/100+'%':'')+'</td><td class="r"'+(+i.amount<0?' style="color:var(--red)"':'')+'>'+money(+i.amount||0)+'</td></tr>').join('')).join('');
  $('impTitle').textContent='Look it over';
  $('impBody').innerHTML='<p class="rbp"><b>'+esc(st.carrier||'Settlement')+'</b>, week ending '+(st.week_ending?isoToUS(st.week_ending):'<span style="color:var(--red)">not found</span>')+(have?'. <b>This replaces the earlier reading of this week</b>':'')+'. Gross '+money(+st.gross||0)+' · taken out '+money(Math.abs(+st.taken_out||0))+' · net pay <b>'+money(+st.net_pay||0)+'</b>. Nothing is saved yet.</p>'+
@@ -3382,7 +3383,7 @@ async function stShow(i){const x=STMTS[i];let rb=[];try{rb=(await rpc('books_rei
   else{const hit=a>0&&rb.find(r=>!used.has(r.id)&&Math.round(-r.a*100)/100===a&&(!r.reg||!l.reg||r.reg===l.reg));
    if(hit){used.add(hit.id);where='<span style="color:#13803d;font-weight:700">Pays back '+esc(hit.rid)+'</span>'}
    else where=m&&m.c?esc(catName(m.c)):'<span style="color:var(--orange)">No category yet</span>'}
-  tot+=a;rows+='<tr><td>'+esc(l.reg||'')+'</td><td>'+esc(code)+'</td><td>'+(!ix&&(l.from||l.to)?'<b>'+esc([l.from,l.to].filter(Boolean).join(' → '))+'</b> · ':'')+esc(String(code||'').toUpperCase()==='INTER'?'1 vehicle':(it.desc||''))+(+it.rate>0&&+it.rate!==1?' @ '+Math.round(it.rate*10000)/100+'%':'')+'</td><td class="r"'+(a<0?' style="color:var(--red)"':'')+'>'+money(a)+'</td><td>'+where+'</td></tr>'}));
+  tot+=a;rows+='<tr><td>'+esc(l.reg||'')+'</td><td>'+esc(code)+'</td><td>'+(!ix&&(l.from||l.to)&&(l.items||[]).some(i=>String(i.code||'').toUpperCase().trim()==='INTER')?'<b>'+esc([l.from,l.to].filter(Boolean).join(' → '))+'</b> · ':'')+esc(String(code||'').toUpperCase()==='INTER'?'1 vehicle':(it.desc||''))+(+it.rate>0&&+it.rate!==1?' @ '+Math.round(it.rate*10000)/100+'%':'')+'</td><td class="r"'+(a<0?' style="color:var(--red)"':'')+'>'+money(a)+'</td><td>'+where+'</td></tr>'}));
  const off=Math.abs(Math.round(tot*100)-Math.round(+x.n*100))>1;
  $('impTitle').textContent='Statement week ending '+isoToUS(x.we);
  $('impBody').innerHTML='<p class="rbp">Gross '+money(+x.g)+' · taken out '+money(+x.t)+' · net pay <b>'+money(+x.n)+'</b>'+(+x.bf?' · balance forward '+money(+x.bf):'')+'. It goes in as one line in '+esc(acctName(stAcct()))+' split by category, with EFS fuel moved to your fuel card account.</p>'+
