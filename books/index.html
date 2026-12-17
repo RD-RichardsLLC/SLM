@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.33';
+const VERSION='0.3.34';
 const HISTORY=[
+ {v:'0.3.34',d:'Dec 17, 2026',items:[['Search box in the category list.','Tools, Category list (show or hide) now has a search box at the top. Type part of a name and the list shows only the categories that match.']]},
  {v:'0.3.33',d:'Dec 17, 2026',items:[['Reliable Statements moves to the statement\'s month.','After you enter a statement, Reliable Statements opens on that statement\'s month. Your EFS card, your bank and every other account stay on the month you left them.']]},
  {v:'0.3.32',d:'Dec 17, 2026',items:[['Empty statements are skipped.','A statement with no pay and no charges, every line zero, isn\'t saved and doesn\'t show in review. Anything with a charge or a credit on it still comes in as usual.']]},
  {v:'0.3.31',d:'Dec 17, 2026',items:[['Entering a statement no longer changes months.','Each account stays on the month you left it, even after you enter a statement.']]},
@@ -1775,9 +1776,15 @@ function openMove(){if(!SEL.size)return;$('mvErr').textContent='';$('mvTitle').t
  $('ovMove').classList.add('show')}
 /* ---------- show / hide categories ---------- */
 let HC=[];
+let HCQ='';
 function hcDraw(){const g=s=>HC.filter(c=>c.side===s);
  const sec=(t,l)=>l.length?'<h3>'+t+'</h3>'+l.map(c=>'<label class="hrow'+(c.hidden?' off':'')+'"><input type="checkbox" data-hc="'+c.id+'"'+(c.hidden?'':' checked')+'><span>'+esc(c.path)+'</span><span class="u">'+(c.uses?c.uses+' used':'')+'</span></label>').join(''):'';
- $('hcBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Uncheck a category to hide it from the category lists in Books and Receipt Box. Lines that already use it keep it. Check it again any time to bring it back.</p>'+sec('Business',g('business'))+sec('Personal',g('personal'));
+ $('hcBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Uncheck a category to hide it from the category lists in Books and Receipt Box. Lines that already use it keep it. Check it again any time to bring it back.</p><input class="inp" id="hcQ" placeholder="Search categories" autocomplete="off" style="width:100%;margin:0 0 10px" value="'+esc(HCQ)+'"><p class="note" id="hcNone" style="display:none;color:var(--sub)">No category matches that.</p>'+sec('Business',g('business'))+sec('Personal',g('personal'));
+ /* v0.3.34: search box filters the list as you type */
+ const flt=()=>{HCQ=$('hcQ').value;const q=HCQ.trim().toLowerCase();let any=false;
+  $('hcBody').querySelectorAll('h3').forEach(h=>{let n=h.nextElementSibling,vis=0;while(n&&n.tagName!=='H3'){if(n.classList.contains('hrow')){const ok=!q||n.textContent.toLowerCase().includes(q);n.style.display=ok?'':'none';if(ok)vis++}n=n.nextElementSibling}h.style.display=vis?'':'none';if(vis)any=true});
+  $('hcNone').style.display=any?'none':''};
+ $('hcQ').oninput=flt;flt();
  $('hcBody').querySelectorAll('[data-hc]').forEach(x=>x.onchange=async()=>{const c=HC.find(y=>y.id===x.dataset.hc);const hide=!x.checked;
   const ids=[c.id].concat(hide&&!c.parent?HC.filter(y=>y.parent===c.id).map(y=>y.id):[]);
   try{await rpc('cats_hide',{p_ids:ids,p_hidden:hide});HC.forEach(y=>{if(ids.includes(y.id))y.hidden=hide;if(!hide&&c.parent&&y.id===c.parent)y.hidden=false});const t=$('hcBody').scrollTop;hcDraw();$('hcBody').scrollTop=t;reloadQuiet()}
@@ -3599,7 +3606,7 @@ function crDraw(){
 function crKeep(){document.querySelectorAll('#crBody .row').forEach(d=>{const r=CR.find(x=>x.id===d.dataset.id);const c=d.querySelector('[data-ck]'),sd=d.querySelector('[data-sd]');if(c)r.keep=c.checked;if(sd)r.side=sd.value})}
 function crCount(){const n=CR.filter(r=>r.keep&&!r.inb&&!r.added).length;$('crGo').textContent=n?('Add '+n+' checked to Books'):'Nothing checked';$('crGo').disabled=!n;$('crMsg').textContent=''}
 $('keysOpen').onclick=()=>{$('ovGear').classList.remove('show');openKeys()};
-$('hcOpen').onclick=async()=>{$('ovGear').classList.remove('show');$('hcBody').innerHTML='<div class="loading">Loading…</div>';$('ovHide').classList.add('show');try{HC=await rpc('cats_all')||[];hcDraw()}catch(e){$('hcBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}};
+$('hcOpen').onclick=async()=>{$('ovGear').classList.remove('show');$('hcBody').innerHTML='<div class="loading">Loading…</div>';$('ovHide').classList.add('show');try{HC=await rpc('cats_all')||[];HCQ='';hcDraw();setTimeout(()=>$('hcQ')&&$('hcQ').focus(),50)}catch(e){$('hcBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}};
 $('crOpen').onclick=async()=>{$('ovGear').classList.remove('show');$('crBody').innerHTML='<div class="loading">Loading…</div>';$('ovCR').classList.add('show');
  try{CR=await rpc('cat_review_list')||[];if(!CR.length){$('crBody').innerHTML='<p>No Quicken list loaded yet.</p>';$('crGo').disabled=true;return}crDraw()}catch(e){$('crBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}};
 $('crGo').onclick=async()=>{crKeep();$('crGo').disabled=true;
