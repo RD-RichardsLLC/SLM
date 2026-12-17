@@ -140,8 +140,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .tabs .fab .nt{display:inline}
  main{padding-bottom:40px}
 }
-.rpick{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.rpick .gpick{margin:0;flex-wrap:nowrap}.rpick .dd{min-width:170px}.rpick .impbtn{width:auto;padding:0 16px;height:auto;min-height:48px;margin:0}
-.regbar{flex-wrap:wrap}
+.rpick{display:flex;gap:8px;align-items:stretch;flex:1;min-width:0}.rpick .gpick{margin:0;flex-wrap:nowrap;flex:1;min-width:0}.rpick .dd{min-width:0;flex:1}.rpick .impbtn{width:auto;flex:none;padding:0 12px;height:auto;min-height:48px;margin:0;white-space:nowrap}
+@media (min-width:900px){.regbar{flex-wrap:nowrap;gap:10px}.regbar .moncombo{width:170px}.regbar .yrbar{gap:6px}}
+@media (max-width:899px){.rpick{flex-wrap:wrap;margin-top:8px}.rpick .impbtn{flex:1 1 100%}}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -643,8 +644,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.44';
+const VERSION='0.3.45';
 const HISTORY=[
+ {v:'0.3.45',d:'Dec 17, 2026',items:[['Pickers stay beside the month.','Group, Account and Import statement now stay in the same row as the year and month on a laptop screen, instead of dropping under them.']]},
  {v:'0.3.44',d:'Dec 17, 2026',items:[['Pickers moved up top.','Group, Account and Import statement now sit in the row with the year and month, right over the register, so the lists drop down into the register instead of off the bottom of the screen. The balances stay on the left.']]},
  {v:'0.3.43',d:'Dec 17, 2026',items:[['Pick a group, then an account.','The account box is now two drop-downs. First pick a group: Business, Personal, Investments, or Assets and loans. Then the Account list opens with only that group\'s accounts and their balances. Balances stay hidden until you open the list. Each list has an X to close it.']]},
  {v:'0.3.42',d:'Dec 17, 2026',items:[['Receipts 20 at a time.','Receipts to review now shows 20 at a time. Each one shows the account and category it\'s going to, and you can change them right there. One button, Send these 20 to Books, puts the whole page in, then the next 20 come up. A receipt that still needs an account or a total stays behind, marked.'],['Pick which accounts to look at.','The Accounts button at the top of Receipts to review lets you check one account, a few, or all of them, with how many receipts each has waiting.']]},
