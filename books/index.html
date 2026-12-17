@@ -625,8 +625,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.40';
+const VERSION='0.3.41';
 const HISTORY=[
+ {v:'0.3.41',d:'Dec 17, 2026',items:[['A receipt only matches a real buy.','When a receipt comes over from Receipt Box, Books looks for a line already there with the same amount. It no longer picks a settlement statement line or a transfer, only a real purchase on a card or bank account, so the receipt never lands on the wrong line. The already-in-Books invoice check works the same way.']]},
  {v:'0.3.40',d:'Dec 17, 2026',items:[['The category list always fits on the screen.','On a register line and in the Split window, the category list opens below the box, or above it when there isn\'t room below, so every match shows, like Fuel: Reefer when you type reefer. It\'s no longer cut off at the bottom of the window.']]},
  {v:'0.3.39',d:'Dec 17, 2026',items:[['The amount fills in only for a memorized payee.','Typing a payee like Love\'s on a new line no longer drops in the amount from the last time you paid them. The amount comes in only when you\'ve memorized that payee with an amount. The category still fills in the same as before.']]},
  {v:'0.3.38',d:'Dec 17, 2026',items:[['A stray click can\'t close the line you\'re working on.','While a line is open in the register, clicking another line does nothing. The open line flashes and a note says Enter saves it, Esc cancels. Once you save or cancel, a click opens any line as usual.']]},
