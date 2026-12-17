@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.18';
+const VERSION='0.3.19';
 const HISTORY=[
+ {v:'0.3.19',d:'Dec 16, 2026',items:[['Vehicle count in the memo pop-up.','Hover over the memo on a load split by vehicle and the bottom of the pop-up shows how many vehicles and their total, like 6 vehicles $4,788.96, so you can check it against the statement. A single vehicle shows no total.']]},
  {v:'0.3.18',d:'Dec 16, 2026',items:[['No order number in the memo.','When a statement shows no pickup and delivery towns, the order line\'s memo no longer says Order and the number. The number is already in the Ref # box.']]},
  {v:'0.3.17',d:'Dec 16, 2026',items:[['Remembered splits on every statement.','When the statement reader puts a charge under an order number, like the insurance under an order, its remembered split now comes in too, the same as when it has no order number.']]},
  {v:'0.3.16',d:'Dec 16, 2026',items:[['Pick a bunch from Import statement too.','In the register, Import statement, Pick the statement file now lets you pick a bunch of settlement PDFs at once. They all go into review, the same as from the Settlement statements list.']]},
@@ -1911,7 +1912,12 @@ $('spSave').onclick=async()=>{
 };
 /* ---------- Quicken-style line editing (laptop) ---------- */
 /* v0.2.0: hover over a line's memo to see all of it, and every split part (category, amount, memo) */
-function memoTip(r){const L=[];if(r.m)L.push(r.m);if(r.s&&r.s.length){if(L.length)L.push('');r.s.forEach(x=>L.push((catName(x.c)||'(no category)')+'   '+money(Math.abs(+x.a||0))+(x.m?'   '+x.m:'')))}else if(r.g)L.push('Tag: '+r.g);return L.join('\n')}
+/* 0.3.19: a line split by vehicle ends with the count and their total ("6 vehicles   $4,788.96") */
+const vehN=m=>{const x=String(m||'').match(/(^|\W)(\d+)\s+vehicles?\b/i);return x?+x[2]:0};
+function memoTip(r){const L=[];if(r.m)L.push(r.m);if(r.s&&r.s.length){if(L.length)L.push('');r.s.forEach(x=>L.push((catName(x.c)||'(no category)')+'   '+money(Math.abs(+x.a||0))+(x.m?'   '+x.m:'')));
+  let n=0,t=0;r.s.forEach(x=>{const k=vehN(x.m);if(k){n+=k;t+=+x.a||0}});
+  if(n>1){L.push('');L.push(n+' vehicles'+'   '+money(Math.round(t*100)/100));const all=r.s.reduce((u,x)=>u+(+x.a||0),0);if(Math.abs(all-t)>0.005)L.push('All splits   '+money(Math.round(all*100)/100))}}
+ else if(r.g)L.push('Tag: '+r.g);return L.join('\n')}
 function isoToUS(d){return d?d.slice(5,7)+'/'+d.slice(8,10)+'/'+d.slice(0,4):''}
 function usToISO(t,base){t=String(t||'').trim();if(!t)return null;let m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?$/);
  if(!m){m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return null}
