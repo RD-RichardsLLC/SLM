@@ -87,7 +87,7 @@ input[type=file]{display:none}
 .tag.wait{background:#e2ecf6;color:#245a8a}
 .srow{display:flex;gap:8px;align-items:center}
 .bmode{display:flex;align-items:center;gap:12px;margin:2px 0 10px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px;font-weight:700}.bmode input{width:24px;height:24px;flex:none}.bmode small{display:block;font-weight:500;color:#7a6650;font-size:13px}.bmode.on{border-color:var(--ok)}
-.vrow{display:flex;gap:6px;margin:6px 0 2px}.vrow button{flex:1;padding:9px 4px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px;font-weight:700;color:#7a6650}.vrow button.on{border-color:var(--wood);color:var(--wood);background:#fff}
+.vrow{display:flex;gap:6px;margin:6px 0 2px}.vrow button{flex:1;padding:9px 4px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px;font-weight:700;color:#7a6650}.vrow button[data-v="rev"]{flex:1.9}.vrow button{font-size:14px;white-space:nowrap}.vrow button.on{border-color:var(--wood);color:var(--wood);background:#fff}
 .srow .search{flex:1}
 .selb{flex:none;margin:8px 0 4px;padding:12px 14px;border:2px solid var(--wood);border-radius:12px;background:var(--paper);color:var(--wood);font-size:16px;font-weight:800}
 .selb.on{background:var(--wood);color:#fff}
@@ -195,7 +195,7 @@ input[type=file]{display:none}
  <input type="file" id="stPick" accept="image/*,application/pdf" multiple>
  <button class="from" id="fromBtn">Add a picture or PDF already on the phone</button>
  <input type="file" id="pick" accept="image/*,application/pdf" multiple>
- <div class="vrow" id="vrow"><button data-v="all" class="on">All</button><button data-v="sent">Sent</button><button data-v="del">Deleted</button></div>
+ <div class="vrow" id="vrow"><button data-v="all" class="on">All</button><button data-v="rev">To look over</button><button data-v="sent">Sent</button><button data-v="del">Deleted</button></div>
  <div class="srow"><input class="search" id="q" type="search" placeholder="Search store, amount, city…" autocomplete="off"><button class="selb" id="selBtn">Select</button></div>
  <div id="list"><div class="empty">Loading…</div></div>
 </div>
@@ -299,8 +299,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.24';
+const VERSION='0.1.25';
 const NEWS=[
+ {v:'0.1.25',d:'Dec 17, 2026',items:[
+  ['To look over.','A new To look over button above the search box shows every receipt you haven\'t OK\'d yet, oldest first, with the count. Tap one, check it, and tap Save and send. It\'s marked ✓ Sent and goes straight into Books, and the next one opens by itself. Look over as many as you want, then stop. Anything you don\'t get to waits in Books\' review.']]},
  {v:'0.1.24',d:'Dec 17, 2026',items:[
   ['Batch goes straight in.','With Batch on, each picture goes right into the box when you take it. There\'s no tray and no Done button to tap, so you can tap Take photo again right away. A note shows how many you\'ve taken this batch.']]},
  {v:'0.1.23',d:'Dec 17, 2026',items:[
@@ -909,7 +911,10 @@ let VIEW='all',DEL=[];
 $('vrow').querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{VIEW=b.dataset.v;$('vrow').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));
  if(VIEW==='del'){$('list').innerHTML='<div class="empty">Loading…</div>';try{DEL=await rpc('rb_deleted')||[]}catch(e){DEL=[]}await signUrls(DEL.map(r=>r.thumb_path))}
  draw()});
-const viewBase=()=>VIEW==='del'?DEL:VIEW==='sent'?REC.filter(r=>r.sent_at||r.txn_id):REC;
+/* 0.1.25: To look over — read receipts not OK'd yet. OK one and the next one opens; once OK'd it goes straight into Books */
+const needsLook=r=>!r.sent_at&&!r.txn_id&&!r.books_skip&&r.status!=='reading';
+const viewBase=()=>VIEW==='del'?DEL:VIEW==='sent'?REC.filter(r=>r.sent_at||r.txn_id):VIEW==='rev'?REC.filter(needsLook).sort((a,b)=>day(a).localeCompare(day(b))):REC;
+function revChip(){const n=REC.filter(needsLook).length,b=$('vrow').querySelector('[data-v="rev"]');if(b)b.textContent='To look over'+(n?' ('+n+')':'')}
 async function openDel(id){const r=DEL.find(x=>x.id===id);if(!r)return;
  try{const res=await api('/storage/v1/object/sign/'+BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600,paths:[r.photo_path]})});
   const j=await res.json(),u=j&&j[0]&&j[0].signedURL?SB+'/storage/v1'+j[0].signedURL:null;if(!u)throw new Error('Couldn\'t open that picture');
@@ -957,10 +962,10 @@ async function draw(keepErr){
    h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</div><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></button>';
   });
  });
- if(!h&&!keepErr&&VIEW!=='all'&&!q)h='<div class="empty">'+(VIEW==='del'?'No deleted receipts.':'Nothing sent yet.')+'</div>';
+ if(!h&&!keepErr&&VIEW!=='all'&&!q)h='<div class="empty">'+(VIEW==='del'?'No deleted receipts.':VIEW==='rev'?'Nothing to look over. Every receipt has been OK\'d.':'Nothing sent yet.')+'</div>';
  if(!h&&!keepErr)h='<div class="empty">'+(q?'No receipts match "'+esc(q)+'".':'Your Receipt Box is empty.<br>Tap <b>Take photo</b> the next time you pay for something.')+'</div>';
  if(h)$('list').innerHTML=h;
- SHOWN=list.map(r=>r.id);
+ SHOWN=list.map(r=>r.id);revChip();
  if(PICK)PICK.forEach(id=>{if(!REC.some(r=>r.id===id))PICK.delete(id)});
  $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(VIEW==='del'){openDel(b.dataset.id);return}if(PICK){selTap(b);return}openRec(b.dataset.id)});
  selShow();
@@ -1053,6 +1058,7 @@ async function saveRec(r){
   const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...s};
   let msg='';if(!r.sent_at&&!r.txn_id&&r.status!=='reading'){try{msg=await okSend(REC[i]||r,true)}catch(e){msg='Saved, but it didn\'t send: '+e.message}}
   await cigarBox(1,'Back in the box');history.back();draw();if(msg)okDone(msg);
+  if(VIEW==='rev'){const nx=REC.filter(needsLook).sort((a,b)=>day(a).localeCompare(day(b)))[0];if(nx)setTimeout(()=>openRec(nx.id),350);else toast('All looked over. They\'re on their way to Books.')}
  }catch(e){toast('Didn\'t save: '+e.message);b.disabled=false;b.textContent='Save'}
 }
 $('recBack').onclick=()=>history.back();
