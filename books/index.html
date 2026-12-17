@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.29';
+const VERSION='0.3.30';
 const HISTORY=[
+ {v:'0.3.30',d:'Dec 17, 2026',items:[['Entering a statement switches to its month.','After you enter a statement, Reliable Statements, your EFS card and your pay account open on that statement\'s month, so you see what just went in.']]},
  {v:'0.3.29',d:'Dec 17, 2026',items:[['EFS fuel matches your fuel buys.','Each EFS line on a statement now shows the day the fuel was charged, like charged 06/07, and is matched to that fuel buy on your EFS card. The few cents\' difference goes on the card as an EFS fee, so the card comes out even. A link at the top of Settlement statements review does the same for statements already in your books.'],['Each register stays on its month.','When you leave an account and come back, or reload Books, the register opens on the month you were looking at.']]},
  {v:'0.3.28',d:'Dec 16, 2026',items:[['Ref # fills in as you type.','Type a few letters in Ref # and it fills in: ATM, DEP, DEPOSIT, EFT, ONLINE, TRANSFER, or any word you\'ve used there before.'],['Transfers say TRANSFER.','Transfer lines show TRANSFER in Ref #, and the pay transfers from your statements are saved with it.']]},
  {v:'0.3.27',d:'Dec 16, 2026',items:[['The bank import shows what it will match.','Before you enter a bank file, Books shows which lines match a transfer already in that account, like your statement pay, so the count of new lines is right. Those get checked off, not added again.']]},
@@ -3306,6 +3307,11 @@ function stFind(){const cs=[...new Set((STMTS||[]).map(x=>String(x.ca||'').toLow
 function stAcct(){const a=stFind();return a?a.id:REGACCT}
 /* 0.3.26: the pay on each statement (the net check) moves to the bank account you pick once */
 async function planLoad(){if(!PLAN.set||!PLAN.set.__l){try{PLAN.set=Object.assign((await rpc('books_plan_get'))||{},{__l:1})}catch(_){PLAN.set=PLAN.set||{}}}return PLAN.set}
+/* v0.3.30: after a statement goes in, the statement account, the fuel card and the pay account open on that statement's month */
+function stRegMon(we){if(!we)return;const ym=String(we).slice(0,7),d=PLAN.set&&PLAN.set.paydest;
+ const ids=[stAcct()].concat(Object.values(ACCTS).filter(a=>a.kind==='fuel').map(a=>a.id));if(d&&ACCTS[d])ids.push(d);
+ try{const mm=JSON.parse(localStorage.getItem('books_regmon')||'{}');ids.forEach(i=>{if(i)mm[i]=ym});localStorage.setItem('books_regmon',JSON.stringify(mm))}catch(_){}
+ if(ids.includes(REGACCT))REGMON=ym}
 function payDestName(){const d=PLAN.set&&PLAN.set.paydest;if(!d)return null;if(d==='none')return 'stays in '+acctName(stAcct());return ACCTS[d]?ACCTS[d].name:null}
 async function payDestReady(){await planLoad();const d=PLAN.set.paydest;if(d==='none'||(d&&ACCTS[d]))return true;return await payDestAsk()}
 function payDestAsk(){return new Promise(res=>{const src=stAcct(),B=$('payB'),ov=$('ovPay');let done=false;const fin=v=>{if(done)return;done=true;ov.classList.remove('show');res(v)};
@@ -3428,7 +3434,7 @@ async function stShow(i){const x=STMTS[i];let rb=[];try{rb=(await rpc('books_rei
  $('stBack').onclick=stList;if($('stRe'))$('stRe').onclick=()=>stReread(x);
  $('stGo').onclick=async()=>{if(!(await ask('Enter the statement for week ending '+isoToUS(x.we)+'?','It goes into '+acctName(stAcct())+' for '+money(tot)+'.'+(used.size?' '+used.size+' reimbursable'+(used.size>1?'s get':' gets')+' marked paid.':''),'Enter it')))return;
   if(!(await payDestReady()))return;
-  $('stGo').disabled=true;try{const r=await rpc('books_stmt_import',{p_id:x.id,p_acct:stAcct()});await reloadQuiet();if(TAB==='reg'&&REGACCT)drawReg(true);
+  $('stGo').disabled=true;try{const r=await rpc('books_stmt_import',{p_id:x.id,p_acct:stAcct()});stRegMon(x.we);await reloadQuiet();if(TAB==='reg'&&REGACCT)drawReg(true);
    /* v0.2.8: says it's done, with a Close button, instead of jumping back to the list */
    $('impTitle').textContent='Statement entered';
    $('impBody').innerHTML='<p class="rbp" style="font-size:16px">✓ The week ending '+isoToUS(x.we)+' is in your books: '+r.lines+' line'+(r.lines===1?'':'s')+' in '+esc(acctName(stAcct()))+(r.paid?', and '+r.paid+' reimbursable'+(r.paid>1?'s':'')+' marked paid':'')+'.</p><div class="rbbtns"><button id="stDoneList">Back to the list</button><span style="flex:1"></span><button class="pri" id="stDone" style="background:#1d6fd6;border-color:#1d6fd6">Close</button></div>';
