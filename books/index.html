@@ -244,6 +244,12 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .rbban b{font-size:17px}.rbban small{display:block;color:#7a6650;font-size:13px}
 .rbban span.go{margin-left:auto;background:#6b3a19;color:#fff;border-radius:20px;padding:7px 14px;font-weight:600;font-size:14px;white-space:nowrap}
 .rcpt{display:flex;gap:12px;padding:12px;margin-bottom:10px}
+.rcbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;position:sticky;top:0;background:#fff;z-index:3;padding:4px 0}.rcbar .rcpos{margin-left:auto;font-size:14px;color:var(--sub)}.rcac{position:relative}
+.rcacbox{display:none;position:absolute;left:0;top:42px;z-index:9;background:#fff;border:1px solid #c9d2e0;border-radius:12px;box-shadow:0 8px 24px rgba(17,24,39,.15);padding:10px 14px;width:300px;max-height:60vh;overflow:auto}.rcacbox.show{display:block}.rcacbox .ck{display:flex;gap:8px;align-items:center;margin:7px 0;font-size:15px}.rcachd{display:flex;align-items:center;justify-content:space-between}.rcachd .x{border:0;background:none;font-size:22px;cursor:pointer}
+.rcfoot{display:flex;gap:10px;align-items:center;margin:6px 0 20px}.rcfoot .btn{flex:1;margin:0}.rcfoot .btn2{width:auto;margin:0;padding:0 16px}
+.rcpt select.need{border-color:#e0a03a;background:#fff8ec}
+#rcBody .rcpt{padding:8px 10px;margin-bottom:6px;gap:10px}#rcBody .rcpt .th{width:54px;height:70px}#rcBody .rcpt .t1 b{font-size:16px}#rcBody .rcpt .meta{margin:0 0 5px}#rcBody .rcpt .found{padding:5px 9px;margin-bottom:5px}#rcBody .rcpt select,#rcBody .rcpt .rin{height:34px}#rcBody .rcpt .chip{height:34px}
+.rcfields{margin-bottom:2px}.rcfields>*{flex:1 1 150px}#rcBody .rcpt .lk{padding:4px 0;margin-right:14px}
 .rcpt .th{width:74px;height:96px;border-radius:8px;flex:none;background:#efe3c6 center/cover no-repeat;border:1px solid var(--line);cursor:zoom-in;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#7a6650}
 .rcpt .bd{flex:1;min-width:0}
 .rcpt .t1{display:flex;gap:8px;align-items:baseline}.rcpt .t1 b{flex:1;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcpt .t1 .amt{font-weight:700}
@@ -625,8 +631,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.41';
+const VERSION='0.3.42';
 const HISTORY=[
+ {v:'0.3.42',d:'Dec 17, 2026',items:[['Receipts 20 at a time.','Receipts to review now shows 20 at a time. Each one shows the account and category it\'s going to, and you can change them right there. One button, Send these 20 to Books, puts the whole page in, then the next 20 come up. A receipt that still needs an account or a total stays behind, marked.'],['Pick which accounts to look at.','The Accounts button at the top of Receipts to review lets you check one account, a few, or all of them, with how many receipts each has waiting.']]},
  {v:'0.3.41',d:'Dec 17, 2026',items:[['A receipt only matches a real buy.','When a receipt comes over from Receipt Box, Books looks for a line already there with the same amount. It no longer picks a settlement statement line or a transfer, only a real purchase on a card or bank account, so the receipt never lands on the wrong line. The already-in-Books invoice check works the same way.']]},
  {v:'0.3.40',d:'Dec 17, 2026',items:[['The category list always fits on the screen.','On a register line and in the Split window, the category list opens below the box, or above it when there isn\'t room below, so every match shows, like Fuel: Reefer when you type reefer. It\'s no longer cut off at the bottom of the window.']]},
  {v:'0.3.39',d:'Dec 17, 2026',items:[['The amount fills in only for a memorized payee.','Typing a payee like Love\'s on a new line no longer drops in the amount from the last time you paid them. The amount comes in only when you\'ve memorized that payee with an amount. The category still fills in the same as before.']]},
@@ -1375,43 +1382,63 @@ function rcGuess(x){
  return {acct,payee:hist?hist.p:(x.store||''),cat:x.cid||(hist&&hist.c)||catByPath(x.cat||'')||catByPath(RBCAT[x.cat]||'')||null};
 }
 function openReceipts(){
- RCX={};RCPTS.forEach(x=>{const g=rcGuess(x),m=x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':'',+x.rg>0?'reefer '+x.rg+' gal':''].filter(Boolean).join(' · ')}});
+ RCX={};RCPG=0;RCAC=null;RCPTS.forEach(x=>{const g=rcGuess(x),m=x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':'',+x.rg>0?'reefer '+x.rg+' gal':''].filter(Boolean).join(' · ')}});
  $('ovRcpt').classList.add('show');drawReceipts();
  picUrls(RCPTS.map(x=>x.thumb||x.photo).filter(p=>p&&!/\.pdf$/i.test(p))).then(drawReceipts);
 }
+/* v0.3.42: receipts are looked over 20 at a time. Pick which accounts to see at the top, fix any row, then one button sends the page */
+let RCPG=0,RCAC=null;
+const rcAcctOf=x=>{const st=RCX[x.id]||{},m=st.mode==='match'&&x.m&&x.m[st.mi];return m?m.acct:(st.acct||'none')};
 function drawReceipts(){
  $('rcTitle').textContent=RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' to review':'Receipts to review';
  if(!RCPTS.length){$('rcBody').innerHTML='<div class="empty">All caught up.<br>New receipts from Receipt Box will show up here.</div>';return}
  const accts=Object.values(ACCTS).filter(a=>!/loan/i.test(a.name));
- let h='';
- RCPTS.forEach(x=>{
-  const st=RCX[x.id]||(RCX[x.id]={mi:0,mode:'new',...rcGuess(x),memo:''});
+ RCPTS.forEach(x=>{if(!RCX[x.id])RCX[x.id]={mi:0,mode:'new',...rcGuess(x),memo:''}});
+ const cnt={};RCPTS.forEach(x=>{const k=rcAcctOf(x);cnt[k]=(cnt[k]||0)+1});
+ const keys=Object.keys(cnt).sort((a,b)=>a==='none'?1:b==='none'?-1:acctName(a).localeCompare(acctName(b)));
+ if(RCAC)RCAC=new Set([...RCAC].filter(k=>cnt[k]));if(RCAC&&!RCAC.size)RCAC=null;
+ const list=RCPTS.filter(x=>!RCAC||RCAC.has(rcAcctOf(x)));
+ const pages=Math.max(1,Math.ceil(list.length/20));if(RCPG>=pages)RCPG=pages-1;
+ const pg=list.slice(RCPG*20,RCPG*20+20);
+ const acLab=k=>k==='none'?'No account yet':acctName(k);
+ let h='<div class="rcbar"><div class="rcac"><button class="chip" id="rcAcBtn">Accounts: '+(RCAC?[...RCAC].map(acLab).join(', '):'All')+' ▾</button>'+
+  '<div class="rcacbox" id="rcAcBox"><div class="rcachd"><b>Show receipts for</b><button class="x" id="rcAcX" aria-label="Close">×</button></div>'+
+  '<label class="ck"><input type="checkbox" data-rcall'+(RCAC?'':' checked')+'> All accounts ('+RCPTS.length+')</label>'+
+  keys.map(k=>'<label class="ck"><input type="checkbox" data-rcak="'+k+'"'+(RCAC&&RCAC.has(k)?' checked':'')+'> '+esc(acLab(k))+' ('+cnt[k]+')</label>').join('')+
+  '<button class="btn" id="rcAcOk" style="margin-top:8px">Done</button></div></div>'+
+  '<span class="rcpos">'+(list.length?(RCPG*20+1)+'–'+(RCPG*20+pg.length)+' of '+list.length:'None')+'</span></div>';
+ pg.forEach(x=>{
+  const st=RCX[x.id];
   const th=x.thumb&&PICS[x.thumb],pdf=/\.pdf$/i.test(x.photo||'');
   const m=st.mode==='match'&&x.m&&x.m[st.mi];
   const c=catName(st.cat);
   h+='<div class="card rcpt"><div class="th" data-pic="'+esc(x.photo)+'" '+(th?'style="background-image:url(\''+th+'\')"':'')+'>'+(th?'':pdf?'PDF':CLIPSVG)+'</div><div class="bd">'+
    '<div class="t1"><b>'+esc(x.store||'Receipt')+'</b><span class="amt">'+(x.a!=null?money(-x.a):'')+'</span></div>'+
    '<div class="meta">'+(x.d?fd(x.d)+', '+x.d.slice(0,4):'No date')+(x.city?' · '+esc(x.city)+(x.st?', '+esc(x.st):''):'')+(x.pw?' · '+esc(x.pw):'')+(x.l4?' ··'+esc(x.l4):'')+(x.odo!=null?' · Odo '+odoTxt(x.odo):'')+'</div>';
-  if(x.a==null){h+='<div class="nofound">Receipt Box couldn\'t read the total. Open it in Receipt Box and type it in, or add it here.</div>'}
   if(m){
-   h+='<div class="found">✓ Found it in your register<small>'+esc(acctName(m.acct))+' · '+fd(m.d)+' · '+esc(m.p||'')+' · '+money(m.a)+'</small></div>'+
-    '<div class="row2">'+(m.xfer?'<span style="font-size:14px;color:var(--sub);flex:1">That line is a transfer, so its category stays.</span>':'<button class="chip'+(c?'':' none')+'" data-rc="'+x.id+'">'+esc(c||'Pick a category')+' ▾</button>')+'<button class="ok" data-att="'+x.id+'">✓ Attach</button></div>'+
-    '<div>'+(x.m.length>1?'<button class="lk" data-nx="'+x.id+'">Not this one? Show the next match ('+(st.mi+1)+' of '+x.m.length+')</button>':'')+'<button class="lk" data-mode="'+x.id+'">It\'s not in the register yet</button><button class="lk sk" data-skip="'+x.id+'">Not for Books</button></div>';
+   h+='<div class="found">✓ Already in '+esc(acctName(m.acct))+'<small>'+fd(m.d)+' · '+esc(m.p||'')+' · '+money(m.a)+'. The receipt goes on that line.</small></div>'+
+    '<div class="row2">'+(m.xfer?'':'<button class="chip'+(c?'':' none')+'" data-rc="'+x.id+'">'+esc(c||'Pick a category')+' ▾</button>')+
+    (x.m.length>1?'<button class="lk" data-nx="'+x.id+'">Next match ('+(st.mi+1)+' of '+x.m.length+')</button>':'')+'<button class="lk" data-mode="'+x.id+'">Not that line, add it new</button><button class="lk sk" data-skip="'+x.id+'">Not for Books</button></div>';
   }else{
-   h+=(x.a!=null?'<div class="nofound">'+(x.m&&x.m.length?'Adding it as a new line.':'No matching bank line yet. You can add it now, or leave it here until the bank statement comes in.')+'</div>':'')+
-    '<div class="row2" style="margin-bottom:8px"><select data-acct="'+x.id+'" aria-label="Account"><option value="">Pick an account…</option>'+accts.map(a=>'<option value="'+a.id+'"'+(a.id===st.acct?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>'+
-    '<input class="rin" data-payee="'+x.id+'" value="'+esc(st.payee)+'" placeholder="Payee" aria-label="Payee"></div>'+
-    '<div class="row2" style="margin-bottom:8px">'+(x.a==null?'<input class="rin" data-amt="'+x.id+'" inputmode="decimal" placeholder="Total" aria-label="Total" style="flex:0 1 110px">':'')+'<input class="rin" data-memo="'+x.id+'" value="'+esc(st.memo)+'" placeholder="Memo (optional)" aria-label="Memo"></div>'+
-    '<div class="row2"><button class="chip'+(c?'':' none')+'" data-rc="'+x.id+'">'+esc(c||'Pick a category')+' ▾</button><button class="ok" data-add="'+x.id+'">✓ Add to register</button></div>'+
-    '<div>'+(x.m&&x.m.length?'<button class="lk" data-mode="'+x.id+'">Back to the bank line Books found</button>':'')+'<button class="lk sk" data-skip="'+x.id+'">Not for Books</button></div>';
+   h+=(x.a==null?'<div class="nofound">Receipt Box couldn\'t read the total. Type it in below.</div>':'')+
+    '<div class="row2 rcfields"><select data-acct="'+x.id+'" aria-label="Account"'+(st.acct?'':' class="need"')+'><option value="">Pick an account…</option>'+accts.map(a=>'<option value="'+a.id+'"'+(a.id===st.acct?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>'+
+    '<button class="chip'+(c?'':' none')+'" data-rc="'+x.id+'">'+esc(c||'Pick a category')+' ▾</button>'+
+    '<input class="rin" data-payee="'+x.id+'" value="'+esc(st.payee)+'" placeholder="Payee" aria-label="Payee">'+(x.a==null?'<input class="rin" data-amt="'+x.id+'" inputmode="decimal" placeholder="Total" aria-label="Total" value="'+esc(st.amt||'')+'">':'')+'<input class="rin" data-memo="'+x.id+'" value="'+esc(st.memo)+'" placeholder="Memo (optional)" aria-label="Memo"></div>'+
+    '<div>'+(x.m&&x.m.length?'<button class="lk" data-mode="'+x.id+'">Use the line Books found</button>':'')+'<button class="lk sk" data-skip="'+x.id+'">Not for Books</button></div>';
   }
   h+='</div></div>';
  });
+ if(pg.length)h+='<div class="rcfoot">'+(RCPG>0?'<button class="btn2" id="rcPrev">‹ Back</button>':'')+'<button class="btn" id="rcSend">Send these '+pg.length+' to Books</button>'+(RCPG<pages-1?'<button class="btn2" id="rcNext">Skip to the next '+Math.min(20,list.length-(RCPG+1)*20)+' ›</button>':'')+'</div>';
  $('rcBody').innerHTML=h;
  const B=$('rcBody'),X=id=>RCPTS.find(r=>r.id===id);
+ $('rcAcBtn').onclick=()=>$('rcAcBox').classList.toggle('show');$('rcAcX').onclick=()=>$('rcAcBox').classList.remove('show');
+ B.querySelector('[data-rcall]').onchange=e=>{if(e.target.checked)B.querySelectorAll('[data-rcak]').forEach(c=>c.checked=false)};
+ B.querySelectorAll('[data-rcak]').forEach(c=>c.onchange=()=>{const any=[...B.querySelectorAll('[data-rcak]')].some(x=>x.checked);B.querySelector('[data-rcall]').checked=!any});
+ $('rcAcOk').onclick=()=>{const sel=[...B.querySelectorAll('[data-rcak]')].filter(c=>c.checked).map(c=>c.dataset.rcak);RCAC=sel.length?new Set(sel):null;RCPG=0;drawReceipts();$('rcBody').scrollTop=0};
+ if($('rcPrev'))$('rcPrev').onclick=()=>{RCPG--;drawReceipts();$('rcBody').scrollTop=0};
+ if($('rcNext'))$('rcNext').onclick=()=>{RCPG++;drawReceipts();$('rcBody').scrollTop=0};
  B.querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>showPic(b.dataset.pic));
- B.querySelectorAll('[data-docs]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=REGROWS.find(x=>x.id===b.dataset.docs);const d=lineDocs(r);if(d.length===1)showDoc(d[0]);else openDocs(b.dataset.docs)});
- B.querySelectorAll('[data-acct]').forEach(e=>e.onchange=()=>RCX[e.dataset.acct].acct=e.value);
+ B.querySelectorAll('[data-acct]').forEach(e=>e.onchange=()=>{RCX[e.dataset.acct].acct=e.value;e.classList.toggle('need',!e.value)});
  B.querySelectorAll('[data-payee]').forEach(e=>e.oninput=()=>RCX[e.dataset.payee].payee=e.value);
  B.querySelectorAll('[data-memo]').forEach(e=>e.oninput=()=>RCX[e.dataset.memo].memo=e.value);
  B.querySelectorAll('[data-amt]').forEach(e=>e.oninput=()=>RCX[e.dataset.amt].amt=e.value);
@@ -1421,19 +1448,21 @@ function drawReceipts(){
  B.querySelectorAll('[data-skip]').forEach(b=>b.onclick=async()=>{
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Click again to set it aside';return}
   try{await rpc('books_receipt_skip',{p_receipt:b.dataset.skip});doneReceipt(b.dataset.skip,'Set aside. It stays in Receipt Box.')}catch(e){toast(e.message)}});
- B.querySelectorAll('[data-att]').forEach(b=>b.onclick=async()=>{
-  const x=X(b.dataset.att),st=RCX[x.id],m=x.m[st.mi];b.disabled=true;b.textContent='Saving…';
-  try{await rpc('books_receipt_attach',{p_receipt:x.id,p_txn:m.id,p_cat:m.xfer?null:st.cat});doneReceipt(x.id,'Receipt attached to '+acctName(m.acct)+' ✓')}
-  catch(e){toast(e.message);b.disabled=false;b.textContent='✓ Attach'}});
- B.querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{
-  const x=X(b.dataset.add),st=RCX[x.id];
-  const amt=x.a!=null?+x.a:parseFloat(String(st.amt||'').replace(/[$,\s]/g,''));
-  if(!st.acct){toast('Pick the account it was paid from');return}
-  if(!(amt>0)){toast('Type in the total');return}
-  b.disabled=true;b.textContent='Saving…';
-  try{await rpc('books_receipt_new',{p_receipt:x.id,p_acct:st.acct,p_date:x.d||String(x.taken).slice(0,10),p_payee:(st.payee||x.store||'Receipt').trim(),p_amount:amt,p_cat:st.cat||null,p_memo:st.memo||''});doneReceipt(x.id,'Added to '+acctName(st.acct)+' ✓')}
-  catch(e){toast(e.message);b.disabled=false;b.textContent='✓ Add to register'}});
+ if($('rcSend'))$('rcSend').onclick=()=>rcSendPage(pg);
 }
+/* sends every receipt on the page; one that's missing an account or total stays here, marked */
+async function rcSendPage(pg){const b=$('rcSend');b.disabled=true;let ok=0;const left=[];
+ for(const x of pg){const st=RCX[x.id],m=st.mode==='match'&&x.m&&x.m[st.mi];b.textContent='Sending '+(ok+left.length+1)+' of '+pg.length+'…';
+  try{
+   if(m){await rpc('books_receipt_attach',{p_receipt:x.id,p_txn:m.id,p_cat:m.xfer?null:st.cat})}
+   else{const amt=x.a!=null?+x.a:parseFloat(String(st.amt||'').replace(/[$,\s]/g,''));
+    if(!st.acct||!(amt>0)){left.push(x.id);continue}
+    await rpc('books_receipt_new',{p_receipt:x.id,p_acct:st.acct,p_date:x.d||String(x.taken).slice(0,10),p_payee:(st.payee||x.store||'Receipt').trim(),p_amount:amt,p_cat:st.cat||null,p_memo:st.memo||''})}
+   ok++;RCPTS=RCPTS.filter(r=>r.id!==x.id);delete RCX[x.id];
+  }catch(e){left.push(x.id)}}
+ drawReceipts();$('rcBody').scrollTop=0;
+ toast(ok+(ok===1?' receipt':' receipts')+' went in'+(left.length?'. '+left.length+' still need'+(left.length===1?'s':'')+' an account or a total, so '+(left.length===1?'it stayed':'they stayed')+' here.':'.'));
+ if(TAB==='review')drawReview();else drawReg(true);reloadMetaQuiet()}
 function doneReceipt(id,msg){
  RCPTS=RCPTS.filter(r=>r.id!==id);delete RCX[id];drawReceipts();toast(msg);
  if(TAB==='review')drawReview();else drawReg(true);reloadMetaQuiet();
