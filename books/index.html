@@ -321,7 +321,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fr{display:grid;grid-template-columns:96px minmax(0,1fr) 110px;gap:8px;padding:8px 6px;border-bottom:1px solid #eef0f4;cursor:pointer;font-size:14px}.fr:hover{background:#f1f6fb}.fr .s{color:var(--sub);font-size:12px}.fr .a{text-align:right}
 .lsr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid #eef0f4;font-size:14px}.lsr .s{color:var(--sub);font-size:12px}
 .lsr button{border:1px solid #f0c2b5;background:#fff;color:#b42318;border-radius:8px;padding:4px 10px;cursor:pointer}
-.wl.flash{animation:flash 1.6s ease-out}@keyframes flash{from{background:#fff3bf}to{background:transparent}}
+.wl.flash,.hrow.flash{animation:flash 1.6s ease-out}@keyframes flash{from{background:#fff3bf}to{background:transparent}}
 
 /* reports */
 #ovRpt .sheet{max-width:1180px;height:94vh}
@@ -525,6 +525,16 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovHide"><div class="sheet"><div class="sh"><h2>Show or hide categories</h2><button class="x" data-close="ovHide">×</button></div>
  <div class="sb hc" id="hcBody"></div>
 </div></div>
+<!-- v0.3.36: New category, from the category list -->
+<div class="ov" id="ovCatNew"><div class="sheet" style="max-width:460px"><div class="sh"><h2>New category</h2><button class="x" data-close="ovCatNew">×</button></div><div class="sb">
+ <div class="fld"><label for="cnName">Name</label><input class="inp" id="cnName" autocomplete="off" placeholder="Like Local"></div>
+ <div class="fld"><label for="cnUnder">Goes under</label><select class="inp" id="cnUnder"></select></div>
+ <div id="cnMain"><div class="fld"><label>Business or personal?</label><div class="seg" id="cnSide"><button data-k="business" class="on">Business</button><button data-k="personal">Personal</button></div></div>
+ <div class="fld"><label>Money in or money out?</label><div class="seg" id="cnKind"><button data-k="expense" class="on">Expense</button><button data-k="income">Income</button></div></div></div>
+ <p class="err" id="cnErr"></p>
+ <button class="btn" id="cnGo">Add the category</button>
+ <button type="button" id="cnCancel" style="width:100%;height:46px;border:1px solid #c9d2e0;border-radius:12px;background:#fff;color:var(--blue2);font-weight:600;margin-top:10px;cursor:pointer">Cancel</button>
+</div></div></div>
 
 <!-- reconcile -->
 <div class="ov" id="ovRec1"><div class="sheet" style="max-width:480px"><div class="sh"><h2>Reconcile</h2><button class="x" data-close="ovRec1">×</button></div>
@@ -615,8 +625,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.35';
+const VERSION='0.3.36';
 const HISTORY=[
+ {v:'0.3.36',d:'Dec 17, 2026',items:[['New category button in the category list.','Tools, Category list (show or hide) now has a New category button next to the search box. Type the name, then pick the main category it goes under to make a sub-category, or leave it as its own main category and say if it\'s business or personal, income or expense.']]},
  {v:'0.3.35',d:'Dec 17, 2026',items:[['In-state cars count as cars.','Cars hauled inside one state come on the statement as code LOCAL instead of INTER. Books now treats them the same: the memo says 1 vehicle instead of the VIN, the order shows its towns, and the memo pop-up counts them. They keep their own category, so you can see the in-state loads apart.'],['A category picked on part of a split is learned too.','When a statement brings in a code Books doesn\'t know yet, like LOCAL, and you pick its category on one of the split lines, the next statements use that category by themselves.']]},
  {v:'0.3.34',d:'Dec 17, 2026',items:[['Search box in the category list.','Tools, Category list (show or hide) now has a search box at the top. Type part of a name and the list shows only the categories that match.']]},
  {v:'0.3.33',d:'Dec 17, 2026',items:[['Reliable Statements moves to the statement\'s month.','After you enter a statement, Reliable Statements opens on that statement\'s month. Your EFS card, your bank and every other account stay on the month you left them.']]},
@@ -1777,15 +1788,29 @@ function openMove(){if(!SEL.size)return;$('mvErr').textContent='';$('mvTitle').t
  $('ovMove').classList.add('show')}
 /* ---------- show / hide categories ---------- */
 let HC=[];
+/* v0.3.36: New category box, from the category list. Pick a main category to make a sub-category, or leave it as its own main category */
+function catNewOpen(){const mains=HC.filter(c=>!c.parent&&!c.hidden).sort((a,b)=>a.side===b.side?a.path.localeCompare(b.path):(a.side==='business'?-1:1));
+ $('cnUnder').innerHTML='<option value="">Nothing, it\'s a main category</option>'+mains.map(c=>'<option value="'+c.id+'">'+esc(c.path)+' ('+(c.side==='personal'?'personal':'business')+')</option>').join('');
+ $('cnName').value='';$('cnErr').textContent='';$('cnMain').style.display='';
+ ['cnSide','cnKind'].forEach(g=>$(g).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===0)));
+ $('ovCatNew').classList.add('show');setTimeout(()=>$('cnName').focus(),50)}
+async function catNewSave(){const nm=$('cnName').value.trim(),par=$('cnUnder').value||null;$('cnErr').textContent='';
+ if(!nm){$('cnErr').textContent='Type a name for the category.';return}if(nm.includes(':')){$('cnErr').textContent='Leave the colon out of the name. Pick the main category under Goes under instead.';return}
+ const side=$('cnSide').querySelector('.on').dataset.k,kind=$('cnKind').querySelector('.on').dataset.k;
+ $('cnGo').disabled=true;try{const id=await rpc('cats_new',{p_name:nm,p_parent:par,p_side:side,p_kind:kind});
+  HC=await rpc('cats_all')||HC;try{const m=await rpc('books_meta');META.cats=m.cats;setCats(m.cats)}catch(_){}
+  $('ovCatNew').classList.remove('show');HCQ='';hcDraw();toast('New category set up: '+((HC.find(c=>c.id===id)||{}).path||nm));
+  setTimeout(()=>{const el=document.querySelector('[data-hc="'+id+'"]');if(el){el.closest('.hrow').scrollIntoView({block:'center'});el.closest('.hrow').classList.add('flash')}},60)}
+ catch(e){$('cnErr').textContent=String(e.message||e)}finally{$('cnGo').disabled=false}}
 let HCQ='';
 function hcDraw(){const g=s=>HC.filter(c=>c.side===s);
  const sec=(t,l)=>l.length?'<h3>'+t+'</h3>'+l.map(c=>'<label class="hrow'+(c.hidden?' off':'')+'"><input type="checkbox" data-hc="'+c.id+'"'+(c.hidden?'':' checked')+'><span>'+esc(c.path)+'</span><span class="u">'+(c.uses?c.uses+' used':'')+'</span></label>').join(''):'';
- $('hcBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Uncheck a category to hide it from the category lists in Books and Receipt Box. Lines that already use it keep it. Check it again any time to bring it back.</p><input class="inp" id="hcQ" placeholder="Search categories" autocomplete="off" style="width:100%;margin:0 0 10px" value="'+esc(HCQ)+'"><p class="note" id="hcNone" style="display:none;color:var(--sub)">No category matches that.</p>'+sec('Business',g('business'))+sec('Personal',g('personal'));
+ $('hcBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Uncheck a category to hide it from the category lists in Books and Receipt Box. Lines that already use it keep it. Check it again any time to bring it back.</p><div style="display:flex;gap:8px;margin:0 0 10px"><input class="inp" id="hcQ" placeholder="Search categories" autocomplete="off" style="flex:1" value="'+esc(HCQ)+'"><button class="btn" id="hcNew" style="width:auto;margin:0;padding:0 16px;white-space:nowrap">＋ New category</button></div><p class="note" id="hcNone" style="display:none;color:var(--sub)">No category matches that.</p>'+sec('Business',g('business'))+sec('Personal',g('personal'));
  /* v0.3.34: search box filters the list as you type */
  const flt=()=>{HCQ=$('hcQ').value;const q=HCQ.trim().toLowerCase();let any=false;
   $('hcBody').querySelectorAll('h3').forEach(h=>{let n=h.nextElementSibling,vis=0;while(n&&n.tagName!=='H3'){if(n.classList.contains('hrow')){const ok=!q||n.textContent.toLowerCase().includes(q);n.style.display=ok?'':'none';if(ok)vis++}n=n.nextElementSibling}h.style.display=vis?'':'none';if(vis)any=true});
   $('hcNone').style.display=any?'none':''};
- $('hcQ').oninput=flt;flt();
+ $('hcQ').oninput=flt;flt();$('hcNew').onclick=catNewOpen;
  $('hcBody').querySelectorAll('[data-hc]').forEach(x=>x.onchange=async()=>{const c=HC.find(y=>y.id===x.dataset.hc);const hide=!x.checked;
   const ids=[c.id].concat(hide&&!c.parent?HC.filter(y=>y.parent===c.id).map(y=>y.id):[]);
   try{await rpc('cats_hide',{p_ids:ids,p_hidden:hide});HC.forEach(y=>{if(ids.includes(y.id))y.hidden=hide;if(!hide&&c.parent&&y.id===c.parent)y.hidden=false});const t=$('hcBody').scrollTop;hcDraw();$('hcBody').scrollTop=t;reloadQuiet()}
@@ -3609,6 +3634,9 @@ function crDraw(){
 function crKeep(){document.querySelectorAll('#crBody .row').forEach(d=>{const r=CR.find(x=>x.id===d.dataset.id);const c=d.querySelector('[data-ck]'),sd=d.querySelector('[data-sd]');if(c)r.keep=c.checked;if(sd)r.side=sd.value})}
 function crCount(){const n=CR.filter(r=>r.keep&&!r.inb&&!r.added).length;$('crGo').textContent=n?('Add '+n+' checked to Books'):'Nothing checked';$('crGo').disabled=!n;$('crMsg').textContent=''}
 $('keysOpen').onclick=()=>{$('ovGear').classList.remove('show');openKeys()};
+$('cnUnder').onchange=()=>{$('cnMain').style.display=$('cnUnder').value?'none':''};
+['cnSide','cnKind'].forEach(g=>$(g).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(g).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
+$('cnGo').onclick=catNewSave;$('cnCancel').onclick=()=>$('ovCatNew').classList.remove('show');$('cnName').onkeydown=e=>{if(e.key==='Enter')catNewSave()};
 $('hcOpen').onclick=async()=>{$('ovGear').classList.remove('show');$('hcBody').innerHTML='<div class="loading">Loading…</div>';$('ovHide').classList.add('show');try{HC=await rpc('cats_all')||[];HCQ='';hcDraw();setTimeout(()=>$('hcQ')&&$('hcQ').focus(),50)}catch(e){$('hcBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}};
 $('crOpen').onclick=async()=>{$('ovGear').classList.remove('show');$('crBody').innerHTML='<div class="loading">Loading…</div>';$('ovCR').classList.add('show');
  try{CR=await rpc('cat_review_list')||[];if(!CR.length){$('crBody').innerHTML='<p>No Quicken list loaded yet.</p>';$('crGo').disabled=true;return}crDraw()}catch(e){$('crBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}};
