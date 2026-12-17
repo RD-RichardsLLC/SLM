@@ -625,8 +625,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.38';
+const VERSION='0.3.39';
 const HISTORY=[
+ {v:'0.3.39',d:'Dec 17, 2026',items:[['The amount fills in only for a memorized payee.','Typing a payee like Love\'s on a new line no longer drops in the amount from the last time you paid them. The amount comes in only when you\'ve memorized that payee with an amount. The category still fills in the same as before.']]},
  {v:'0.3.38',d:'Dec 17, 2026',items:[['A stray click can\'t close the line you\'re working on.','While a line is open in the register, clicking another line does nothing. The open line flashes and a note says Enter saves it, Esc cancels. Once you save or cancel, a click opens any line as usual.']]},
  {v:'0.3.37',d:'Dec 17, 2026',items:[['Account money boxes show dollars and cents.','In New account and Change account, Balance to start with, Credit limit and Minimum payment now show the amount as money, like $1,386.73 or -$1,386.73, as soon as you leave the box. Type a minus sign first for a balance below zero.']]},
  {v:'0.3.36',d:'Dec 17, 2026',items:[['New category button in the category list.','Tools, Category list (show or hide) now has a New category button next to the search box. Type the name, then pick the main category it goes under to make a sub-category, or leave it as its own main category and say if it\'s business or personal, income or expense.']]},
@@ -2128,7 +2129,8 @@ function bindInline(r,focusId){
  quickFill($('iP'),()=>PAYEES.map(x=>x.p));if($('iN'))quickFill($('iN'),refWords);
  $('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);if(!m)return;if(r&&(catVal||isSplit))return;
   if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
-  if(!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}
+  /* v0.3.39: the amount only fills in from a memorized payee, never from the last time you paid them */
+  if(m.mem&&!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}
   if(m.mm&&!$('iM').value)$('iM').value=m.mm;if(m.rf&&!$('iN').value)$('iN').value=m.rf;if(m.tg&&!$('iT').value)$('iT').value=m.tg});
  // typing in one money box clears the other
  $('iOut').addEventListener('input',()=>{if($('iOut').value)$('iIn').value=''});
