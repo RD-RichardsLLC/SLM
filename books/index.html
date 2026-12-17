@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.20';
+const VERSION='0.3.21';
 const HISTORY=[
+ {v:'0.3.21',d:'Dec 16, 2026',items:[['One vehicle shows its amount too.','The memo pop-up on a one-vehicle load shows its category and amount, the same way the bigger loads do, with no total.'],['No VIN in the memo.','Statement vehicle lines come in as just 1 vehicle @ 56%, without the VIN.']]},
  {v:'0.3.20',d:'Dec 16, 2026',items:[['Memo pop-up lines up the amounts.','On a split line the pop-up shows the amounts in a column, and the vehicle total is bold, right under them.']]},
  {v:'0.3.19',d:'Dec 16, 2026',items:[['Vehicle count in the memo pop-up.','Hover over the memo on a load split by vehicle and the bottom of the pop-up shows how many vehicles and their total, like 6 vehicles $4,788.96, so you can check it against the statement. A single vehicle shows no total.']]},
  {v:'0.3.18',d:'Dec 16, 2026',items:[['No order number in the memo.','When a statement shows no pickup and delivery towns, the order line\'s memo no longer says Order and the number. The number is already in the Ref # box.']]},
@@ -1942,7 +1943,7 @@ function clickField(t,row){const cell=t.closest('.wl > div, .wl > .inb > div');i
  return 'iP'}
 /* v0.2.0: memo pop-up shows at once when the mouse rests on a memo (the line on the register or the open line's memo box) */
 /* 0.3.20: splits show as columns, with the vehicle total bold under the amounts */
-function memoTipH(r){if(!r.s||!r.s.length)return null;const e=esc;let h=r.m?'<div style="margin-bottom:6px">'+e(r.m)+'</div>':'';
+function memoTipH(r){const e=esc;if((!r.s||!r.s.length)&&vehN(r.m)&&r.a!=null&&r.a!=='')return '<table><tr><td>'+e(catName(r.c)||'(no category)')+'</td><td class="a">'+money(Math.abs(+r.a||0))+'</td><td>'+e(r.m)+'</td></tr></table>';if(!r.s||!r.s.length)return null;let h=r.m?'<div style="margin-bottom:6px">'+e(r.m)+'</div>':'';
  h+='<table>'+r.s.map(x=>'<tr><td>'+e(catName(x.c)||'(no category)')+'</td><td class="a">'+money(Math.abs(+x.a||0))+'</td><td>'+e(x.m||'')+'</td></tr>').join('');
  let n=0,t=0;r.s.forEach(x=>{const k=vehN(x.m);if(k){n+=k;t+=+x.a||0}});
  if(n>1){h+='<tr class="tot"><td>'+n+' vehicles</td><td class="a">'+money(Math.round(t*100)/100)+'</td><td></td></tr>';const all=r.s.reduce((u,x)=>u+(+x.a||0),0);if(Math.abs(all-t)>0.005)h+='<tr><td>All splits</td><td class="a">'+money(Math.round(all*100)/100)+'</td><td></td></tr>'}
