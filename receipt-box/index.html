@@ -182,7 +182,7 @@ input[type=file]{display:none}
 <div class="wrap">
  <button class="snap" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="4"/></svg>Take photo</button>
  <input type="file" id="cam" accept="image/*" capture="environment">
- <label class="bmode" id="bModeL"><input type="checkbox" id="bMode"><span>Batch: keep snapping<small>No pop-up after each picture. You look them over later in Books.</small></span></label>
+ <label class="bmode" id="bModeL"><input type="checkbox" id="bMode"><span>Batch: keep snapping<small>Each picture goes straight in, no pop-ups. You look them over later in Books.</small></span></label>
  <div class="batch" id="batch">
   <div class="bhead"><b id="bCount">1 receipt</b><span>Not in the box yet</span></div>
   <div class="bstrip" id="bStrip"></div>
@@ -299,8 +299,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.23';
+const VERSION='0.1.24';
 const NEWS=[
+ {v:'0.1.24',d:'Dec 17, 2026',items:[
+  ['Batch goes straight in.','With Batch on, each picture goes right into the box when you take it. There\'s no tray and no Done button to tap, so you can tap Take photo again right away. A note shows how many you\'ve taken this batch.']]},
  {v:'0.1.23',d:'Dec 17, 2026',items:[
   ['New Batch switch.','Turn on Batch under Take photo and you can keep snapping receipts with no pop-up after each one. They read in the background and wait in Books, where you look them over 20 at a time.'],
   ['All, Sent and Deleted.','Above the search box, pick All, Sent or Deleted. Sent shows everything that\'s gone to Books or State Line Miles. Deleted shows receipts you deleted, which are still kept. Tap one to see the picture.']]},
@@ -605,7 +607,14 @@ async function addFiles(files){
 }
 $('snap').onclick=()=>{soundOn();ADDING=false;$('cam').click()};
 $('fromBtn').onclick=()=>{soundOn();$('pick').click()};
-$('cam').onchange=e=>{const f=[...e.target.files];e.target.value='';const add=ADDING;ADDING=false;if(f.length)(add?batchPage(f[0]):batchAdd(f[0]))};
+$('cam').onchange=e=>{const f=[...e.target.files];e.target.value='';const add=ADDING;ADDING=false;if(!f.length)return;if(!add&&batchOn()){batchQuick(f[0]);return}(add?batchPage(f[0]):batchAdd(f[0]))};
+/* 0.1.24: with Batch on, each picture goes straight into the box (no tray, no Done) so you can snap the next one right away */
+let BQN=0;
+async function batchQuick(f){
+ try{const photo=await shrink(f,2000,.85),thumb=await shrink(f,320,.7),id=uuid();
+  await qPut({id,photo,thumb,type:'image/jpeg',taken:Date.now()});BQN++;
+  toast('✓ In the box ('+BQN+' this batch). Tap Take photo for the next one.');
+  await draw();sendQueue()}catch(e){toast(e.message)}}
 $('addPg').onclick=()=>{soundOn();ADDING=true;$('cam').click()};
 lastClear();drawBatch();
 /* ---------- Statement: a settlement sheet goes to the same statement reader Car Hauler Solutions uses, then waits in Books ---------- */
