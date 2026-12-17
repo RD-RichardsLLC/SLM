@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.27';
+const VERSION='0.3.28';
 const HISTORY=[
+ {v:'0.3.28',d:'Dec 16, 2026',items:[['Ref # fills in as you type.','Type a few letters in Ref # and it fills in: ATM, DEP, DEPOSIT, EFT, ONLINE, TRANSFER, or any word you\'ve used there before.'],['Transfers say TRANSFER.','Transfer lines show TRANSFER in Ref #, and the pay transfers from your statements are saved with it.']]},
  {v:'0.3.27',d:'Dec 16, 2026',items:[['The bank import shows what it will match.','Before you enter a bank file, Books shows which lines match a transfer already in that account, like your statement pay, so the count of new lines is right. Those get checked off, not added again.']]},
  {v:'0.3.26',d:'Dec 16, 2026',items:[['Your pay moves to your bank by itself.','The first time you enter a statement, Books asks where your pay goes, like your business checking. After that, every statement you enter also moves its pay, the net check, there as a transfer on the statement date. It can add the transfer to the statements already in your books too. Change it any time at the top of Settlement statements review.']]},
  {v:'0.3.25',d:'Dec 16, 2026',items:[['Books learns your statement categories.','When you pick a category on a line that came from a settlement statement, Books remembers it for that pay code. The next statement with that code comes in already in that category, even an older statement you enter later. Lines you had already picked a category on taught it too.']]},
@@ -1936,7 +1937,9 @@ const INLBTNS=r=>'<button class="ib save" id="iSave" title="Save (Enter)" aria-l
   (r?'<button class="ib" id="iDocs" title="Files on this line: attach a picture, PDF or document" aria-label="Files">'+CLIPSVG+'</button>':'')+'<button class="ib" id="iCancel" title="Cancel (Esc)" aria-label="Cancel"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#c9302c" stroke-width="2.8" stroke-linecap="round"/></svg></button>'+(r?'<button class="ib" id="iDel" title="Delete this entry (Ctrl+D). Void is Ctrl+V." aria-label="Delete"><svg width="20" height="23" viewBox="0 0 30 34" aria-hidden="true"><g><rect x="2" y="5" width="26" height="4" rx="1.5" fill="#f26a21"/><rect x="11" y="1.5" width="8" height="4" rx="1.2" fill="none" stroke="#f26a21" stroke-width="2"/></g><path d="M5 11h20l-1.8 20.2a2 2 0 0 1-2 1.8H8.8a2 2 0 0 1-2-1.8z" fill="#f26a21"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#9c3f0c" stroke-width="1.6" stroke-linecap="round"/></svg></button><span class="armtxt" id="iArm"></span>':'');
 const isRel=()=>{const a=stFind();return !!(a&&a.id===REGACCT)};
 function numLabel(){return 'Ref #'}
-function autoRef(r){if(!r||isRel())return '';return r.t?'TXFR':(+r.a>0?'DEP':'')}
+function autoRef(r){if(!r)return '';if(r.t)return 'TRANSFER';if(isRel())return '';return +r.a>0?'DEP':''}
+/* 0.3.28: the Ref # box fills in as you type, from common words and any word you've used there before */
+function refWords(){const W=new Set(['ATM','DEP','DEPOSIT','EFT','ONLINE','TRANSFER']);(REGROWS||[]).forEach(r=>{const n=String(r.n||'').trim();if(n&&!/^\d+$/.test(n)&&n.length<=20)W.add(n)});return [...W]}
 function catLabelOf(r){if(r.t)return {t:'['+acctName(r.t)+']',k:'xf'};if(r.s&&r.s.length)return {t:'⑂ Split ('+r.s.length+')',k:'sp'};const c=catName(r.c);return c?{t:c,k:''}:{t:'No category',k:'none'}}
 /* v0.2.0: clicking a line opens it with the cursor in the box you clicked (like Quicken), not always the payee */
 function clickField(t,row){const cell=t.closest('.wl > div, .wl > .inb > div');if(!cell)return 'iP';
@@ -1980,7 +1983,7 @@ function inlineHTML(r){
  const isSp=r&&r.s&&r.s.length;
  return '<div class="iline" id="iRow" data-c="'+esc(v.c)+'">'+
   '<div'+at(1,1)+'><div class="ilab">Date</div><input id="iD" autocomplete="off" value="'+esc(isoToUS(v.d))+'" title="Type a date like 12/5. + and − change the day."></div>'+
-  '<div'+at(1,2)+'><div class="ilab">'+numLabel()+'</div><input id="iN" autocomplete="off" value="'+esc(v.n)+'" placeholder="'+esc(autoRef(r))+'" title="Check or reference number. Transfers show TXFR and deposits show DEP on their own."></div>'+
+  '<div'+at(1,2)+'><div class="ilab">'+numLabel()+'</div><input id="iN" autocomplete="off" value="'+esc(v.n)+'" placeholder="'+esc(autoRef(r))+'" title="Check or reference number. Transfers show TRANSFER and deposits show DEP on their own. Type a few letters and it fills in, like TR for TRANSFER."></div>'+
   '<div'+at(1,3)+'><div class="ilab">Payee</div><input id="iP" list="iPList" autocomplete="off" value="'+esc(v.p)+'"></div>'+
   '<div'+at(1,4)+'><div class="ilab">Memo</div><input id="iM" autocomplete="off" value="'+esc(v.m)+'"></div>'+
   '<div class="icat"'+at(2,3)+'><div class="ilab">Category</div>'+(isSp?'<input id="iC" class="issplit" readonly value="'+esc('⑂ Split ('+r.s.length+')')+'" title="Click to change the split">':'<input id="iC" autocomplete="off" value="'+esc(inlCatLabel(v.c))+'">')+'<div class="clistbox" id="iCDrop"></div></div>'+
@@ -2075,7 +2078,7 @@ function bindInline(r,focusId){
   else if(e.key==='Escape'){e.stopPropagation();if(drop.style.display==='block'){drop.style.display='none';ci.value=inlCatLabel(catVal);dirtyCat=false}else cancel()}};
  }
  // payee memory for new lines
- quickFill($('iP'),()=>PAYEES.map(x=>x.p));
+ quickFill($('iP'),()=>PAYEES.map(x=>x.p));if($('iN'))quickFill($('iN'),refWords);
  $('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);if(!m)return;if(r&&(catVal||isSplit))return;
   if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
   if(!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}
