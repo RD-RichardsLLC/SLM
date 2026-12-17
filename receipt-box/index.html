@@ -86,6 +86,8 @@ input[type=file]{display:none}
 .tag.ok{background:#dcefdc;color:var(--ok)}
 .tag.wait{background:#e2ecf6;color:#245a8a}
 .srow{display:flex;gap:8px;align-items:center}
+.bmode{display:flex;align-items:center;gap:12px;margin:2px 0 10px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px;font-weight:700}.bmode input{width:24px;height:24px;flex:none}.bmode small{display:block;font-weight:500;color:#7a6650;font-size:13px}.bmode.on{border-color:var(--ok)}
+.vrow{display:flex;gap:6px;margin:6px 0 2px}.vrow button{flex:1;padding:9px 4px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px;font-weight:700;color:#7a6650}.vrow button.on{border-color:var(--wood);color:var(--wood);background:#fff}
 .srow .search{flex:1}
 .selb{flex:none;margin:8px 0 4px;padding:12px 14px;border:2px solid var(--wood);border-radius:12px;background:var(--paper);color:var(--wood);font-size:16px;font-weight:800}
 .selb.on{background:var(--wood);color:#fff}
@@ -180,6 +182,7 @@ input[type=file]{display:none}
 <div class="wrap">
  <button class="snap" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="4"/></svg>Take photo</button>
  <input type="file" id="cam" accept="image/*" capture="environment">
+ <label class="bmode" id="bModeL"><input type="checkbox" id="bMode"><span>Batch: keep snapping<small>No pop-up after each picture. You look them over later in Books.</small></span></label>
  <div class="batch" id="batch">
   <div class="bhead"><b id="bCount">1 receipt</b><span>Not in the box yet</span></div>
   <div class="bstrip" id="bStrip"></div>
@@ -192,6 +195,7 @@ input[type=file]{display:none}
  <input type="file" id="stPick" accept="image/*,application/pdf" multiple>
  <button class="from" id="fromBtn">Add a picture or PDF already on the phone</button>
  <input type="file" id="pick" accept="image/*,application/pdf" multiple>
+ <div class="vrow" id="vrow"><button data-v="all" class="on">All</button><button data-v="sent">Sent</button><button data-v="del">Deleted</button></div>
  <div class="srow"><input class="search" id="q" type="search" placeholder="Search store, amount, city…" autocomplete="off"><button class="selb" id="selBtn">Select</button></div>
  <div id="list"><div class="empty">Loading…</div></div>
 </div>
@@ -295,8 +299,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.22';
+const VERSION='0.1.23';
 const NEWS=[
+ {v:'0.1.23',d:'Dec 17, 2026',items:[
+  ['New Batch switch.','Turn on Batch under Take photo and you can keep snapping receipts with no pop-up after each one. They read in the background and wait in Books, where you look them over 20 at a time.'],
+  ['All, Sent and Deleted.','Above the search box, pick All, Sent or Deleted. Sent shows everything that\'s gone to Books or State Line Miles. Deleted shows receipts you deleted, which are still kept. Tap one to see the picture.']]},
  {v:'0.1.22',d:'Dec 17, 2026',items:[
   ['Answering the fill-up question doesn\'t send anymore.','After a fuel ticket is read, tapping Yes or No on Was the truck a fill-up? (or the reefer) only picks your answer. Nothing goes to Books or State Line Miles until you tap Send it. Fix something first and Later still work the same.']]},
  {v:'0.1.21',d:'Dec 15, 2026',items:[
@@ -771,7 +778,7 @@ async function readIt(id){
  }catch(e){}
  await load(true);
  if(OPENID===id)openRec(id,true);
- if(FRESH.has(id)){FRESH.delete(id);okAsk(id)}
+ if(FRESH.has(id)){FRESH.delete(id);if(!batchOn())okAsk(id)}
 }
 
 /* ---------- 0.1.12: saved, now OK to send? ----------
@@ -883,6 +890,21 @@ function askFill(){return new Promise(res=>{const sh=$('okSh'),keep=$('okBody').
  $('afY').onclick=()=>end(true);$('afN').onclick=()=>end(false);$('afX').onclick=()=>end(null)})}
 function okDone(msg){const e=$('toast');e.textContent=msg;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200)}
 
+/* 0.1.23: Batch switch — no pop-up after each picture; unreviewed receipts wait in Books for review */
+const batchOn=()=>{try{return localStorage.getItem('rb_batch')==='1'}catch(_){return false}};
+function bModeDraw(){const on=batchOn();$('bMode').checked=on;$('bModeL').classList.toggle('on',on)}
+$('bMode').onchange=()=>{try{localStorage.setItem('rb_batch',$('bMode').checked?'1':'0')}catch(_){}bModeDraw();toast($('bMode').checked?'Batch on. Snap away, no pop-ups. Look them over in Books.':'Batch off. Each receipt asks you to OK it.')};
+bModeDraw();
+/* 0.1.23: the file cabinet — All, Sent, or Deleted (deleted ones are still kept, and you can look at them) */
+let VIEW='all',DEL=[];
+$('vrow').querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{VIEW=b.dataset.v;$('vrow').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));
+ if(VIEW==='del'){$('list').innerHTML='<div class="empty">Loading…</div>';try{DEL=await rpc('rb_deleted')||[]}catch(e){DEL=[]}await signUrls(DEL.map(r=>r.thumb_path))}
+ draw()});
+const viewBase=()=>VIEW==='del'?DEL:VIEW==='sent'?REC.filter(r=>r.sent_at||r.txn_id):REC;
+async function openDel(id){const r=DEL.find(x=>x.id===id);if(!r)return;
+ try{const res=await api('/storage/v1/object/sign/'+BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600,paths:[r.photo_path]})});
+  const j=await res.json(),u=j&&j[0]&&j[0].signedURL?SB+'/storage/v1'+j[0].signedURL:null;if(!u)throw new Error('Couldn\'t open that picture');
+  if(/\.pdf$/.test(r.photo_path))window.open(u,'_blank');else showPages([u])}catch(e){toast(e.message)}}
 /* ---------- the list ---------- */
 let REC=[],THUMBS={},WAIT=[],OPENID=null,PICK=null,SHOWN=[];
 async function signUrls(paths){
@@ -909,11 +931,11 @@ async function draw(keepErr){
  WAIT=await qAll();
  const q=$('q').value.trim().toLowerCase();
  let h='';
- if(WAIT.length){
+ if(WAIT.length&&VIEW==='all'){
   h+='<div class="mon">Waiting to send<span>'+WAIT.length+'</span></div>';
   WAIT.forEach(w=>{h+='<div class="rc"><div class="th" '+(w.thumb?'style="background-image:url('+URL.createObjectURL(w.thumb)+')"':'')+'>'+(w.thumb?'':'PDF')+'</div><div class="mid"><div class="st">New receipt</div><div class="sub">'+fd(localDay(w.taken))+'</div><span class="tag wait">'+(navigator.onLine?'Sending…':'Will send when you have signal')+'</span></div></div>'});
  }
- const list=REC.filter(r=>!q||[r.store,r.city,r.state,r.category,r.memo,r.receipt_no,r.amount!=null?(+r.amount).toFixed(2):'',r.card_last4].join(' ').toLowerCase().includes(q.replace(/^\$/,'')));
+ const list=viewBase().filter(r=>!q||[r.store,r.city,r.state,r.category,r.memo,r.receipt_no,r.amount!=null?(+r.amount).toFixed(2):'',r.card_last4].join(' ').toLowerCase().includes(q.replace(/^\$/,'')));
  let cur='';
  const groups={};list.forEach(r=>{const k=day(r).slice(0,7);(groups[k]=groups[k]||[]).push(r)});
  Object.keys(groups).sort().reverse().forEach(k=>{
@@ -922,15 +944,16 @@ async function draw(keepErr){
   h+='<div class="mon">'+MONL[+k.slice(5)-1]+' '+k.slice(0,4)+'<span>'+g.length+' · '+money(tot)+'</span></div>';
   g.forEach(r=>{
    const t=THUMBS[r.thumb_path];
-   const tag=r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.books_skip?'<span class="tag">Not for Books</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'';
+   const tag=r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>':r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.books_skip?'<span class="tag">Not for Books</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'';
    h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</div><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></button>';
   });
  });
+ if(!h&&!keepErr&&VIEW!=='all'&&!q)h='<div class="empty">'+(VIEW==='del'?'No deleted receipts.':'Nothing sent yet.')+'</div>';
  if(!h&&!keepErr)h='<div class="empty">'+(q?'No receipts match "'+esc(q)+'".':'Your Receipt Box is empty.<br>Tap <b>Take photo</b> the next time you pay for something.')+'</div>';
  if(h)$('list').innerHTML=h;
  SHOWN=list.map(r=>r.id);
  if(PICK)PICK.forEach(id=>{if(!REC.some(r=>r.id===id))PICK.delete(id)});
- $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(PICK){selTap(b);return}openRec(b.dataset.id)});
+ $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(VIEW==='del'){openDel(b.dataset.id);return}if(PICK){selTap(b);return}openRec(b.dataset.id)});
  selShow();
 }
 /* ---------- pick several receipts and delete them together ---------- */
