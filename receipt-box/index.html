@@ -319,8 +319,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.30';
+const VERSION='0.1.31';
 const NEWS=[
+ {v:'0.1.31',d:'Dec 17, 2026',items:[
+  ['The table gets trimmed off.','When you snap a receipt, Receipt Box finds the white paper, cuts the picture down to it and blacks out what\'s left around a crooked one, so the receipt fills the window on To look over. The trimmed picture is the one that\'s saved, so Books shows it too. Receipts already in the box get trimmed the first time To look over shows them. If it can\'t find the paper clearly, the picture stays as it was. The untrimmed picture is kept as a backup.']]},
  {v:'0.1.30',d:'Dec 17, 2026',items:[
   ['Bigger receipt pictures on To look over.','Each picture sits on a black background against the left edge of the screen and is a lot bigger. A long receipt scrolls up and down inside its own window. What it read, the Good box and the Edit button are all on the right.']]},
  {v:'0.1.29',d:'Dec 17, 2026',items:[
@@ -549,8 +551,8 @@ async function drawBatch(){
 }
 async function batchAdd(f){
  try{
-  const photo=await shrink(f,2000,.85),thumb=await shrink(f,320,.7);
-  await bPut({id:uuid(),pages:[photo],thumb,taken:Date.now()});
+  const {photo,thumb,orig}=await prep(f);
+  await bPut({id:uuid(),pages:[photo],opages:[orig||photo],thumb,taken:Date.now()});
  }catch(e){toast(e.message)}
  await drawBatch();
 }
@@ -558,7 +560,7 @@ async function batchPage(f){
  const B=await bAll();
  if(!B.length){return batchAdd(f)}
  try{
-  const b=B[B.length-1];b.pages.push(await shrink(f,2000,.85));await bPut(b);
+  const b=B[B.length-1],p=await prep(f);if(!b.opages)b.opages=b.pages.slice();b.pages.push(p.photo);b.opages.push(p.orig||p.photo);await bPut(b);
   toast('Page '+b.pages.length+' added to that receipt');
  }catch(e){toast(e.message)}
  await drawBatch();
@@ -570,8 +572,9 @@ async function batchDone(){
  for(const b of B){
   try{
    const multi=b.pages.length>1;
-   const photo=multi?await makePdf(b.pages):b.pages[0];
-   await qPut({id:b.id,photo,thumb:b.thumb,type:multi?'application/pdf':'image/jpeg',taken:b.taken});
+   const photo=multi?await makePdf(b.pages):b.pages[0],op=b.opages||[],trimmed=op.some((o,i)=>o!==b.pages[i]);
+   const orig=!trimmed?null:multi?await makePdf(op):op[0];
+   await qPut({id:b.id,photo,orig,thumb:b.thumb,type:multi?'application/pdf':'image/jpeg',taken:b.taken});
    await bDel(b.id);n++;
   }catch(e){toast(e.message)}
  }
@@ -623,6 +626,55 @@ function shrink(file,max,q){
   img.src=url;
  });
 }
+
+/* 0.1.31: trim the table off. Find the white receipt paper, cut the picture down to it, and black out what's left around a crooked receipt.
+   If it can't find the paper clearly, the picture stays as it was. The untrimmed picture is kept too (…_orig.jpg). */
+function loadImg(b){return new Promise((ok,no)=>{const u=URL.createObjectURL(b),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Couldn\'t open that picture'))};i.src=u})}
+const jpg=(c,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Couldn\'t use that picture')),'image/jpeg',q));
+function imgCanvas(img,max){let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);return c}
+function findPaper(img){
+ const W0=img.naturalWidth,H0=img.naturalHeight,k=Math.min(1,360/Math.max(W0,H0)),w=Math.max(8,Math.round(W0*k)),h=Math.max(8,Math.round(H0*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h);
+ const d=g.getImageData(0,0,w,h).data,n=w*h,L=new Uint8Array(n),SA=new Uint8Array(n),hist=new Float64Array(256);
+ for(let i=0;i<n;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];L[i]=(r*77+gg*150+b*29)>>8;SA[i]=Math.max(r,gg,b)-Math.min(r,gg,b);hist[L[i]]++}
+ let sum=0;for(let t=0;t<256;t++)sum+=t*hist[t];let sB=0,wB=0,best=-1,T=128;
+ for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;T=t}}
+ T=Math.max(T,95);
+ const M=new Uint8Array(n);for(let i=0;i<n;i++)M[i]=L[i]>T&&SA[i]<75?1:0;
+ // biggest patch of paper-white that hangs together
+ const lab=new Int32Array(n),st=new Int32Array(n);let bestL=0,bestN=0,cur=0;
+ for(let i=0;i<n;i++){if(!M[i]||lab[i])continue;cur++;let sp=0,cnt=0;st[sp++]=i;lab[i]=cur;
+  while(sp){const j=st[--sp];cnt++;const x=j%w;
+   if(x>0&&M[j-1]&&!lab[j-1]){lab[j-1]=cur;st[sp++]=j-1}if(x<w-1&&M[j+1]&&!lab[j+1]){lab[j+1]=cur;st[sp++]=j+1}
+   if(j>=w&&M[j-w]&&!lab[j-w]){lab[j-w]=cur;st[sp++]=j-w}if(j<n-w&&M[j+w]&&!lab[j+w]){lab[j+w]=cur;st[sp++]=j+w}}
+  if(cnt>bestN){bestN=cnt;bestL=cur}}
+ if(bestN<n*.08)return null;
+ const lft=new Int32Array(h).fill(-1),rgt=new Int32Array(h).fill(-1);let x0=w,x1=-1,y0=h,y1=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(lab[y*w+x]===bestL){if(lft[y]<0)lft[y]=x;rgt[y]=x;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ // drop thin stray rows at the top and bottom
+ const minRun=Math.max(3,(x1-x0)*.12);while(y0<y1&&rgt[y0]-lft[y0]<minRun)y0++;while(y1>y0&&rgt[y1]-lft[y1]<minRun)y1--;
+ let poly=0;for(let y=y0;y<=y1;y++)if(lft[y]>=0)poly+=rgt[y]-lft[y]+1;
+ const bw=x1-x0+1,bh=y1-y0+1;
+ if(bw<w*.15||bh<h*.15)return null;
+ if(bw>=w*.97&&bh>=h*.97)return null; // nothing around it to trim, or a white counter
+ if(bestN<poly*.45)return null; // not shaped like a sheet of paper
+ return {k,w,h,x0,x1,y0,y1,lft,rgt}}
+function cropPaper(img,P,max){
+ const pad=1,k=P.k,sx=Math.max(0,P.x0-pad)/k,sy=Math.max(0,P.y0-pad)/k,ex=Math.min(P.w,P.x1+1+pad)/k,ey=Math.min(P.h,P.y1+1+pad)/k;
+ const cw=ex-sx,ch=ey-sy,q=Math.min(1,max/Math.max(cw,ch)),W=Math.max(1,Math.round(cw*q)),H=Math.max(1,Math.round(ch*q));
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);
+ g.drawImage(img,sx,sy,cw,ch,0,0,W,H);
+ let l=P.lft[P.y0],r=P.rgt[P.y0];const f=q/k;
+ for(let y=Math.max(0,P.y0-pad);y<Math.min(P.h,P.y1+1+pad);y++){
+  if(y>=P.y0&&y<=P.y1&&P.lft[y]>=0){l=P.lft[y];r=P.rgt[y]}
+  const top=Math.floor((y/k-sy)*q),hh=Math.ceil(f)+1,a=Math.max(0,Math.round(((l-pad)/k-sx)*q)),b=Math.min(W,Math.round(((r+1+pad)/k-sx)*q));
+  if(a>0)g.fillRect(0,top,a,hh);if(b<W)g.fillRect(b,top,W-b,hh)}
+ return c}
+async function prep(f){
+ const img=await loadImg(f);let P=null;try{P=findPaper(img)}catch(e){}
+ if(!P)return {photo:await jpg(imgCanvas(img,2000),.85),thumb:await jpg(imgCanvas(img,320),.7),orig:null};
+ return {photo:await jpg(cropPaper(img,P,2000),.85),thumb:await jpg(cropPaper(img,P,320),.7),orig:await jpg(imgCanvas(img,2000),.85)}}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 
 async function addFiles(files){
@@ -630,9 +682,8 @@ async function addFiles(files){
  for(const f of files){
   try{
    const id=uuid(),pdf=f.type==='application/pdf';
-   const photo=pdf?f:await shrink(f,2000,.85);
-   const thumb=pdf?null:await shrink(f,320,.7);
-   await qPut({id,photo,thumb,type:pdf?'application/pdf':'image/jpeg',taken:Date.now()});
+   const p=pdf?{photo:f,thumb:null,orig:null}:await prep(f);
+   await qPut({id,photo:p.photo,orig:p.orig,thumb:p.thumb,type:pdf?'application/pdf':'image/jpeg',taken:Date.now()});
    added++;
   }catch(e){toast(e.message)}
  }
@@ -645,8 +696,8 @@ $('cam').onchange=e=>{const f=[...e.target.files];e.target.value='';const add=AD
 /* 0.1.24: with Batch on, each picture goes straight into the box (no tray, no Done) so you can snap the next one right away */
 let BQN=0;
 async function batchQuick(f){
- try{const photo=await shrink(f,2000,.85),thumb=await shrink(f,320,.7),id=uuid();
-  await qPut({id,photo,thumb,type:'image/jpeg',taken:Date.now()});BQN++;
+ try{const {photo,thumb,orig}=await prep(f),id=uuid();
+  await qPut({id,photo,orig,thumb,type:'image/jpeg',taken:Date.now()});BQN++;
   toast('✓ In the box ('+BQN+' this batch). Tap Take photo for the next one.');
   await draw();sendQueue()}catch(e){toast(e.message)}}
 $('addPg').onclick=()=>{soundOn();ADDING=true;$('cam').click()};
@@ -802,6 +853,7 @@ async function sendQueue(){
    try{
     await up(base+'.'+ext,x.photo,x.type);
     if(x.thumb)await up(base+'_t.jpg',x.thumb,'image/jpeg');
+    if(x.orig)await up(base+'_orig.'+ext,x.orig,x.type);
     await rpc('rb_add',{p_id:x.id,p_photo:base+'.'+ext,p_thumb:x.thumb?base+'_t.jpg':null});
     if(x.again)await rpc('rb_save',{p_id:x.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});
     await qDel(x.id);
@@ -1042,8 +1094,9 @@ async function drawLook(){
  for(const id of [...LKC])if(!L.some(r=>r.id===id))LKC.delete(id);
  revChip();
  if(!L.length){$('lkList').innerHTML='<div class="empty">Nothing to look over. They\'re all in Books.</div>';lkCount();return}
- await signUrls(L.map(r=>r.thumb_path||r.photo_path).filter(Boolean));
- $('lkList').innerHTML=L.map(r=>{const src=THUMBS[r.thumb_path||r.photo_path]||'',fuel=+r.gallons>0&&r.fill==null,dup=dupOf(r),bad=r.status==='failed'||!(r.store||r.amount!=null);
+ const lkP=r=>/\.pdf$/.test(r.photo_path||'')?(r.thumb_path||''):r.photo_path;
+ await signUrls(L.map(lkP).filter(Boolean));
+ $('lkList').innerHTML=L.map(r=>{const src=THUMBS[lkP(r)]||'',fuel=+r.gallons>0&&r.fill==null,dup=dupOf(r),bad=r.status==='failed'||!(r.store||r.amount!=null);
   return '<div class="lkc'+(LKC.has(r.id)?' on':'')+'" data-id="'+r.id+'">'+
    (dup?'<div class="dupwarn"><b>Looks like a double:</b> '+esc(r.store)+' '+money(+r.amount)+', '+fd(day(r))+'. Tap Edit to delete this copy.</div>':'')+
    '<div class="lkrow"><div class="lkpic">'+(src?'<img class="lkimg" src="'+src+'" alt="Receipt">':'')+'</div>'+
@@ -1055,7 +1108,25 @@ async function drawLook(){
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{LKF[id]=b.dataset.f==='1';el.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
   const im=el.querySelector('.lkimg');if(im)im.onclick=()=>viewRec(r);
   el.querySelector('.lked').onclick=()=>openRec(id)});
- lkCount()}
+ lkCount();trimLook(L)}
+/* 0.1.31: receipts already in the box get trimmed the first time To look over shows them, and the trimmed one is saved, so Books shows it too */
+const TRIMTRIED=new Set();let TRIMMING=false;
+async function trimLook(L){
+ if(TRIMMING)return;TRIMMING=true;
+ try{for(const r0 of L){const r=REC.find(x=>x.id===r0.id);
+  if(!r||!r.photo_path||TRIMTRIED.has(r.id)||/\.pdf$|_c\.jpg$/.test(r.photo_path)||r.sent_at||r.txn_id||!$('ovLook').classList.contains('show'))continue;
+  TRIMTRIED.add(r.id);
+  try{await signUrls([r.photo_path]);const u=THUMBS[r.photo_path];if(!u)continue;
+   const res=await fetch(u);if(!res.ok)continue;const img=await loadImg(await res.blob());const P=findPaper(img);if(!P)continue;
+   const big=await jpg(cropPaper(img,P,2000),.85),sm=await jpg(cropPaper(img,P,320),.7),base=S.uid+'/'+r.id;
+   const up=async(path,blob)=>{const x=await api('/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});if(!x.ok)throw new Error('upload '+x.status)};
+   await up(base+'_c.jpg',big);await up(base+'_ct.jpg',sm);
+   const sv=await rpc('rb_photo',{p_id:r.id,p_photo:base+'_c.jpg',p_thumb:base+'_ct.jpg'});
+   Object.assign(r,{photo_path:base+'_c.jpg',thumb_path:base+'_ct.jpg'});
+   THUMBS[base+'_c.jpg']=URL.createObjectURL(big);THUMBS[base+'_ct.jpg']=URL.createObjectURL(sm);
+   const im=$('lkList').querySelector('[data-id="'+r.id+'"] .lkimg');if(im)im.src=THUMBS[base+'_c.jpg'];
+  }catch(e){console.log('trim skipped',r.id,e)}}}
+ finally{TRIMMING=false}}
 function lkCount(){const n=LKC.size,t=REC.filter(needsLook).length;$('lkSend').disabled=!n;$('lkSend').textContent=n?'Send the checked ones ('+n+')':'Send the checked ones';$('lkN').textContent=t?n+' of '+t+' checked':''}
 $('lkX').onclick=()=>history.back();
 $('lkSend').onclick=async()=>{
