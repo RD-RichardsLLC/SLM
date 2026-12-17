@@ -86,6 +86,7 @@ input[type=file]{display:none}
 .tag.ok{background:#dcefdc;color:var(--ok)}
 .tag.wait{background:#e2ecf6;color:#245a8a}
 .srow{display:flex;gap:8px;align-items:center}
+.dupwarn{background:#fff1ee;border:2px solid #d9534f;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}.dupwarn .del{display:block;width:100%;margin-top:8px;padding:12px;border:2px solid var(--red);color:var(--red);background:#fff;border-radius:10px;font-weight:800;font-size:16px}
 .bmode{display:flex;align-items:center;gap:12px;margin:2px 0 10px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px;font-weight:700}.bmode input{width:24px;height:24px;flex:none}.bmode small{display:block;font-weight:500;color:#7a6650;font-size:13px}.bmode.on{border-color:var(--ok)}
 .vrow{display:flex;gap:6px;margin:6px 0 2px}.vrow button{flex:1;padding:9px 4px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px;font-weight:700;color:#7a6650}.vrow button[data-v="rev"]{flex:1.9}.vrow button{font-size:14px;white-space:nowrap}.vrow button.on{border-color:var(--wood);color:var(--wood);background:#fff}
 .srow .search{flex:1}
@@ -299,8 +300,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.25';
+const VERSION='0.1.26';
 const NEWS=[
+ {v:'0.1.26',d:'Dec 17, 2026',items:[
+  ['Catches a receipt taken twice.','If two receipts in the box have the same store, date and total, the list marks them Looks like a double. Open one and a red note says so, with a Delete this copy button (tap it twice). The other one stays in the box.']]},
  {v:'0.1.25',d:'Dec 17, 2026',items:[
   ['To look over.','A new To look over button above the search box shows every receipt you haven\'t OK\'d yet, oldest first, with the count. Tap one, check it, and tap Save and send. It\'s marked ✓ Sent and goes straight into Books, and the next one opens by itself. Look over as many as you want, then stop. Anything you don\'t get to waits in Books\' review.']]},
  {v:'0.1.24',d:'Dec 17, 2026',items:[
@@ -911,6 +914,9 @@ let VIEW='all',DEL=[];
 $('vrow').querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{VIEW=b.dataset.v;$('vrow').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));
  if(VIEW==='del'){$('list').innerHTML='<div class="empty">Loading…</div>';try{DEL=await rpc('rb_deleted')||[]}catch(e){DEL=[]}await signUrls(DEL.map(r=>r.thumb_path))}
  draw()});
+/* 0.1.26: a receipt with the same store, date and total as another one in the box is probably the same receipt taken twice */
+const nStore=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const dupOf=r=>r.amount==null||!r.store?null:REC.find(x=>x.id!==r.id&&!x.deleted&&x.amount!=null&&+x.amount===+r.amount&&day(x)===day(r)&&nStore(x.store)===nStore(r.store));
 /* 0.1.25: To look over — read receipts not OK'd yet. OK one and the next one opens; once OK'd it goes straight into Books */
 const needsLook=r=>!r.sent_at&&!r.txn_id&&!r.books_skip&&r.status!=='reading';
 const viewBase=()=>VIEW==='del'?DEL:VIEW==='sent'?REC.filter(r=>r.sent_at||r.txn_id):VIEW==='rev'?REC.filter(needsLook).sort((a,b)=>day(a).localeCompare(day(b))):REC;
@@ -958,7 +964,7 @@ async function draw(keepErr){
   h+='<div class="mon">'+MONL[+k.slice(5)-1]+' '+k.slice(0,4)+'<span>'+g.length+' · '+money(tot)+'</span></div>';
   g.forEach(r=>{
    const t=THUMBS[r.thumb_path];
-   const tag=r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>':r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.books_skip?'<span class="tag">Not for Books</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'';
+   const dupT=!r.deleted&&!r.sent_at&&!r.txn_id&&dupOf(r)?'<span class="tag bad">Looks like a double</span>':'';const tag=dupT+(r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>':r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.books_skip?'<span class="tag">Not for Books</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'');
    h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</div><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></button>';
   });
  });
@@ -1005,6 +1011,7 @@ async function openRec(id,refresh){
  const fld=(k,lab,v,type,extra)=>'<div class="f"><label for="f_'+k+'">'+lab+'</label><input id="f_'+k+'" type="'+(type||'text')+'" value="'+esc(v??'')+'" '+(extra||'')+'></div>';
  $('recBody').innerHTML=
   (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" id="recImg" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'<button class="from" id="recImg" type="button" style="border:0;background:none">Show the pages</button>')+'<div class="hint">Tap the picture to see every page</div>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
+  ((!r.sent_at&&!r.txn_id&&dupOf(r))?'<div class="dupwarn"><b>Looks like the same receipt twice.</b> Another '+esc(r.store)+' receipt for '+money(+r.amount)+' on '+fd(day(r))+' is already in the box.<button class="del" id="recDup">Delete this copy</button></div>':'')+
   (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
   (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
   fld('store','Store',r.store)+
@@ -1030,6 +1037,8 @@ async function openRec(id,refresh){
   try{await rpc('rb_save',{p_id:r.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});await load(true);openRec(r.id,true);readIt(r.id)}
   catch(e){toast(e.message);$('recRead').disabled=false;$('recRead').textContent='Read again'}
  };
+ if($('recDup'))$('recDup').onclick=async()=>{const b=$('recDup');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Tap again to delete this copy';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Delete this copy'}},4000);return}
+  try{await rpc('rb_delete',{p_id:r.id});REC=REC.filter(x=>x.id!==r.id);history.back();draw();toast('Copy deleted. The other one is still in the box.')}catch(e){toast(e.message)}};
  $('recDel').onclick=async()=>{
   const b=$('recDel');
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Delete'}},4000);return}
