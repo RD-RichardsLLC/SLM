@@ -77,7 +77,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  body.onreg main{max-width:1560px}
  .regwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
  .regside{position:sticky;top:70px}
- .regside .gpick{flex-direction:column}
+ 
  .badge{position:relative;border-radius:14px;margin-bottom:12px;overflow:hidden;background:#fff;border:1px solid var(--line)}
  .badge .bphoto{position:relative;height:132px;background:#1d3557 center/cover no-repeat}
  .badge.empty{background:#fff;border:1.5px dashed #9fbbd6;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px}
@@ -140,6 +140,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .tabs .fab .nt{display:inline}
  main{padding-bottom:40px}
 }
+.rpick{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.rpick .gpick{margin:0;flex-wrap:nowrap}.rpick .dd{min-width:170px}.rpick .impbtn{width:auto;padding:0 16px;height:auto;min-height:48px;margin:0}
+.regbar{flex-wrap:wrap}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -641,8 +643,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.43';
+const VERSION='0.3.44';
 const HISTORY=[
+ {v:'0.3.44',d:'Dec 17, 2026',items:[['Pickers moved up top.','Group, Account and Import statement now sit in the row with the year and month, right over the register, so the lists drop down into the register instead of off the bottom of the screen. The balances stay on the left.']]},
  {v:'0.3.43',d:'Dec 17, 2026',items:[['Pick a group, then an account.','The account box is now two drop-downs. First pick a group: Business, Personal, Investments, or Assets and loans. Then the Account list opens with only that group\'s accounts and their balances. Balances stay hidden until you open the list. Each list has an X to close it.']]},
  {v:'0.3.42',d:'Dec 17, 2026',items:[['Receipts 20 at a time.','Receipts to review now shows 20 at a time. Each one shows the account and category it\'s going to, and you can change them right there. One button, Send these 20 to Books, puts the whole page in, then the next 20 come up. A receipt that still needs an account or a total stays behind, marked.'],['Pick which accounts to look at.','The Accounts button at the top of Receipts to review lets you check one account, a few, or all of them, with how many receipts each has waiting.']]},
  {v:'0.3.41',d:'Dec 17, 2026',items:[['A receipt only matches a real buy.','When a receipt comes over from Receipt Box, Books looks for a line already there with the same amount. It no longer picks a settlement statement line or a transfer, only a real purchase on a card or bank account, so the receipt never lands on the wrong line. The already-in-Books invoice check works the same way.']]},
@@ -1504,8 +1507,9 @@ function badgePick(){const f=document.createElement('input');f.type='file';f.acc
  f.click()}
 /* ---------- register ---------- */
 async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT='';REGSORT={k:'d',up:false}}drawReg._a=REGACCT;
- let side='<div id="badgeBox"></div><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button>';
- const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+ls+'</section></div>';
+ const PICK='<div class="rpick"><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button></div>';
+ let side='<div id="badgeBox"></div>';
+ const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+(ls.startsWith('<div class="regbar">')?ls:'<div class="regbar">'+PICK+'</div>'+ls)+'</section></div>';
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=wrap(side,'<div class="empty">No accounts yet.</div>');bindAcctPills();return}
  if(fetchRows){$('main').innerHTML=wrap(side,'<div class="loading">Loading…</div>');bindAcctPills();try{const [rr,iv]=await Promise.all([rpc('books_register',{p_acct:REGACCT}),rpc('books_invoices').catch(()=>null)]);REGROWS=rr||[];if(iv){INVS=iv;invMap()}}catch(e){toast(e.message);REGROWS=[]}}
@@ -1550,7 +1554,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
   }
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
- const h=wrap(side,(bar?'<div class="regbar">'+bar+'</div>':'')+fbar+(WIDE()?'<div id="selBar"></div>':'')+list);
+ const h=wrap(side,'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list);
  $('main').innerHTML=h;bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;
  if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
  document.querySelectorAll('.whead [data-sk]').forEach(x=>x.onclick=()=>{const k=x.dataset.sk;REGSORT=REGSORT.k===k?{k,up:!REGSORT.up}:{k,up:k==='p'||k==='n'};INL=null;drawReg(false)});
