@@ -396,7 +396,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .ffitems{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:#f8fafc}.ffitems .it{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 0;flex-wrap:wrap}.ffitems .it span{flex:1;min-width:180px}.ffitems select{height:30px;border:1px solid #c9d2e0;border-radius:6px;font:inherit}
 .ffnote{color:var(--sub);font-size:13px;margin-top:8px}
 @media print{body.prtf>*{display:none!important}body.prtf>#ovFf{display:block!important;position:static;background:none}body.prtf #ovFf .sh,body.prtf .ffitems,body.prtf .rbbtns,body.prtf .ffnote.np{display:none!important}body.prtf #ovFf .sheet{height:auto;max-height:none;box-shadow:none;max-width:none}body.prtf .fform{border:0;padding:0}}
-.mtip table{border-collapse:collapse}.mtip td{padding:1px 0;vertical-align:top}.mtip td.a{text-align:right;padding:1px 14px 1px 14px;white-space:nowrap}.mtip tr.tot td{border-top:1px solid #6b7280;padding-top:4px;font-weight:700}.mtip{position:fixed;z-index:9999;display:none;max-width:420px;white-space:pre-wrap;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
+.mtip table{border-collapse:collapse}.mtip td{padding:1px 0;vertical-align:top}.mtip td.a{text-align:right;padding:1px 14px 1px 14px;white-space:nowrap}.mtip tr.tot td{border-top:1px solid #6b7280;padding-top:4px;font-weight:700}.mtip tr.sub td{border-top:1px solid #6b7280;padding-top:4px}.mtip tr.sub+tr+tr.tot td{border-top:1px solid #6b7280}.mtip{position:fixed;z-index:9999;display:none;max-width:420px;white-space:pre-wrap;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
 #noticeBox{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:31;display:none;align-items:center;gap:12px;max-width:min(640px,92vw);background:#1f2937;color:#fff;padding:12px 12px 12px 18px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:14.5px;line-height:1.4}
 #noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
 #catList .newcat{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px dashed #9db4d6;border-radius:10px;background:#f5f9ff;color:#1d5fa8;font-size:15px;cursor:pointer}
@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.22';
+const VERSION='0.3.23';
 const HISTORY=[
+ {v:'0.3.23',d:'Dec 16, 2026',items:[['Vehicles, Extras, Total.','When a load has extra pay mixed in with the cars, like a fuel surcharge, the memo pop-up ends with three lines: the vehicles and their total, Extras with everything else added together, and the Total.']]},
  {v:'0.3.22',d:'Dec 16, 2026',items:[['No VIN on the look-it-over screens either.','When you look a statement over, a vehicle line says 1 vehicle @ 56%, the same as it comes into the register.']]},
  {v:'0.3.21',d:'Dec 16, 2026',items:[['One vehicle shows its amount too.','The memo pop-up on a one-vehicle load shows its category and amount, the same way the bigger loads do, with no total.'],['No VIN in the memo.','Statement vehicle lines come in as just 1 vehicle @ 56%, without the VIN.']]},
  {v:'0.3.20',d:'Dec 16, 2026',items:[['Memo pop-up lines up the amounts.','On a split line the pop-up shows the amounts in a column, and the vehicle total is bold, right under them.']]},
@@ -1919,7 +1920,7 @@ $('spSave').onclick=async()=>{
 const vehN=m=>{const x=String(m||'').match(/(^|\W)(\d+)\s+vehicles?\b/i);return x?+x[2]:0};
 function memoTip(r){const L=[];if(r.m)L.push(r.m);if(r.s&&r.s.length){if(L.length)L.push('');r.s.forEach(x=>L.push((catName(x.c)||'(no category)')+'   '+money(Math.abs(+x.a||0))+(x.m?'   '+x.m:'')));
   let n=0,t=0;r.s.forEach(x=>{const k=vehN(x.m);if(k){n+=k;t+=+x.a||0}});
-  if(n>1){L.push('');L.push(n+' vehicles'+'   '+money(Math.round(t*100)/100));const all=r.s.reduce((u,x)=>u+(+x.a||0),0);if(Math.abs(all-t)>0.005)L.push('All splits   '+money(Math.round(all*100)/100))}}
+  const all=r.s.reduce((u,x)=>u+(+x.a||0),0),hasEx=n&&r.s.some(x=>!vehN(x.m));if(hasEx){L.push('');L.push(n+(n===1?' vehicle':' vehicles')+'   '+money(Math.round(t*100)/100));L.push('Extras   '+money(Math.round((all-t)*100)/100));L.push('Total   '+money(Math.round(all*100)/100))}else if(n>1){L.push('');L.push(n+' vehicles   '+money(Math.round(t*100)/100))}}
  else if(r.g)L.push('Tag: '+r.g);return L.join('\n')}
 function isoToUS(d){return d?d.slice(5,7)+'/'+d.slice(8,10)+'/'+d.slice(0,4):''}
 function usToISO(t,base){t=String(t||'').trim();if(!t)return null;let m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?$/);
@@ -1947,7 +1948,9 @@ function clickField(t,row){const cell=t.closest('.wl > div, .wl > .inb > div');i
 function memoTipH(r){const e=esc;if((!r.s||!r.s.length)&&vehN(r.m)&&r.a!=null&&r.a!=='')return '<table><tr><td>'+e(catName(r.c)||'(no category)')+'</td><td class="a">'+money(Math.abs(+r.a||0))+'</td><td>'+e(r.m)+'</td></tr></table>';if(!r.s||!r.s.length)return null;let h=r.m?'<div style="margin-bottom:6px">'+e(r.m)+'</div>':'';
  h+='<table>'+r.s.map(x=>'<tr><td>'+e(catName(x.c)||'(no category)')+'</td><td class="a">'+money(Math.abs(+x.a||0))+'</td><td>'+e(x.m||'')+'</td></tr>').join('');
  let n=0,t=0;r.s.forEach(x=>{const k=vehN(x.m);if(k){n+=k;t+=+x.a||0}});
- if(n>1){h+='<tr class="tot"><td>'+n+' vehicles</td><td class="a">'+money(Math.round(t*100)/100)+'</td><td></td></tr>';const all=r.s.reduce((u,x)=>u+(+x.a||0),0);if(Math.abs(all-t)>0.005)h+='<tr><td>All splits</td><td class="a">'+money(Math.round(all*100)/100)+'</td><td></td></tr>'}
+ const all=r.s.reduce((u,x)=>u+(+x.a||0),0),ex=all-t,hasEx=n&&r.s.some(x=>!vehN(x.m)),R2=v=>money(Math.round(v*100)/100);
+ if(hasEx){h+='<tr class="sub"><td>'+n+(n===1?' vehicle':' vehicles')+'</td><td class="a">'+R2(t)+'</td><td></td></tr><tr><td>Extras</td><td class="a">'+R2(ex)+'</td><td></td></tr><tr class="tot"><td>Total</td><td class="a">'+R2(all)+'</td><td></td></tr>'}
+ else if(n>1)h+='<tr class="tot"><td>'+n+' vehicles</td><td class="a">'+R2(t)+'</td><td></td></tr>';
  return h+'</table>'}
 let MTIP=null;function tipShow(el,text,html){if(!text&&!html)return;if(!MTIP){MTIP=document.createElement('div');MTIP.className='mtip';document.body.appendChild(MTIP)}
  if(html)MTIP.innerHTML=html;else MTIP.textContent=text;const b=el.getBoundingClientRect();MTIP.style.display='block';
