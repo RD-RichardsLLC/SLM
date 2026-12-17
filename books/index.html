@@ -52,6 +52,16 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .tabs button.on{color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
 .tabs .fab{flex:none;width:58px;height:58px;margin:-18px 10px 6px;border-radius:50%;background:var(--blue);color:#fff;border:4px solid var(--bg);font-size:30px;line-height:1;padding:0;box-shadow:0 3px 10px rgba(20,113,179,.35)}
 .combo{position:relative;margin-bottom:10px}.combo .inp{font-weight:600;padding-right:44px}.carrow{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;color:var(--blue);font-size:18px}
+.gpick{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.dd{position:relative;flex:1;min-width:140px}
+.ddb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-height:48px;font-size:16px;color:var(--txt);cursor:pointer;text-align:left}
+.ddb small{display:block;font-size:12px;color:var(--sub)}.ddb b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddp{position:absolute;left:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(17,24,39,.16);min-width:100%;width:max-content;max-width:min(360px,92vw);max-height:420px;overflow-y:auto}
+.ddh{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 2px 12px;border-bottom:1px solid #eee;font-size:13px;color:var(--sub);position:sticky;top:0;background:#fff}
+.ddx{border:0;background:none;width:40px;height:40px;font-size:18px;color:#444;cursor:pointer}
+.ddr{display:flex;justify-content:space-between;gap:18px;width:100%;border:0;border-bottom:1px solid #f1f3f6;background:#fff;padding:11px 12px;font-size:15px;color:var(--txt);cursor:pointer;text-align:left}
+.ddr:hover{background:#f4f8fc}.ddr.cur{background:#e6f1fb;color:#0c447c;font-weight:700}.ddr span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.ddr .neg{color:#b3261e}.ddn{color:var(--sub);font-size:13px}
+.ddnone{padding:12px;color:var(--sub);font-size:14px}
+.gpick .dd:last-child .ddp{left:auto;right:0}
 .clistbox{display:none;position:absolute;left:0;right:0;top:52px;z-index:8;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(17,24,39,.12);max-height:320px;overflow-y:auto}
 .clistbox button{display:flex;justify-content:space-between;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0f2f5;padding:11px 12px;font-size:16px}.clistbox button span{color:var(--sub);font-size:14px}.clistbox button.hi{background:#eef5fb}.clistbox button.cur{color:var(--blue);font-weight:700}.clistbox .none{padding:12px;color:var(--sub)}
 .acctbtn{margin-bottom:10px;font-weight:600}
@@ -67,7 +77,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  body.onreg main{max-width:1560px}
  .regwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
  .regside{position:sticky;top:70px}
- .regside #regAcct{font-size:15px;padding-right:30px}
+ .regside .gpick{flex-direction:column}
  .badge{position:relative;border-radius:14px;margin-bottom:12px;overflow:hidden;background:#fff;border:1px solid var(--line)}
  .badge .bphoto{position:relative;height:132px;background:#1d3557 center/cover no-repeat}
  .badge.empty{background:#fff;border:1.5px dashed #9fbbd6;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:12px}
@@ -631,8 +641,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.42';
+const VERSION='0.3.43';
 const HISTORY=[
+ {v:'0.3.43',d:'Dec 17, 2026',items:[['Pick a group, then an account.','The account box is now two drop-downs. First pick a group: Business, Personal, Investments, or Assets and loans. Then the Account list opens with only that group\'s accounts and their balances. Balances stay hidden until you open the list. Each list has an X to close it.']]},
  {v:'0.3.42',d:'Dec 17, 2026',items:[['Receipts 20 at a time.','Receipts to review now shows 20 at a time. Each one shows the account and category it\'s going to, and you can change them right there. One button, Send these 20 to Books, puts the whole page in, then the next 20 come up. A receipt that still needs an account or a total stays behind, marked.'],['Pick which accounts to look at.','The Accounts button at the top of Receipts to review lets you check one account, a few, or all of them, with how many receipts each has waiting.']]},
  {v:'0.3.41',d:'Dec 17, 2026',items:[['A receipt only matches a real buy.','When a receipt comes over from Receipt Box, Books looks for a line already there with the same amount. It no longer picks a settlement statement line or a transfer, only a real purchase on a card or bank account, so the receipt never lands on the wrong line. The already-in-Books invoice check works the same way.']]},
  {v:'0.3.40',d:'Dec 17, 2026',items:[['The category list always fits on the screen.','On a register line and in the Split window, the category list opens below the box, or above it when there isn\'t room below, so every match shows, like Fuel: Reefer when you type reefer. It\'s no longer cut off at the bottom of the window.']]},
@@ -1493,7 +1504,7 @@ function badgePick(){const f=document.createElement('input');f.type='file';f.acc
  f.click()}
 /* ---------- register ---------- */
 async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT='';REGSORT={k:'d',up:false}}drawReg._a=REGACCT;
- let side='<div id="badgeBox"></div><div class="combo" id="acctCombo"><input class="inp" id="regAcct" autocomplete="off" value="'+esc(ACCTS[REGACCT]?ACCTS[REGACCT].name:'')+'" placeholder="Type an account name"><button class="carrow" id="acctArrow" aria-label="Show all accounts" tabindex="-1">▾</button><div class="clistbox" id="acctDrop"></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button>';
+ let side='<div id="badgeBox"></div><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button>';
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+ls+'</section></div>';
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=wrap(side,'<div class="empty">No accounts yet.</div>');bindAcctPills();return}
@@ -2305,12 +2316,28 @@ $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();l
    if($('ovAcList').classList.contains('show'))alDraw();if(TAB!=='reg'&&typeof setTab==='function')setTab('reg');else drawReg(true)}}
  catch(e){$('anErr').textContent=e.message}
  $('anGo').disabled=false};
-function bindAcctPills(){drawBadge();if(!$('regAcct'))return;if($('acNewLink'))$('acNewLink').onclick=openAcNew;
- combo($('regAcct'),$('acctDrop'),$('acctArrow'),
-  ()=>(META.accounts||[]).slice().sort((x,y)=>(y.n>0)-(x.n>0)).map(a=>({id:a.id,label:a.name,right:a.n?money(a.bal):'',cur:a.id===REGACCT})),
-  ()=>ACCTS[REGACCT]?ACCTS[REGACCT].name:'',
-  a=>{REGACCT=a.id;REGMON=null;INL=null;saveUI();drawReg(true)});
+/* 0.3.43: pick a group first (Business, Personal, Investments, Assets and loans), then an account in that group, with its balance */
+const GROUPS=['Business','Personal','Investments','Assets and loans'];
+const grpOf=a=>/^(loan|asset|property)$/.test(a.kind)?'Assets and loans':/^(invest|crypto|brokerage)$/.test(a.kind)?'Investments':a.side==='business'?'Business':'Personal';
+const KORD={bank:0,card:1,fuel:2,cash:3,loan:4};
+let GRP=null;try{GRP=localStorage.getItem('books_grp')}catch(_){}
+function grpAccts(g){return (META.accounts||[]).filter(a=>grpOf(a)===g).sort((x,y)=>((KORD[x.kind]??9)-(KORD[y.kind]??9))||String(x.name).localeCompare(y.name))}
+function ddClose(){['grpPan','accPan'].forEach(i=>{if($(i))$(i).hidden=true})}
+function bindAcctPills(){drawBadge();if(!$('grpBtn'))return;if($('acNewLink'))$('acNewLink').onclick=openAcNew;
+ const cur=ACCTS[REGACCT];if(cur&&(!GRP||!GROUPS.includes(GRP)||grpOf(cur)!==GRP))GRP=grpOf(cur);if(!GROUPS.includes(GRP))GRP='Business';
+ $('grpTxt').textContent=GRP;$('accTxt').textContent=cur&&grpOf(cur)===GRP?cur.name:'Pick an account';
+ const head=t=>'<div class="ddh"><span>'+esc(t)+'</span><button class="ddx" type="button" aria-label="Close" data-ddx>✕</button></div>';
+ const openG=()=>{$('grpPan').innerHTML=head('Pick a group')+GROUPS.map(g=>{const n=grpAccts(g).length;return '<button type="button" class="ddr'+(g===GRP?' cur':'')+'" data-grp="'+g+'"><span>'+g+'</span><span class="ddn">'+(n?n+(n===1?' account':' accounts'):'none yet')+'</span></button>'}).join('');$('grpPan').hidden=false};
+ const openA=()=>{const L=grpAccts(GRP);$('accPan').innerHTML=head(GRP+' accounts')+(L.length?L.map(a=>'<button type="button" class="ddr'+(a.id===REGACCT?' cur':'')+'" data-acc="'+a.id+'"><span>'+esc(a.name)+'</span><span class="'+(+a.bal<0?'neg':'')+'">'+money(+a.bal||0)+'</span></button>').join(''):'<div class="ddnone">No '+GRP.toLowerCase()+' accounts yet. Use File, then New account.</div>');$('accPan').hidden=false};
+ $('grpBtn').onclick=e=>{e.stopPropagation();const o=!$('grpPan').hidden;ddClose();if(!o)openG()};
+ $('accBtn').onclick=e=>{e.stopPropagation();const o=!$('accPan').hidden;ddClose();if(!o)openA()};
+ [$('grpPan'),$('accPan')].forEach(p=>p.onclick=e=>{e.stopPropagation();
+  if(e.target.closest('[data-ddx]')){ddClose();return}
+  const g=e.target.closest('[data-grp]');if(g){GRP=g.dataset.grp;try{localStorage.setItem('books_grp',GRP)}catch(_){}$('grpTxt').textContent=GRP;const c=ACCTS[REGACCT];$('accTxt').textContent=c&&grpOf(c)===GRP?c.name:'Pick an account';ddClose();openA();return}
+  const a=e.target.closest('[data-acc]');if(a){ddClose();if(a.dataset.acc!==REGACCT){REGACCT=a.dataset.acc;REGMON=null;INL=null;saveUI();drawReg(true)}}});
 }
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))ddClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ddClose()});
 
 
 /* ---------- entry add / edit ---------- */
