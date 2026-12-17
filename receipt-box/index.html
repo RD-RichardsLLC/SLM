@@ -319,8 +319,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.31';
+const VERSION='0.1.32';
 const NEWS=[
+ {v:'0.1.32',d:'Dec 17, 2026',items:[
+  ['The receipt is cut right out and straightened.','Like a document scanner, Receipt Box finds the four corners of the receipt, cuts it out of the background and lays it flat and square, so a crooked receipt comes out straight and fills the window on To look over. Receipts still waiting in the box get redone from their untrimmed pictures. If it can\'t find the corners clearly, it falls back to the plain trim. The untrimmed picture is still kept as a backup.']]},
  {v:'0.1.31',d:'Dec 17, 2026',items:[
   ['The table gets trimmed off.','When you snap a receipt, Receipt Box finds the white paper, cuts the picture down to it and blacks out what\'s left around a crooked one, so the receipt fills the window on To look over. The trimmed picture is the one that\'s saved, so Books shows it too. Receipts already in the box get trimmed the first time To look over shows them. If it can\'t find the paper clearly, the picture stays as it was. The untrimmed picture is kept as a backup.']]},
  {v:'0.1.30',d:'Dec 17, 2026',items:[
@@ -659,7 +661,38 @@ function findPaper(img){
  if(bw<w*.15||bh<h*.15)return null;
  if(bw>=w*.97&&bh>=h*.97)return null; // nothing around it to trim, or a white counter
  if(bestN<poly*.45)return null; // not shaped like a sheet of paper
- return {k,w,h,x0,x1,y0,y1,lft,rgt}}
+ // 0.1.32: the paper's four corners, for straightening it like a document scanner
+ let a=[1e9,0,0],b=[-1e9,0,0],e=[1e9,0,0],f=[-1e9,0,0];
+ for(let y=y0;y<=y1;y++)for(let x=0;x<w;x++)if(lab[y*w+x]===bestL){const sm=x+y,df=x-y;
+  if(sm<a[0])a=[sm,x,y];if(sm>b[0])b=[sm,x+1,y+1];if(df<e[0])e=[df,x,y+1];if(df>f[0])f=[df,x+1,y]}
+ const cn=[[a[1],a[2]],[f[1],f[2]],[b[1],b[2]],[e[1],e[2]]];
+ let qa=0;for(let i=0;i<4;i++){const p=cn[i],q=cn[(i+1)%4];qa+=p[0]*q[1]-q[0]*p[1]}qa=Math.abs(qa)/2;
+ return {k,w,h,x0,x1,y0,y1,lft,rgt,cn,quad:qa>0&&bestN>=qa*.6&&qa>=poly*.55&&qa<=poly*1.6}}
+function homog(S,D){const A=[];for(let i=0;i<4;i++){const [x,y]=S[i],[u,v]=D[i];A.push([x,y,1,0,0,0,-u*x,-u*y,u]);A.push([0,0,0,x,y,1,-v*x,-v*y,v])}
+ for(let c=0;c<8;c++){let m=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];if(Math.abs(A[c][c])<1e-12)return null;
+  for(let r=0;r<8;r++)if(r!==c){const t=A[r][c]/A[c][c];for(let k=c;k<9;k++)A[r][k]-=t*A[c][k]}}
+ return A.map((r,i)=>r[8]/r[i])}
+function shrinkCanvas(c,max){const q=Math.min(1,max/Math.max(c.width,c.height));if(q>=1)return c;const o=document.createElement('canvas');o.width=Math.max(1,Math.round(c.width*q));o.height=Math.max(1,Math.round(c.height*q));
+ const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);return o}
+// cut the receipt out by its four corners and lay it flat and square, so it fills the window
+function straighten(img,P,max){
+ if(!P.quad)return null;
+ const sc=imgCanvas(img,2600),sw=sc.width,sh=sc.height,f=sw/img.naturalWidth/P.k;
+ let C=P.cn.map(([x,y])=>[x*f,y*f]);const mx=C.reduce((t,p)=>t+p[0],0)/4,my=C.reduce((t,p)=>t+p[1],0)/4;
+ C=C.map(([x,y])=>[x+(x-mx)*.004,y+(y-my)*.004]);
+ const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ let W=Math.max(d(C[0],C[1]),d(C[3],C[2])),H=Math.max(d(C[0],C[3]),d(C[1],C[2]));if(W<40||H<40)return null;
+ const q=Math.min(1,max/Math.max(W,H));W=Math.round(W*q);H=Math.round(H*q);
+ const h=homog([[0,0],[W,0],[W,H],[0,H]],C);if(!h)return null;
+ const sd=sc.getContext('2d').getImageData(0,0,sw,sh).data,out=document.createElement('canvas');out.width=W;out.height=H;
+ const g=out.getContext('2d'),od=g.createImageData(W,H),o=od.data;
+ for(let y=0;y<H;y++){const yy=y+.5;for(let x=0;x<W;x++){const xx=x+.5,den=h[6]*xx+h[7]*yy+1,u=(h[0]*xx+h[1]*yy+h[2])/den-.5,v=(h[3]*xx+h[4]*yy+h[5])/den-.5,j=(y*W+x)*4;
+  if(u<0||v<0||u>=sw-1||v>=sh-1){o[j+3]=255;continue}
+  const x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,i=(y0*sw+x0)*4,i2=i+sw*4;
+  for(let c=0;c<3;c++)o[j+c]=(sd[i+c]*(1-fx)+sd[i+4+c]*fx)*(1-fy)+(sd[i2+c]*(1-fx)+sd[i2+4+c]*fx)*fy;o[j+3]=255}}
+ g.putImageData(od,0,0);return out}
+// best cut we can make: straightened if the corners are clear, else the box cut from 0.1.31
+function cutPaper(img,P){return straighten(img,P,2000)||cropPaper(img,P,2000)}
 function cropPaper(img,P,max){
  const pad=1,k=P.k,sx=Math.max(0,P.x0-pad)/k,sy=Math.max(0,P.y0-pad)/k,ex=Math.min(P.w,P.x1+1+pad)/k,ey=Math.min(P.h,P.y1+1+pad)/k;
  const cw=ex-sx,ch=ey-sy,q=Math.min(1,max/Math.max(cw,ch)),W=Math.max(1,Math.round(cw*q)),H=Math.max(1,Math.round(ch*q));
@@ -672,9 +705,9 @@ function cropPaper(img,P,max){
   if(a>0)g.fillRect(0,top,a,hh);if(b<W)g.fillRect(b,top,W-b,hh)}
  return c}
 async function prep(f){
- const img=await loadImg(f);let P=null;try{P=findPaper(img)}catch(e){}
- if(!P)return {photo:await jpg(imgCanvas(img,2000),.85),thumb:await jpg(imgCanvas(img,320),.7),orig:null};
- return {photo:await jpg(cropPaper(img,P,2000),.85),thumb:await jpg(cropPaper(img,P,320),.7),orig:await jpg(imgCanvas(img,2000),.85)}}
+ const img=await loadImg(f);let P=null,c=null;try{P=findPaper(img);if(P)c=cutPaper(img,P)}catch(e){c=null}
+ if(!c)return {photo:await jpg(imgCanvas(img,2000),.85),thumb:await jpg(imgCanvas(img,320),.7),orig:null};
+ return {photo:await jpg(c,.88),thumb:await jpg(shrinkCanvas(c,320),.7),orig:await jpg(imgCanvas(img,2000),.85)}}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 
 async function addFiles(files){
@@ -1114,17 +1147,20 @@ const TRIMTRIED=new Set();let TRIMMING=false;
 async function trimLook(L){
  if(TRIMMING)return;TRIMMING=true;
  try{for(const r0 of L){const r=REC.find(x=>x.id===r0.id);
-  if(!r||!r.photo_path||TRIMTRIED.has(r.id)||/\.pdf$|_c\.jpg$/.test(r.photo_path)||r.sent_at||r.txn_id||!$('ovLook').classList.contains('show'))continue;
+  if(!r||!r.photo_path||TRIMTRIED.has(r.id)||/\.pdf$|_s\.jpg$/.test(r.photo_path)||r.sent_at||r.txn_id||!$('ovLook').classList.contains('show'))continue;
   TRIMTRIED.add(r.id);
-  try{await signUrls([r.photo_path]);const u=THUMBS[r.photo_path];if(!u)continue;
+  // 0.1.32: always start from the untrimmed picture (the 0.1.31 box cuts get redone straight)
+  const srcP=r.photo_path.replace(/_c\.jpg$/,'.jpg');
+  try{await signUrls([srcP]);const u=THUMBS[srcP];if(!u)continue;
    const res=await fetch(u);if(!res.ok)continue;const img=await loadImg(await res.blob());const P=findPaper(img);if(!P)continue;
-   const big=await jpg(cropPaper(img,P,2000),.85),sm=await jpg(cropPaper(img,P,320),.7),base=S.uid+'/'+r.id;
+   const c=straighten(img,P,2000);if(!c)continue;
+   const big=await jpg(c,.88),sm=await jpg(shrinkCanvas(c,320),.7),base=S.uid+'/'+r.id;
    const up=async(path,blob)=>{const x=await api('/storage/v1/object/'+BUCKET+'/'+path,{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});if(!x.ok)throw new Error('upload '+x.status)};
-   await up(base+'_c.jpg',big);await up(base+'_ct.jpg',sm);
-   const sv=await rpc('rb_photo',{p_id:r.id,p_photo:base+'_c.jpg',p_thumb:base+'_ct.jpg'});
-   Object.assign(r,{photo_path:base+'_c.jpg',thumb_path:base+'_ct.jpg'});
-   THUMBS[base+'_c.jpg']=URL.createObjectURL(big);THUMBS[base+'_ct.jpg']=URL.createObjectURL(sm);
-   const im=$('lkList').querySelector('[data-id="'+r.id+'"] .lkimg');if(im)im.src=THUMBS[base+'_c.jpg'];
+   await up(base+'_s.jpg',big);await up(base+'_st.jpg',sm);
+   await rpc('rb_photo',{p_id:r.id,p_photo:base+'_s.jpg',p_thumb:base+'_st.jpg'});
+   Object.assign(r,{photo_path:base+'_s.jpg',thumb_path:base+'_st.jpg'});
+   THUMBS[base+'_s.jpg']=URL.createObjectURL(big);THUMBS[base+'_st.jpg']=URL.createObjectURL(sm);
+   const im=$('lkList').querySelector('[data-id="'+r.id+'"] .lkimg');if(im)im.src=THUMBS[base+'_s.jpg'];
   }catch(e){console.log('trim skipped',r.id,e)}}}
  finally{TRIMMING=false}}
 function lkCount(){const n=LKC.size,t=REC.filter(needsLook).length;$('lkSend').disabled=!n;$('lkSend').textContent=n?'Send the checked ones ('+n+')':'Send the checked ones';$('lkN').textContent=t?n+' of '+t+' checked':''}
