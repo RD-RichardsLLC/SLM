@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.31';
+const VERSION='0.3.32';
 const HISTORY=[
+ {v:'0.3.32',d:'Dec 17, 2026',items:[['Empty statements are skipped.','A statement with no pay and no charges, every line zero, isn\'t saved and doesn\'t show in review. Anything with a charge or a credit on it still comes in as usual.']]},
  {v:'0.3.31',d:'Dec 17, 2026',items:[['Entering a statement no longer changes months.','Each account stays on the month you left it, even after you enter a statement.']]},
  {v:'0.3.30',d:'Dec 17, 2026',items:[['Entering a statement switches to its month.','After you enter a statement, Reliable Statements, your EFS card and your pay account open on that statement\'s month, so you see what just went in.']]},
  {v:'0.3.29',d:'Dec 17, 2026',items:[['EFS fuel matches your fuel buys.','Each EFS line on a statement now shows the day the fuel was charged, like charged 06/07, and is matched to that fuel buy on your EFS card. The few cents\' difference goes on the card as an EFS fee, so the card comes out even. A link at the top of Settlement statements review does the same for statements already in your books.'],['Each register stays on its month.','When you leave an account and come back, or reload Books, the register opens on the month you were looking at.']]},
@@ -3360,6 +3361,8 @@ async function stReread(x){if(!x||!x.fp)return;$('impTitle').textContent='Readin
 /* v0.1.92: a settlement PDF saved on this computer reads straight in from here, no Receipt Box needed.
    Same statement reader as Receipt Box and Car Hauler Solutions; a week that's already in is never saved twice. */
 /* 0.3.15: pick a bunch of statement PDFs; Books reads them, a few at a time, and puts each into review. Nothing goes into the register until you enter it. */
+/* v0.3.32: a statement with no pay and no charges (gross, taken out, net pay and every line all zero) isn't saved or shown in review */
+function stZero(st){const G=Array.isArray(st.lines)?st.lines:[];return !(+st.gross)&&!(+st.taken_out)&&!(+st.net_pay)&&G.every(g=>(g.items||[]).every(i=>!(+i.amount)))}
 async function stPdfMany(fs){fs=fs.slice().sort((a,b)=>a.name.localeCompare(b.name));
  $('impTitle').textContent='Bringing in '+fs.length+' statements';$('impFoot').style.display='none';$('ovImp').classList.add('show');
  const R=fs.map(f=>({f,st:'Waiting',c:''}));let done=0,stop=false;
@@ -3370,6 +3373,7 @@ async function stPdfMany(fs){fs=fs.slice().sort((a,b)=>a.name.localeCompare(b.na
   try{if(f.size>10e6)throw new Error('Too big (10 MB at most)');const {data}=await fbPrep(f);
    const j=await fnCall('statements',{file:data,media_type:'application/pdf',preview:true});if(!j.ok)throw new Error(j.error||j.msg||'Couldn\'t read it');if(!j.preview||!j.read)throw new Error('The reader needs an update');
    const st=j.statement||{};r.we=st.week_ending;if(!st.week_ending)throw new Error('No week ending date found');
+   if(stZero(st)){r.st='No pay or charges that week, skipped';r.c='var(--sub)';done++;draw();return}
    try{await rpc('books_stmt_unhide',{p_week:st.week_ending})}catch(_){}
    let have=null;try{have=(await rpc('books_stmt_list')||[]).find(x=>x.we===st.week_ending)}catch(_){}
    if(have&&have.in){r.st='Already in your books, skipped';r.c='var(--sub)'}
@@ -3390,6 +3394,7 @@ async function stPdf(f,pre){
   if(!j.ok)throw new Error(j.error||j.msg||'Couldn\'t read that statement');if(!j.preview||!j.read)throw new Error('The statement reader needs an update. Try again in a minute.')}
  catch(e){$('impBody').innerHTML='<p class="err">'+esc(String(e.message||e).replace(/^Couldn't read that statement: /,''))+'</p><div class="rbbtns"><button id="stPBack">Back</button></div>';$('stPBack').onclick=stList;return}
  const st=j.statement||{},G=Array.isArray(st.lines)?st.lines:[];
+ if(stZero(st)){$('impTitle').textContent='Nothing to enter';$('impBody').innerHTML='<p class="rbp">The statement for the week ending '+isoToUS(st.week_ending)+' has no pay and no charges, so there\'s nothing to put in your books. It wasn\'t saved.</p><div class="rbbtns"><button id="stPBack">Back to the list</button></div>';$('stPBack').onclick=stList;return}
  let have=null;try{have=(await rpc('books_stmt_list')||[]).find(x=>x.we===st.week_ending)}catch(_){}
  /* v0.2.0: a week that's saved but not entered yet takes the new reading (Keep replaces the old one) */
  if(have&&have.in){$('impTitle').textContent=have.in?'Already in your books':'Statement on hold';
