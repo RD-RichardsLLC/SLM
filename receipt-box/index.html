@@ -126,7 +126,14 @@ input[type=file]{display:none}
 .bar h2{margin:0;flex:1;font:700 20px Georgia,serif}
 .bar button{background:none;border:2px solid #e9d7ae;color:var(--cream);border-radius:10px;padding:7px 12px;font-weight:700}
 .photo{display:block;width:100%;max-height:46vh;object-fit:contain;background:#3b2613;border-radius:12px;margin:14px 0 4px}
-.rpt{background:#fff;border:1px solid #ddd;border-radius:14px;padding:6px 14px 12px;margin:6px 0 10px}.rp{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eee;font-size:17px}.rp span{color:var(--mute)}.rp b{text-align:right}.rpb{display:flex;gap:10px}.rpb .save{flex:2}.rpb .rpe{flex:1;margin-top:14px;border:2px solid #888;background:#fff;border-radius:14px;font-size:20px;font-weight:800}
+.rpt{background:#fff;border:1px solid #ddd;border-radius:14px;padding:6px 14px 12px;margin:6px 0 10px}.rp{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eee;font-size:17px}.rp span{color:var(--mute)}.rp b{text-align:right}
+.lktop{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:2;background:var(--cream);padding:4px 14px 8px;box-shadow:0 4px 6px -4px rgba(0,0,0,.25)}.lktop .save{margin-top:6px}.lktop .save:disabled{opacity:.5;box-shadow:none}
+.lkall{display:flex;justify-content:flex-end;align-items:center;margin-top:6px;font-size:14px;color:var(--mute)}.lkall button{padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-weight:700}
+.lkc{border:3px solid transparent;border-radius:16px;padding:8px;margin:0 0 18px;background:var(--paper)}.lkc.on{border-color:var(--ok)}
+.lkimg{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:10px;background:#fff;margin-bottom:6px}
+.lkb{display:flex;gap:10px;align-items:stretch}.lkchk{flex:2;display:flex;align-items:center;gap:10px;padding:12px;border:2px solid var(--ok);border-radius:14px;font-size:19px;font-weight:800;background:#fff}.lkchk input{width:26px;height:26px}
+.lked{flex:1;padding:12px;border:2px solid #888;border-radius:14px;background:#fff;font-size:19px;font-weight:800}
+.lkfill{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:17px;font-weight:700}.lkfill button{padding:8px 18px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:16px}.lkfill button.on{background:var(--ok);color:#fff;border-color:var(--ok)}.rpb{display:flex;gap:10px}.rpb .save{flex:2}.rpb .rpe{flex:1;margin-top:14px;border:2px solid #888;background:#fff;border-radius:14px;font-size:20px;font-weight:800}
 .hint{font-size:13px;color:var(--mute);text-align:center;margin-bottom:10px}
 .f{margin:10px 0}
 .f label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
@@ -202,6 +209,12 @@ input[type=file]{display:none}
  <div id="list"><div class="empty">Loading…</div></div>
 </div>
 
+<!-- 0.1.28: every receipt waiting to be looked over, one page you scroll -->
+<div class="ov" id="ovLook">
+ <div class="bar"><button id="lkX" aria-label="Close">✕ Close</button><h2>To look over</h2></div>
+ <div class="lktop"><button class="save" id="lkSend" disabled>Send the checked ones</button><div class="lkall"><span id="lkN"></span></div></div>
+ <div class="wrap" id="lkList"></div>
+</div>
 <!-- one receipt -->
 <div class="ov" id="ovRec">
  <div class="bar"><button id="recBack">‹ Back</button><h2 id="recTitle">Receipt</h2></div>
@@ -301,8 +314,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.27';
+const VERSION='0.1.28';
 const NEWS=[
+ {v:'0.1.28',d:'Dec 17, 2026',items:[
+  ['To look over shows them all.','Tap To look over and every waiting receipt comes up on one page: the picture and a short report for each. Check Looks good on the right ones, then tap Send the checked ones at the top (it stays put while you scroll). The rest stay, each with an Edit button. Fuel tickets ask Fill-up? Yes or No right there.']]},
  {v:'0.1.27',d:'Dec 17, 2026',items:[
   ['Opening a receipt shows a short report.','You see the date, store, amount, category and where it goes (plus gallons and odometer on fuel). Two buttons: OK sends it straight to Books, Edit opens the boxes so you can fix it.']]},
  {v:'0.1.26',d:'Dec 17, 2026',items:[
@@ -480,7 +495,9 @@ $('newsBack').onclick=()=>history.back();
 function openOv(id){$(id).classList.add('show');history.pushState({ov:id},'')}
 addEventListener('popstate',()=>{
  if($('zoom').classList.contains('show')){$('zoom').classList.remove('show','big');return}
- ['ovRec','ovNews'].forEach(id=>$(id).classList.remove('show'));OPENID=null;
+ const top=['ovRec','ovNews'].filter(id=>$(id).classList.contains('show'));
+ if(top.length){top.forEach(id=>$(id).classList.remove('show'));OPENID=null;if($('ovLook').classList.contains('show'))drawLook();return}
+ $('ovLook').classList.remove('show');OPENID=null;
 });
 
 /* ---------- photos waiting to upload (kept on the phone until they're safely saved) ---------- */
@@ -914,7 +931,7 @@ $('bMode').onchange=()=>{try{localStorage.setItem('rb_batch',$('bMode').checked?
 bModeDraw();
 /* 0.1.23: the file cabinet — All, Sent, or Deleted (deleted ones are still kept, and you can look at them) */
 let VIEW='all',DEL=[];
-$('vrow').querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{VIEW=b.dataset.v;$('vrow').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));
+$('vrow').querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{if(b.dataset.v==='rev'){openLook();return}VIEW=b.dataset.v;$('vrow').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));
  if(VIEW==='del'){$('list').innerHTML='<div class="empty">Loading…</div>';try{DEL=await rpc('rb_deleted')||[]}catch(e){DEL=[]}await signUrls(DEL.map(r=>r.thumb_path))}
  draw()});
 /* 0.1.26: a receipt with the same store, date and total as another one in the box is probably the same receipt taken twice */
@@ -1003,18 +1020,51 @@ $('selGo').onclick=async()=>{
 $('q').oninput=()=>draw();
 
 /* ---------- one receipt ---------- */
+/* 0.1.28: To look over opens one page with every waiting receipt: picture + short report, check the good ones, send them from the top */
+const LKC=new Set(),LKF={};
+async function openLook(){LKC.clear();for(const k in LKF)delete LKF[k];openOv('ovLook');await drawLook()}
+async function drawLook(){
+ const L=REC.filter(needsLook).sort((a,b)=>day(a).localeCompare(day(b)));
+ for(const id of [...LKC])if(!L.some(r=>r.id===id))LKC.delete(id);
+ revChip();
+ if(!L.length){$('lkList').innerHTML='<div class="empty">Nothing to look over. They\'re all in Books.</div>';lkCount();return}
+ await signUrls(L.map(r=>r.thumb_path||r.photo_path).filter(Boolean));
+ $('lkList').innerHTML=L.map(r=>{const src=THUMBS[r.thumb_path||r.photo_path]||'',fuel=+r.gallons>0&&r.fill==null,dup=dupOf(r),bad=r.status==='failed'||!(r.store||r.amount!=null);
+  return '<div class="lkc'+(LKC.has(r.id)?' on':'')+'" data-id="'+r.id+'">'+
+   (src?'<img class="lkimg" src="'+src+'" alt="Receipt">':'')+
+   (dup?'<div class="dupwarn"><b>Looks like a double.</b> Tap Edit to delete this copy.</div>':'')+
+   (bad?'<div class="hint"><span class="tag bad">Couldn\'t read it. Tap Edit to fill it in.</span></div>':rptHtml(r,true))+
+   (fuel?'<div class="lkfill">Fill-up? <button data-f="1"'+(LKF[r.id]===true?' class="on"':'')+'>Yes</button><button data-f="0"'+(LKF[r.id]===false?' class="on"':'')+'>No</button></div>':'')+
+   '<div class="lkb">'+(bad?'':'<label class="lkchk"><input type="checkbox"'+(LKC.has(r.id)?' checked':'')+'> Looks good</label>')+'<button class="lked">Edit</button></div></div>'}).join('');
+ $('lkList').querySelectorAll('.lkc').forEach(el=>{const id=el.dataset.id,r=REC.find(x=>x.id===id);
+  const cb=el.querySelector('input[type=checkbox]');if(cb)cb.onchange=()=>{if(cb.checked)LKC.add(id);else LKC.delete(id);el.classList.toggle('on',cb.checked);lkCount()};
+  el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{LKF[id]=b.dataset.f==='1';el.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
+  const im=el.querySelector('.lkimg');if(im)im.onclick=()=>viewRec(r);
+  el.querySelector('.lked').onclick=()=>openRec(id)});
+ lkCount()}
+function lkCount(){const n=LKC.size,t=REC.filter(needsLook).length;$('lkSend').disabled=!n;$('lkSend').textContent=n?'Send the checked ones ('+n+')':'Send the checked ones';$('lkN').textContent=t?n+' of '+t+' checked':''}
+$('lkX').onclick=()=>history.back();
+$('lkSend').onclick=async()=>{
+ const ids=[...LKC],need=ids.filter(id=>{const r=REC.find(x=>x.id===id);return r&&+r.gallons>0&&r.fill==null&&LKF[id]==null});
+ if(need.length){toast('Answer Fill-up? Yes or No on '+(need.length===1?'the fuel ticket':need.length+' fuel tickets')+' first');const el=$('lkList').querySelector('[data-id="'+need[0]+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const b=$('lkSend');b.disabled=true;b.textContent='Sending…';let ok=0,bad=0;
+ for(const id of ids){const i=REC.findIndex(x=>x.id===id);if(i<0)continue;
+  try{const f={status:'checked'};if(LKF[id]!=null)f.fill=String(LKF[id]);const sv=await rpc('rb_save',{p_id:id,f});REC[i]={...REC[i],...(sv||f),fill:LKF[id]!=null?LKF[id]:REC[i].fill};
+   await okSend(REC[i],true);LKC.delete(id);ok++}catch(e){bad++}}
+ draw();await drawLook();
+ toast(ok+' sent to Books.'+(bad?' '+bad+' stayed in the box (didn\'t send).':'')+(REC.filter(needsLook).length?'':' All looked over.'))};
 /* 0.1.27: opening a receipt shows a short report of what it read; Edit only if something's off */
 const rptOk=r=>r.status!=='reading'&&r.status!=='failed'&&(r.store||r.amount!=null);
-function rptHtml(r){const L=(k,v)=>v==null||v===''?'':'<div class="rp"><span>'+k+'</span><b>'+v+'</b></div>';
+function rptHtml(r,noBtn){const L=(k,v)=>v==null||v===''?'':'<div class="rp"><span>'+k+'</span><b>'+v+'</b></div>';
  const done=r.sent_at||r.txn_id,fuel=+r.gallons>0;
- return '<div id="recRpt" class="rpt">'+
+ return '<div '+(noBtn?'':'id="recRpt" ')+'class="rpt">'+
   L('Date',day(r)?fd(day(r)):'')+L('Store',esc(r.store||''))+L('Amount',r.amount!=null?money(+r.amount):'')+
   L('Category',esc(r.category_id&&CATL.length?catPath(r.category_id):(r.category||'')))+
   (fuel?L('Gallons',esc(r.gallons)+(r.fill===true?' · fill-up':r.fill===false?' · partial':'')):'')+
   (+r.ref_gal>0?L('Reefer',esc(r.ref_gal)+' gal'+(r.ref_amt!=null?' · '+money(+r.ref_amt):'')):'')+
   (r.odo!=null?L('Odometer',Number(r.odo).toLocaleString('en-US')):'')+
   L('Goes to',(done?'✓ Sent to ':'')+sendTo(r))+
-  (done?'<div class="row"><button id="rpEdit">Edit</button><button id="rpClose">Close</button></div>'
+  (noBtn?'':done?'<div class="row"><button id="rpEdit">Edit</button><button id="rpClose">Close</button></div>'
    :'<div class="rpb"><button class="save" id="rpGo">OK</button><button class="rpe" id="rpEdit">Edit</button></div>')+'</div>'}
 async function openRec(id,refresh){
  const r=REC.find(x=>x.id===id);if(!r)return;
@@ -1087,7 +1137,7 @@ async function saveRec(r){
   const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...s};
   let msg='';if(!r.sent_at&&!r.txn_id&&r.status!=='reading'){try{msg=await okSend(REC[i]||r,true)}catch(e){msg='Saved, but it didn\'t send: '+e.message}}
   await cigarBox(1,'Back in the box');history.back();draw();if(msg)okDone(msg);
-  if(VIEW==='rev'){const nx=REC.filter(needsLook).sort((a,b)=>day(a).localeCompare(day(b)))[0];if(nx)setTimeout(()=>openRec(nx.id),350);else toast('All looked over. They\'re on their way to Books.')}
+  if(VIEW==='rev'&&!$('ovLook').classList.contains('show')){const nx=REC.filter(needsLook).sort((a,b)=>day(a).localeCompare(day(b)))[0];if(nx)setTimeout(()=>openRec(nx.id),350);else toast('All looked over. They\'re on their way to Books.')}
  }catch(e){toast('Didn\'t save: '+e.message);b.disabled=false;b.textContent='Save'}
 }
 $('recBack').onclick=()=>history.back();
