@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.34';
+const VERSION='0.3.35';
 const HISTORY=[
+ {v:'0.3.35',d:'Dec 17, 2026',items:[['In-state cars count as cars.','Cars hauled inside one state come on the statement as code LOCAL instead of INTER. Books now treats them the same: the memo says 1 vehicle instead of the VIN, the order shows its towns, and the memo pop-up counts them. They keep their own category, so you can see the in-state loads apart.'],['A category picked on part of a split is learned too.','When a statement brings in a code Books doesn\'t know yet, like LOCAL, and you pick its category on one of the split lines, the next statements use that category by themselves.']]},
  {v:'0.3.34',d:'Dec 17, 2026',items:[['Search box in the category list.','Tools, Category list (show or hide) now has a search box at the top. Type part of a name and the list shows only the categories that match.']]},
  {v:'0.3.33',d:'Dec 17, 2026',items:[['Reliable Statements moves to the statement\'s month.','After you enter a statement, Reliable Statements opens on that statement\'s month. Your EFS card, your bank and every other account stay on the month you left them.']]},
  {v:'0.3.32',d:'Dec 17, 2026',items:[['Empty statements are skipped.','A statement with no pay and no charges, every line zero, isn\'t saved and doesn\'t show in review. Anything with a charge or a credit on it still comes in as usual.']]},
@@ -1937,6 +1938,8 @@ $('spSave').onclick=async()=>{
 /* ---------- Quicken-style line editing (laptop) ---------- */
 /* v0.2.0: hover over a line's memo to see all of it, and every split part (category, amount, memo) */
 /* 0.3.19: a line split by vehicle ends with the count and their total ("6 vehicles   $4,788.96") */
+/* v0.3.35: a car on a statement is code INTER (interstate) or LOCAL (in-state) */
+const isCarCode=c=>['INTER','LOCAL'].includes(String(c||'').toUpperCase().trim());
 const vehN=m=>{const x=String(m||'').match(/(^|\W)(\d+)\s+vehicles?\b/i);return x?+x[2]:0};
 function memoTip(r){const L=[];if(r.m)L.push(r.m);if(r.s&&r.s.length){if(L.length)L.push('');r.s.forEach(x=>L.push((catName(x.c)||'(no category)')+'   '+money(Math.abs(+x.a||0))+(x.m?'   '+x.m:'')));
   let n=0,t=0;r.s.forEach(x=>{const k=vehN(x.m);if(k){n+=k;t+=+x.a||0}});
@@ -3416,8 +3419,8 @@ async function stPdf(f,pre){
    $('stPOut').onclick=async()=>{if(await stTakeOut(have)){have.in=false;stPdf(f,{data,j})}}}
   return}
  const ltot=Math.round(G.reduce((t,g)=>t+(g.items||[]).reduce((u,i)=>u+(+i.amount||0),0),0)*100)/100,lok=Math.abs(ltot-(+st.net_pay||0))<0.015;
- const route=g=>(g.from||g.to)&&(g.items||[]).some(i=>String(i.code||'').toUpperCase().trim()==='INTER')?'<b>'+esc([g.from,g.to].filter(Boolean).join(' → '))+'</b> · ':'';
- const rows=G.map(g=>(g.items||[]).map((i,k)=>'<tr><td>'+esc(g.reg||'')+'</td><td>'+esc(i.code||'')+'</td><td>'+(k?'':route(g))+esc(String(i.code||'').toUpperCase()==='INTER'?'1 vehicle':(i.desc||g.name||''))+(+i.rate>0&&+i.rate!==1?' @ '+Math.round(i.rate*10000)/100+'%':'')+'</td><td class="r"'+(+i.amount<0?' style="color:var(--red)"':'')+'>'+money(+i.amount||0)+'</td></tr>').join('')).join('');
+ const route=g=>(g.from||g.to)&&(g.items||[]).some(i=>isCarCode(i.code))?'<b>'+esc([g.from,g.to].filter(Boolean).join(' → '))+'</b> · ':'';
+ const rows=G.map(g=>(g.items||[]).map((i,k)=>'<tr><td>'+esc(g.reg||'')+'</td><td>'+esc(i.code||'')+'</td><td>'+(k?'':route(g))+esc(isCarCode(i.code)?'1 vehicle':(i.desc||g.name||''))+(+i.rate>0&&+i.rate!==1?' @ '+Math.round(i.rate*10000)/100+'%':'')+'</td><td class="r"'+(+i.amount<0?' style="color:var(--red)"':'')+'>'+money(+i.amount||0)+'</td></tr>').join('')).join('');
  $('impTitle').textContent='Look it over';
  $('impBody').innerHTML='<p class="rbp"><b>'+esc(st.carrier||'Settlement')+'</b>, week ending '+(st.week_ending?isoToUS(st.week_ending):'<span style="color:var(--red)">not found</span>')+(have?'. <b>This replaces the earlier reading of this week</b>':'')+'. Gross '+money(+st.gross||0)+' · taken out '+money(Math.abs(+st.taken_out||0))+' · net pay <b>'+money(+st.net_pay||0)+'</b>. Nothing is saved yet.</p>'+
   (lok?'<p class="rbp" style="color:#13803d;font-weight:700">✓ Every line adds up to the net pay</p>':'<p class="rbp" style="color:var(--orange);font-weight:700">The lines come to '+money(ltot)+', not the '+money(+st.net_pay||0)+' net pay. Check them closely.</p>')+
@@ -3437,7 +3440,7 @@ async function stShow(i){const x=STMTS[i];let rb=[];try{rb=(await rpc('books_rei
   else{const hit=a>0&&rb.find(r=>!used.has(r.id)&&Math.round(-r.a*100)/100===a&&(!r.reg||!l.reg||r.reg===l.reg));
    if(hit){used.add(hit.id);where='<span style="color:#13803d;font-weight:700">Pays back '+esc(hit.rid)+'</span>'}
    else where=m&&m.c?esc(catName(m.c)):'<span style="color:var(--orange)">No category yet</span>'}
-  tot+=a;rows+='<tr><td>'+esc(l.reg||'')+'</td><td>'+esc(code)+'</td><td>'+(!ix&&(l.from||l.to)&&(l.items||[]).some(i=>String(i.code||'').toUpperCase().trim()==='INTER')?'<b>'+esc([l.from,l.to].filter(Boolean).join(' → '))+'</b> · ':'')+esc(String(code||'').toUpperCase()==='INTER'?'1 vehicle':(it.desc||''))+(+it.rate>0&&+it.rate!==1?' @ '+Math.round(it.rate*10000)/100+'%':'')+'</td><td class="r"'+(a<0?' style="color:var(--red)"':'')+'>'+money(a)+'</td><td>'+where+'</td></tr>'}));
+  tot+=a;rows+='<tr><td>'+esc(l.reg||'')+'</td><td>'+esc(code)+'</td><td>'+(!ix&&(l.from||l.to)&&(l.items||[]).some(i=>isCarCode(i.code))?'<b>'+esc([l.from,l.to].filter(Boolean).join(' → '))+'</b> · ':'')+esc(isCarCode(code)?'1 vehicle':(it.desc||''))+(+it.rate>0&&+it.rate!==1?' @ '+Math.round(it.rate*10000)/100+'%':'')+'</td><td class="r"'+(a<0?' style="color:var(--red)"':'')+'>'+money(a)+'</td><td>'+where+'</td></tr>'}));
  const off=Math.abs(Math.round(tot*100)-Math.round(+x.n*100))>1;
  $('impTitle').textContent='Statement week ending '+isoToUS(x.we);
  $('impBody').innerHTML='<p class="rbp">Gross '+money(+x.g)+' · taken out '+money(+x.t)+' · net pay <b>'+money(+x.n)+'</b>'+(+x.bf?' · balance forward '+money(+x.bf):'')+'. It goes in as one line in '+esc(acctName(stAcct()))+' split by category, with EFS fuel moved to your fuel card account.</p>'+
