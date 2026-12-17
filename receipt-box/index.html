@@ -135,7 +135,7 @@ input[type=file]{display:none}
 .lkpic{flex:0 0 62%;width:62%;height:520px;overflow-y:auto;background:#000;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lkimg{display:block;width:100%;height:auto}
 .lkv{flex:1;min-width:0}.lkv .rpt{margin:0;padding:2px 10px 6px;border-radius:10px}.lkv .rp{display:block;padding:5px 0;font-size:15px}.lkv .rp span{display:block;font-size:12px}.lkv .rp b{display:block;text-align:left;font-size:16px;overflow-wrap:anywhere}
-.lkc .dupwarn{margin:0 0 8px}.lkv{padding-top:2px}.lkl{font-size:16px;font-weight:700;padding:3px 0;overflow-wrap:anywhere}.lkl.st{font-size:19px;font-weight:800}.lkl.am{font-size:20px;font-weight:800}.lkl.to{font-size:14px;color:var(--mute);font-weight:600}
+.lkc .dupwarn{margin:0 0 8px}.rbflag b{color:#c0392b}.rbnote{font-size:14px;color:#6b5a4a;margin-top:4px}.lkv{padding-top:2px}.lkl{font-size:16px;font-weight:700;padding:3px 0;overflow-wrap:anywhere}.lkl.st{font-size:19px;font-weight:800}.lkl.am{font-size:20px;font-weight:800}.lkl.to{font-size:14px;color:var(--mute);font-weight:600}
 .lkb{display:flex;flex-direction:column;gap:8px;margin-top:10px}.lkchk{display:flex;align-items:center;gap:8px;padding:10px;border:2px solid var(--ok);border-radius:14px;font-size:19px;font-weight:800;background:#fff}.lkchk input{width:26px;height:26px}
 .lked{padding:10px;border:2px solid #888;border-radius:14px;background:#fff;font-size:19px;font-weight:800}
 .lkfill{margin:8px 0 0;font-size:17px;font-weight:700}.lkfill div{display:flex;gap:6px;margin-top:4px}.lkfill button{flex:1;padding:8px 0;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:800;font-size:16px}.lkfill button.on{background:var(--ok);color:#fff;border-color:var(--ok)}.rpb{display:flex;gap:10px}.rpb .save{flex:2}.rpb .rpe{flex:1;margin-top:14px;border:2px solid #888;background:#fff;border-radius:14px;font-size:20px;font-weight:800}
@@ -319,8 +319,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.32';
+const VERSION='0.1.33';
 const NEWS=[
+ {v:'0.1.33',d:'Dec 17, 2026',items:[
+  ['Red flags on To look over.','A receipt gets a red Check line at the top of its box when the date or amount is missing, when it was paid by card but the last four digits are missing, or when the reader says the date, total or card was hard to make out. The reader\'s own note shows under it. Fix that box with Edit and the flag goes away. Receipts with no flag you can check off quickly.']]},
  {v:'0.1.32',d:'Dec 17, 2026',items:[
   ['The receipt is cut right out and straightened.','Like a document scanner, Receipt Box finds the four corners of the receipt, cuts it out of the background and lays it flat and square, so a crooked receipt comes out straight and fills the window on To look over. Receipts still waiting in the box get redone from their untrimmed pictures. If it can\'t find the corners clearly, it falls back to the plain trim. The untrimmed picture is still kept as a backup.']]},
  {v:'0.1.31',d:'Dec 17, 2026',items:[
@@ -1116,6 +1118,14 @@ $('q').oninput=()=>draw();
 /* ---------- one receipt ---------- */
 /* 0.1.28: To look over opens one page with every waiting receipt: picture + short report, check the good ones, send them from the top */
 const LKC=new Set(),LKF={};
+/* 0.1.33: red flags — a missing date, amount or card's last four, or the reader saying the date, total or card was hard to make out.
+   A note-based flag goes away once that box is changed from what the reader got. */
+function rbFlags(r){const F=[],note=String(r.rd_note||''),same=(a,b)=>String(a??'')===String(b??'');
+ const card=/card/i.test(r.paid_with||'');
+ if(!r.rdate)F.push('No date');else if(/\bdate\b/i.test(note)&&same(r.rdate,r.rd_date))F.push('Date not clear');
+ if(r.amount==null)F.push('No amount');else if(/total|amount/i.test(note)&&Number(r.amount)===Number(r.rd_amt))F.push('Amount not clear');
+ if(card&&!r.card_last4)F.push('No card last four');else if(card&&/card|last ?(4|four)|digits/i.test(note)&&same(r.card_last4,r.rd_l4))F.push('Card last four not clear');
+ return F}
 async function openLook(){LKC.clear();for(const k in LKF)delete LKF[k];openOv('ovLook');await drawLook()}
 function lkVals(r){const v=(x,cl)=>x==null||x===''?'':'<div class="lkl'+(cl?' '+cl:'')+'">'+x+'</div>';
  return v(day(r)?fd(day(r)):'')+v(esc(r.store||''),'st')+v(r.amount!=null?money(+r.amount):'','am')+
@@ -1131,6 +1141,7 @@ async function drawLook(){
  await signUrls(L.map(lkP).filter(Boolean));
  $('lkList').innerHTML=L.map(r=>{const src=THUMBS[lkP(r)]||'',fuel=+r.gallons>0&&r.fill==null,dup=dupOf(r),bad=r.status==='failed'||!(r.store||r.amount!=null);
   return '<div class="lkc'+(LKC.has(r.id)?' on':'')+'" data-id="'+r.id+'">'+
+   (!bad&&rbFlags(r).length?'<div class="dupwarn rbflag"><b>⚑ Check:</b> '+esc(rbFlags(r).join(' · '))+(r.rd_note?'<div class="rbnote">'+esc(r.rd_note)+'</div>':'')+'</div>':'')+
    (dup?'<div class="dupwarn"><b>Looks like a double:</b> '+esc(r.store)+' '+money(+r.amount)+', '+fd(day(r))+'. Tap Edit to delete this copy.</div>':'')+
    '<div class="lkrow"><div class="lkpic">'+(src?'<img class="lkimg" src="'+src+'" alt="Receipt">':'')+'</div>'+
    '<div class="lkv">'+(bad?'<span class="tag bad">Couldn\'t read it. Tap Edit to fill it in.</span>':lkVals(r))+
