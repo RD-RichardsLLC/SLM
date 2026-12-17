@@ -615,8 +615,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.32';
+const VERSION='0.3.33';
 const HISTORY=[
+ {v:'0.3.33',d:'Dec 17, 2026',items:[['Reliable Statements moves to the statement\'s month.','After you enter a statement, Reliable Statements opens on that statement\'s month. Your EFS card, your bank and every other account stay on the month you left them.']]},
  {v:'0.3.32',d:'Dec 17, 2026',items:[['Empty statements are skipped.','A statement with no pay and no charges, every line zero, isn\'t saved and doesn\'t show in review. Anything with a charge or a credit on it still comes in as usual.']]},
  {v:'0.3.31',d:'Dec 17, 2026',items:[['Entering a statement no longer changes months.','Each account stays on the month you left it, even after you enter a statement.']]},
  {v:'0.3.30',d:'Dec 17, 2026',items:[['Entering a statement switches to its month.','After you enter a statement, Reliable Statements, your EFS card and your pay account open on that statement\'s month, so you see what just went in.']]},
@@ -3309,6 +3310,10 @@ function stFind(){const cs=[...new Set((STMTS||[]).map(x=>String(x.ca||'').toLow
 function stAcct(){const a=stFind();return a?a.id:REGACCT}
 /* 0.3.26: the pay on each statement (the net check) moves to the bank account you pick once */
 async function planLoad(){if(!PLAN.set||!PLAN.set.__l){try{PLAN.set=Object.assign((await rpc('books_plan_get'))||{},{__l:1})}catch(_){PLAN.set=PLAN.set||{}}}return PLAN.set}
+/* v0.3.33: after a statement goes in, only the statement account (Reliable Statements) opens on that statement's month; EFS, the bank and every other account stay where you left them */
+function stRegMon(we){const id=stAcct();if(!we||!id)return;const ym=String(we).slice(0,7);
+ try{const mm=JSON.parse(localStorage.getItem('books_regmon')||'{}');mm[id]=ym;localStorage.setItem('books_regmon',JSON.stringify(mm))}catch(_){}
+ if(REGACCT===id)REGMON=ym}
 function payDestName(){const d=PLAN.set&&PLAN.set.paydest;if(!d)return null;if(d==='none')return 'stays in '+acctName(stAcct());return ACCTS[d]?ACCTS[d].name:null}
 async function payDestReady(){await planLoad();const d=PLAN.set.paydest;if(d==='none'||(d&&ACCTS[d]))return true;return await payDestAsk()}
 function payDestAsk(){return new Promise(res=>{const src=stAcct(),B=$('payB'),ov=$('ovPay');let done=false;const fin=v=>{if(done)return;done=true;ov.classList.remove('show');res(v)};
@@ -3435,7 +3440,7 @@ async function stShow(i){const x=STMTS[i];let rb=[];try{rb=(await rpc('books_rei
  $('stBack').onclick=stList;if($('stRe'))$('stRe').onclick=()=>stReread(x);
  $('stGo').onclick=async()=>{if(!(await ask('Enter the statement for week ending '+isoToUS(x.we)+'?','It goes into '+acctName(stAcct())+' for '+money(tot)+'.'+(used.size?' '+used.size+' reimbursable'+(used.size>1?'s get':' gets')+' marked paid.':''),'Enter it')))return;
   if(!(await payDestReady()))return;
-  $('stGo').disabled=true;try{const r=await rpc('books_stmt_import',{p_id:x.id,p_acct:stAcct()});await reloadQuiet();if(TAB==='reg'&&REGACCT)drawReg(true);
+  $('stGo').disabled=true;try{const r=await rpc('books_stmt_import',{p_id:x.id,p_acct:stAcct()});stRegMon(x.we);await reloadQuiet();if(TAB==='reg'&&REGACCT)drawReg(true);
    /* v0.2.8: says it's done, with a Close button, instead of jumping back to the list */
    $('impTitle').textContent='Statement entered';
    $('impBody').innerHTML='<p class="rbp" style="font-size:16px">✓ The week ending '+isoToUS(x.we)+' is in your books: '+r.lines+' line'+(r.lines===1?'':'s')+' in '+esc(acctName(stAcct()))+(r.paid?', and '+r.paid+' reimbursable'+(r.paid>1?'s':'')+' marked paid':'')+'.</p><div class="rbbtns"><button id="stDoneList">Back to the list</button><span style="flex:1"></span><button class="pri" id="stDone" style="background:#1d6fd6;border-color:#1d6fd6">Close</button></div>';
