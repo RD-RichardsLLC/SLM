@@ -126,6 +126,7 @@ input[type=file]{display:none}
 .bar h2{margin:0;flex:1;font:700 20px Georgia,serif}
 .bar button{background:none;border:2px solid #e9d7ae;color:var(--cream);border-radius:10px;padding:7px 12px;font-weight:700}
 .photo{display:block;width:100%;max-height:46vh;object-fit:contain;background:#3b2613;border-radius:12px;margin:14px 0 4px}
+.rpt{background:#fff;border:1px solid #ddd;border-radius:14px;padding:6px 14px 12px;margin:6px 0 10px}.rp{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eee;font-size:17px}.rp span{color:var(--mute)}.rp b{text-align:right}.rpb{display:flex;gap:10px}.rpb .save{flex:2}.rpb .rpe{flex:1;margin-top:14px;border:2px solid #888;background:#fff;border-radius:14px;font-size:20px;font-weight:800}
 .hint{font-size:13px;color:var(--mute);text-align:center;margin-bottom:10px}
 .f{margin:10px 0}
 .f label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
@@ -300,8 +301,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.26';
+const VERSION='0.1.27';
 const NEWS=[
+ {v:'0.1.27',d:'Dec 17, 2026',items:[
+  ['Opening a receipt shows a short report.','You see the date, store, amount, category and where it goes (plus gallons and odometer on fuel). Two buttons: OK sends it straight to Books, Edit opens the boxes so you can fix it.']]},
  {v:'0.1.26',d:'Dec 17, 2026',items:[
   ['Catches a receipt taken twice.','If two receipts in the box have the same store, date and total, the list marks them Looks like a double. Open one and a red note says so, with a Delete this copy button (tap it twice). The other one stays in the box.']]},
  {v:'0.1.25',d:'Dec 17, 2026',items:[
@@ -1000,6 +1003,19 @@ $('selGo').onclick=async()=>{
 $('q').oninput=()=>draw();
 
 /* ---------- one receipt ---------- */
+/* 0.1.27: opening a receipt shows a short report of what it read; Edit only if something's off */
+const rptOk=r=>r.status!=='reading'&&r.status!=='failed'&&(r.store||r.amount!=null);
+function rptHtml(r){const L=(k,v)=>v==null||v===''?'':'<div class="rp"><span>'+k+'</span><b>'+v+'</b></div>';
+ const done=r.sent_at||r.txn_id,fuel=+r.gallons>0;
+ return '<div id="recRpt" class="rpt">'+
+  L('Date',day(r)?fd(day(r)):'')+L('Store',esc(r.store||''))+L('Amount',r.amount!=null?money(+r.amount):'')+
+  L('Category',esc(r.category_id&&CATL.length?catPath(r.category_id):(r.category||'')))+
+  (fuel?L('Gallons',esc(r.gallons)+(r.fill===true?' · fill-up':r.fill===false?' · partial':'')):'')+
+  (+r.ref_gal>0?L('Reefer',esc(r.ref_gal)+' gal'+(r.ref_amt!=null?' · '+money(+r.ref_amt):'')):'')+
+  (r.odo!=null?L('Odometer',Number(r.odo).toLocaleString('en-US')):'')+
+  L('Goes to',(done?'✓ Sent to ':'')+sendTo(r))+
+  (done?'<div class="row"><button id="rpEdit">Edit</button><button id="rpClose">Close</button></div>'
+   :'<div class="rpb"><button class="save" id="rpGo">OK</button><button class="rpe" id="rpEdit">Edit</button></div>')+'</div>'}
 async function openRec(id,refresh){
  const r=REC.find(x=>x.id===id);if(!r)return;
  if(!refresh){OPENID=id;openOv('ovRec')}
@@ -1014,6 +1030,7 @@ async function openRec(id,refresh){
   ((!r.sent_at&&!r.txn_id&&dupOf(r))?'<div class="dupwarn"><b>Looks like the same receipt twice.</b> Another '+esc(r.store)+' receipt for '+money(+r.amount)+' on '+fd(day(r))+' is already in the box.<button class="del" id="recDup">Delete this copy</button></div>':'')+
   (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
   (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
+  (rptOk(r)?rptHtml(r):'')+'<div id="recEdit"'+(rptOk(r)?' hidden':'')+'>'+
   fld('store','Store',r.store)+
   '<div class="two">'+fld('rdate','Date',r.rdate,'date')+fld('amount','Total',r.amount!=null?(+r.amount).toFixed(2):'','text','inputmode="decimal"')+'</div>'+
   '<div class="f"><label for="f_category">Category</label><select id="f_category">'+catOptions(r.category_id||'',r.category||'')+'</select></div>'+
@@ -1026,7 +1043,10 @@ async function openRec(id,refresh){
   (+r.gallons>0?'<div class="f"><label for="f_fill">Fill-up?</label><select id="f_fill"><option value=""'+(r.fill==null?' selected':'')+'></option><option value="true"'+(r.fill===true?' selected':'')+'>Yes, a fill-up</option><option value="false"'+(r.fill===false?' selected':'')+'>No, a partial</option></select></div>':'')+
   fld('memo','Notes',r.memo)+
   '<button class="save" id="recSave">'+(r.sent_at||r.txn_id?'Save':'Save and send')+'</button>'+
-  '<div class="row"><button id="recRead">Read again</button><button class="del" id="recDel">Delete</button></div>';
+  '<div class="row"><button id="recRead">Read again</button><button class="del" id="recDel">Delete</button></div></div>';
+ if($('rpEdit'))$('rpEdit').onclick=()=>{$('recRpt').hidden=true;$('recEdit').hidden=false};
+ if($('rpGo'))$('rpGo').onclick=()=>{$('rpGo').disabled=true;$('rpGo').textContent='Sending…';saveRec(r).finally(()=>{if($('rpGo')){$('rpGo').disabled=false;$('rpGo').textContent='OK'}})};
+ if($('rpClose'))$('rpClose').onclick=()=>history.back();
  if($('recImg'))$('recImg').onclick=()=>viewRec(r);
  $('f_category').onchange=()=>{const n=$('f_category').value==='__new';$('newCat').hidden=!n;if(n)$('nc_name').focus()};
  $('nc_add').onclick=async()=>{const nm=$('nc_name').value.trim();if(!nm){toast('Type a name for the new category');return}
