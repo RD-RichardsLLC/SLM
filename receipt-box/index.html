@@ -117,7 +117,7 @@ input[type=file]{display:none}
 .okc .q{font-size:17px;font-weight:700;margin:14px 0 2px;text-align:center}
 .okc .dupdl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 10px}.okc .dupdl dt{color:var(--mute)}.okc .dupdl dd{margin:0;font-weight:700}
 .okc .row{display:flex;gap:8px;margin-top:10px}
-.okc .yn{display:flex;gap:10px;margin-top:10px}.okc .yn button{flex:1;padding:16px;border:0;border-radius:14px;color:#fff;font-size:20px;font-weight:800}.okc .yn .y{background:var(--ok);box-shadow:0 4px 0 #1f5527}.okc .yn .n{background:var(--red);box-shadow:0 4px 0 #7a1a16}
+.okc .yn{display:flex;gap:10px;margin-top:10px}.okc .yn button{flex:1;padding:16px;border:0;border-radius:14px;color:#fff;font-size:20px;font-weight:800}.okc .yn .y{background:var(--ok);box-shadow:0 4px 0 #1f5527}.okc .yn .n{background:var(--red);box-shadow:0 4px 0 #7a1a16}.okc .yn.chose button{opacity:.35}.okc .yn.chose button.on{opacity:1;outline:3px solid #111;outline-offset:2px}
 .okc .row button{flex:1;padding:13px;border-radius:12px;border:2px solid var(--gold);background:var(--paper);font-weight:700;font-size:16px;color:var(--ink)}
 .bar{position:sticky;top:0;z-index:2;background:var(--wood);color:var(--cream);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
 .bar h2{margin:0;flex:1;font:700 20px Georgia,serif}
@@ -295,8 +295,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.21';
+const VERSION='0.1.22';
 const NEWS=[
+ {v:'0.1.22',d:'Dec 17, 2026',items:[
+  ['Answering the fill-up question doesn\'t send anymore.','After a fuel ticket is read, tapping Yes or No on Was the truck a fill-up? (or the reefer) only picks your answer. Nothing goes to Books or State Line Miles until you tap Send it. Fix something first and Later still work the same.']]},
  {v:'0.1.21',d:'Dec 15, 2026',items:[
   ['Statement already entered.','If you read a statement for a week that\'s already in your statements, it says so right away, and shows whether it\'s in your trips and in your books. Tap OK and nothing is saved twice.'],
   ['You can still look it over.','Tap Look it over anyway to see every line. Keeping it then replaces the copy that was there.']]},
@@ -824,25 +826,30 @@ function okStep(r,step){
  if(step==='truck'){
   $('okBody').innerHTML=okHead(r,'✓ Saved in Receipt Box',false,okRows(r,'truck'))+acctPick(r)+
    '<div class="q">Was the truck a fill-up?</div><div class="yn"><button class="y" id="okY">Yes</button><button class="n" id="okN">No</button></div>'+
-   '<div class="hint" style="text-align:center">'+(hasRf?'Next you\'ll see the reefer fuel on this ticket.':'Tap one and it sends to '+sendTo(r)+'.')+'</div>'+okBtns;
-  const yn=async full=>{$('okY').disabled=$('okN').disabled=true;
-   try{if(!(await acctSave(r))){$('okY').disabled=$('okN').disabled=false;return}
+   '<button class="save" id="okSend" disabled>'+(hasRf?'Next: the reefer fuel':'Send it to '+sendTo(r))+'</button>'+
+   '<div class="hint" style="text-align:center">Pick Yes or No, then tap '+(hasRf?'Next':'Send it')+'. Nothing is sent until you do.</div>'+okBtns;
+  /* v0.1.22: Yes or No only picks the answer; the Send it button sends */
+  let full=null;const pick=v=>{full=v;$('okY').parentNode.classList.add('chose');$('okY').classList.toggle('on',v===true);$('okN').classList.toggle('on',v===false);$('okSend').disabled=false};
+  $('okY').onclick=()=>pick(true);$('okN').onclick=()=>pick(false);
+  $('okSend').onclick=async()=>{if(full===null)return;const b=$('okSend');b.disabled=true;
+   try{if(!(await acctSave(r))){b.disabled=false;return}
     await rpc('rb_save',{p_id:r.id,f:{fill:full}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i].fill=full;r.fill=full;
     if(hasRf)okStep(REC[i]||r,'reefer');else await okSend(REC[i]||r)}
-   catch(e){toast('Didn\'t send: '+e.message);$('okY').disabled=$('okN').disabled=false}};
-  $('okY').onclick=()=>yn(true);$('okN').onclick=()=>yn(false);
+   catch(e){toast('Didn\'t send: '+e.message);b.disabled=false}};
  }else if(step==='reefer'){
   $('okBody').innerHTML=okHead(r,'Reefer fuel',false,okRows(r,'reefer'))+acctPick(r)+
    '<div class="f" style="margin-top:10px"><label for="okHrs">Reefer hour meter</label><input id="okHrs" inputmode="decimal" placeholder="Leave blank to skip" value="'+esc(r.hours??'')+'"></div>'+
    '<div class="q">Was the reefer a fill-up?</div><div class="yn"><button class="y" id="okRY">Yes</button><button class="n" id="okRN">No</button></div>'+
-   '<div class="hint" style="text-align:center">Tap one and it sends to Books.</div>'+okBtns;
-  const go=async full=>{const b1=$('okRY'),b2=$('okRN');b1.disabled=b2.disabled=true;
-   try{if(!(await acctSave(r))){b1.disabled=b2.disabled=false;return}
-    const v=$('okHrs').value.replace(/[^\d.]/g,'');if(v&&!isFinite(+v)){toast('The hour meter should be a number, like 7640.7');b1.disabled=b2.disabled=false;return}
+   '<button class="save" id="okRSend" disabled>Send it to Books</button>'+
+   '<div class="hint" style="text-align:center">Pick Yes or No, then tap Send it. Nothing is sent until you do.</div>'+okBtns;
+  let full=null;const pick=v=>{full=v;$('okRY').parentNode.classList.add('chose');$('okRY').classList.toggle('on',v===true);$('okRN').classList.toggle('on',v===false);$('okRSend').disabled=false};
+  $('okRY').onclick=()=>pick(true);$('okRN').onclick=()=>pick(false);
+  $('okRSend').onclick=async()=>{if(full===null)return;const b=$('okRSend');b.disabled=true;
+   try{if(!(await acctSave(r))){b.disabled=false;return}
+    const v=$('okHrs').value.replace(/[^\d.]/g,'');if(v&&!isFinite(+v)){toast('The hour meter should be a number, like 7640.7');b.disabled=false;return}
     await rpc('rb_save',{p_id:r.id,f:{hours:v,ref_fill:full}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0){REC[i].hours=v?+v:null;REC[i].ref_fill=full}
     await okSend(REC.find(x=>x.id===r.id)||r)}
-   catch(e){toast('Didn\'t send: '+e.message);b1.disabled=b2.disabled=false}};
-  $('okRY').onclick=()=>go(true);$('okRN').onclick=()=>go(false);
+   catch(e){toast('Didn\'t send: '+e.message);b.disabled=false}};
  }else{
   $('okBody').innerHTML=okHead(r,'✓ Saved in Receipt Box',false,okRows(r,'plain'))+acctPick(r)+
    '<div class="q">OK to send to '+sendTo(r)+'?</div><button class="save" id="okGo">OK — send it</button>'+okBtns;
