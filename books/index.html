@@ -155,7 +155,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fbbtn:disabled{opacity:.45;cursor:default}
 .impall{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px}.improw[data-ir]{cursor:pointer;user-select:none}.improw.sel{background:#dcebfa;border-radius:8px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
 .impsum{padding:8px 14px!important;margin-bottom:6px}.impsum .big{font-size:18px;display:inline;margin-right:8px}.impsum #impAll{margin-right:10px;font-weight:600;border-color:#1471b3}.impsug .sgnew{color:var(--blue2);border-top:1px dashed #c9d2e0!important;border-radius:0}.impsum .lbl{display:inline}.impshow{margin:4px 0}
-.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}
+.cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}
 .coinsum{padding:12px 16px}.coinsum .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}.coinyrs summary{cursor:pointer;color:var(--blue2);font-size:14px;margin:6px 0}.coinnote{font-size:12px;color:var(--sub);margin:8px 0 0}
 .cfilt{display:flex;gap:8px;align-items:center;margin:0 0 10px}.cfilt label{font-size:13px;font-weight:600;color:var(--sub)}.cfilt select{font:inherit;padding:7px 10px;border:1px solid #c9d2e0;border-radius:9px;background:#fff}
 .creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.chead,.cln{display:grid;grid-template-columns:96px 1.2fr 1.2fr 1.2fr 110px 140px 1.3fr;gap:8px;align-items:center;padding:9px 14px}
@@ -673,8 +673,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.64';
+const VERSION='0.3.65';
 const HISTORY=[
+ {v:'0.3.65',d:'Dec 18, 2026',items:[['Price per coin, kept up to date.','On the left side of an investment register, each coin now shows its price per coin under what your coins are worth, for example Flare at $0.004042 each. While Books is open, prices update every 5 minutes, and the worth-now total and Not sold yet figure update with them. The time of the last update shows under the total.']]},
  {v:'0.3.64',d:'Dec 18, 2026',items:[['The left side of a register scrolls.','When the left side runs longer than the screen, like the coin list in an investment account, it now has its own slim scroll bar so you can reach the bottom without losing your place in the register.']]},
  {v:'0.3.63',d:'Dec 18, 2026',items:[['Investment (crypto) accounts.','A new kind of account, Investments / crypto, lives under the Investments group. Its register counts coins instead of dollars: every buy, sale, trade, staking reward, airdrop, coin sent out and dollars in or out, with a running count of each coin. Filter by coin and year.'],['Gains worked out for you.','Gains and losses on sales and trades are figured first in, first out (FIFO), the same as CoinLedger, using what you paid and each day\'s coin price. Rewards and airdrops count as income at that day\'s price. The left side shows what it\'s worth now, money put in and taken out, and gains and income by year.'],['Import your Uphold file.','Import file takes the Uphold activity file. Bring the whole file in again any time; only the new lines go in.']]},
  {v:'0.3.62',d:'Dec 18, 2026',items:[['Change does every line showing.','In the bank lines review, a plain click on a line no longer picks it, and finding a payee (typing or picking from the drop-down) drops any lines picked before. So if the list shows 12, Change does 12. Ctrl+click still picks just the lines you want.']]},
@@ -2659,11 +2660,12 @@ const isInv=a=>!!a&&/^(invest|crypto|brokerage)$/.test(a.kind||'');
 const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT'};
 const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
 let COIN={acct:null,lines:[],px:{},fc:'',fy:''};
+function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(+p.toPrecision(4))}
 const cq=(v,c)=>c==='USD'?money(v):(+v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<1?6:2});
 const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Staking reward',airdrop:'Airdrop / reward'};
 function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;
  if(P[d]!=null)return +P[d];const ks=Object.keys(P).sort();let best=null;for(const k of ks){if(k<=d)best=k;else break}return best&&(new Date(d)-new Date(best))/864e5<=7?+P[best]:null}
-function coinLatest(sym){if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;const ks=Object.keys(P).sort();return ks.length?+P[ks[ks.length-1]]:null}
+function coinLatest(sym){if(STABLE.has(sym))return 1;if(LIVEPX.px[sym]!=null)return LIVEPX.px[sym];const P=COIN.px[sym];if(!P)return null;const ks=Object.keys(P).sort();return ks.length?+P[ks[ks.length-1]]:null}
 /* the gains engine: first in, first out, one pile of lots per coin */
 function coinCalc(lines){
  const lots={},hold={},rows=[];let cashIn=0,cashOut=0;const yr={};
@@ -2705,9 +2707,10 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  const left=coins.reduce((t,c)=>t+(c==='USD'?0:(C.costLeft[c]||0)),0)+(C.hold.USD||0);
  const gAll=Object.values(C.yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(C.yr).reduce((t,x)=>t+x.inc,0);
  const ys=Object.keys(C.yr).sort().reverse();
- side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' — worth now</div><div class="big">'+money(val)+'</div>'+
-  coins.map(c=>{const p=coinLatest(c);return '<div class="coinrow"><b>'+esc(COINNM[c]||c)+'</b><span>'+cq(C.hold[c],c)+(c!=='USD'?'<br><small>'+(p!=null?money(C.hold[c]*p):'no price')+'</small>':'')+'</span></div>'}).join('')+
-  '<div class="coinrow"><b>Not sold yet: gain or loss</b><span class="'+(val-left>=0?'pos':'neg')+'">'+money(val-left)+'</span></div></div></div>'+
+ COIN.calc={C,coins,left};
+ side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' — worth now</div><div class="big" id="cwNow">'+money(val)+'</div><div class="cpxt" id="cwT">'+livePxLabel()+'</div>'+
+  coins.map(c=>{const p=coinLatest(c);return '<div class="coinrow" data-c="'+c+'"><b>'+esc(COINNM[c]||c)+'</b><span>'+cq(C.hold[c],c)+(c!=='USD'?'<br><small class="cv">'+(p!=null?money(C.hold[c]*p):'no price')+'</small><br><small class="cpx">'+(p!=null?'at $'+fmtPx(p)+' each':'')+'</small>':'')+'</span></div>'}).join('')+
+  '<div class="coinrow"><b>Not sold yet: gain or loss</b><span id="cwUnr" class="'+(val-left>=0?'pos':'neg')+'">'+money(val-left)+'</span></div></div></div>'+
   '<div class="card coinsum"><div class="kv"><span>Put in from bank and cards</span><b>'+money(C.cashIn)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+money(C.cashOut)+'</b></div>'+
   '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+money(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+money(iAll)+'</b></div>'+
   '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(C.yr[y].gain>=0?'pos':'neg')+'">'+money(C.yr[y].gain)+'</b> · income <b>'+money(C.yr[y].inc)+'</b></span></div>').join('')+'</details>'+
@@ -2724,10 +2727,25 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   '<div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?'':money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>','')+'</div>'+bar+list);
- bindAcctPills();if($('impBtn'))$('impBtn').onclick=coinImportPick;
+ bindAcctPills();if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
  $('cfC').onchange=e=>{COIN.fc=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
+/* Live coin prices on the left side (0.3.65): CoinGecko, Coinbase if that fails; every 5 minutes while Books is open. */
+const GECKO={FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'onyxcoin',ACH:'alchemy-pay',BTC:'bitcoin',ETH:'ethereum',SOLO:'sologenic',XLM:'stellar'};
+let LIVEPX={px:{},t:null,syms:[],timer:null,last:0};
+function livePxLabel(){return LIVEPX.t?'Prices as of '+LIVEPX.t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · update every 5 minutes':'Prices from the last daily close'}
+function livePxStart(syms){LIVEPX.syms=syms;if(!syms.length)return;
+ if(Date.now()-LIVEPX.last>60000||syms.some(c=>LIVEPX.px[c]==null))livePxFetch();
+ if(!LIVEPX.timer)LIVEPX.timer=setInterval(()=>{if(!document.hidden)livePxFetch()},5*60*1000)}
+async function livePxFetch(){const syms=LIVEPX.syms.slice();if(!syms.length)return;LIVEPX.last=Date.now();let got=false;
+ const ids=syms.filter(c=>GECKO[c]).map(c=>GECKO[c]);
+ if(ids.length)try{const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids.join(',')+'&vs_currencies=usd');if(r.ok){const j=await r.json();syms.forEach(c=>{const v=GECKO[c]&&j[GECKO[c]];if(v&&v.usd!=null){LIVEPX.px[c]=+v.usd;got=true}})}}catch(e){}
+ for(const c of syms)if(!GECKO[c]||!got)try{const r=await fetch('https://api.coinbase.com/v2/prices/'+c+'-USD/spot');if(r.ok){const j=await r.json();if(j.data&&j.data.amount){LIVEPX.px[c]=+j.data.amount;got=true}}}catch(e){}
+ if(got){LIVEPX.t=new Date();livePxPaint()}}
+function livePxPaint(){const K=COIN.calc,a=ACCTS[REGACCT];if(!K||!$('cwNow')||!isInv(a))return;const {C,coins,left}=K;let val=0;
+ coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=C.hold[c]*p;const row=document.querySelector('.coinrow[data-c="'+c+'"]');if(row&&c!=='USD'){const v=row.querySelector('.cv'),x=row.querySelector('.cpx');if(v)v.textContent=p!=null?money(C.hold[c]*p):'no price';if(x)x.textContent=p!=null?'at $'+fmtPx(p)+' each':''}});
+ a.bal=val;$('cwNow').textContent=money(val);$('cwT').textContent=livePxLabel();const u=$('cwUnr');if(u){u.textContent=money(val-left);u.className=val-left>=0?'pos':'neg'}}
 /* Uphold activity file -> coin lines. Only finished lines; each has Uphold's own Id, so a file can be brought in again safely. */
 function upholdRows(text){const R=parseCSV(text);if(R.length<2)return null;const H=R[0].map(h=>h.trim());const ix=n=>H.indexOf(n);
  const need=['Date','Destination','Destination Amount','Destination Currency','Fee Amount','Fee Currency','Id','Origin','Origin Amount','Origin Currency','Status','Type'];
