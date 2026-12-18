@@ -147,6 +147,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 @media (max-width:899px){.rpick{flex-wrap:wrap;margin-top:8px}.rpick .impbtn{flex:1 1 100%}}
 .bkrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.bkrow>div{flex:1;min-width:0}.bkrow small{display:block;color:var(--sub)}.bkrow select{flex:1;max-width:240px;margin:0}
 .impck{width:20px;height:20px;flex:none;margin:0;accent-color:var(--blue)}.improw.off{opacity:.45}.impnote{color:var(--sub);font-size:14px;margin:4px 0 8px}
+#frBody .improw .d{width:auto;min-width:96px;flex:none}
+.frc{min-width:150px;max-width:200px;font-size:13px;color:var(--sub);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcmenu{position:fixed;z-index:9000;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:190px}.rcmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer}.rcmenu button:hover{background:#eef4fb}.rcmenu #rcX{color:var(--sub)}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -431,7 +434,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="frc">Find and replace category…</button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
 <div id="dueBar" style="display:none"></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
@@ -508,6 +511,12 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovAcct"><div class="sheet"><div class="sh"><h2>Pick an account</h2><button class="x" data-close="ovAcct">×</button></div><div class="sb clist" id="acctList"></div></div></div>
 
 <!-- import -->
+<div class="ov" id="ovFR"><div class="sheet" style="max-width:720px;height:88vh"><div class="sh"><h2 id="frTitle">Find and replace category</h2><button class="x" data-close="ovFR">×</button></div>
+ <div style="padding:12px 16px 0"><input class="inp" id="frQ" placeholder="Type part of the payee, like interest charge" autocomplete="off"></div>
+ <div class="sb" id="frBody"></div>
+ <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="chip none" id="frCat" style="font-size:15px;padding:8px 12px">Pick the new category ▾</button><div class="err" id="frErr" style="flex:1"></div><button class="fbbtn" data-close="ovFR">Close</button><button class="btn" id="frGo" style="width:auto;padding:0 18px" disabled>Change</button></div>
+</div></div>
+<div id="rcMenu" class="rcmenu" hidden><button id="rcAll">Do all like this…</button><button id="rcX">Close</button></div>
 <div class="ov" id="ovBank"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="bkTitle">Bank</h2><button class="x" data-close="ovBank">×</button></div><div class="sb" id="bkBody"></div></div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button class="x" data-close="ovImp">×</button></div>
  <div class="sb" id="impBody"></div>
@@ -649,8 +658,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.50';
+const VERSION='0.3.51';
 const HISTORY=[
+ {v:'0.3.51',d:'Dec 18, 2026',items:[['Find and replace category.','Edit, then Find and replace category. Type part of a payee, like interest charge, and every line in the open account that has those words shows up, all checked. Pick the new category once, and every checked line gets it. Uncheck any you want left alone. Transfers and split lines show but aren\'t changed.'],['Right-click a line.','Right-click a line in the register for Do all like this. It opens Find and replace category with that payee already typed in.']]},
  {v:'0.3.50',d:'Dec 18, 2026',items:[['Leave out a line when you import.','In the review for bank lines or an imported file, every new line has a check box, checked to start. Uncheck any line you don\'t want, like a card payment your checking account will bring in. It stays out, and it won\'t come back the next time you get new lines.']]},
  {v:'0.3.49',d:'Dec 18, 2026',items:[['Connect an account to its bank.','In the register, the new Bank button beside Import statement connects the open account to its bank through Plaid. You sign in to the bank in Plaid\'s own window, so Books never sees your bank password. Pick which Books account goes with each account at that bank (they\'re matched by the last four).'],['Get new lines from the bank.','Once an account is connected, Bank, then Get new lines brings in everything posted since the account\'s starting date. You look them over in the same review as an imported file before they go in. Lines already in from a statement or an earlier pull are skipped, so nothing goes in twice. Pending lines wait until they post.']]},
  {v:'0.3.48',d:'Dec 17, 2026',items:[['The top of the register stays put.','Everything from the column headings up (year, month, Group, Account, Import statement and the Date, Ref, Payee, Memo, Clr, Out and In / Balance headings) now stays at the top while you scroll down through the lines.']]},
@@ -2542,6 +2552,48 @@ $('impGo').onclick=async()=>{
 };
 
 
+
+/* ---------- find and replace category (0.3.51) ----------
+   Edit, Find and replace category, or right-click a line, Do all like this. Finds lines in the open account whose
+   payee or memo has the words typed, all checked to start, and sets one category on every checked line.
+   Transfers and split lines are listed but can't be changed here. */
+let FR=null;
+function openFR(q,cat){
+ if(TAB!=='reg'||!REGACCT||!ACCTS[REGACCT]){toast('Open the account in the Register first.');return}
+ FR={acct:REGACCT,cat:cat||null,off:new Set()};$('frTitle').textContent='Find and replace category in '+ACCTS[REGACCT].name;
+ $('frQ').value=q||'';$('frErr').textContent='';$('ovFR').classList.add('show');frDraw();setTimeout(()=>$('frQ').focus(),30)}
+function frRows(){const q=$('frQ').value.trim().toLowerCase();if(!q)return[];
+ return REGROWS.filter(r=>((r.p||'')+' '+(r.m||'')).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d))}
+function frDraw(){
+ const rows=frRows(),ok=r=>!r.x&&!(r.s&&r.s.length>1);let h='';
+ if(!$('frQ').value.trim())h='<div class="empty">Type part of a payee above to find the lines.</div>';
+ else if(!rows.length)h='<div class="empty">No lines in this account match that.</div>';
+ else{h='<p class="impnote">'+rows.length+(rows.length===1?' line matches':' lines match')+'. Uncheck any you want left alone.</p>';
+  rows.forEach(r=>{const can=ok(r),c=catName(r.c);
+   h+='<div class="improw'+(can&&!FR.off.has(r.id)?'':' off')+'">'+(can?'<input type="checkbox" class="impck" data-fr="'+r.id+'"'+(FR.off.has(r.id)?'':' checked')+'>':'<span class="impck"></span>')+
+    '<div class="d">'+isoToUS(r.d)+'</div><div class="l"><div class="p">'+esc(r.p||'')+'</div></div><div class="amt'+(+r.a>0?' pos':'')+'">'+money(+r.a)+'</div><div class="frc">'+(can?esc(c||'No category'):r.x?'Transfer':'Split')+'</div></div>'})}
+ $('frBody').innerHTML=h;
+ $('frBody').querySelectorAll('[data-fr]').forEach(b=>b.onchange=()=>{if(b.checked)FR.off.delete(b.dataset.fr);else FR.off.add(b.dataset.fr);frDraw()});
+ const n=rows.filter(r=>ok(r)&&!FR.off.has(r.id)).length;
+ $('frCat').textContent=(FR.cat?catName(FR.cat):'Pick the new category')+' ▾';$('frCat').className='chip'+(FR.cat?'':' none');
+ $('frGo').disabled=!(n&&FR.cat);$('frGo').textContent='Change '+n+(n===1?' line':' lines')}
+$('frQ').oninput=()=>{FR.off.clear();frDraw()};
+$('frCat').onclick=()=>pickCat('the found lines',id=>{if(String(id).startsWith('acct:'))return;FR.cat=id;frDraw()});
+$('frGo').onclick=async()=>{const ids=frRows().filter(r=>!r.x&&!(r.s&&r.s.length>1)&&!FR.off.has(r.id)).map(r=>r.id);if(!ids.length||!FR.cat)return;
+ $('frGo').disabled=true;$('frErr').textContent='';
+ try{const n=await rpc('books_set_cat',{p_ids:ids,p_cat:FR.cat});$('ovFR').classList.remove('show');toast(n+(n===1?' line':' lines')+' changed to '+catName(FR.cat));await reloadQuiet()}
+ catch(e){$('frErr').textContent=e.message;$('frGo').disabled=false}};
+/* right-click a register line */
+let RC=null;
+function rcHide(){$('rcMenu').hidden=true;RC=null}
+document.addEventListener('contextmenu',e=>{const l=e.target.closest&&e.target.closest('#main .line[data-r]');if(!l||TAB!=='reg')return;
+ const r=REGROWS.find(x=>x.id===l.dataset.r);if(!r)return;e.preventDefault();RC=r;const m=$('rcMenu');m.hidden=false;
+ m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px'});
+document.addEventListener('click',e=>{if(!$('rcMenu').hidden&&!$('rcMenu').contains(e.target))rcHide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rcMenu').hidden)rcHide()});
+$('rcX').onclick=rcHide;
+$('rcAll').onclick=()=>{const r=RC;rcHide();if(r)openFR(r.p||'',r.x?null:r.c)};
+
 /* ---------- bank connect (0.3.49) ----------
    Connects an account to its bank through Plaid. The bank sign-in happens in Plaid's own window; the bank's key is kept
    on the server (books-bank), never in the page. Bank lines go through the same review as an imported file. */
@@ -2984,7 +3036,7 @@ document.addEventListener('click',()=>document.querySelectorAll('#menubar .mnu.o
 function menuState(){const row=$('iRow'),reg=TAB==='reg';rptMenu();
  const set=(a,on)=>{const b=document.querySelector('#menubar [data-act="'+a+'"]');if(b)b.disabled=!on};
  {const mb=$('mBadge');if(mb)mb.textContent='Company badge ('+(BADGE&&BADGE.on===false?'show':'hide')+')'}
- set('split',!!(row&&$('iSplit')));set('void',!!(row&&$('iDel')));set('xfer',!!(row&&$('iDel')));set('find',reg);set('goto',reg);set('cat',!!row);set('mem',!!row);set('del',!!(row&&$('iDel')));set('move',reg&&SEL.size>0);set('rbm',reg&&(SEL.size>0||(!!INL&&INL!=='new')));set('rec',reg&&!!REGACCT);set('import',reg&&!!REGACCT)}
+ set('split',!!(row&&$('iSplit')));set('void',!!(row&&$('iDel')));set('xfer',!!(row&&$('iDel')));set('find',reg);set('frc',reg);set('goto',reg);set('cat',!!row);set('mem',!!row);set('del',!!(row&&$('iDel')));set('move',reg&&SEL.size>0);set('rbm',reg&&(SEL.size>0||(!!INL&&INL!=='new')));set('rec',reg&&!!REGACCT);set('import',reg&&!!REGACCT)}
 document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));const row=$('iRow');
  switch(b.dataset.act){
   case 'new':$('fab').click();break;
@@ -3020,7 +3072,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'gph':openGph();break;case 'ptax':openPlan('tax');break;case 'pdebt':openPlan('debt');break;case 'psave':openPlan('save');break;case 'ptaxap':openTaxAp();break;case 'ppd':openPd();break;case 'pdy':openPdY();break;
   case 'rbm':openRbMark();break;case 'rbl':openRbl();break;case 'fb':openFb();break;
   case 'keys':openKeys();break;case 'hist':$('gear').click();break;
-  case 'find':openFind();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
+  case 'find':openFind();break;case 'frc':openFR();break;case 'goto':openGo();break;case 'void':row&&row._void&&row._void();break;case 'xfer':row&&row._xfer&&row._xfer();break;
   case 'acct':openAcList();break;case 'tags':openTags();break;case 'memo':openMemo();break;
  }});
 /* ---------- reports (profit and loss, memorized reports) ---------- */
