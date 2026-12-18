@@ -515,14 +515,14 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 
 <!-- import -->
 <div class="ov" id="ovFR"><div class="sheet" style="max-width:720px;height:88vh"><div class="sh"><h2 id="frTitle">Find and replace category</h2><button class="x" data-close="ovFR">×</button></div>
- <div style="padding:12px 16px 0"><input class="inp" id="frQ" placeholder="Type part of the payee, like interest charge" autocomplete="off"></div>
+ <div style="padding:12px 16px 0"><input class="inp" id="frQ" placeholder="Start typing a payee, like int" autocomplete="off"></div>
  <div class="sb" id="frBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="chip none" id="frCat" style="font-size:15px;padding:8px 12px">Pick the new category ▾</button><div class="err" id="frErr" style="flex:1"></div><button class="fbbtn" data-close="ovFR">Close</button><button class="btn" id="frGo" style="width:auto;padding:0 18px" disabled>Change</button></div>
 </div></div>
 <div id="rcMenu" class="rcmenu" hidden><button id="rcAll">Do all like this…</button><button id="rcX">Close</button></div>
 <div class="ov" id="ovBank"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="bkTitle">Bank</h2><button class="x" data-close="ovBank">×</button></div><div class="sb" id="bkBody"></div></div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button class="x" data-close="ovImp">×</button></div>
- <div id="impFind" class="impfind" hidden><div class="impqw"><input class="inp" id="impQ" placeholder="Find lines, like payment received" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div>
+ <div id="impFind" class="impfind" hidden><div class="impqw"><input class="inp" id="impQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div>
   <div class="impfr"><input class="inp" id="impNm" placeholder="Change the name to (leave blank to keep)" autocomplete="off"><button class="chip none" id="impSet">Keep category ▾</button><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
  <div class="sb" id="impBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
@@ -663,8 +663,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.54';
+const VERSION='0.3.55';
 const HISTORY=[
+ {v:'0.3.55',d:'Dec 18, 2026',items:[['Find goes by how the payee starts.','In the bank lines review and in Find and replace category, what you type now matches the start of the payee name. Type P and you only get payees that start with P, like Payment; type int and you get Interest Charge on Purchases and Interest Charge on Cash Advances. The drop-down list only shows those.']]},
  {v:'0.3.54',d:'Dec 18, 2026',items:[['Uncheck all.','In the review for bank lines or an imported file, the Uncheck all button takes the check off every line at once (it turns into Check all to put them back). If you\'ve typed in the Find box, it only does the lines that are showing, so you can type interest charge on cash and uncheck just those.']]},
  {v:'0.3.53',d:'Dec 18, 2026',items:[['Change the name and category of found lines.','In the review for bank lines or an imported file, type part of a payee in the Find box, like payment received. As you type, a list of the matching payees drops down; pick one, or keep typing to take in all of them. Under it, type a new name, pick a category, or both, then tap Change. Every found line gets them. Leave the name blank to keep it, or leave Keep category to keep the categories it has.'],['New names are remembered.','A new name you give there is saved as a renaming rule, so the next download with that bank name comes in with your name.']]},
  {v:'0.3.52',d:'Dec 18, 2026',items:[['Give a bunch of new lines one category before they go in.','In the review for bank lines or an imported file, type part of a payee in the Find box at the top, like interest charge. Only the lines with those words show. Tap Category for these and pick one, and they all get it. Clear the box to see every line again.']]},
@@ -2542,7 +2543,7 @@ function drawImport(){
  const nw=IMP.rows.filter(o=>!o.dup&&!o.match),dup=IMP.rows.filter(o=>o.dup).length,mt=IMP.rows.filter(o=>!o.dup&&o.match).length;
  let h='<div class="card sum"><div style="flex:1"><div class="big">'+nw.length+' new</div><div class="lbl">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div></div></div>';
  if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
- const q=(IMP.q||'').trim().toLowerCase(),hit=o=>!q||(o.p||'').toLowerCase().includes(q),sh=nw.filter(hit);
+ const q=(IMP.q||'').trim().toLowerCase(),hit=o=>!q||(o.p||'').toLowerCase().startsWith(q),sh=nw.filter(hit);
  $('impFind').hidden=nw.length<2;if(!IMP.q)$('impQ').value='';
  if(!IMP.q){$('impNm').value='';IMP.fc=null}
  $('impSet').textContent=(IMP.fc?catName(IMP.fc):'Keep category')+' ▾';$('impSet').className='chip'+(IMP.fc?'':' none');
@@ -2561,7 +2562,7 @@ function drawImport(){
 }
 /* 0.3.53: as you type, a little list of the payees that match drops down; pick one to fill the box */
 function impSug(){const q=$('impQ').value.trim().toLowerCase(),b=$('impSug');if(!q||!IMP){b.hidden=true;return}
- const C={};IMP.rows.filter(o=>!o.dup&&!o.match&&(o.p||'').toLowerCase().includes(q)).forEach(o=>C[o.p]=(C[o.p]||0)+1);
+ const C={};IMP.rows.filter(o=>!o.dup&&!o.match&&(o.p||'').toLowerCase().startsWith(q)).forEach(o=>C[o.p]=(C[o.p]||0)+1);
  const L=Object.keys(C).sort();if(!L.length||(L.length===1&&L[0].toLowerCase()===q)){b.hidden=true;return}
  b.innerHTML=L.map(p=>'<button data-sg="'+esc(p)+'">'+esc(p)+'<span>'+C[p]+'</span></button>').join('')+'<button class="sgx" id="impSgX">Close</button>';b.hidden=false;
  b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('impQ').value=x.dataset.sg;IMP.q=x.dataset.sg;b.hidden=true;drawImport();$('impNm').focus()});
@@ -2574,7 +2575,7 @@ $('impSet').onclick=()=>pickCat('the found lines',id=>{if(String(id).startsWith(
 /* 0.3.53: change the name and/or the category of every found line. A new name also saves a renaming rule,
    so the next download with that bank name comes in with your name. */
 $('impApply').onclick=async()=>{const q=(IMP.q||'').trim().toLowerCase(),nm=$('impNm').value.trim(),fc=IMP.fc;if(!q||(!nm&&!fc))return;
- const L=IMP.rows.filter(o=>!o.dup&&!o.match&&(o.p||'').toLowerCase().includes(q));if(!L.length)return;
+ const L=IMP.rows.filter(o=>!o.dup&&!o.match&&(o.p||'').toLowerCase().startsWith(q));if(!L.length)return;
  if(nm){const bs=[...new Set(L.map(o=>(o.b||o.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
   for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}
  L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}});
@@ -2600,7 +2601,7 @@ function openFR(q,cat){
  FR={acct:REGACCT,cat:cat||null,off:new Set()};$('frTitle').textContent='Find and replace category in '+ACCTS[REGACCT].name;
  $('frQ').value=q||'';$('frErr').textContent='';$('ovFR').classList.add('show');frDraw();setTimeout(()=>$('frQ').focus(),30)}
 function frRows(){const q=$('frQ').value.trim().toLowerCase();if(!q)return[];
- return REGROWS.filter(r=>((r.p||'')+' '+(r.m||'')).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d))}
+ return REGROWS.filter(r=>(r.p||'').toLowerCase().startsWith(q)).sort((a,b)=>b.d.localeCompare(a.d))}
 function frDraw(){
  const rows=frRows(),ok=r=>!r.x&&!(r.s&&r.s.length>1);let h='';
  if(!$('frQ').value.trim())h='<div class="empty">Type part of a payee above to find the lines.</div>';
