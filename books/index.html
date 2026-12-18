@@ -145,6 +145,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .rpick{display:flex;gap:8px;align-items:stretch;flex:1;min-width:0}.rpick .gpick{margin:0;flex-wrap:nowrap;flex:1;min-width:0}.rpick .dd{min-width:0;flex:1}.rpick .impbtn{width:auto;flex:none;padding:0 12px;height:auto;min-height:48px;margin:0;white-space:nowrap}
 @media (min-width:900px){.regbar{flex-wrap:nowrap;gap:10px}.regbar .moncombo{width:170px}.regbar .yrbar{gap:6px}}
 @media (max-width:899px){.rpick{flex-wrap:wrap;margin-top:8px}.rpick .impbtn{flex:1 1 100%}}
+.bkrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.bkrow>div{flex:1;min-width:0}.bkrow small{display:block;color:var(--sub)}.bkrow select{flex:1;max-width:240px;margin:0}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -506,6 +507,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovAcct"><div class="sheet"><div class="sh"><h2>Pick an account</h2><button class="x" data-close="ovAcct">×</button></div><div class="sb clist" id="acctList"></div></div></div>
 
 <!-- import -->
+<div class="ov" id="ovBank"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="bkTitle">Bank</h2><button class="x" data-close="ovBank">×</button></div><div class="sb" id="bkBody"></div></div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button class="x" data-close="ovImp">×</button></div>
  <div class="sb" id="impBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
@@ -646,8 +648,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.48';
+const VERSION='0.3.49';
 const HISTORY=[
+ {v:'0.3.49',d:'Dec 18, 2026',items:[['Connect an account to its bank.','In the register, the new Bank button beside Import statement connects the open account to its bank through Plaid. You sign in to the bank in Plaid\'s own window, so Books never sees your bank password. Pick which Books account goes with each account at that bank (they\'re matched by the last four).'],['Get new lines from the bank.','Once an account is connected, Bank, then Get new lines brings in everything posted since the account\'s starting date. You look them over in the same review as an imported file before they go in. Lines already in from a statement or an earlier pull are skipped, so nothing goes in twice. Pending lines wait until they post.']]},
  {v:'0.3.48',d:'Dec 17, 2026',items:[['The top of the register stays put.','Everything from the column headings up (year, month, Group, Account, Import statement and the Date, Ref, Payee, Memo, Clr, Out and In / Balance headings) now stays at the top while you scroll down through the lines.']]},
  {v:'0.3.47',d:'Dec 17, 2026',items:[['Group counts match the mock-up.','In the Group list, the account count beside each group is now the same size as the group name, like the mock-up.']]},
  {v:'0.3.46',d:'Dec 17, 2026',items:[['Bigger text in Group and Account.','The Group and Account boxes and their drop-down lists use the larger text size from the mock-up.']]},
@@ -1514,7 +1517,7 @@ function badgePick(){const f=document.createElement('input');f.type='file';f.acc
  f.click()}
 /* ---------- register ---------- */
 async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT='';REGSORT={k:'d',up:false}}drawReg._a=REGACCT;
- const PICK='<div class="rpick"><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button></div>';
+ const PICK='<div class="rpick"><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button><button class="impbtn" id="bankBtn">🏦 Bank</button></div>';
  let side='<div id="badgeBox"></div>';
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+(ls.startsWith('<div class="regbar">')?ls:'<div class="regbar">'+PICK+'</div>'+ls)+'</section></div>';
  const a=ACCTS[REGACCT];
@@ -1562,7 +1565,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
  const h=wrap(side,'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list);
- $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;
+ $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;
  if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
  document.querySelectorAll('.whead [data-sk]').forEach(x=>x.onclick=()=>{const k=x.dataset.sk;REGSORT=REGSORT.k===k?{k,up:!REGSORT.up}:{k,up:k==='p'||k==='n'};INL=null;drawReg(false)});
  if($('regMon'))combo($('regMon'),$('monDrop'),$('monArrow'),
@@ -2532,6 +2535,78 @@ $('impGo').onclick=async()=>{
  catch(e){$('impErr').textContent=e.message}
  $('impGo').disabled=false;
 };
+
+
+/* ---------- bank connect (0.3.49) ----------
+   Connects an account to its bank through Plaid. The bank sign-in happens in Plaid's own window; the bank's key is kept
+   on the server (books-bank), never in the page. Bank lines go through the same review as an imported file. */
+let BK=null;
+const bkBtns=(h)=>'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">'+h+'<button class="fbbtn" data-close="ovBank">Close</button></div>';
+function bkClose(){$('ovBank').classList.remove('show')}
+async function openBank(){
+ const a=ACCTS[REGACCT];if(!a)return;BK={acct:a.id};
+ $('bkTitle').textContent='Bank for '+a.name;$('bkBody').innerHTML='<div class="loading">Checking…</div>';$('ovBank').classList.add('show');
+ try{const r=await fnCall('books-bank',{action:'status',account_id:a.id});if(!r.ok)throw new Error(r.error||'Couldn\'t check the bank connection');BK.st=r;bkDraw()}
+ catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('')}
+}
+function bkWire(){$('bkBody').querySelectorAll('[data-close]').forEach(b=>b.onclick=bkClose);if($('bkCon'))$('bkCon').onclick=bkConnect;if($('bkPull'))$('bkPull').onclick=bkPull}
+function bkDraw(){
+ const r=BK.st,a=ACCTS[BK.acct];let h;
+ if(!r.keys)h='<p class="rbp">Books can\'t reach Plaid yet. Your Plaid client ID and secret need to go into Supabase first.</p>'+bkBtns('');
+ else if(!r.link)h='<p class="rbp">'+esc(a.name)+' isn\'t connected to a bank yet. Tap Connect bank, pick your bank, and sign in to it in Plaid\'s window. Books never sees your bank password.</p>'+bkBtns('<button class="fbbtn pri" id="bkCon">Connect bank</button>');
+ else{const L=r.link;h='<p class="rbp">Connected to <b>'+esc(L.inst||'your bank')+'</b>, '+esc(L.pname||'account')+(L.mask?' ending '+esc(L.mask):'')+'.'+(L.last_pull?'<br><span style="color:var(--sub)">Last checked '+esc(new Date(L.last_pull).toLocaleString())+'</span>':'')+'</p>'+
+  '<p class="rbp" style="color:var(--sub)">Get new lines brings in everything posted since '+esc(isoToUS(String(a.od||'2026-01-01').slice(0,10)))+'. You look them over before they go in. Lines already in from a statement or an earlier pull are skipped.</p>'+
+  bkBtns('<button class="fbbtn" id="bkCon">Connect again</button><button class="fbbtn pri" id="bkPull">Get new lines</button>')}
+ $('bkBody').innerHTML=h;bkWire()}
+function bkScript(){return new Promise((res,rej)=>{if(window.Plaid)return res();const s=document.createElement('script');s.src='https://cdn.plaid.com/link/v2/stable/link-initialize.js';s.onload=()=>res();s.onerror=()=>rej(new Error('Couldn\'t load Plaid. Check the internet.'));document.head.appendChild(s)})}
+async function bkConnect(){
+ $('bkBody').innerHTML='<div class="loading">Opening Plaid…</div>';
+ try{await bkScript();const t=await fnCall('books-bank',{action:'link_token'});if(!t.ok)throw new Error(t.error);
+  const h=Plaid.create({token:t.link_token,
+   onSuccess:async(pt,md)=>{$('bkBody').innerHTML='<div class="loading">Saving the connection…</div>';
+    try{const x=await fnCall('books-bank',{action:'exchange',public_token:pt,inst:(md&&md.institution&&md.institution.name)||''});if(!x.ok)throw new Error(x.error);BK.x=x;bkMatch()}
+    catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('');bkWire()}},
+   onExit:(err)=>{if(!BK.x){if(err)$('bkBody').innerHTML='<div class="err">'+esc(err.display_message||err.error_message||'Plaid closed before the bank was connected.')+'</div>'+bkBtns('');else bkDraw();bkWire()}}});
+  h.open()}
+ catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('');bkWire()}
+}
+/* which Books account goes with each account at the bank: matched by the last four */
+function bkMatch(){
+ const x=BK.x,L=Object.values(ACCTS).filter(a=>!a.closed&&/bank|card|loan|cash/.test(a.kind||'')).sort((p,q)=>p.name.localeCompare(q.name));
+ const l4=a=>String((a.dt&&a.dt.last4)||(a.name.match(/(\d{4})\s*$/)||[])[1]||'');
+ let h='<p class="rbp">Connected to <b>'+esc(x.inst||'your bank')+'</b>. Pick which Books account each one goes with. Leave one on Not in Books to skip it.</p>';
+ x.accounts.forEach((p,i)=>{const hit=L.find(a=>p.mask&&l4(a)===p.mask);
+  h+='<div class="bkrow"><div><b>'+esc(p.name||p.subtype||'Account')+'</b><small>'+(p.mask?'ending '+esc(p.mask):'')+'</small></div><select class="inp" data-bk="'+i+'"><option value="">Not in Books</option>'+L.map(a=>'<option value="'+a.id+'"'+(hit&&hit.id===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></div>'});
+ $('bkBody').innerHTML=h+'<div class="err" id="bkErr"></div>'+bkBtns('<button class="fbbtn pri" id="bkSave">Save</button>');bkWire();
+ $('bkSave').onclick=async()=>{const links=[];$('bkBody').querySelectorAll('[data-bk]').forEach(s=>{if(s.value){const p=x.accounts[+s.dataset.bk];links.push({account_id:s.value,plaid_acct:p.id,mask:p.mask,name:p.name})}});
+  if(new Set(links.map(l=>l.account_id)).size<links.length){$('bkErr').textContent='Two bank accounts are set to the same Books account.';return}
+  try{const r=await fnCall('books-bank',{action:'save_links',item:x.item,links});if(!r.ok)throw new Error(r.error);BK.x=null;toast(r.saved+(r.saved===1?' account':' accounts')+' connected');
+   const s=await fnCall('books-bank',{action:'status',account_id:BK.acct});BK.st=s;bkDraw()}catch(e){$('bkErr').textContent=e.message}}
+}
+async function bkPull(){
+ $('bkBody').innerHTML='<div class="loading">Getting lines from the bank…</div>';
+ try{const r=await fnCall('books-bank',{action:'pull',account_id:BK.acct});if(!r.ok)throw new Error(r.error);
+  bkClose();IMP={acct:BK.acct,rows:[]};$('impTitle').textContent='Bank lines for '+ACCTS[BK.acct].name;$('impFoot').style.display='none';$('impErr').textContent='';
+  $('impBody').innerHTML='<div class="loading">Looking them over…</div>';$('ovImp').classList.add('show');await bkRows(r.rows,r.pending)}
+ catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns(BK.st&&BK.st.link?'<button class="fbbtn pri" id="bkPull">Try again</button>':'');bkWire()}
+}
+async function bkRows(rows,pending){
+ const pmem={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c});
+ let PN={};try{PN=await rpc('books_payee_names')||{}}catch(e){}
+ const PK=Object.keys(PN).map(b=>[payKey(b),PN[b]]).filter(x=>x[0]);
+ const pnKey=p=>{const k=payKey(p);if(!k)return null;const f=PK.find(x=>sameKey(x[0],k));return f?f[1]:null};
+ const out=rows.map(t=>{const raw=t.merchant||t.name,p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||pnKey(p0)||p0;
+  return {d:t.d,a:t.a,p,c:pmem[p.toLowerCase()]||null,m:/^(online )?transfer|payment (thank you|received)/i.test(t.name)?'Transfer':'',n:t.check||'',x:'plaid:'+t.id}});
+ out.forEach(o=>{if(o.m)o.c=null});
+ if(!out.length){$('impBody').innerHTML='<div class="empty">No posted lines at the bank yet'+(pending?' ('+pending+' still pending)':'')+'.</div>';return}
+ let have=[];try{for(let i=0;i<out.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:IMP.acct,p_ext:out.slice(i,i+400).map(o=>o.x)})||[])}catch(e){$('impBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+ const hs=new Set(have);out.forEach(o=>o.dup=hs.has(o.x));out.sort((a,b)=>b.d.localeCompare(a.d));
+ /* lines already typed in from a statement: same amount within 3 days, one for one */
+ const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
+ try{const ds=out.filter(o=>!o.dup).map(o=>o.d).sort();if(ds.length){const T=(await rpc('books_amount_twins',{p_acct:IMP.acct,p_from:ds[0],p_to:ds[ds.length-1]}))||[],used=new Set();
+  out.filter(o=>!o.dup).forEach(o=>{let best=null;T.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const k=dd(c.d,o.d);if(k<=3&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.dup=true}})}}catch(_){}
+ IMP.rows=out;drawImport();
+}
 
 /* ---------- reconcile (Ctrl+R) ----------
    0.1.85: works like Quicken. Statement opening and ending balance, service charge and interest added right from the
