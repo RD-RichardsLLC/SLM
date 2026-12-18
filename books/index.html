@@ -154,6 +154,12 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fbbtn:disabled{opacity:.45;cursor:default}
 .impall{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px}.improw[data-ir]{cursor:pointer;user-select:none}.improw.sel{background:#dcebfa;border-radius:8px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
 .impsum{padding:8px 14px!important;margin-bottom:6px}.impsum .big{font-size:18px;display:inline;margin-right:8px}.impsum #impAll{margin-right:10px;font-weight:600;border-color:#1471b3}.impsug .sgnew{color:var(--blue2);border-top:1px dashed #c9d2e0!important;border-radius:0}.impsum .lbl{display:inline}.impshow{margin:4px 0}
+.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}
+.coinsum{padding:12px 16px}.coinsum .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}.coinyrs summary{cursor:pointer;color:var(--blue2);font-size:14px;margin:6px 0}.coinnote{font-size:12px;color:var(--sub);margin:8px 0 0}
+.cfilt{display:flex;gap:8px;align-items:center;margin:0 0 10px}.cfilt label{font-size:13px;font-weight:600;color:var(--sub)}.cfilt select{font:inherit;padding:7px 10px;border:1px solid #c9d2e0;border-radius:9px;background:#fff}
+.creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.chead,.cln{display:grid;grid-template-columns:96px 1.2fr 1.2fr 1.2fr 110px 140px 1.3fr;gap:8px;align-items:center;padding:9px 14px}
+.chead{background:#f7f9fc;font-size:12px;text-transform:uppercase;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line)}.cln{border-bottom:1px solid #eef0f4;font-size:14px}.cln:nth-child(odd){background:#fbfcfe}
+.cact{font-weight:600}.cact small{display:block;font-weight:400;color:var(--sub);font-size:12px}.creg .r{text-align:right}.creg .q{font-variant-numeric:tabular-nums}.ctag{font-size:11px;padding:1px 5px;border-radius:6px;background:#eef4fb;color:var(--blue2)}.creg .muted,.coinsum .muted{color:var(--sub);font-size:12px}.creg .pos,.coinrow .pos,.coinsum .pos{color:var(--green,#12804a)}.creg .neg,.coinrow .neg,.coinsum .neg{color:var(--red,#b42318)}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -464,7 +470,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovAcList"><div class="sheet"><div class="sh"><h2>Manage accounts</h2><button class="x" data-close="ovAcList">×</button></div><div class="sb" id="alBody"></div></div></div>
 <div class="ov" id="ovAcNew"><div class="sheet"><div class="sh"><h2 id="anTitle">New account</h2><button class="x" data-close="ovAcNew">×</button></div><div class="sb">
  <div class="fld"><label for="anName">Account name</label><input class="inp" id="anName" autocomplete="off" placeholder="Like Visa 3274 or Chase Checking"><div style="font-size:13px;color:var(--sub);margin-top:5px">For a card, put its last 4 digits in the name. Receipt Box uses them to know which card paid.</div></div>
- <div class="fld"><label>What kind?</label><div class="seg" id="anKind"><button data-k="bank" class="on">Bank</button><button data-k="card">Credit card</button><button data-k="cash">Cash</button><button data-k="fuel">Fuel card</button><button data-k="loan">Loan</button><button data-k="asset">Asset</button><button data-k="invoice">Invoices</button></div></div>
+ <div class="fld"><label>What kind?</label><div class="seg" id="anKind"><button data-k="bank" class="on">Bank</button><button data-k="card">Credit card</button><button data-k="cash">Cash</button><button data-k="fuel">Fuel card</button><button data-k="loan">Loan</button><button data-k="asset">Asset</button><button data-k="invest">Investments / crypto</button><button data-k="invoice">Invoices</button></div></div>
  <div class="fld"><label>Business or personal?</label><div class="seg" id="anSide"><button data-k="business" class="on">Business</button><button data-k="personal">Personal</button><button data-k="mixed">Both</button></div></div>
  <div class="two"><div class="fld"><label for="anBal" id="anBalL">Balance to start with</label><input class="inp" id="anBal" inputmode="decimal" placeholder="0.00"></div>
   <div class="fld"><label for="anDate">As of</label><input class="inp" id="anDate" type="date"></div></div>
@@ -666,8 +672,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.62';
+const VERSION='0.3.63';
 const HISTORY=[
+ {v:'0.3.63',d:'Dec 18, 2026',items:[['Investment (crypto) accounts.','A new kind of account, Investments / crypto, lives under the Investments group. Its register counts coins instead of dollars: every buy, sale, trade, staking reward, airdrop, coin sent out and dollars in or out, with a running count of each coin. Filter by coin and year.'],['Gains worked out for you.','Gains and losses on sales and trades are figured first in, first out (FIFO), the same as CoinLedger, using what you paid and each day\'s coin price. Rewards and airdrops count as income at that day\'s price. The left side shows what it\'s worth now, money put in and taken out, and gains and income by year.'],['Import your Uphold file.','Import file takes the Uphold activity file. Bring the whole file in again any time; only the new lines go in.']]},
  {v:'0.3.62',d:'Dec 18, 2026',items:[['Change does every line showing.','In the bank lines review, a plain click on a line no longer picks it, and finding a payee (typing or picking from the drop-down) drops any lines picked before. So if the list shows 12, Change does 12. Ctrl+click still picks just the lines you want.']]},
  {v:'0.3.61',d:'Dec 18, 2026',items:[['Make a new category right from the box.','In the bank lines review, type a category that isn\'t there yet, like Groceries, and the last line of the drop-down says Make new category: Groceries. Click it, say OK, and it\'s set up and picked. If one you already have matches, it shows above, so you can pick that instead.'],['The review window can\'t get lost.','Clicking outside the bank lines review no longer closes it. Closing it with the X, Close or Esc before the lines are entered asks first, so you don\'t lose your work.'],['Uncheck all is easier to find.','It sits right beside the number of new lines at the top.']]},
  {v:'0.3.60',d:'Dec 18, 2026',items:[['Pick more than one payee.','In the Find payee drop-down, hold Ctrl and click each payee you want, like Interest Charge on Cash Advances and Interest Charge on Purchases. Both get a check mark and their lines show together, so you can give them one category at once. Click Done when you\'re finished picking.']]},
@@ -1553,6 +1560,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+(ls.startsWith('<div class="regbar">')?ls:'<div class="regbar">'+PICK+'</div>'+ls)+'</section></div>';
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=wrap(side,'<div class="empty">No accounts yet.</div>');bindAcctPills();return}
+ if(isInv(a)){await drawCoinReg(fetchRows,wrap,side,PICK);return}
  if(fetchRows){$('main').innerHTML=wrap(side,'<div class="loading">Loading…</div>');bindAcctPills();try{const [rr,iv]=await Promise.all([rpc('books_register',{p_acct:REGACCT}),rpc('books_invoices').catch(()=>null)]);REGROWS=rr||[];if(iv){INVS=iv;invMap()}}catch(e){toast(e.message);REGROWS=[]}}
  /* 0.1.87: like Quicken, cards and loans show what you owe as a plus number, and the register shows today's, cleared and ending balances */
  const owe=a.kind==='card'||a.kind==='loan',sh=v=>owe?-v:v,tdy=today();
@@ -2637,6 +2645,114 @@ $('impGo').onclick=async()=>{
 
 
 
+
+
+/* ---------- investment (crypto) register (0.3.63) ----------
+   An account of kind "invest" shows a coin register instead of the money register: every buy, sale, trade,
+   reward, coin sent out and dollars in or out, with a running count of each coin. Gains are worked out
+   first in, first out (FIFO), the same as CoinLedger, from the dollars paid and daily coin prices
+   (books-coins helper, saved in acct.coin_prices). Rewards and airdrops count as income at that day's price.
+   Coins sent to your own wallets carry what they cost with them (no gain). Nothing here touches the money register. */
+const isInv=a=>!!a&&/^(invest|crypto|brokerage)$/.test(a.kind||'');
+const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT'};
+const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
+let COIN={acct:null,lines:[],px:{},fc:'',fy:''};
+const cq=(v,c)=>c==='USD'?money(v):(+v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<1?6:2});
+const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Staking reward',airdrop:'Airdrop / reward'};
+function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;
+ if(P[d]!=null)return +P[d];const ks=Object.keys(P).sort();let best=null;for(const k of ks){if(k<=d)best=k;else break}return best&&(new Date(d)-new Date(best))/864e5<=7?+P[best]:null}
+function coinLatest(sym){if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;const ks=Object.keys(P).sort();return ks.length?+P[ks[ks.length-1]]:null}
+/* the gains engine: first in, first out, one pile of lots per coin */
+function coinCalc(lines){
+ const lots={},hold={},rows=[];let cashIn=0,cashOut=0;const yr={};
+ const Y=y=>yr[y]||(yr[y]={gain:0,inc:0});
+ const add=(c,q,cost,est)=>{(lots[c]=lots[c]||[]).push({q,cost,est})};
+ const take=(c,q)=>{let cost=0,est=false;const L=lots[c]||[];while(q>1e-12&&L.length){const l=L[0],u=Math.min(q,l.q),part=l.q>0?l.cost*u/l.q:0;cost+=part;l.cost-=part;l.q-=u;q-=u;if(l.est)est=true;if(l.q<=1e-12)L.shift()}if(q>1e-9)est=true;return {cost,est}};
+ for(const l of lines){const d=String(l.ts).slice(0,10),y=d.slice(0,4),r={...l,d,g:null,inc:null,est:false,np:false};
+  const iq=+l.iq||0,oq=+l.oq||0,usd=l.usd!=null?+l.usd:null;
+  const pin=l.pi!=null?+l.pi:coinPx(l.is,d),pout=l.po!=null?+l.po:coinPx(l.os,d);
+  if(l.os){hold[l.os]=(hold[l.os]||0)-oq}
+  if(l.is){hold[l.is]=(hold[l.is]||0)+iq}
+  switch(l.k){
+   case 'money_in':cashIn+=usd||iq;break;
+   case 'money_out':cashOut+=oq;break;
+   case 'buy':{const cost=l.os==='USD'?oq:(usd||0);if(l.os!=='USD')cashIn+=usd||0;if(l.is!=='USD')add(l.is,iq,cost,false);r.cost=cost;break}
+   case 'sell':case 'sellsend':{const t=take(l.os,oq),pr=usd!=null?usd:(l.is==='USD'?iq:0);r.g=pr-t.cost;r.est=t.est;Y(y).gain+=r.g;break}
+   case 'trade':{let pr=pin!=null?pin*iq:(pout!=null?pout*oq:null);const t=take(l.os,oq);
+     if(pr==null){pr=t.cost;r.np=true}else{r.g=pr-t.cost;r.est=t.est;Y(y).gain+=r.g}add(l.is,iq,pr,r.np||t.est);break}
+   case 'reward':case 'airdrop':{const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.inc=v;Y(y).inc+=v;add(l.is,iq,v,pin==null);break}
+   case 'receive':{const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.est=true;add(l.is,iq,v,true);break}
+   case 'send':{if(l.os!=='USD')take(l.os,oq);break}
+  }
+  if(l.os==='USD'&&l.k==='buy'){} 
+  r.hold={...hold};rows.push(r)}
+ const costLeft={};for(const c in lots)costLeft[c]=lots[c].reduce((t,x)=>t+x.cost,0);
+ return {rows,hold,cashIn,cashOut,yr,costLeft}}
+async function coinLoad(id){
+ COIN.lines=await rpc('books_coin_lines',{p_acct:id})||[];COIN.acct=id;
+ const syms=[...new Set(COIN.lines.flatMap(l=>[l.is,l.os]).filter(c=>c&&!STABLE.has(c)))];
+ COIN.px=syms.length?(await rpc('books_coin_prices',{p_syms:syms})||{}):{};
+ const today=new Date().toISOString().slice(0,10),stale=syms.filter(c=>{const P=COIN.px[c];if(!P)return true;const ks=Object.keys(P).sort();return !ks.length||(new Date(today)-new Date(ks[ks.length-1]))/864e5>1});
+ return stale}
+async function drawCoinReg(fetchRows,wrap,side,PICK){
+ const a=ACCTS[REGACCT];let stale=[];
+ if(fetchRows||COIN.acct!==a.id){$('main').innerHTML=wrap(side,'<div class="loading">Loading…</div>');bindAcctPills();try{stale=await coinLoad(a.id)}catch(e){toast(e.message)}}
+ const C=coinCalc(COIN.lines);
+ const coins=Object.keys(C.hold).filter(c=>Math.abs(C.hold[c])>1e-9).sort((x,y)=>(x==='USD')-(y==='USD')||x.localeCompare(y));
+ let val=0,unp=[];coins.forEach(c=>{const p=coinLatest(c);if(p==null)unp.push(c);else val+=C.hold[c]*p});a.bal=val;
+ const left=coins.reduce((t,c)=>t+(c==='USD'?0:(C.costLeft[c]||0)),0)+(C.hold.USD||0);
+ const gAll=Object.values(C.yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(C.yr).reduce((t,x)=>t+x.inc,0);
+ const ys=Object.keys(C.yr).sort().reverse();
+ side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' — worth now</div><div class="big">'+money(val)+'</div>'+
+  coins.map(c=>{const p=coinLatest(c);return '<div class="coinrow"><b>'+esc(COINNM[c]||c)+'</b><span>'+cq(C.hold[c],c)+(c!=='USD'?'<br><small>'+(p!=null?money(C.hold[c]*p):'no price')+'</small>':'')+'</span></div>'}).join('')+
+  '<div class="coinrow"><b>Not sold yet: gain or loss</b><span class="'+(val-left>=0?'pos':'neg')+'">'+money(val-left)+'</span></div></div></div>'+
+  '<div class="card coinsum"><div class="kv"><span>Put in from bank and cards</span><b>'+money(C.cashIn)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+money(C.cashOut)+'</b></div>'+
+  '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+money(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+money(iAll)+'</b></div>'+
+  '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(C.yr[y].gain>=0?'pos':'neg')+'">'+money(C.yr[y].gain)+'</b> · income <b>'+money(C.yr[y].inc)+'</b></span></div>').join('')+'</details>'+
+  '<p class="coinnote">Gains are first in, first out (FIFO), like CoinLedger. Lines marked ≈ used a market price where the real cost isn’t known.</p></div>';
+ const allc=[...new Set(COIN.lines.flatMap(l=>[l.is,l.os]).filter(Boolean))].sort(),yrs=[...new Set(COIN.lines.map(l=>String(l.ts).slice(0,4)))].sort().reverse();
+ const bar='<div class="cfilt"><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(COIN.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(COIN.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>';
+ const L=C.rows.filter(r=>(!COIN.fc||r.is===COIN.fc||r.os===COIN.fc)&&(!COIN.fy||r.d.startsWith(COIN.fy))).reverse();
+ let list='<div class="creg"><div class="chead"><div>Date</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">Coins held after</div></div>';
+ if(!COIN.lines.length)list+='<div class="empty">Nothing here yet. Tap Import file and pick the activity file you downloaded from your exchange (Uphold for now).</div>';
+ list+=L.map(r=>{const hc=COIN.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='money_out'?-r.oq:r.k==='buy'?-(r.os==='USD'?+r.oq:+(r.usd||0)):(r.k==='sell'||r.k==='sellsend')?+(r.usd||0):null;
+  const g=r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
+  return '<div class="cln"><div>'+isoToUS(r.d)+'</div><div class="cact">'+(KLBL[r.k]||r.k)+'<small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
+  '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
+  '<div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?'':money(dol))+'</div><div class="r q">'+g+'</div>'+
+  '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
+ $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>','')+'</div>'+bar+list);
+ bindAcctPills();if($('impBtn'))$('impBtn').onclick=coinImportPick;
+ $('cfC').onchange=e=>{COIN.fc=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
+ if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
+}
+/* Uphold activity file -> coin lines. Only finished lines; each has Uphold's own Id, so a file can be brought in again safely. */
+function upholdRows(text){const R=parseCSV(text);if(R.length<2)return null;const H=R[0].map(h=>h.trim());const ix=n=>H.indexOf(n);
+ const need=['Date','Destination','Destination Amount','Destination Currency','Fee Amount','Fee Currency','Id','Origin','Origin Amount','Origin Currency','Status','Type'];
+ if(need.some(n=>ix(n)<0))return null;const g=(r,n)=>(r[ix(n)]||'').trim(),num=v=>v===''?null:+v;const out=[];
+ for(const r of R.slice(1)){if(g(r,'Status')!=='completed'||!g(r,'Id'))continue;
+  const t=g(r,'Type'),o=g(r,'Origin'),d=g(r,'Destination'),oc=g(r,'Origin Currency'),dc=g(r,'Destination Currency'),oa=num(g(r,'Origin Amount')),da=num(g(r,'Destination Amount'));
+  const ts=new Date(g(r,'Date').replace(/ GMT.*$/,' UTC')).toISOString();
+  const row={x:g(r,'Id'),ts,k:'',src:'',is:'',iq:null,os:'',oq:null,fs:g(r,'Fee Currency'),fq:num(g(r,'Fee Amount')),usd:null,n:''};
+  if(t==='in'){row.is=dc;row.iq=da;row.src=o;
+   if(o==='bank'||o==='credit-card'){row.usd=oa;row.k=dc==='USD'?'money_in':'buy'}
+   else if(o==='staking-reward')row.k='reward';else if(o==='uphold')row.k='airdrop';else{row.k='receive';row.n='From your '+o.replace(/-/g,' ')+' wallet'}}
+  else if(t==='out'){row.os=oc;row.oq=oa;
+   if(d==='bank'){row.k='money_out';row.n='To bank'}
+   else if(oc==='USD'){row.k='money_out';row.n=d?'To '+d:'No place listed'}
+   else if(d==='uphold'&&dc==='USD'){row.k='sellsend';row.usd=da;row.n='Sold for dollars and sent to another Uphold account'}
+   else{row.k='send';row.n=d&&d!=='uphold'?'To your '+d.replace(/-/g,' ')+' wallet':'To another wallet'}}
+  else if(t==='transfer'){row.os=oc;row.oq=oa;row.is=dc;row.iq=da;if(o==='staking-card'||!d)row.n='Staking card';
+   if(oc===dc)row.k='trade';else if(oc==='USD')row.k='buy';else if(dc==='USD'){row.k='sell';row.usd=da}else row.k='trade'}
+  else continue;
+  out.push(row)}
+ return out}
+function coinImportPick(){const f=document.createElement('input');f.type='file';f.accept='.csv,text/csv';f.onchange=async()=>{const file=f.files[0];if(!file)return;
+ const rows=upholdRows(await file.text());if(!rows){toast('That doesn’t look like an Uphold activity file. In Uphold: Activity, the document icon, Transaction history.');return}
+ const have=new Set(COIN.lines.map(l=>l.x)),nw=rows.filter(r=>!have.has(r.x));
+ if(!nw.length){toast('Everything in that file is already in.');return}
+ if(!(await ask('Bring in '+nw.length+(nw.length===1?' line':' lines')+'?','From '+file.name+'. '+(rows.length-nw.length)+' already in are skipped. Coin prices for the dates are looked up after.','Bring them in')))return;
+ try{let n=0;for(let i=0;i<nw.length;i+=200)n+=await rpc('books_coin_import',{p_acct:REGACCT,p_rows:nw.slice(i,i+200)});toast(n+(n===1?' line':' lines')+' brought in');COIN.acct=null;drawReg(true)}catch(e){toast(e.message)}};f.click()}
 
 /* ---------- drag a window by its title bar (0.3.58) ----------
    On a laptop, any window can be moved: grab the title bar (not its X) and drag. It goes back to the middle
