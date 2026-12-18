@@ -194,6 +194,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 @media(min-width:900px){
  .ov{align-items:center}
  .ov .sheet{border-radius:14px;max-height:86vh}
+ .ov .sheet>.sh{cursor:move}
  #ovEntry .sheet{max-width:780px}
  #ovEntry .fld{margin-bottom:9px}
  #ovEntry .srow{grid-template-columns:1.3fr 104px 1fr 28px;gap:6px;margin-bottom:5px}
@@ -663,8 +664,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.57';
+const VERSION='0.3.58';
 const HISTORY=[
+ {v:'0.3.58',d:'Dec 18, 2026',items:[['Move a window.','On a laptop, grab any window by its title bar and drag it where you want it, like moving the bank lines list up. It goes back to the middle when you close it. The title bar always stays on the screen, so you can\'t lose the X.']]},
  {v:'0.3.57',d:'Dec 18, 2026',items:[['Pick lines with Ctrl+click.','In the bank lines review, click a line to pick it, Ctrl+click to add more (or drop one), or Shift+click for a run of lines. Then fill in the payee name, the category, or both, and Change only does the lines you picked. With nothing picked, Change does every line the Find box is showing.'],['Uncheck the ones with no category.','A new button unchecks every line that doesn\'t have a category yet, so you can enter just the finished ones and do the rest later.'],['Plainer labels.','The boxes now say Change payee name to and Change category to.']]},
  {v:'0.3.56',d:'Dec 18, 2026',items:[['Type the category.','In the bank lines review, the category is now a box you type in. Start typing, like cre, and a short list of categories that start with that drops down; click one, or press Enter for the top one. Leave it blank to keep the categories the lines already have.'],['Category window on top.','The category window always opens in front of everything else.']]},
  {v:'0.3.55',d:'Dec 18, 2026',items:[['Find goes by how the payee starts.','In the bank lines review and in Find and replace category, what you type now matches the start of the payee name. Type P and you only get payees that start with P, like Payment; type int and you get Interest Charge on Purchases and Interest Charge on Cash Advances. The drop-down list only shows those.']]},
@@ -2615,6 +2617,26 @@ $('impGo').onclick=async()=>{
 };
 
 
+
+
+/* ---------- drag a window by its title bar (0.3.58) ----------
+   On a laptop, any window can be moved: grab the title bar (not its X) and drag. It goes back to the middle
+   when it's closed. The title bar always stays on screen so the X can't get lost. */
+(function(){let D=null;
+ document.addEventListener('pointerdown',e=>{if(!matchMedia('(min-width:900px)').matches||e.button!==0)return;
+  const h=e.target.closest&&e.target.closest('.ov .sheet > .sh');if(!h||e.target.closest('button,input,select,textarea,a'))return;
+  const sh=h.parentElement;D={sh,x:e.clientX,y:e.clientY,dx:+sh.dataset.dx||0,dy:+sh.dataset.dy||0,r:sh.getBoundingClientRect(),hh:h.offsetHeight};
+  h.setPointerCapture&&h.setPointerCapture(e.pointerId);e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!D)return;const r=D.r;
+  let dx=D.dx+e.clientX-D.x,dy=D.dy+e.clientY-D.y;
+  const top=r.top-D.dy+dy,left=r.left-D.dx+dx;
+  if(top<0)dy-=top;if(top>innerHeight-D.hh)dy-=top-(innerHeight-D.hh);
+  if(left+r.width<80)dx+=80-(left+r.width);if(left>innerWidth-80)dx-=left-(innerWidth-80);
+  D.sh.style.transform='translate('+dx+'px,'+dy+'px)';D.sh.dataset.dx=dx;D.sh.dataset.dy=dy});
+ const up=()=>{D=null};document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+ new MutationObserver(ms=>ms.forEach(m=>{const o=m.target;if(o.classList&&o.classList.contains('ov')&&!o.classList.contains('show')){const sh=o.querySelector('.sheet');if(sh&&sh.dataset.dx){sh.style.transform='';delete sh.dataset.dx;delete sh.dataset.dy}}}))
+  .observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+})();
 
 /* ---------- find and replace category (0.3.51) ----------
    Edit, Find and replace category, or right-click a line, Do all like this. Finds lines in the open account whose
