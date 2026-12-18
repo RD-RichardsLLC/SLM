@@ -152,7 +152,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .rcmenu{position:fixed;z-index:9000;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:190px}.rcmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer}.rcmenu button:hover{background:#eef4fb}.rcmenu #rcX{color:var(--sub)}
 .impfind{display:flex;flex-direction:column;gap:8px;padding:10px 16px 0}.impfind .inp{flex:1;margin:0}.impqw{position:relative}.impqw .inp{width:100%}.impsug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:50;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px;max-height:260px;overflow:auto}.impsug button{display:flex;width:100%;justify-content:space-between;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer;text-align:left}.impsug button:hover{background:#eef4fb}.impsug button span{color:var(--sub);font-size:13px}.impsug .sgx{color:var(--sub)}.impfr{display:flex;gap:8px;align-items:center}.impfr .impcw{flex:1}.impfr .fbbtn{flex:none;padding:9px 14px}.impfind .chip{flex:none;font-size:14px;padding:9px 12px;white-space:nowrap}
 .fbbtn:disabled{opacity:.45;cursor:default}
-.impall{display:flex;gap:10px;align-items:center;margin:4px 0 6px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
+.impall{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px}.improw[data-ir]{cursor:pointer;user-select:none}.improw.sel{background:#dcebfa;border-radius:8px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -523,7 +523,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovBank"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="bkTitle">Bank</h2><button class="x" data-close="ovBank">×</button></div><div class="sb" id="bkBody"></div></div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button class="x" data-close="ovImp">×</button></div>
  <div id="impFind" class="impfind" hidden><div class="impqw"><input class="inp" id="impQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div>
-  <div class="impfr"><input class="inp" id="impNm" placeholder="Change the name to (leave blank to keep)" autocomplete="off"><div class="impqw impcw"><input class="inp" id="impCat" placeholder="Category (blank keeps it)" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
+  <div class="impfr"><input class="inp" id="impNm" placeholder="Change payee name to" autocomplete="off"><div class="impqw impcw"><input class="inp" id="impCat" placeholder="Change category to" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
  <div class="sb" id="impBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
 </div></div>
@@ -663,8 +663,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.56';
+const VERSION='0.3.57';
 const HISTORY=[
+ {v:'0.3.57',d:'Dec 18, 2026',items:[['Pick lines with Ctrl+click.','In the bank lines review, click a line to pick it, Ctrl+click to add more (or drop one), or Shift+click for a run of lines. Then fill in the payee name, the category, or both, and Change only does the lines you picked. With nothing picked, Change does every line the Find box is showing.'],['Uncheck the ones with no category.','A new button unchecks every line that doesn\'t have a category yet, so you can enter just the finished ones and do the rest later.'],['Plainer labels.','The boxes now say Change payee name to and Change category to.']]},
  {v:'0.3.56',d:'Dec 18, 2026',items:[['Type the category.','In the bank lines review, the category is now a box you type in. Start typing, like cre, and a short list of categories that start with that drops down; click one, or press Enter for the top one. Leave it blank to keep the categories the lines already have.'],['Category window on top.','The category window always opens in front of everything else.']]},
  {v:'0.3.55',d:'Dec 18, 2026',items:[['Find goes by how the payee starts.','In the bank lines review and in Find and replace category, what you type now matches the start of the payee name. Type P and you only get payees that start with P, like Payment; type int and you get Interest Charge on Purchases and Interest Charge on Cash Advances. The drop-down list only shows those.']]},
  {v:'0.3.54',d:'Dec 18, 2026',items:[['Uncheck all.','In the review for bank lines or an imported file, the Uncheck all button takes the check off every line at once (it turns into Check all to put them back). If you\'ve typed in the Find box, it only does the lines that are showing, so you can type interest charge on cash and uncheck just those.']]},
@@ -2497,7 +2498,7 @@ const NFCAT={'Restaurants/Dining':'Meals','Groceries':'Meals','Utilities':'Utili
 function catByPath(p){const c=Object.values(CATS).find(c=>c.path===p);return c?c.id:null}
 let IMP=null;
 function openImport(){
- const a=ACCTS[REGACCT];if(!a)return;IMP={acct:a.id,rows:[]};$('impFind').hidden=true;
+ const a=ACCTS[REGACCT];if(!a)return;IMP={acct:a.id,rows:[]};$('impFind').hidden=true;impReset();
  $('impTitle').textContent='Import into '+a.name;$('impFoot').style.display='none';$('impErr').textContent='';
  $('impBody').innerHTML='<button class="rbban" id="impRb" style="cursor:pointer;border-style:solid"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>From Receipt Box</b><small>'+(RCPTS.length?RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' waiting':'Nothing waiting right now')+'</small></div><span class="go">Review</span></button><p style="font-weight:600;margin:16px 0 8px">Or from a bank file</p><label class="filebtn">Pick the statement file (bank CSV or settlement PDF)<input type="file" id="impFile" multiple accept=".csv,.pdf,text/csv,application/pdf" style="display:none"></label>'+
   '<button class="rbban" id="impSt" style="cursor:pointer;border-style:solid;margin-top:8px"><div style="width:40px;height:40px;border-radius:10px;background:#0e5a91;color:#fff;display:grid;place-items:center;font-weight:800;flex:none">ST</div><div><b>From your settlement statements</b><small>The weekly statements that come in by email. Look one over, then enter it.</small></div></button>'+
@@ -2546,15 +2547,25 @@ function drawImport(){
  if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
  const q=(IMP.q||'').trim().toLowerCase(),hit=o=>!q||(o.p||'').toLowerCase().startsWith(q),sh=nw.filter(hit);
  $('impFind').hidden=nw.length<2;if(!IMP.q)$('impQ').value='';
- if(!IMP.q){$('impNm').value='';IMP.fc=null;if(document.activeElement!==$('impCat'))$('impCat').value=''}
- const doN=$('impNm').value.trim();$('impApply').disabled=!(q&&sh.length&&(doN||IMP.fc));$('impApply').textContent='Change '+sh.length+(sh.length===1?' line':' lines');
+ if(!IMP.sel)IMP.sel=new Set();
+ const tg=impTargets(),doN=$('impNm').value.trim();$('impApply').disabled=!(tg.length&&(doN||IMP.fc));
+ $('impApply').textContent='Change '+tg.length+(IMP.sel.size?' selected':(tg.length===1?' line':' lines'));
  if(q&&!sh.length)h+='<div class="empty">No new lines have “'+esc(IMP.q.trim())+'” in them.</div>';
  sh.forEach((o,i)=>{const c=catName(o.c);
-  h+='<div class="improw'+(o.off?' off':'')+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
+  h+='<div class="improw'+(o.off?' off':'')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
  if(sh.length){const allOff=sh.every(o=>o.off);
-  h=h.replace('<div class="improw','<div class="impall"><button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button><span class="impnote">Uncheck any line you don’t want. It stays out, and it won’t come back the next time.</span></div><div class="improw')}
+  const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
+  h=h.replace('<div class="improw','<div class="impall"><button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')+'</div><p class="impnote">Uncheck a line to leave it out (it won’t come back). Ctrl+click lines to pick just those, then change them together.</p><div class="improw')}
  $('impBody').innerHTML=h;
  if($('impAll'))$('impAll').onclick=()=>{const off=!sh.every(o=>o.off);sh.forEach(o=>o.off=off);drawImport()};
+ if($('impNoCat'))$('impNoCat').onclick=()=>{sh.forEach(o=>{if(!o.c&&!o.m)o.off=true});drawImport()};
+ if($('impSelX'))$('impSelX').onclick=()=>{IMP.sel.clear();drawImport()};
+ /* 0.3.57: click a line to pick it, Ctrl+click to add or drop one, Shift+click for a run of lines */
+ $('impBody').querySelectorAll('[data-ir]').forEach(r=>r.onclick=e=>{if(e.target.closest('input,button'))return;const o=IMP.rows[+r.dataset.ir];
+  if(e.shiftKey&&IMP.anc&&sh.includes(IMP.anc)){const a=sh.indexOf(IMP.anc),b=sh.indexOf(o);sh.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>IMP.sel.add(x))}
+  else if(e.ctrlKey||e.metaKey){if(IMP.sel.has(o))IMP.sel.delete(o);else IMP.sel.add(o);IMP.anc=o}
+  else{const only=IMP.sel.size===1&&IMP.sel.has(o);IMP.sel.clear();if(!only)IMP.sel.add(o);IMP.anc=o}
+  drawImport()});
  $('impBody').querySelectorAll('[data-ik]').forEach(b=>b.onchange=()=>{IMP.rows[+b.dataset.ik].off=!b.checked;drawImport()});
  $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()})});
  const on=nw.filter(o=>!o.off).length,off=nw.length-on;
@@ -2570,6 +2581,9 @@ function impSug(){const q=$('impQ').value.trim().toLowerCase(),b=$('impSug');if(
 $('impQ').oninput=()=>{IMP.q=$('impQ').value;drawImport();impSug()};
 $('impQ').onfocus=impSug;$('impQ').onblur=()=>setTimeout(()=>$('impSug').hidden=true,150);
 $('impQ').onkeydown=e=>{if(e.key==='Escape'&&!$('impSug').hidden){e.stopPropagation();$('impSug').hidden=true}};
+function impReset(){['impQ','impNm','impCat'].forEach(k=>$(k).value='')}
+function impTargets(){const nw=IMP.rows.filter(o=>!o.dup&&!o.match);if(IMP.sel&&IMP.sel.size)return nw.filter(o=>IMP.sel.has(o));
+ const q=(IMP.q||'').trim().toLowerCase();return q?nw.filter(o=>(o.p||'').toLowerCase().startsWith(q)):[]}
 $('impNm').oninput=()=>drawImport();
 /* 0.3.56: the category box fills in as you type, like everywhere else: a short list of categories whose name
    (or any part of it, like Interest in Interest: Credit Card) starts with what you typed */
@@ -2585,13 +2599,13 @@ $('impCat').onkeydown=e=>{const b=$('impCatSug');if(e.key==='Escape'&&!b.hidden)
  if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-cs]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}};
 /* 0.3.53: change the name and/or the category of every found line. A new name also saves a renaming rule,
    so the next download with that bank name comes in with your name. */
-$('impApply').onclick=async()=>{const q=(IMP.q||'').trim().toLowerCase(),nm=$('impNm').value.trim(),fc=IMP.fc;if(!q||(!nm&&!fc))return;
- const L=IMP.rows.filter(o=>!o.dup&&!o.match&&(o.p||'').toLowerCase().startsWith(q));if(!L.length)return;
+$('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc;if(!nm&&!fc)return;
+ const L=impTargets();if(!L.length)return;
  if(nm){const bs=[...new Set(L.map(o=>(o.b||o.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
   for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}
  L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}});
  toast(L.length+(L.length===1?' line':' lines')+' changed'+(nm?'. New ones named like this will come in as '+nm:''));
- IMP.q='';IMP.fc=null;$('impQ').value='';$('impNm').value='';$('impCat').value='';drawImport()};
+ IMP.q='';IMP.fc=null;IMP.sel.clear();$('impQ').value='';$('impNm').value='';$('impCat').value='';drawImport()};
 $('impGo').onclick=async()=>{
  const sk=IMP.rows.filter(o=>!o.dup&&!o.match&&o.off).map(o=>o.x),nw=IMP.rows.filter(o=>!o.dup&&!(o.off&&!o.match)),mt=nw.filter(o=>o.match).length;$('impGo').disabled=true;$('impErr').textContent='';
  try{let n=0;if(sk.length)await rpc('books_skip',{p_acct:IMP.acct,p_ext:sk});for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
@@ -2692,7 +2706,7 @@ function bkMatch(){
 async function bkPull(){
  $('bkBody').innerHTML='<div class="loading">Getting lines from the bank…</div>';
  try{const r=await fnCall('books-bank',{action:'pull',account_id:BK.acct});if(!r.ok)throw new Error(r.error);
-  bkClose();IMP={acct:BK.acct,rows:[]};$('impFind').hidden=true;$('impTitle').textContent='Bank lines for '+ACCTS[BK.acct].name;$('impFoot').style.display='none';$('impErr').textContent='';
+  bkClose();IMP={acct:BK.acct,rows:[]};$('impFind').hidden=true;impReset();$('impTitle').textContent='Bank lines for '+ACCTS[BK.acct].name;$('impFoot').style.display='none';$('impErr').textContent='';
   $('impBody').innerHTML='<div class="loading">Looking them over…</div>';$('ovImp').classList.add('show');await bkRows(r.rows,r.pending)}
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns(BK.st&&BK.st.link?'<button class="fbbtn pri" id="bkPull">Try again</button>':'');bkWire()}
 }
