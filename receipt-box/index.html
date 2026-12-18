@@ -132,7 +132,9 @@ input[type=file]{display:none}
 .lkc{border:3px solid #c9b79c;border-left:0;border-radius:0 16px 16px 0;padding:10px 10px 10px 10px;margin:0 8px 18px 0;background:var(--paper);box-shadow:0 3px 8px rgba(0,0,0,.12)}.lkc.on{border-color:var(--ok)}
 #lkList{padding-left:0;padding-right:0}
 .lkrow{display:block;margin:0 0 0 -10px}
-.lkpic{width:100%;max-height:70vh;overflow-y:auto;background:#000;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.onenav{display:flex;justify-content:space-between;align-items:center;margin:0 8px 10px 0;font-weight:800;font-size:17px}.onenav button{min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-weight:800;font-size:16px}.onenav button:disabled{opacity:.35}
+.onebtn{display:flex;gap:10px;margin-top:12px}.onebtn .save{flex:2;margin:0}.onebtn .lked{flex:1}
+.lkpic{width:100%;max-height:52vh;overflow-y:auto;background:#000;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lkimg{display:block;width:100%;height:auto}
 .lkv{min-width:0;padding:8px 0 0 10px!important}.lkv .rpt{margin:0;padding:2px 10px 6px;border-radius:10px}.lkv .rp{display:block;padding:5px 0;font-size:15px}.lkv .rp span{display:block;font-size:12px}.lkv .rp b{display:block;text-align:left;font-size:16px;overflow-wrap:anywhere}
 .lkc .dupwarn{margin:0 0 8px}.rbflag b{color:#c0392b}.rbnote{font-size:14px;color:#6b5a4a;margin-top:4px}.lkv{padding-top:2px}.lkl{font-size:16px;font-weight:700;padding:3px 0;overflow-wrap:anywhere}.lkl.st{font-size:19px;font-weight:800}.lkl.am{font-size:20px;font-weight:800}.lkl.to{font-size:14px;color:var(--mute);font-weight:600}
@@ -217,7 +219,7 @@ input[type=file]{display:none}
 <!-- 0.1.28: every receipt waiting to be looked over, one page you scroll -->
 <div class="ov" id="ovLook">
  <div class="bar"><button id="lkX" aria-label="Close">✕ Close</button><h2>To look over</h2></div>
- <div class="lktop"><button class="save" id="lkSend" disabled>Send the checked ones</button><div class="lkall"><span id="lkN"></span></div></div>
+ <div class="lktop" hidden><button class="save" id="lkSend" disabled>Send the checked ones</button><div class="lkall"><span id="lkN"></span></div></div>
  <div class="wrap" id="lkList"></div>
 </div>
 <!-- one receipt -->
@@ -319,8 +321,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.34';
+const VERSION='0.1.35';
 const NEWS=[
+ {v:'0.1.35',d:'Dec 17, 2026',items:[
+  ['To look over shows one receipt at a time.','Big picture on top, what it read under it, then two buttons: Good sends it to Books and brings up the next one, Fix opens the boxes to change it. Swipe left or right, or tap Back and Next, to move between them. Fuel tickets still ask Fill-up? Yes or No first.']]},
  {v:'0.1.34',d:'Dec 17, 2026',items:[
   ['Trimming is off.','Receipt pictures are saved whole again, the way they were before 0.1.31, and the five receipts that got trimmed are back to their original pictures. The red flags stay.'],
   ['Picture on top, report underneath.','On To look over, each receipt\'s picture now runs the full width of its box, using the full-size picture so it stays sharp. What it read sits right under it in the same box, with Good and Edit side by side at the bottom.']]},
@@ -1122,7 +1126,7 @@ $('q').oninput=()=>draw();
 
 /* ---------- one receipt ---------- */
 /* 0.1.28: To look over opens one page with every waiting receipt: picture + short report, check the good ones, send them from the top */
-const LKC=new Set(),LKF={};
+const LKC=new Set(),LKF={};let LKI=0;
 /* 0.1.33: red flags — a missing date, amount or card's last four, or the reader saying the date, total or card was hard to make out.
    A note-based flag goes away once that box is changed from what the reader got. */
 function rbFlags(r){const F=[],note=String(r.rd_note||''),same=(a,b)=>String(a??'')===String(b??'');
@@ -1131,7 +1135,7 @@ function rbFlags(r){const F=[],note=String(r.rd_note||''),same=(a,b)=>String(a??
  if(r.amount==null)F.push('No amount');else if(/total|amount/i.test(note)&&Number(r.amount)===Number(r.rd_amt))F.push('Amount not clear');
  if(card&&!r.card_last4)F.push('No card last four');else if(card&&/card|last ?(4|four)|digits/i.test(note)&&same(r.card_last4,r.rd_l4))F.push('Card last four not clear');
  return F}
-async function openLook(){LKC.clear();for(const k in LKF)delete LKF[k];openOv('ovLook');await drawLook()}
+async function openLook(){LKI=0;LKC.clear();for(const k in LKF)delete LKF[k];openOv('ovLook');await drawLook()}
 function lkVals(r){const v=(x,cl)=>x==null||x===''?'':'<div class="lkl'+(cl?' '+cl:'')+'">'+x+'</div>';
  return v(day(r)?fd(day(r)):'')+v(esc(r.store||''),'st')+v(r.amount!=null?money(+r.amount):'','am')+
   v(esc(r.category_id&&CATL.length?catPath(r.category_id):(r.category||'')))+
@@ -1143,20 +1147,31 @@ async function drawLook(){
  revChip();
  if(!L.length){$('lkList').innerHTML='<div class="empty">Nothing to look over. They\'re all in Books.</div>';lkCount();return}
  const lkP=r=>/\.pdf$/.test(r.photo_path||'')?(r.thumb_path||''):r.photo_path;
- await signUrls(L.map(lkP).filter(Boolean));
- $('lkList').innerHTML=L.map(r=>{const src=THUMBS[lkP(r)]||'',fuel=+r.gallons>0&&r.fill==null,dup=dupOf(r),bad=r.status==='failed'||!(r.store||r.amount!=null);
+ /* 0.1.35: one receipt per screen — big picture, the values, Good or Fix, then the next one */
+ if(LKI>=L.length)LKI=L.length-1;if(LKI<0)LKI=0;const ONE=[L[LKI]];
+ await signUrls(ONE.map(lkP).filter(Boolean));
+ $('lkList').innerHTML='<div class="onenav"><button id="lkPrev" aria-label="Back one"'+(LKI>0?'':' disabled')+'>‹ Back</button><span>'+(LKI+1)+' of '+L.length+'</span><button id="lkNext" aria-label="Next one"'+(LKI<L.length-1?'':' disabled')+'>Next ›</button></div>'+ONE.map(r=>{const src=THUMBS[lkP(r)]||'',fuel=+r.gallons>0&&r.fill==null,dup=dupOf(r),bad=r.status==='failed'||!(r.store||r.amount!=null);
   return '<div class="lkc'+(LKC.has(r.id)?' on':'')+'" data-id="'+r.id+'">'+
    (!bad&&rbFlags(r).length?'<div class="dupwarn rbflag"><b>⚑ Check:</b> '+esc(rbFlags(r).join(' · '))+(r.rd_note?'<div class="rbnote">'+esc(r.rd_note)+'</div>':'')+'</div>':'')+
    (dup?'<div class="dupwarn"><b>Looks like a double:</b> '+esc(r.store)+' '+money(+r.amount)+', '+fd(day(r))+'. Tap Edit to delete this copy.</div>':'')+
    '<div class="lkrow"><div class="lkpic">'+(src?'<img class="lkimg" src="'+src+'" alt="Receipt">':'')+'</div>'+
    '<div class="lkv">'+(bad?'<span class="tag bad">Couldn\'t read it. Tap Edit to fill it in.</span>':lkVals(r))+
    (fuel?'<div class="lkfill">Fill-up?<div><button data-f="1"'+(LKF[r.id]===true?' class="on"':'')+'>Yes</button><button data-f="0"'+(LKF[r.id]===false?' class="on"':'')+'>No</button></div></div>':'')+
-   '<div class="lkb">'+(bad?'':'<label class="lkchk"><input type="checkbox"'+(LKC.has(r.id)?' checked':'')+'> Good</label>')+'<button class="lked">Edit</button></div></div></div></div>'}).join('');
+   '</div></div><div class="onebtn">'+(bad?'':'<button class="save onegood">Good</button>')+'<button class="lked">Fix</button></div></div>'}).join('');
  $('lkList').querySelectorAll('.lkc').forEach(el=>{const id=el.dataset.id,r=REC.find(x=>x.id===id);
   const cb=el.querySelector('input[type=checkbox]');if(cb)cb.onchange=()=>{if(cb.checked)LKC.add(id);else LKC.delete(id);el.classList.toggle('on',cb.checked);lkCount()};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{LKF[id]=b.dataset.f==='1';el.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
   const im=el.querySelector('.lkimg');if(im)im.onclick=()=>viewRec(r);
-  el.querySelector('.lked').onclick=()=>openRec(id)});
+  el.querySelector('.lked').onclick=()=>openRec(id);
+  const g=el.querySelector('.onegood');if(g)g.onclick=async()=>{
+   if(+r.gallons>0&&r.fill==null&&LKF[id]==null){toast('Answer Fill-up? Yes or No first');return}
+   g.disabled=true;g.textContent='Sending…';const i=REC.findIndex(x=>x.id===id);
+   try{const f={status:'checked'};if(LKF[id]!=null)f.fill=String(LKF[id]);const sv=await rpc('rb_save',{p_id:id,f});REC[i]={...REC[i],...(sv||f),fill:LKF[id]!=null?LKF[id]:REC[i].fill};
+    await okSend(REC[i],true);draw();const left=REC.filter(needsLook).length;await drawLook();toast(left?'✓ Sent to Books. Here\'s the next one.':'✓ Sent to Books. All looked over.')}
+   catch(e){g.disabled=false;g.textContent='Good';toast(e.message)}};
+  let x0=null;el.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<70)return;if(dx<0&&LKI<L.length-1){LKI++;drawLook()}else if(dx>0&&LKI>0){LKI--;drawLook()}})});
+ if($('lkPrev'))$('lkPrev').onclick=()=>{LKI--;drawLook()};if($('lkNext'))$('lkNext').onclick=()=>{LKI++;drawLook()};
  lkCount();trimLook(L)}
 /* 0.1.31: receipts already in the box get trimmed the first time To look over shows them, and the trimmed one is saved, so Books shows it too */
 const TRIM_ON=false;const TRIMTRIED=new Set();let TRIMMING=false;
