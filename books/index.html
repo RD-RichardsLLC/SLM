@@ -96,7 +96,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .iline,.whead,.wl{display:grid;grid-template-columns:104px 72px minmax(0,1.5fr) minmax(0,1fr) 48px 92px 100px;column-gap:8px}
  .iline{row-gap:8px;padding:10px 14px 10px 10px;background:#f4f8fc;border-left:4px solid var(--blue2);border-top:1px solid var(--line)}
  .whead .sk{cursor:pointer;user-select:none}.whead .sk:hover{color:var(--blue2)}.fbar{background:#eef4ff;border:1px solid #c9d8f5;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fbar button{border:1px solid #c9d2e0;background:#fff;border-radius:8px;padding:4px 10px;color:var(--blue2);font-weight:600;cursor:pointer;margin-left:auto}
- .wreg{padding:0;overflow:visible}.whead{padding:9px 14px;font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+ .regbar{position:sticky;top:var(--tbh,61px);z-index:4;background:var(--bg);padding:8px 0;margin-top:-8px}
+ .whead{position:sticky;top:calc(var(--tbh,61px) + var(--rbh,64px));z-index:3;background:#fff;border-radius:12px 12px 0 0}
+ .card.reg.wreg{overflow:visible}.wreg{padding:0;overflow:visible}.whead{padding:9px 14px;font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
  .wl{padding:9px 14px;border-top:1px solid var(--line);align-items:start;font-size:14px}.wreg .wl:first-of-type{border-top:0}
  .wl .s{color:var(--sub);font-size:13px;padding-top:2px}.wl .pn{font-weight:600}.wl .sub{font-size:12.5px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .wl .sub.sp{color:#1471b3;font-weight:600}.wl .sub.none{font-style:italic;color:#a0a8b4}.wl .mt{min-width:0;overflow:hidden}.wl .mt>div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -644,8 +646,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.47';
+const VERSION='0.3.48';
 const HISTORY=[
+ {v:'0.3.48',d:'Dec 17, 2026',items:[['The top of the register stays put.','Everything from the column headings up (year, month, Group, Account, Import statement and the Date, Ref, Payee, Memo, Clr, Out and In / Balance headings) now stays at the top while you scroll down through the lines.']]},
  {v:'0.3.47',d:'Dec 17, 2026',items:[['Group counts match the mock-up.','In the Group list, the account count beside each group is now the same size as the group name, like the mock-up.']]},
  {v:'0.3.46',d:'Dec 17, 2026',items:[['Bigger text in Group and Account.','The Group and Account boxes and their drop-down lists use the larger text size from the mock-up.']]},
  {v:'0.3.45',d:'Dec 17, 2026',items:[['Pickers stay beside the month.','Group, Account and Import statement now stay in the same row as the year and month on a laptop screen, instead of dropping under them.']]},
@@ -1559,7 +1562,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
  const h=wrap(side,'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list);
- $('main').innerHTML=h;bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;
+ $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;
  if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
  document.querySelectorAll('.whead [data-sk]').forEach(x=>x.onclick=()=>{const k=x.dataset.sk;REGSORT=REGSORT.k===k?{k,up:!REGSORT.up}:{k,up:k==='p'||k==='n'};INL=null;drawReg(false)});
  if($('regMon'))combo($('regMon'),$('monDrop'),$('monArrow'),
@@ -2324,6 +2327,9 @@ $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();l
    if($('ovAcList').classList.contains('show'))alDraw();if(TAB!=='reg'&&typeof setTab==='function')setTab('reg');else drawReg(true)}}
  catch(e){$('anErr').textContent=e.message}
  $('anGo').disabled=false};
+/* 0.3.48: the bar and the column headings stay put while the register lines scroll */
+function pinVars(){const t=document.querySelector('.top'),r=document.querySelector('.regbar'),d=document.documentElement.style;d.setProperty('--tbh',(t?t.offsetHeight:0)+'px');if(r)d.setProperty('--rbh',r.offsetHeight+'px')}
+addEventListener('resize',pinVars);
 /* 0.3.43: pick a group first (Business, Personal, Investments, Assets and loans), then an account in that group, with its balance */
 const GROUPS=['Business','Personal','Investments','Assets and loans'];
 const grpOf=a=>/^(loan|asset|property)$/.test(a.kind)?'Assets and loans':/^(invest|crypto|brokerage)$/.test(a.kind)?'Investments':a.side==='business'?'Business':'Personal';
