@@ -150,9 +150,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #frBody .improw .d{width:auto;min-width:96px;flex:none}
 .frc{min-width:150px;max-width:200px;font-size:13px;color:var(--sub);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rcmenu{position:fixed;z-index:9000;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:190px}.rcmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer}.rcmenu button:hover{background:#eef4fb}.rcmenu #rcX{color:var(--sub)}
-.impfind{display:flex;flex-direction:column;gap:8px;padding:10px 16px 0}.impfind .inp{flex:1;margin:0}.impqw{position:relative}.impqw .inp{width:100%}.impsug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:50;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px;max-height:260px;overflow:auto}.impsug button{display:flex;width:100%;justify-content:space-between;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer;text-align:left}.impsug button:hover{background:#eef4fb}.impsug button span{color:var(--sub);font-size:13px}.impsug .sgx{color:var(--sub)}.impfr{display:flex;gap:8px;align-items:center}.impfr .impcw{flex:1}.impfr .fbbtn{flex:none;padding:9px 14px}.impfind .chip{flex:none;font-size:14px;padding:9px 12px;white-space:nowrap}
+.impfind{display:flex;flex-direction:column;gap:8px;padding:10px 16px 0}.impfind .inp{flex:1;margin:0}.impqw{position:relative}.impqw .inp{width:100%}.impsug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:50;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px;max-height:260px;overflow:auto}.impsug button{display:flex;width:100%;justify-content:space-between;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer;text-align:left}.impsug button:hover{background:#eef4fb}.impsug button span{color:var(--sub);font-size:13px}.impsug .sgx{color:var(--sub)}.impsug .sgtip{font-size:12px;color:var(--sub);padding:4px 12px 2px}.impsug button.on{background:#dcebfa;font-weight:600}.implab{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 3px 2px}.implw{flex:1}.implw .inp{width:100%}.impfr{display:flex;gap:8px;align-items:flex-end}.impfr .impcw{flex:1}.impfr .fbbtn{flex:none;padding:9px 14px}.impfind .chip{flex:none;font-size:14px;padding:9px 12px;white-space:nowrap}
 .fbbtn:disabled{opacity:.45;cursor:default}
 .impall{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px}.improw[data-ir]{cursor:pointer;user-select:none}.improw.sel{background:#dcebfa;border-radius:8px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
+.impsum{padding:8px 14px!important;margin-bottom:6px}.impsum .big{font-size:18px;display:inline;margin-right:8px}.impsum .lbl{display:inline}.impshow{margin:4px 0}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -195,6 +196,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
  .ov{align-items:center}
  .ov .sheet{border-radius:14px;max-height:86vh}
  .ov .sheet>.sh{cursor:move}
+ #ovImp .sheet{max-height:96vh;height:96vh!important}
  #ovEntry .sheet{max-width:780px}
  #ovEntry .fld{margin-bottom:9px}
  #ovEntry .srow{grid-template-columns:1.3fr 104px 1fr 28px;gap:6px;margin-bottom:5px}
@@ -523,8 +525,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div id="rcMenu" class="rcmenu" hidden><button id="rcAll">Do all like this…</button><button id="rcX">Close</button></div>
 <div class="ov" id="ovBank"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="bkTitle">Bank</h2><button class="x" data-close="ovBank">×</button></div><div class="sb" id="bkBody"></div></div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button class="x" data-close="ovImp">×</button></div>
- <div id="impFind" class="impfind" hidden><div class="impqw"><input class="inp" id="impQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div>
-  <div class="impfr"><input class="inp" id="impNm" placeholder="Change payee name to" autocomplete="off"><div class="impqw impcw"><input class="inp" id="impCat" placeholder="Change category to" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
+ <div id="impFind" class="impfind" hidden><div class="impqw"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div>
+  <div class="impfr"><div class="implw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"></div><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
  <div class="sb" id="impBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
 </div></div>
@@ -664,8 +666,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.58';
+const VERSION='0.3.60';
 const HISTORY=[
+ {v:'0.3.60',d:'Dec 18, 2026',items:[['Pick more than one payee.','In the Find payee drop-down, hold Ctrl and click each payee you want, like Interest Charge on Cash Advances and Interest Charge on Purchases. Both get a check mark and their lines show together, so you can give them one category at once. Click Done when you\'re finished picking.']]},
+ {v:'0.3.59',d:'Dec 18, 2026',items:[['Boxes have names.','In the bank lines review, the three boxes up top now have names over them: Find payee, Change payee name to, and Change category to.'],['See the rest of the lines.','When you\'ve found some lines, a bar says how many are showing, with a Show all lines button. After Uncheck all or Uncheck the ones with no category, the whole list comes back on its own. The window is taller and the summary at the top is one line, so more lines fit.']]},
  {v:'0.3.58',d:'Dec 18, 2026',items:[['Move a window.','On a laptop, grab any window by its title bar and drag it where you want it, like moving the bank lines list up. It goes back to the middle when you close it. The title bar always stays on the screen, so you can\'t lose the X.']]},
  {v:'0.3.57',d:'Dec 18, 2026',items:[['Pick lines with Ctrl+click.','In the bank lines review, click a line to pick it, Ctrl+click to add more (or drop one), or Shift+click for a run of lines. Then fill in the payee name, the category, or both, and Change only does the lines you picked. With nothing picked, Change does every line the Find box is showing.'],['Uncheck the ones with no category.','A new button unchecks every line that doesn\'t have a category yet, so you can enter just the finished ones and do the rest later.'],['Plainer labels.','The boxes now say Change payee name to and Change category to.']]},
  {v:'0.3.56',d:'Dec 18, 2026',items:[['Type the category.','In the bank lines review, the category is now a box you type in. Start typing, like cre, and a short list of categories that start with that drops down; click one, or press Enter for the top one. Leave it blank to keep the categories the lines already have.'],['Category window on top.','The category window always opens in front of everything else.']]},
@@ -2545,22 +2549,26 @@ async function readImport(f){
 }
 function drawImport(){
  const nw=IMP.rows.filter(o=>!o.dup&&!o.match),dup=IMP.rows.filter(o=>o.dup).length,mt=IMP.rows.filter(o=>!o.dup&&o.match).length;
- let h='<div class="card sum"><div style="flex:1"><div class="big">'+nw.length+' new</div><div class="lbl">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div></div></div>';
+ let h='<div class="card sum impsum"><div style="flex:1"><div class="big">'+nw.length+' new</div><div class="lbl">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div></div></div>';
  if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
- const q=(IMP.q||'').trim().toLowerCase(),hit=o=>!q||(o.p||'').toLowerCase().startsWith(q),sh=nw.filter(hit);
+ const q=(IMP.q||'').trim().toLowerCase(),hit=impHit,sh=nw.filter(hit);
  $('impFind').hidden=nw.length<2;if(!IMP.q)$('impQ').value='';
  if(!IMP.sel)IMP.sel=new Set();
  const tg=impTargets(),doN=$('impNm').value.trim();$('impApply').disabled=!(tg.length&&(doN||IMP.fc));
  $('impApply').textContent='Change '+tg.length+(IMP.sel.size?' selected':(tg.length===1?' line':' lines'));
- if(q&&!sh.length)h+='<div class="empty">No new lines have “'+esc(IMP.q.trim())+'” in them.</div>';
+ if(q)h+='<div class="fbar impshow">Showing '+sh.length+' of '+nw.length+' lines'+(IMP.qs&&IMP.qs.size?' for '+IMP.qs.size+' payees':' starting with “'+esc(IMP.q.trim())+'”')+' <button id="impShowAll">Show all lines</button></div>';
+ if(q&&!sh.length)h+='<div class="empty">No new lines start with that.</div>';
  sh.forEach((o,i)=>{const c=catName(o.c);
   h+='<div class="improw'+(o.off?' off':'')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
  if(sh.length){const allOff=sh.every(o=>o.off);
   const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
   h=h.replace('<div class="improw','<div class="impall"><button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')+'</div><p class="impnote">Uncheck a line to leave it out (it won’t come back). Ctrl+click lines to pick just those, then change them together.</p><div class="improw')}
  $('impBody').innerHTML=h;
- if($('impAll'))$('impAll').onclick=()=>{const off=!sh.every(o=>o.off);sh.forEach(o=>o.off=off);drawImport()};
- if($('impNoCat'))$('impNoCat').onclick=()=>{sh.forEach(o=>{if(!o.c&&!o.m)o.off=true});drawImport()};
+ const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impSug').hidden=true};
+ if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
+ /* 0.3.59: after unchecking the lines you found, the whole list comes back so you can see the rest */
+ if($('impAll'))$('impAll').onclick=()=>{const off=!sh.every(o=>o.off);sh.forEach(o=>o.off=off);if(q)showAll();drawImport()};
+ if($('impNoCat'))$('impNoCat').onclick=()=>{sh.forEach(o=>{if(!o.c&&!o.m)o.off=true});if(q)showAll();drawImport()};
  if($('impSelX'))$('impSelX').onclick=()=>{IMP.sel.clear();drawImport()};
  /* 0.3.57: click a line to pick it, Ctrl+click to add or drop one, Shift+click for a run of lines */
  $('impBody').querySelectorAll('[data-ir]').forEach(r=>r.onclick=e=>{if(e.target.closest('input,button'))return;const o=IMP.rows[+r.dataset.ir];
@@ -2574,18 +2582,23 @@ function drawImport(){
  $('impFoot').style.display=(nw.length||mt)?'block':'none';$('impGo').textContent=on?'Enter '+on+(on===1?' line':' lines')+(mt?' and check off '+mt:'')+(off?', leave out '+off:''):mt?'Check off '+mt+(mt===1?' match':' matches')+(off?', leave out '+off:''):'Leave out '+off+(off===1?' line':' lines');
 }
 /* 0.3.53: as you type, a little list of the payees that match drops down; pick one to fill the box */
-function impSug(){const q=$('impQ').value.trim().toLowerCase(),b=$('impSug');if(!q||!IMP){b.hidden=true;return}
+function impSug(){const q=(IMP&&IMP.qs&&IMP.qs.size?IMP.qp:$('impQ').value).trim().toLowerCase(),b=$('impSug');if(!q||!IMP){b.hidden=true;return}
  const C={};IMP.rows.filter(o=>!o.dup&&!o.match&&(o.p||'').toLowerCase().startsWith(q)).forEach(o=>C[o.p]=(C[o.p]||0)+1);
- const L=Object.keys(C).sort();if(!L.length||(L.length===1&&L[0].toLowerCase()===q)){b.hidden=true;return}
- b.innerHTML=L.map(p=>'<button data-sg="'+esc(p)+'">'+esc(p)+'<span>'+C[p]+'</span></button>').join('')+'<button class="sgx" id="impSgX">Close</button>';b.hidden=false;
- b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('impQ').value=x.dataset.sg;IMP.q=x.dataset.sg;b.hidden=true;drawImport();$('impNm').focus()});
+ const L=Object.keys(C).sort();if(!L.length||(L.length===1&&L[0].toLowerCase()===q&&!(IMP.qs&&IMP.qs.size))){b.hidden=true;return}
+ b.innerHTML='<div class="sgtip">Ctrl+click to pick more than one</div>'+L.map(p=>'<button data-sg="'+esc(p)+'"'+(IMP.qs&&IMP.qs.has(p)?' class="on"':'')+'>'+(IMP.qs&&IMP.qs.has(p)?'✓ ':'')+esc(p)+'<span>'+C[p]+'</span></button>').join('')+'<button class="sgx" id="impSgX">'+(IMP.qs&&IMP.qs.size?'Done':'Close')+'</button>';b.hidden=false;
+ b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();const p=x.dataset.sg;
+  if(e.ctrlKey||e.metaKey){if(!IMP.qs||!IMP.qs.size){IMP.qs=new Set();IMP.qp=$('impQ').value}if(IMP.qs.has(p))IMP.qs.delete(p);else IMP.qs.add(p);
+   const v=[...IMP.qs].join(' + ');$('impQ').value=v;IMP.q=v||IMP.qp;if(!IMP.qs.size){$('impQ').value=IMP.qp}drawImport();impSug();return}
+  IMP.qs=null;$('impQ').value=p;IMP.q=p;b.hidden=true;drawImport();$('impNm').focus()});
  $('impSgX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
-$('impQ').oninput=()=>{IMP.q=$('impQ').value;drawImport();impSug()};
+$('impQ').oninput=()=>{IMP.qs=null;IMP.q=$('impQ').value;drawImport();impSug()};
 $('impQ').onfocus=impSug;$('impQ').onblur=()=>setTimeout(()=>$('impSug').hidden=true,150);
 $('impQ').onkeydown=e=>{if(e.key==='Escape'&&!$('impSug').hidden){e.stopPropagation();$('impSug').hidden=true}};
 function impReset(){['impQ','impNm','impCat'].forEach(k=>$(k).value='')}
 function impTargets(){const nw=IMP.rows.filter(o=>!o.dup&&!o.match);if(IMP.sel&&IMP.sel.size)return nw.filter(o=>IMP.sel.has(o));
- const q=(IMP.q||'').trim().toLowerCase();return q?nw.filter(o=>(o.p||'').toLowerCase().startsWith(q)):[]}
+ return (IMP.q||'').trim()?nw.filter(impHit):[]}
+/* 0.3.60: payees picked from the drop-down with Ctrl+click are all shown together */
+function impHit(o){if(IMP.qs&&IMP.qs.size)return IMP.qs.has(o.p);const q=(IMP.q||'').trim().toLowerCase();return !q||(o.p||'').toLowerCase().startsWith(q)}
 $('impNm').oninput=()=>drawImport();
 /* 0.3.56: the category box fills in as you type, like everywhere else: a short list of categories whose name
    (or any part of it, like Interest in Interest: Credit Card) starts with what you typed */
@@ -2607,7 +2620,7 @@ $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc;if(!n
   for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}
  L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}});
  toast(L.length+(L.length===1?' line':' lines')+' changed'+(nm?'. New ones named like this will come in as '+nm:''));
- IMP.q='';IMP.fc=null;IMP.sel.clear();$('impQ').value='';$('impNm').value='';$('impCat').value='';drawImport()};
+ IMP.q='';IMP.qs=null;IMP.fc=null;IMP.sel.clear();$('impQ').value='';$('impNm').value='';$('impCat').value='';drawImport()};
 $('impGo').onclick=async()=>{
  const sk=IMP.rows.filter(o=>!o.dup&&!o.match&&o.off).map(o=>o.x),nw=IMP.rows.filter(o=>!o.dup&&!(o.off&&!o.match)),mt=nw.filter(o=>o.match).length;$('impGo').disabled=true;$('impErr').textContent='';
  try{let n=0;if(sk.length)await rpc('books_skip',{p_acct:IMP.acct,p_ext:sk});for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
