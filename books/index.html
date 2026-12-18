@@ -146,6 +146,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 @media (min-width:900px){.regbar{flex-wrap:nowrap;gap:10px}.regbar .moncombo{width:170px}.regbar .yrbar{gap:6px}}
 @media (max-width:899px){.rpick{flex-wrap:wrap;margin-top:8px}.rpick .impbtn{flex:1 1 100%}}
 .bkrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.bkrow>div{flex:1;min-width:0}.bkrow small{display:block;color:var(--sub)}.bkrow select{flex:1;max-width:240px;margin:0}
+.impck{width:20px;height:20px;flex:none;margin:0;accent-color:var(--blue)}.improw.off{opacity:.45}.impnote{color:var(--sub);font-size:14px;margin:4px 0 8px}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -648,8 +649,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.49';
+const VERSION='0.3.50';
 const HISTORY=[
+ {v:'0.3.50',d:'Dec 18, 2026',items:[['Leave out a line when you import.','In the review for bank lines or an imported file, every new line has a check box, checked to start. Uncheck any line you don\'t want, like a card payment your checking account will bring in. It stays out, and it won\'t come back the next time you get new lines.']]},
  {v:'0.3.49',d:'Dec 18, 2026',items:[['Connect an account to its bank.','In the register, the new Bank button beside Import statement connects the open account to its bank through Plaid. You sign in to the bank in Plaid\'s own window, so Books never sees your bank password. Pick which Books account goes with each account at that bank (they\'re matched by the last four).'],['Get new lines from the bank.','Once an account is connected, Bank, then Get new lines brings in everything posted since the account\'s starting date. You look them over in the same review as an imported file before they go in. Lines already in from a statement or an earlier pull are skipped, so nothing goes in twice. Pending lines wait until they post.']]},
  {v:'0.3.48',d:'Dec 17, 2026',items:[['The top of the register stays put.','Everything from the column headings up (year, month, Group, Account, Import statement and the Date, Ref, Payee, Memo, Clr, Out and In / Balance headings) now stays at the top while you scroll down through the lines.']]},
  {v:'0.3.47',d:'Dec 17, 2026',items:[['Group counts match the mock-up.','In the Group list, the account count beside each group is now the same size as the group name, like the mock-up.']]},
@@ -2523,15 +2525,18 @@ function drawImport(){
  let h='<div class="card sum"><div style="flex:1"><div class="big">'+nw.length+' new</div><div class="lbl">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div></div></div>';
  if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
  nw.forEach((o,i)=>{const c=catName(o.c);
-  h+='<div class="improw"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
+  h+='<div class="improw'+(o.off?' off':'')+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
+ if(nw.length)h=h.replace('<div class="improw','<p class="impnote">Uncheck any line you don’t want. It stays out, and it won’t come back the next time.</p><div class="improw');
  $('impBody').innerHTML=h;
+ $('impBody').querySelectorAll('[data-ik]').forEach(b=>b.onchange=()=>{IMP.rows[+b.dataset.ik].off=!b.checked;drawImport()});
  $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()})});
- $('impFoot').style.display=(nw.length||mt)?'block':'none';$('impGo').textContent=nw.length?'Enter '+nw.length+(nw.length===1?' line':' lines')+(mt?' and check off '+mt:''):'Check off '+mt+(mt===1?' match':' matches');
+ const on=nw.filter(o=>!o.off).length,off=nw.length-on;
+ $('impFoot').style.display=(nw.length||mt)?'block':'none';$('impGo').textContent=on?'Enter '+on+(on===1?' line':' lines')+(mt?' and check off '+mt:'')+(off?', leave out '+off:''):mt?'Check off '+mt+(mt===1?' match':' matches')+(off?', leave out '+off:''):'Leave out '+off+(off===1?' line':' lines');
 }
 $('impGo').onclick=async()=>{
- const nw=IMP.rows.filter(o=>!o.dup),mt=nw.filter(o=>o.match).length;$('impGo').disabled=true;$('impErr').textContent='';
- try{let n=0;for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
-  $('ovImp').classList.remove('show');toast(n+(n===1?' line':' lines')+' added'+(nw.length-n>0?', '+(nw.length-n)+' checked off':''));REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
+ const sk=IMP.rows.filter(o=>!o.dup&&!o.match&&o.off).map(o=>o.x),nw=IMP.rows.filter(o=>!o.dup&&!(o.off&&!o.match)),mt=nw.filter(o=>o.match).length;$('impGo').disabled=true;$('impErr').textContent='';
+ try{let n=0;if(sk.length)await rpc('books_skip',{p_acct:IMP.acct,p_ext:sk});for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
+  $('ovImp').classList.remove('show');toast(n+(n===1?' line':' lines')+' added'+(nw.length-n>0?', '+(nw.length-n)+' checked off':'')+(sk.length?', '+sk.length+' left out':''));REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
  catch(e){$('impErr').textContent=e.message}
  $('impGo').disabled=false;
 };
