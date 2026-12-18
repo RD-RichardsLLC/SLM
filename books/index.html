@@ -54,11 +54,11 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .combo{position:relative;margin-bottom:10px}.combo .inp{font-weight:600;padding-right:44px}.carrow{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;color:var(--blue);font-size:18px}
 .gpick{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.dd{position:relative;flex:1;min-width:140px}
 .ddb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-height:48px;font-size:16px;color:var(--txt);cursor:pointer;text-align:left}
-.ddb small{display:block;font-size:12px;color:var(--sub)}.ddb b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddb small{display:block;font-size:12px;color:var(--sub)}.ddb b{display:block;font-size:16px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ddp{position:absolute;left:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(17,24,39,.16);min-width:100%;width:max-content;max-width:min(360px,92vw);max-height:420px;overflow-y:auto}
 .ddh{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 2px 12px;border-bottom:1px solid #eee;font-size:13px;color:var(--sub);position:sticky;top:0;background:#fff}
 .ddx{border:0;background:none;width:40px;height:40px;font-size:18px;color:#444;cursor:pointer}
-.ddr{display:flex;justify-content:space-between;gap:18px;width:100%;border:0;border-bottom:1px solid #f1f3f6;background:#fff;padding:11px 12px;font-size:15px;color:var(--txt);cursor:pointer;text-align:left}
+.ddr{display:flex;justify-content:space-between;gap:18px;width:100%;border:0;border-bottom:1px solid #f1f3f6;background:#fff;padding:12px 14px;font-size:16px;color:var(--txt);cursor:pointer;text-align:left}
 .ddr:hover{background:#f4f8fc}.ddr.cur{background:#e6f1fb;color:#0c447c;font-weight:700}.ddr span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.ddr .neg{color:#b3261e}.ddn{color:var(--sub);font-size:13px}
 .ddnone{padding:12px;color:var(--sub);font-size:14px}
 .gpick .dd:last-child .ddp{left:auto;right:0}
@@ -644,8 +644,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.45';
+const VERSION='0.3.46';
 const HISTORY=[
+ {v:'0.3.46',d:'Dec 17, 2026',items:[['Bigger text in Group and Account.','The Group and Account boxes and their drop-down lists use the larger text size from the mock-up.']]},
  {v:'0.3.45',d:'Dec 17, 2026',items:[['Pickers stay beside the month.','Group, Account and Import statement now stay in the same row as the year and month on a laptop screen, instead of dropping under them.']]},
  {v:'0.3.44',d:'Dec 17, 2026',items:[['Pickers moved up top.','Group, Account and Import statement now sit in the row with the year and month, right over the register, so the lists drop down into the register instead of off the bottom of the screen. The balances stay on the left.']]},
  {v:'0.3.43',d:'Dec 17, 2026',items:[['Pick a group, then an account.','The account box is now two drop-downs. First pick a group: Business, Personal, Investments, or Assets and loans. Then the Account list opens with only that group\'s accounts and their balances. Balances stay hidden until you open the list. Each list has an X to close it.']]},
