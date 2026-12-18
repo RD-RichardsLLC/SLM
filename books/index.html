@@ -673,8 +673,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.65';
+const VERSION='0.3.66';
 const HISTORY=[
+ {v:'0.3.66',d:'Dec 18, 2026',items:[['Coinbase files.','Import file now takes Coinbase statement files too (Settings, Statements, CSV). Pick as many at once as you like, like every month and year; repeats are skipped. Moves to and from Coinbase Pro show as sent to and received from Coinbase Pro.']]},
  {v:'0.3.65',d:'Dec 18, 2026',items:[['Price per coin, kept up to date.','On the left side of an investment register, each coin now shows its price per coin under what your coins are worth, for example Flare at $0.004042 each. While Books is open, prices update every 5 minutes, and the worth-now total and Not sold yet figure update with them. The time of the last update shows under the total.']]},
  {v:'0.3.64',d:'Dec 18, 2026',items:[['The left side of a register scrolls.','When the left side runs longer than the screen, like the coin list in an investment account, it now has its own slim scroll bar so you can reach the bottom without losing your place in the register.']]},
  {v:'0.3.63',d:'Dec 18, 2026',items:[['Investment (crypto) accounts.','A new kind of account, Investments / crypto, lives under the Investments group. Its register counts coins instead of dollars: every buy, sale, trade, staking reward, airdrop, coin sent out and dollars in or out, with a running count of each coin. Filter by coin and year.'],['Gains worked out for you.','Gains and losses on sales and trades are figured first in, first out (FIFO), the same as CoinLedger, using what you paid and each day\'s coin price. Rewards and airdrops count as income at that day\'s price. The left side shows what it\'s worth now, money put in and taken out, and gains and income by year.'],['Import your Uphold file.','Import file takes the Uphold activity file. Bring the whole file in again any time; only the new lines go in.']]},
@@ -2657,7 +2658,7 @@ $('impGo').onclick=async()=>{
    (books-coins helper, saved in acct.coin_prices). Rewards and airdrops count as income at that day's price.
    Coins sent to your own wallets carry what they cost with them (no gain). Nothing here touches the money register. */
 const isInv=a=>!!a&&/^(invest|crypto|brokerage)$/.test(a.kind||'');
-const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT'};
+const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin'};
 const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
 let COIN={acct:null,lines:[],px:{},fc:'',fy:''};
 function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(+p.toPrecision(4))}
@@ -2719,7 +2720,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  const bar='<div class="cfilt"><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(COIN.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(COIN.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>';
  const L=C.rows.filter(r=>(!COIN.fc||r.is===COIN.fc||r.os===COIN.fc)&&(!COIN.fy||r.d.startsWith(COIN.fy))).reverse();
  let list='<div class="creg"><div class="chead"><div>Date</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">Coins held after</div></div>';
- if(!COIN.lines.length)list+='<div class="empty">Nothing here yet. Tap Import file and pick the activity file you downloaded from your exchange (Uphold for now).</div>';
+ if(!COIN.lines.length)list+='<div class="empty">Nothing here yet. Tap Import file and pick the activity files you downloaded from your exchange (Uphold or Coinbase; you can pick several at once).</div>';
  list+=L.map(r=>{const hc=COIN.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='money_out'?-r.oq:r.k==='buy'?-(r.os==='USD'?+r.oq:+(r.usd||0)):(r.k==='sell'||r.k==='sellsend')?+(r.usd||0):null;
   const g=r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
   return '<div class="cln"><div>'+isoToUS(r.d)+'</div><div class="cact">'+(KLBL[r.k]||r.k)+'<small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
@@ -2767,8 +2768,32 @@ function upholdRows(text){const R=parseCSV(text);if(R.length<2)return null;const
   else continue;
   out.push(row)}
  return out}
-function coinImportPick(){const f=document.createElement('input');f.type='file';f.accept='.csv,text/csv';f.onchange=async()=>{const file=f.files[0];if(!file)return;
- const rows=upholdRows(await file.text());if(!rows){toast('That doesn’t look like an Uphold activity file. In Uphold: Activity, the document icon, Transaction history.');return}
+/* Coinbase statement file (Settings > Statements, CSV) -> coin lines. Coinbase Pro / Exchange moves are transfers to and from Coinbase Pro. */
+function coinbaseRows(text){text=text.replace(/^\uFEFF/,'');const at=text.search(/^ID,Timestamp,Transaction Type/m);if(at<0)return null;const R=parseCSV(text.slice(at));if(!R.length)return null;
+ const H=R[0].map(h=>h.trim()),ix=n=>H.indexOf(n),g=(r,n)=>(r[ix(n)]||'').trim(),m=v=>{v=String(v||'').replace(/[$,\s]/g,'');return v===''?null:+v};
+ const T='Total (inclusive of fees and/or spread)';if(ix('Asset')<0||ix(T)<0)return null;const out=[];
+ for(const r of R.slice(1)){const id=g(r,'ID'),t=g(r,'Transaction Type');if(!id||!t)continue;
+  const a=g(r,'Asset'),q=m(g(r,'Quantity Transacted')),aq=Math.abs(q||0),px=m(g(r,'Price at Transaction')),tot=Math.abs(m(g(r,T))||0),fee=m(g(r,'Fees and/or Spread')),nt=g(r,'Notes');
+  const ts=new Date(g(r,'Timestamp').replace(' UTC','Z').replace(' ','T')).toISOString();
+  const row={x:'cb:'+id,ts,k:'',src:'',is:'',iq:null,os:'',oq:null,fs:fee?'USD':'',fq:fee||null,usd:null,n:'',pi:null,po:null};
+  const cash=/using Cash \(USD\)/i.test(nt);
+  if(t==='Deposit'){row.k='money_in';row.is=a;row.iq=aq;row.usd=aq;row.src='bank';row.n='From bank'}
+  else if(t==='Withdrawal'){row.k='money_out';row.os=a;row.oq=aq;row.n='To bank'}
+  else if(t==='Buy'){row.k='buy';row.is=a;row.iq=aq;row.pi=px;if(cash){row.os='USD';row.oq=tot}else{row.usd=tot;row.src='bank';row.n=/\*{4}/.test(nt)&&!/Navy|Bank|Credit Un/i.test(nt)?'With debit card':'From bank'}}
+  else if(t==='Sell'){row.k='sell';row.os=a;row.oq=aq;row.is='USD';row.iq=tot;row.usd=tot;row.po=px}
+  else if(/^(Pro|Exchange) Deposit$/.test(t)){row.k='send';row.os=a;row.oq=aq;row.po=px;row.n='To Coinbase Pro'}
+  else if(/^(Pro|Exchange) Withdrawal$/.test(t)){row.k='receive';row.is=a;row.iq=aq;row.pi=px;row.n='From Coinbase Pro'}
+  else if(t==='Send'){row.k='send';row.os=a;row.oq=aq;row.po=px;const w=nt.match(/ to (\S+)/);row.n=w?'To '+(w[1].length>16?w[1].slice(0,6)+'…'+w[1].slice(-5):w[1]):'To another wallet'}
+  else if(t==='Receive'){row.k='receive';row.is=a;row.iq=aq;row.pi=px;row.n='From another wallet'}
+  else if(t==='Convert'){const mm=nt.match(/Converted ([\d.,]+) (\S+) to ([\d.,]+) (\S+)/);if(!mm)continue;row.k='trade';row.os=mm[2];row.oq=m(mm[1]);row.is=mm[4];row.iq=m(mm[3]);row.usd=tot}
+  else if(/Reward|Staking|Income|Learning|Interest/i.test(t)){row.k='reward';row.is=a;row.iq=aq;row.pi=px}
+  else continue;
+  out.push(row)}
+ return out}
+function coinImportPick(){const f=document.createElement('input');f.type='file';f.accept='.csv,text/csv';f.multiple=true;f.onchange=async()=>{const files=[...f.files];if(!files.length)return;
+ const seen=new Map();let bad=[],kind='';for(const file of files){const tx=await file.text();let rs=upholdRows(tx),k='Uphold';if(!rs){rs=coinbaseRows(tx);k='Coinbase'}if(!rs){bad.push(file.name);continue}kind=kind&&kind!==k?'mixed':k;rs.forEach(r=>seen.set(r.x,r))}
+ if(bad.length===files.length){toast('Those don’t look like Uphold or Coinbase files. Uphold: Activity, Transaction history. Coinbase: Settings, Statements, CSV.');return}
+ const rows=[...seen.values()].sort((a,b)=>a.ts.localeCompare(b.ts)),file={name:files.length===1?files[0].name:files.length+' files'+(bad.length?' ('+bad.length+' skipped: not a Uphold or Coinbase file)':'')};
  const have=new Set(COIN.lines.map(l=>l.x)),nw=rows.filter(r=>!have.has(r.x));
  if(!nw.length){toast('Everything in that file is already in.');return}
  if(!(await ask('Bring in '+nw.length+(nw.length===1?' line':' lines')+'?','From '+file.name+'. '+(rows.length-nw.length)+' already in are skipped. Coin prices for the dates are looked up after.','Bring them in')))return;
