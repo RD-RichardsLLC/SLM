@@ -153,7 +153,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .impfind{display:flex;flex-direction:column;gap:8px;padding:10px 16px 0}.impfind .inp{flex:1;margin:0}.impqw{position:relative}.impqw .inp{width:100%}.impsug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:50;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px;max-height:260px;overflow:auto}.impsug button{display:flex;width:100%;justify-content:space-between;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer;text-align:left}.impsug button:hover{background:#eef4fb}.impsug button span{color:var(--sub);font-size:13px}.impsug .sgx{color:var(--sub)}.impsug .sgtip{font-size:12px;color:var(--sub);padding:4px 12px 2px}.impsug button.on{background:#dcebfa;font-weight:600}.implab{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 3px 2px}.implw{flex:1}.implw .inp{width:100%}.impfr{display:flex;gap:8px;align-items:flex-end}.impfr .impcw{flex:1}.impfr .fbbtn{flex:none;padding:9px 14px}.impfind .chip{flex:none;font-size:14px;padding:9px 12px;white-space:nowrap}
 .fbbtn:disabled{opacity:.45;cursor:default}
 .impall{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px}.improw[data-ir]{cursor:pointer;user-select:none}.improw.sel{background:#dcebfa;border-radius:8px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
-.impsum{padding:8px 14px!important;margin-bottom:6px}.impsum .big{font-size:18px;display:inline;margin-right:8px}.impsum .lbl{display:inline}.impshow{margin:4px 0}
+.impsum{padding:8px 14px!important;margin-bottom:6px}.impsum .big{font-size:18px;display:inline;margin-right:8px}.impsum #impAll{margin-right:10px;font-weight:600;border-color:#1471b3}.impsug .sgnew{color:var(--blue2);border-top:1px dashed #c9d2e0!important;border-radius:0}.impsum .lbl{display:inline}.impshow{margin:4px 0}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -666,8 +666,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.60';
+const VERSION='0.3.61';
 const HISTORY=[
+ {v:'0.3.61',d:'Dec 18, 2026',items:[['Make a new category right from the box.','In the bank lines review, type a category that isn\'t there yet, like Groceries, and the last line of the drop-down says Make new category: Groceries. Click it, say OK, and it\'s set up and picked. If one you already have matches, it shows above, so you can pick that instead.'],['The review window can\'t get lost.','Clicking outside the bank lines review no longer closes it. Closing it with the X, Close or Esc before the lines are entered asks first, so you don\'t lose your work.'],['Uncheck all is easier to find.','It sits right beside the number of new lines at the top.']]},
  {v:'0.3.60',d:'Dec 18, 2026',items:[['Pick more than one payee.','In the Find payee drop-down, hold Ctrl and click each payee you want, like Interest Charge on Cash Advances and Interest Charge on Purchases. Both get a check mark and their lines show together, so you can give them one category at once. Click Done when you\'re finished picking.']]},
  {v:'0.3.59',d:'Dec 18, 2026',items:[['Boxes have names.','In the bank lines review, the three boxes up top now have names over them: Find payee, Change payee name to, and Change category to.'],['See the rest of the lines.','When you\'ve found some lines, a bar says how many are showing, with a Show all lines button. After Uncheck all or Uncheck the ones with no category, the whole list comes back on its own. The window is taller and the summary at the top is one line, so more lines fit.']]},
  {v:'0.3.58',d:'Dec 18, 2026',items:[['Move a window.','On a laptop, grab any window by its title bar and drag it where you want it, like moving the bank lines list up. It goes back to the middle when you close it. The title bar always stays on the screen, so you can\'t lose the X.']]},
@@ -2549,7 +2550,7 @@ async function readImport(f){
 }
 function drawImport(){
  const nw=IMP.rows.filter(o=>!o.dup&&!o.match),dup=IMP.rows.filter(o=>o.dup).length,mt=IMP.rows.filter(o=>!o.dup&&o.match).length;
- let h='<div class="card sum impsum"><div style="flex:1"><div class="big">'+nw.length+' new</div><div class="lbl">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div></div></div>';
+ let h='<div class="card sum impsum"><div style="flex:1"><div class="big">'+nw.length+' new</div><span id="impAllSlot"></span><div class="lbl">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div></div></div>';
  if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
  const q=(IMP.q||'').trim().toLowerCase(),hit=impHit,sh=nw.filter(hit);
  $('impFind').hidden=nw.length<2;if(!IMP.q)$('impQ').value='';
@@ -2562,7 +2563,8 @@ function drawImport(){
   h+='<div class="improw'+(o.off?' off':'')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
  if(sh.length){const allOff=sh.every(o=>o.off);
   const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
-  h=h.replace('<div class="improw','<div class="impall"><button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')+'</div><p class="impnote">Uncheck a line to leave it out (it won’t come back). Ctrl+click lines to pick just those, then change them together.</p><div class="improw')}
+  h=h.replace('<span id="impAllSlot"></span>','<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>');
+  h=h.replace('<div class="improw','<div class="impall">'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')+'</div><p class="impnote">Uncheck a line to leave it out (it won’t come back). Ctrl+click lines to pick just those, then change them together.</p><div class="improw')}
  $('impBody').innerHTML=h;
  const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impSug').hidden=true};
  if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
@@ -2606,7 +2608,9 @@ function impCatSug(){const q=catNorm($('impCat').value.trim()),b=$('impCatSug');
  if(!q){b.hidden=true;drawImport();return}
  const L=Object.values(CATS).filter(c=>!c.h&&(catNorm(c.path).startsWith(q)||catNorm(c.path).split(':').some(x=>x.startsWith(q)))).sort((a,b)=>a.path.localeCompare(b.path)).slice(0,12);
  const ex=Object.values(CATS).find(c=>catNorm(c.path)===q);if(ex)IMP.fc=ex.id;
- b.innerHTML=(L.length?L.map(c=>'<button data-cs="'+c.id+'">'+esc(c.path)+'</button>').join(''):'<div class="empty" style="padding:10px">No category starts with that.</div>')+'<button class="sgx" id="impCsX">Close</button>';b.hidden=false;
+ const raw=$('impCat').value.trim().replace(/\s*:\s*/g,': ');
+ b.innerHTML=(L.length?L.map(c=>'<button data-cs="'+c.id+'">'+esc(c.path)+'</button>').join(''):'')+(ex?'':'<button class="sgnew" id="impCsNew">＋ Make new category: <b>'+esc(raw)+'</b></button>')+'<button class="sgx" id="impCsX">Close</button>';b.hidden=false;
+ if($('impCsNew'))$('impCsNew').onmousedown=async e=>{e.preventDefault();b.hidden=true;let id=null;try{id=await catSetUp(raw)}catch(er){toast(er.message)}if(!id){$('impCat').focus();return}IMP.fc=id;$('impCat').value=catName(id);drawImport()};
  b.querySelectorAll('[data-cs]').forEach(x=>x.onmousedown=e=>{e.preventDefault();IMP.fc=x.dataset.cs;$('impCat').value=catName(IMP.fc);b.hidden=true;drawImport()});
  $('impCsX').onmousedown=e=>{e.preventDefault();b.hidden=true};drawImport()}
 $('impCat').oninput=impCatSug;$('impCat').onblur=()=>setTimeout(()=>$('impCatSug').hidden=true,150);
@@ -3967,7 +3971,11 @@ $('crGo').onclick=async()=>{crKeep();$('crGo').disabled=true;
  catch(e){$('crMsg').textContent=e.message;$('crGo').disabled=false}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
 $('ovEntry').querySelector('[data-close]').onclick=()=>{if(ESNAP!==null&&entSnap()!==ESNAP){ask('Quit without saving?','You typed in this entry. Close it without saving?','Yes, quit').then(y=>{if(y){ESNAP=null;$('ovEntry').classList.remove('show')}});return}$('ovEntry').classList.remove('show')};
-document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='ovLogin')o.classList.remove('show')}));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='ovLogin'&&o.id!=='ovImp')o.classList.remove('show')}));
+/* 0.3.61: the import review can't be lost by a stray click; closing it with lines not entered asks first */
+$('ovImp').querySelector('.sh .x').onclick=async()=>{const left=IMP&&IMP.rows?IMP.rows.filter(o=>!o.dup).length:0;
+ if(left&&$('impFoot').style.display!=='none'&&!(await ask('Close without entering?','The '+left+(left===1?' line':' lines')+' here and anything you changed on them will be lost. Nothing has gone into the register yet.','Close anyway')))return;
+ $('ovImp').classList.remove('show')};
 
 if(S)load();else showLogin();
 </script>
