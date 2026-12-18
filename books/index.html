@@ -673,8 +673,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.66';
+const VERSION='0.3.67';
 const HISTORY=[
+ {v:'0.3.67',d:'Dec 18, 2026',items:[['Real cost carried over on transfers.','When coins come in from another of your accounts and what you really paid for them is known (like XRP bought on TradeStation and sent to Coinbase), that cost goes with them instead of the day\'s market price, and the line shows the cost it carried.']]},
  {v:'0.3.66',d:'Dec 18, 2026',items:[['Coinbase files.','Import file now takes Coinbase statement files too (Settings, Statements, CSV). Pick as many at once as you like, like every month and year; repeats are skipped. Moves to and from Coinbase Pro show as sent to and received from Coinbase Pro.']]},
  {v:'0.3.65',d:'Dec 18, 2026',items:[['Price per coin, kept up to date.','On the left side of an investment register, each coin now shows its price per coin under what your coins are worth, for example Flare at $0.004042 each. While Books is open, prices update every 5 minutes, and the worth-now total and Not sold yet figure update with them. The time of the last update shows under the total.']]},
  {v:'0.3.64',d:'Dec 18, 2026',items:[['The left side of a register scrolls.','When the left side runs longer than the screen, like the coin list in an investment account, it now has its own slim scroll bar so you can reach the bottom without losing your place in the register.']]},
@@ -2686,7 +2687,7 @@ function coinCalc(lines){
    case 'trade':{let pr=pin!=null?pin*iq:(pout!=null?pout*oq:null);const t=take(l.os,oq);
      if(pr==null){pr=t.cost;r.np=true}else{r.g=pr-t.cost;r.est=t.est;Y(y).gain+=r.g}add(l.is,iq,pr,r.np||t.est);break}
    case 'reward':case 'airdrop':{const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.inc=v;Y(y).inc+=v;add(l.is,iq,v,pin==null);break}
-   case 'receive':{const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.est=true;add(l.is,iq,v,true);break}
+   case 'receive':{if(usd!=null){add(l.is,iq,usd,false);r.cost=usd;break}const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.est=true;add(l.is,iq,v,true);break}
    case 'send':{if(l.os!=='USD')take(l.os,oq);break}
   }
   if(l.os==='USD'&&l.k==='buy'){} 
