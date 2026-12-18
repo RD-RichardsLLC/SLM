@@ -666,8 +666,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.61';
+const VERSION='0.3.62';
 const HISTORY=[
+ {v:'0.3.62',d:'Dec 18, 2026',items:[['Change does every line showing.','In the bank lines review, a plain click on a line no longer picks it, and finding a payee (typing or picking from the drop-down) drops any lines picked before. So if the list shows 12, Change does 12. Ctrl+click still picks just the lines you want.']]},
  {v:'0.3.61',d:'Dec 18, 2026',items:[['Make a new category right from the box.','In the bank lines review, type a category that isn\'t there yet, like Groceries, and the last line of the drop-down says Make new category: Groceries. Click it, say OK, and it\'s set up and picked. If one you already have matches, it shows above, so you can pick that instead.'],['The review window can\'t get lost.','Clicking outside the bank lines review no longer closes it. Closing it with the X, Close or Esc before the lines are entered asks first, so you don\'t lose your work.'],['Uncheck all is easier to find.','It sits right beside the number of new lines at the top.']]},
  {v:'0.3.60',d:'Dec 18, 2026',items:[['Pick more than one payee.','In the Find payee drop-down, hold Ctrl and click each payee you want, like Interest Charge on Cash Advances and Interest Charge on Purchases. Both get a check mark and their lines show together, so you can give them one category at once. Click Done when you\'re finished picking.']]},
  {v:'0.3.59',d:'Dec 18, 2026',items:[['Boxes have names.','In the bank lines review, the three boxes up top now have names over them: Find payee, Change payee name to, and Change category to.'],['See the rest of the lines.','When you\'ve found some lines, a bar says how many are showing, with a Show all lines button. After Uncheck all or Uncheck the ones with no category, the whole list comes back on its own. The window is taller and the summary at the top is one line, so more lines fit.']]},
@@ -2564,7 +2565,7 @@ function drawImport(){
  if(sh.length){const allOff=sh.every(o=>o.off);
   const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
   h=h.replace('<span id="impAllSlot"></span>','<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>');
-  h=h.replace('<div class="improw','<div class="impall">'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')+'</div><p class="impnote">Uncheck a line to leave it out (it won’t come back). Ctrl+click lines to pick just those, then change them together.</p><div class="improw')}
+  h=h.replace('<div class="improw','<div class="impall">'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')+'</div><p class="impnote">Uncheck a line to leave it out (it won’t come back). Ctrl+click lines to pick just some of them; otherwise Change does every line showing.</p><div class="improw')}
  $('impBody').innerHTML=h;
  const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impSug').hidden=true};
  if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
@@ -2576,7 +2577,8 @@ function drawImport(){
  $('impBody').querySelectorAll('[data-ir]').forEach(r=>r.onclick=e=>{if(e.target.closest('input,button'))return;const o=IMP.rows[+r.dataset.ir];
   if(e.shiftKey&&IMP.anc&&sh.includes(IMP.anc)){const a=sh.indexOf(IMP.anc),b=sh.indexOf(o);sh.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>IMP.sel.add(x))}
   else if(e.ctrlKey||e.metaKey){if(IMP.sel.has(o))IMP.sel.delete(o);else IMP.sel.add(o);IMP.anc=o}
-  else{const only=IMP.sel.size===1&&IMP.sel.has(o);IMP.sel.clear();if(!only)IMP.sel.add(o);IMP.anc=o}
+  else{/* 0.3.62: a plain click no longer picks a line (that kept Change stuck on one line); only Ctrl or Shift picks */
+   if(!IMP.sel.size)return;IMP.sel.clear();IMP.anc=null}
   drawImport()});
  $('impBody').querySelectorAll('[data-ik]').forEach(b=>b.onchange=()=>{IMP.rows[+b.dataset.ik].off=!b.checked;drawImport()});
  $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()})});
@@ -2591,9 +2593,9 @@ function impSug(){const q=(IMP&&IMP.qs&&IMP.qs.size?IMP.qp:$('impQ').value).trim
  b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();const p=x.dataset.sg;
   if(e.ctrlKey||e.metaKey){if(!IMP.qs||!IMP.qs.size){IMP.qs=new Set();IMP.qp=$('impQ').value}if(IMP.qs.has(p))IMP.qs.delete(p);else IMP.qs.add(p);
    const v=[...IMP.qs].join(' + ');$('impQ').value=v;IMP.q=v||IMP.qp;if(!IMP.qs.size){$('impQ').value=IMP.qp}drawImport();impSug();return}
-  IMP.qs=null;$('impQ').value=p;IMP.q=p;b.hidden=true;drawImport();$('impNm').focus()});
+  IMP.qs=null;if(IMP.sel)IMP.sel.clear();$('impQ').value=p;IMP.q=p;b.hidden=true;drawImport();$('impNm').focus()});
  $('impSgX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
-$('impQ').oninput=()=>{IMP.qs=null;IMP.q=$('impQ').value;drawImport();impSug()};
+$('impQ').oninput=()=>{IMP.qs=null;if(IMP.sel)IMP.sel.clear();IMP.q=$('impQ').value;drawImport();impSug()};
 $('impQ').onfocus=impSug;$('impQ').onblur=()=>setTimeout(()=>$('impSug').hidden=true,150);
 $('impQ').onkeydown=e=>{if(e.key==='Escape'&&!$('impSug').hidden){e.stopPropagation();$('impSug').hidden=true}};
 function impReset(){['impQ','impNm','impCat'].forEach(k=>$(k).value='')}
