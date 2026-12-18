@@ -151,6 +151,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .frc{min-width:150px;max-width:200px;font-size:13px;color:var(--sub);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rcmenu{position:fixed;z-index:9000;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:190px}.rcmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer}.rcmenu button:hover{background:#eef4fb}.rcmenu #rcX{color:var(--sub)}
 .impfind{display:flex;flex-direction:column;gap:8px;padding:10px 16px 0}.impfind .inp{flex:1;margin:0}.impqw{position:relative}.impqw .inp{width:100%}.impsug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:50;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px;max-height:260px;overflow:auto}.impsug button{display:flex;width:100%;justify-content:space-between;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer;text-align:left}.impsug button:hover{background:#eef4fb}.impsug button span{color:var(--sub);font-size:13px}.impsug .sgx{color:var(--sub)}.impfr{display:flex;gap:8px;align-items:center}.impfr .fbbtn{flex:none;padding:9px 14px}.impfind .chip{flex:none;font-size:14px;padding:9px 12px;white-space:nowrap}
+.impall{display:flex;gap:10px;align-items:center;margin:4px 0 6px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
 .improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
@@ -661,8 +662,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.53';
+const VERSION='0.3.54';
 const HISTORY=[
+ {v:'0.3.54',d:'Dec 18, 2026',items:[['Uncheck all.','In the review for bank lines or an imported file, the Uncheck all button takes the check off every line at once (it turns into Check all to put them back). If you\'ve typed in the Find box, it only does the lines that are showing, so you can type interest charge on cash and uncheck just those.']]},
  {v:'0.3.53',d:'Dec 18, 2026',items:[['Change the name and category of found lines.','In the review for bank lines or an imported file, type part of a payee in the Find box, like payment received. As you type, a list of the matching payees drops down; pick one, or keep typing to take in all of them. Under it, type a new name, pick a category, or both, then tap Change. Every found line gets them. Leave the name blank to keep it, or leave Keep category to keep the categories it has.'],['New names are remembered.','A new name you give there is saved as a renaming rule, so the next download with that bank name comes in with your name.']]},
  {v:'0.3.52',d:'Dec 18, 2026',items:[['Give a bunch of new lines one category before they go in.','In the review for bank lines or an imported file, type part of a payee in the Find box at the top, like interest charge. Only the lines with those words show. Tap Category for these and pick one, and they all get it. Clear the box to see every line again.']]},
  {v:'0.3.51',d:'Dec 18, 2026',items:[['Find and replace category.','Edit, then Find and replace category. Type part of a payee, like interest charge, and every line in the open account that has those words shows up, all checked. Pick the new category once, and every checked line gets it. Uncheck any you want left alone. Transfers and split lines show but aren\'t changed.'],['Right-click a line.','Right-click a line in the register for Do all like this. It opens Find and replace category with that payee already typed in.']]},
@@ -2547,8 +2549,10 @@ function drawImport(){
  if(q&&!sh.length)h+='<div class="empty">No new lines have “'+esc(IMP.q.trim())+'” in them.</div>';
  sh.forEach((o,i)=>{const c=catName(o.c);
   h+='<div class="improw'+(o.off?' off':'')+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
- if(nw.length)h=h.replace('<div class="improw','<p class="impnote">Uncheck any line you don’t want. It stays out, and it won’t come back the next time.</p><div class="improw');
+ if(sh.length){const allOff=sh.every(o=>o.off);
+  h=h.replace('<div class="improw','<div class="impall"><button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button><span class="impnote">Uncheck any line you don’t want. It stays out, and it won’t come back the next time.</span></div><div class="improw')}
  $('impBody').innerHTML=h;
+ if($('impAll'))$('impAll').onclick=()=>{const off=!sh.every(o=>o.off);sh.forEach(o=>o.off=off);drawImport()};
  $('impBody').querySelectorAll('[data-ik]').forEach(b=>b.onchange=()=>{IMP.rows[+b.dataset.ik].off=!b.checked;drawImport()});
  $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()})});
  const on=nw.filter(o=>!o.off).length,off=nw.length-on;
