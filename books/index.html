@@ -159,7 +159,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}
 .coinsum{padding:12px 16px}.coinsum .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}.coinyrs summary{cursor:pointer;color:var(--blue2);font-size:14px;margin:6px 0}.coinnote{font-size:12px;color:var(--sub);margin:8px 0 0}
 .cfilt{display:flex;gap:8px;align-items:center;margin:0 0 10px}.cfilt label{font-size:13px;font-weight:600;color:var(--sub)}.cfilt select{font:inherit;padding:7px 10px;border:1px solid #c9d2e0;border-radius:9px;background:#fff}
-.creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.chead,.cln{display:grid;grid-template-columns:96px 1.2fr 1.1fr 1.1fr 92px 110px 140px 1.2fr;gap:8px;align-items:center;padding:9px 14px}
+.creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:clip}
+/* 0.3.82: the Wallet / Coin / Year filters and the column names stay put while the list scrolls */
+.reglist .cfilt{position:sticky;top:calc(var(--tbh,61px) + var(--rbh,64px));z-index:4;background:var(--bg);margin:0;padding:0 0 10px}.creg .chead{position:sticky;top:calc(var(--tbh,61px) + var(--rbh,64px) + var(--cfh,50px));z-index:3}.chead,.cln{display:grid;grid-template-columns:96px 1.2fr 1.1fr 1.1fr 92px 110px 140px 1.2fr;gap:8px;align-items:center;padding:9px 14px}
 .creg.mst .chead,.creg.mst .cln{grid-template-columns:92px 1fr 1.2fr 1.05fr 1.05fr 86px 106px 120px 1.1fr}.cwal{font-size:13px;color:var(--sub)}.cwal b{color:var(--ink,#1f2937);font-weight:600}.ddr.mst{border-bottom:1px solid var(--line)}.ddr.nw{color:#2563eb;font-weight:600}
 .chead{background:#f7f9fc;font-size:12px;text-transform:uppercase;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line)}.cln{border-bottom:1px solid #eef0f4;font-size:14px}.cln:nth-child(odd){background:#fbfcfe}
 .cact{font-weight:600}.cact small{display:block;font-weight:400;color:var(--sub);font-size:12px}.creg .r{text-align:right}.creg .q{font-variant-numeric:tabular-nums}.ctag{font-size:11px;padding:1px 5px;border-radius:6px;background:#eef4fb;color:var(--blue2)}.creg .muted,.coinsum .muted{color:var(--sub);font-size:12px}.creg .pos,.coinrow .pos,.coinsum .pos{color:var(--green,#12804a)}.creg .neg,.coinrow .neg,.coinsum .neg{color:var(--red,#b42318)}
@@ -679,8 +681,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.81';
+const VERSION='0.3.82';
 const HISTORY=[
+ {v:'0.3.82',d:'Dec 19, 2026',items:[['The filters stay put.','On the master ledger and every crypto register, the Wallet, Coin and Year filters and the column names now stay at the top while you scroll down the list.'],['The Coin list follows the wallet.','On the master ledger, pick a wallet and the Coin list shows only the coins that wallet has lines for.']]},
  {v:'0.3.81',d:'Dec 19, 2026',items:[['The Roth IRA is out of the master ledger.','Nothing in a Roth is taxed, so its lines no longer show in the master ledger, its Wallet list or its exports. The Roth still has its own register.']]},
  {v:'0.3.80',d:'Dec 19, 2026',items:[['Master ledger.','Under Investments, the Account list now starts with All wallets: master ledger. It shows every line from every wallet and exchange in one list, with a Wallet column. A move between two of your own wallets shows as one line, from this wallet to that one, and its cost goes along. Filter by wallet, coin and year.'],['Check for new on the master ledger.','One click checks every wallet that has an address, new wallets included.'],['Export CSV and Export Excel.','The master ledger downloads the lines you see, oldest first, ready for a tax program or your tax attorney.'],['New wallet button.','Under Investments, New wallet makes a new, empty wallet register that works like the others: import, Check for new, prices and cost.']]},
  {v:'0.3.79',d:'Dec 19, 2026',items:[['Check for new on every wallet.','Every wallet now has the Check for new button, the Ledger and Tangem included. The Ledger checks both its XRP and its Stellar. Books reads the network from the address: r for XRP, 0x for Flare, G for Stellar.'],['Wallet address box.','When you add an Investments / crypto account, a Wallet address box asks for the public receive address. Paste it in and the account gets Check for new on its own. Editing an account no longer wipes out the addresses saved on it.']]},
@@ -2396,7 +2399,7 @@ $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();l
  catch(e){$('anErr').textContent=e.message}
  $('anGo').disabled=false};
 /* 0.3.48: the bar and the column headings stay put while the register lines scroll */
-function pinVars(){const t=document.querySelector('.top'),r=document.querySelector('.regbar'),d=document.documentElement.style;d.setProperty('--tbh',(t?t.offsetHeight:0)+'px');if(r)d.setProperty('--rbh',r.offsetHeight+'px')}
+function pinVars(){const t=document.querySelector('.top'),r=document.querySelector('.regbar'),f=document.querySelector('.reglist .cfilt'),d=document.documentElement.style;d.setProperty('--tbh',(t?t.offsetHeight:0)+'px');if(r)d.setProperty('--rbh',r.offsetHeight+'px');if(f)d.setProperty('--cfh',f.offsetHeight+'px')}
 addEventListener('resize',pinVars);
 /* 0.3.43: pick a group first (Business, Personal, Investments, Assets and loans), then an account in that group, with its balance */
 const GROUPS=['Business','Personal','Investments','Assets and loans'];
@@ -2760,7 +2763,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',(Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'<button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
- a.cn=COIN.lines.length;bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
+ a.cn=COIN.lines.length;pinVars();bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
  $('cfC').onchange=e=>{COIN.fc=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
@@ -2805,7 +2808,10 @@ async function drawMaster(fetchRows,wrap,side,PICK){
   '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+money(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+money(iAll)+'</b></div>'+
   '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(yr[y].gain>=0?'pos':'neg')+'">'+money(yr[y].gain)+'</b> · income <b>'+money(yr[y].inc)+'</b></span></div>').join('')+'</details>'+
   '<p class="coinnote">Your Roth IRA isn’t in here, since nothing in a Roth is taxed. Cost is worked out wallet by wallet, first in, first out. A move between two of your own wallets shows as one line, and its cost goes along with the coins.</p></div>';
- const all=MST.rows,allc=[...new Set(all.flatMap(r=>[r.is,r.os]).filter(Boolean))].sort(),yrs=[...new Set(all.map(r=>r.d.slice(0,4)))].sort().reverse();
+ const all=MST.rows,inW=r=>!MST.fw||r.w===MST.fw||(r.mv&&r.mv.w===MST.fw);
+ /* 0.3.82: the Coin list shows only coins that have lines here, for the wallet picked */
+ const allc=[...new Set(all.filter(inW).flatMap(r=>[r.is,r.os]).filter(Boolean))].sort((x,y)=>String(COINNM[x]||x).localeCompare(COINNM[y]||y));if(MST.fc&&!allc.includes(MST.fc))MST.fc='';
+ const yrs=[...new Set(all.filter(inW).map(r=>r.d.slice(0,4)))].sort().reverse();if(MST.fy&&!yrs.includes(MST.fy))MST.fy='';
  const bar='<div class="cfilt"><label for="mfW">Wallet</label><select id="mfW"><option value="">All wallets</option>'+A.map(a=>'<option value="'+a.id+'"'+(MST.fw===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(MST.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(MST.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>';
  const L=mstShown().slice().reverse();
  let list='<div class="creg mst"><div class="chead"><div>Date</div><div>Wallet</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">All wallets hold after</div></div>';
@@ -2821,7 +2827,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
   '<div class="r q">'+(hc&&r.th[hc]!=null?cq(Math.max(0,r.th[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  const btns='<button class="impbtn" id="mChk" title="Reads every wallet that has an address straight off its network and adds anything that isn’t here yet">↻ Check for new</button><button class="impbtn" id="mCsv" title="Download the lines you see, oldest first, as a CSV file">⇩ Export CSV</button><button class="impbtn" id="mXls" title="Download the lines you see, oldest first, as an Excel file">⇩ Export Excel</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="impBtn">⇪ Import statement</button>','').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',btns)+'</div>'+bar+list+(all.length?regCount(L.length,all.length):''));
- bindAcctPills();$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');
+ pinVars();bindAcctPills();$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');
  livePxStart(coins.filter(c=>!STABLE.has(c)));
  const re=()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK);
  $('mfW').onchange=e=>{MST.fw=e.target.value;re()};$('cfC').onchange=e=>{MST.fc=e.target.value;re()};$('cfY').onchange=e=>{MST.fy=e.target.value;re()};
