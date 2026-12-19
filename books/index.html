@@ -59,7 +59,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .ddh{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 2px 12px;border-bottom:1px solid #eee;font-size:13px;color:var(--sub);position:sticky;top:0;background:#fff}
 .ddx{border:0;background:none;width:40px;height:40px;font-size:18px;color:#444;cursor:pointer}
 .ddr{display:flex;justify-content:space-between;gap:18px;width:100%;border:0;border-bottom:1px solid #f1f3f6;background:#fff;padding:12px 14px;font-size:16px;color:var(--txt);cursor:pointer;text-align:left}
-.ddr:hover{background:#f4f8fc}.ddr.cur{background:#e6f1fb;color:#0c447c;font-weight:700}.ddr span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.ddr .neg{color:#b3261e}.ddc{display:block;font-size:13px;color:var(--sub);font-weight:400;margin-top:2px}
+.ddr:hover{background:#f4f8fc}.ddr.cur{background:#e6f1fb;color:#0c447c;font-weight:700}.ddr span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.ddr .neg{color:#b3261e}.ctm{display:block;font-size:12px;color:var(--sub);margin-top:1px}.ddc{display:block;font-size:13px;color:var(--sub);font-weight:400;margin-top:2px}
 .regcount{position:sticky;bottom:0;z-index:5;background:#f7f9fc;border:1px solid #dfe5ec;border-radius:10px;padding:9px 14px;margin-top:10px;font-size:14px;color:var(--sub);text-align:right}.regcount b{color:var(--txt)}.ddn{color:var(--txt);font-size:16px}
 .ddnone{padding:12px;color:var(--sub);font-size:14px}
 .gpick .dd:last-child .ddp{left:auto;right:0}
@@ -677,8 +677,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.76';
+const VERSION='0.3.77';
 const HISTORY=[
+ {v:'0.3.77',d:'Dec 19, 2026',items:[['Time of day on every line.','Each line in an investment register now shows its time under the date. Monthly roll-ups and catch-up lines show none, since they have no real time.'],['Cost on transfers and swaps.','The Dollars column now shows what coins cost on transfers in and out, swaps and network fees, in gray (cost $4,062.90). A ≈ means the cost is an estimate from that day’s price.']]},
  {v:'0.3.76',d:'Dec 19, 2026',items:[['Airdrops say Airdrop.','FlareDrops and other free coins now show as Airdrop, and Reward is kept for delegation rewards you earn. Both still count as income at that day’s price.']]},
  {v:'0.3.75',d:'Dec 19, 2026',items:[['Reward lines read plainly.','Reward lines in an investment register now just say Reward. The note under each one says what kind it was, such as Delegation reward or FlareDrop, so the two labels no longer seem to say different things.']]},
  {v:'0.3.74',d:'Dec 18, 2026',items:[['Check for new on your Flare wallets.','Your Bifrost wallets now have the Check for new button too. Click it and Books reads the wallet off the Flare network and adds anything missing: delegation rewards, FlareDrops, coins sent and received, and network fees by month. No more adding rewards by hand.']]},
@@ -2685,6 +2686,8 @@ function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=C
  if(P[d]!=null)return +P[d];const ks=Object.keys(P).sort();let best=null;for(const k of ks){if(k<=d)best=k;else break}return best&&(new Date(d)-new Date(best))/864e5<=7?+P[best]:null}
 function coinLatest(sym){if(STABLE.has(sym))return 1;if(LIVEPX.px[sym]!=null)return LIVEPX.px[sym];const P=COIN.px[sym];if(!P)return null;const ks=Object.keys(P).sort();return ks.length?+P[ks[ks.length-1]]:null}
 /* the gains engine: first in, first out, one pile of lots per coin */
+/* 0.3.77: time of day under the date (your local time); roll-up and catch-up lines have no real time */
+function coinTime(r){const x=String(r.x||'');if(/adj|dust|fee:/.test(x))return '';const t=new Date(r.ts);if(isNaN(t))return '';const u=t.toISOString().slice(11,19);if(u==='12:00:00'||u==='00:00:00')return '';return t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 function coinCalc(lines){
  const lots={},hold={},rows=[];let cashIn=0,cashOut=0;const yr={};
  const Y=y=>yr[y]||(yr[y]={gain:0,inc:0});
@@ -2701,9 +2704,9 @@ function coinCalc(lines){
    case 'buy':{const cost=l.os==='USD'?oq:(usd||0);if(l.os!=='USD')cashIn+=usd||0;if(l.is!=='USD')add(l.is,iq,cost,false);r.cost=cost;break}
    case 'sell':case 'sellsend':{const t=take(l.os,oq),pr=usd!=null?usd:(l.is==='USD'?iq:0);r.g=pr-t.cost;r.est=t.est;Y(y).gain+=r.g;break}
    case 'trade':{let pr=pin!=null?pin*iq:(pout!=null?pout*oq:null);const t=take(l.os,oq);
-     if(pr==null){pr=t.cost;r.np=true}else{r.g=pr-t.cost;r.est=t.est;Y(y).gain+=r.g}add(l.is,iq,pr,r.np||t.est);break}
+     if(pr==null){pr=t.cost;r.np=true}else{r.g=pr-t.cost;r.est=t.est;Y(y).gain+=r.g}add(l.is,iq,pr,r.np||t.est);r.cost=pr;r.cest=r.np||t.est;break}
    case 'reward':case 'airdrop':{const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.inc=v;Y(y).inc+=v;add(l.is,iq,v,pin==null);break}
-   case 'receive':{if(usd!=null){add(l.is,iq,usd,false);r.cost=usd;break}const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.est=true;add(l.is,iq,v,true);break}
+   case 'receive':{if(usd!=null){add(l.is,iq,usd,false);r.cost=usd;break}const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.est=true;add(l.is,iq,v,true);if(pin!=null){r.cost=v;r.cest=true}break}
    case 'send':case 'fee':{if(l.os!=='USD'){const t=take(l.os,oq);r.cost=t.cost;r.cest=t.est}break}
   }
   if(l.os==='USD'&&l.k==='buy'){} 
@@ -2740,9 +2743,11 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  if(!COIN.lines.length)list+='<div class="empty">Nothing here yet. Tap Import file and pick the activity files you downloaded from your exchange (Uphold or Coinbase; you can pick several at once).</div>';
  list+=L.map(r=>{const hc=COIN.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='money_out'?-r.oq:r.k==='buy'?-(r.os==='USD'?+r.oq:+(r.usd||0)):(r.k==='sell'||r.k==='sellsend')?+(r.usd||0):null;
   const g=r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
-  return '<div class="cln"><div>'+isoToUS(r.d)+'</div><div class="cact">'+(KLBL[r.k]||r.k)+'<small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
+  const tm=coinTime(r),dc=dol==null&&r.cost!=null&&/^(receive|send|fee|trade)$/.test(r.k)?'<span class="muted">'+(r.cest?'≈ ':'')+'cost '+money(r.cost)+'</span>':'';
+  const ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'}):isoToUS(r.d);
+  return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div><div class="cact">'+(KLBL[r.k]||r.k)+'<small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
-  '<div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?'':money(dol))+'</div><div class="r q">'+g+'</div>'+
+  '<div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',xrplAddr(a)||flrAddr(a)?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
  a.cn=COIN.lines.length;bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>flrAddr(a)?flrCheck(a,e.currentTarget):xrplCheck(a,e.currentTarget);if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
