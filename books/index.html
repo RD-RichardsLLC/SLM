@@ -156,7 +156,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fbbtn:disabled{opacity:.45;cursor:default}
 .impall{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px}.improw[data-ir]{cursor:pointer;user-select:none}.improw.sel{background:#dcebfa;border-radius:8px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
 .impsum{padding:8px 14px!important;margin-bottom:6px}.impsum .big{font-size:18px;display:inline;margin-right:8px}.impsum #impAll{margin-right:10px;font-weight:600;border-color:#1471b3}.impsug .sgnew{color:var(--blue2);border-top:1px dashed #c9d2e0!important;border-radius:0}.impsum .lbl{display:inline}.impshow{margin:4px 0}
-.cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}
+.cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}.coinrow>div{flex:1;min-width:0}.coinrow>span{white-space:nowrap}.coinrow .cpx,.coinrow .cv{display:block;font-size:12px}.coinrow .cpx .pos{color:var(--green,#12804a)}.coinrow .cpx .neg{color:var(--red,#b42318)}
 .coinsum{padding:12px 16px}.coinsum .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}.coinyrs summary{cursor:pointer;color:var(--blue2);font-size:14px;margin:6px 0}.coinnote{font-size:12px;color:var(--sub);margin:8px 0 0}
 .cfilt{display:flex;gap:8px;align-items:center;margin:0 0 10px}.cfilt label{font-size:13px;font-weight:600;color:var(--sub)}.cfilt select{font:inherit;padding:7px 10px;border:1px solid #c9d2e0;border-radius:9px;background:#fff}
 .creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:clip}
@@ -681,8 +681,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.83';
+const VERSION='0.3.84';
 const HISTORY=[
+ {v:'0.3.84',d:'Dec 19, 2026',items:[['Each coin shows its price.','In every wallet and the master ledger, the list on the left shows each coin\'s price right under its name, in green if it\'s up over the last 24 hours and red if it\'s down.'],['Coins and dollars are labeled.','Each coin amount has the coin\'s name after it, and the dollar value under it says worth, so you can tell them apart.'],['No decimals on big numbers.','On the left side, coin amounts and dollar figures over 500, including gain or loss, show as whole numbers.']]},
  {v:'0.3.83',d:'Dec 19, 2026',items:[['Your filter picks stay.','The master ledger and each crypto register remember the wallet, coin and year you picked, after a refresh, after Check for new, and when you come back to them. Each wallet keeps its own picks.']]},
  {v:'0.3.82',d:'Dec 19, 2026',items:[['The filters stay put.','On the master ledger and every crypto register, the Wallet, Coin and Year filters and the column names now stay at the top while you scroll down the list.'],['The Coin list follows the wallet.','On the master ledger, pick a wallet and the Coin list shows only the coins that wallet has lines for.']]},
  {v:'0.3.81',d:'Dec 19, 2026',items:[['The Roth IRA is out of the master ledger.','Nothing in a Roth is taxed, so its lines no longer show in the master ledger, its Wallet list or its exports. The Roth still has its own register.']]},
@@ -2693,6 +2694,15 @@ const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
 let COIN={acct:null,lines:[],px:{},fc:'',fy:''};
 function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(+p.toPrecision(4))}
 const cq=(v,c)=>c==='USD'?money(v):(+v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<1?6:2});
+/* 0.3.84: left panel — no cents or decimals once a number passes 500; price under each coin, green or red for the last 24 hours */
+const m0=(n,sign)=>{n=+n||0;return Math.abs(n)>=500?(n<0?'-':(sign&&n>0?'+':''))+'$'+Math.round(Math.abs(n)).toLocaleString('en-US'):money(n,sign)};
+const cq0=(v,c)=>c==='USD'?m0(v):Math.abs(+v)>=500?Math.round(+v).toLocaleString('en-US'):cq(v,c);
+function coinChg(c){if(LIVEPX.chg[c]!=null)return LIVEPX.chg[c];const P=COIN.px[c]||(PF.px||{})[c];const now=coinLatest(c);if(!P||now==null)return null;
+ const y=new Date(Date.now()-864e5).toISOString().slice(0,10),ks=Object.keys(P).sort().filter(k=>k<=y);if(!ks.length)return null;const p=+P[ks[ks.length-1]];return p>0?(now/p-1)*100:null}
+function coinPxLine(c){const p=coinLatest(c);if(p==null)return 'no price';const g=coinChg(c);
+ return '$'+fmtPx(p)+' each'+(g!=null?'<br><span class="'+(g>=0?'pos':'neg')+'">'+(g>=0?'▲ ':'▼ ')+Math.abs(g).toFixed(1)+'% (24 hr)</span>':'')}
+function coinRowHtml(c,q,dc){const p=coinLatest(c);
+ return '<div class="coinrow"'+(dc?' data-c="'+c+'"':'')+'><div><b>'+esc(COINNM[c]||c)+'</b>'+(c!=='USD'?'<small class="cpx">'+coinPxLine(c)+'</small>':'')+'</div><span>'+cq0(q,c)+(c!=='USD'?' <small>'+esc(c)+'</small><small class="cv">'+(p!=null?'worth '+m0(q*p):'')+'</small>':'')+'</span></div>'}
 const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Reward',airdrop:'Airdrop',fee:'Network fees'};
 function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;
  if(P[d]!=null)return +P[d];const ks=Object.keys(P).sort();let best=null;for(const k of ks){if(k<=d)best=k;else break}return best&&(new Date(d)-new Date(best))/864e5<=7?+P[best]:null}
@@ -2747,12 +2757,12 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  const gAll=Object.values(C.yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(C.yr).reduce((t,x)=>t+x.inc,0);
  const ys=Object.keys(C.yr).sort().reverse();
  COIN.calc={C,coins,left};
- side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' — worth now</div><div class="big" id="cwNow">'+money(val)+'</div><div class="cpxt" id="cwT">'+livePxLabel()+'</div>'+
-  coins.map(c=>{const p=coinLatest(c);return '<div class="coinrow" data-c="'+c+'"><b>'+esc(COINNM[c]||c)+'</b><span>'+cq(C.hold[c],c)+(c!=='USD'?'<br><small class="cv">'+(p!=null?money(C.hold[c]*p):'no price')+'</small><br><small class="cpx">'+(p!=null?'at $'+fmtPx(p)+' each':'')+'</small>':'')+'</span></div>'}).join('')+
-  '<div class="coinrow"><b>Not sold yet: gain or loss</b><span id="cwUnr" class="'+(val-left>=0?'pos':'neg')+'">'+money(val-left)+'</span></div></div></div>'+
-  '<div class="card coinsum"><div class="kv"><span>Put in from bank and cards</span><b>'+money(C.cashIn)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+money(C.cashOut)+'</b></div>'+
-  '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+money(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+money(iAll)+'</b></div>'+
-  '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(C.yr[y].gain>=0?'pos':'neg')+'">'+money(C.yr[y].gain)+'</b> · income <b>'+money(C.yr[y].inc)+'</b></span></div>').join('')+'</details>'+
+ side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' — worth now</div><div class="big" id="cwNow">'+m0(val)+'</div><div class="cpxt" id="cwT">'+livePxLabel()+'</div>'+
+  coins.map(c=>coinRowHtml(c,C.hold[c],true)).join('')+
+  '<div class="coinrow"><b>Not sold yet: gain or loss</b><span id="cwUnr" class="'+(val-left>=0?'pos':'neg')+'">'+m0(val-left)+'</span></div></div></div>'+
+  '<div class="card coinsum"><div class="kv"><span>Put in from bank and cards</span><b>'+m0(C.cashIn)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+m0(C.cashOut)+'</b></div>'+
+  '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+m0(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+m0(iAll)+'</b></div>'+
+  '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(C.yr[y].gain>=0?'pos':'neg')+'">'+m0(C.yr[y].gain)+'</b> · income <b>'+m0(C.yr[y].inc)+'</b></span></div>').join('')+'</details>'+
   '<p class="coinnote">Gains are first in, first out (FIFO), like CoinLedger. Lines marked ≈ used a market price where the real cost isn’t known.</p></div>';
  const allc=[...new Set(COIN.lines.flatMap(l=>[l.is,l.os]).filter(Boolean))].sort(),yrs=[...new Set(COIN.lines.map(l=>String(l.ts).slice(0,4)))].sort().reverse();if(COIN.lines.length){if(COIN.fc&&!allc.includes(COIN.fc))COIN.fc='';if(COIN.fy&&!yrs.includes(COIN.fy))COIN.fy=''}
  const bar='<div class="cfilt"><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(COIN.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(COIN.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>';
@@ -2808,11 +2818,11 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  let val=0;coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=tot[c]*p});
  const yr={};let cin=0,cout=0;A.forEach(a=>{const C=per[a.id];if(!C)return;cin+=C.cashIn;cout+=C.cashOut;for(const y in C.yr){const Y=yr[y]||(yr[y]={gain:0,inc:0});Y.gain+=C.yr[y].gain;Y.inc+=C.yr[y].inc}});
  const gAll=Object.values(yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(yr).reduce((t,x)=>t+x.inc,0),ys=Object.keys(yr).sort().reverse();
- side+='<div class="card sum"><div style="flex:1"><div class="lbl">All wallets — worth now</div><div class="big">'+money(val)+'</div><div class="cpxt">'+livePxLabel()+'</div>'+
-  coins.map(c=>{const p=coinLatest(c);return '<div class="coinrow"><b>'+esc(COINNM[c]||c)+'</b><span>'+cq(tot[c],c)+(c!=='USD'?'<br><small class="cv">'+(p!=null?money(tot[c]*p):'no price')+'</small>':'')+'</span></div>'}).join('')+'</div></div>'+
-  '<div class="card coinsum"><div class="kv"><span>Wallets and exchanges</span><b>'+A.length+'</b></div><div class="kv"><span>Put in from bank and cards</span><b>'+money(cin)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+money(cout)+'</b></div>'+
-  '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+money(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+money(iAll)+'</b></div>'+
-  '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(yr[y].gain>=0?'pos':'neg')+'">'+money(yr[y].gain)+'</b> · income <b>'+money(yr[y].inc)+'</b></span></div>').join('')+'</details>'+
+ side+='<div class="card sum"><div style="flex:1"><div class="lbl">All wallets — worth now</div><div class="big">'+m0(val)+'</div><div class="cpxt">'+livePxLabel()+'</div>'+
+  coins.map(c=>coinRowHtml(c,tot[c],false)).join('')+'</div></div>'+
+  '<div class="card coinsum"><div class="kv"><span>Wallets and exchanges</span><b>'+A.length+'</b></div><div class="kv"><span>Put in from bank and cards</span><b>'+m0(cin)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+m0(cout)+'</b></div>'+
+  '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+m0(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+m0(iAll)+'</b></div>'+
+  '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(yr[y].gain>=0?'pos':'neg')+'">'+m0(yr[y].gain)+'</b> · income <b>'+m0(yr[y].inc)+'</b></span></div>').join('')+'</details>'+
   '<p class="coinnote">Your Roth IRA isn’t in here, since nothing in a Roth is taxed. Cost is worked out wallet by wallet, first in, first out. A move between two of your own wallets shows as one line, and its cost goes along with the coins.</p></div>';
  const all=MST.rows,inW=r=>!MST.fw||r.w===MST.fw||(r.mv&&r.mv.w===MST.fw);
  /* 0.3.82: the Coin list shows only coins that have lines here, for the wallet picked */
@@ -2964,20 +2974,20 @@ const GECKO={FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'o
 /* 0.3.71: tokens no price site lists are priced from their own market on the XRP network (what a buyer there pays now, in XRP) */
 const XRPLTOK={XCORE:{c:'58434F5245000000000000000000000000000000',i:'r3dVizzUAS3U29WKaaSALqkieytA2LCoRe'}};
 async function xrplPx(c){const t=XRPLTOK[c];const r=await fetch('https://xrplcluster.com/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'book_offers',params:[{taker_gets:{currency:'XRP'},taker_pays:{currency:t.c,issuer:t.i},limit:1}]})});if(!r.ok)return null;const j=await r.json(),o=j.result&&j.result.offers&&j.result.offers[0];if(!o)return null;const x=(+o.TakerGets)/1e6,q=+(o.TakerPays.value);return q>0?x/q:null}
-let LIVEPX={px:{},t:null,syms:[],timer:null,last:0};
+let LIVEPX={px:{},chg:{},t:null,syms:[],timer:null,last:0};
 function livePxLabel(){return LIVEPX.t?'Prices as of '+LIVEPX.t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · update every 5 minutes':'Prices from the last daily close'}
 function livePxStart(syms){LIVEPX.syms=syms;if(!syms.length)return;
  if(Date.now()-LIVEPX.last>60000||syms.some(c=>LIVEPX.px[c]==null))livePxFetch();
  if(!LIVEPX.timer)LIVEPX.timer=setInterval(()=>{if(!document.hidden)livePxFetch()},5*60*1000)}
 async function livePxFetch(){const syms=LIVEPX.syms.slice();if(!syms.length)return;LIVEPX.last=Date.now();let got=false;
  const xt=syms.filter(c=>XRPLTOK[c]);const ids=[...new Set(syms.filter(c=>GECKO[c]).map(c=>GECKO[c]).concat(xt.length?['ripple']:[]))];
- if(ids.length)try{const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids.join(',')+'&vs_currencies=usd');if(r.ok){const j=await r.json();syms.forEach(c=>{const v=GECKO[c]&&j[GECKO[c]];if(v&&v.usd!=null){LIVEPX.px[c]=+v.usd;got=true}});if(j.ripple&&j.ripple.usd!=null)LIVEPX.px.XRP=+j.ripple.usd}}catch(e){}
+ if(ids.length)try{const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids.join(',')+'&vs_currencies=usd&include_24hr_change=true');if(r.ok){const j=await r.json();syms.forEach(c=>{const v=GECKO[c]&&j[GECKO[c]];if(v&&v.usd!=null){LIVEPX.px[c]=+v.usd;if(v.usd_24h_change!=null)LIVEPX.chg[c]=+v.usd_24h_change;got=true}});if(j.ripple&&j.ripple.usd!=null){LIVEPX.px.XRP=+j.ripple.usd;if(j.ripple.usd_24h_change!=null)LIVEPX.chg.XRP=+j.ripple.usd_24h_change}}}catch(e){}
  for(const c of xt)try{const x=await xrplPx(c),u=coinLatest('XRP');if(x!=null&&u!=null){LIVEPX.px[c]=x*u;got=true}}catch(e){}
  for(const c of syms)if(!XRPLTOK[c]&&(!GECKO[c]||!got))try{const r=await fetch('https://api.coinbase.com/v2/prices/'+c+'-USD/spot');if(r.ok){const j=await r.json();if(j.data&&j.data.amount){LIVEPX.px[c]=+j.data.amount;got=true}}}catch(e){}
  if(got){LIVEPX.t=new Date();livePxPaint();pfPaint()}}
 function livePxPaint(){const K=COIN.calc,a=ACCTS[REGACCT];if(!K||!$('cwNow')||!isInv(a))return;const {C,coins,left}=K;let val=0;
- coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=C.hold[c]*p;const row=document.querySelector('.coinrow[data-c="'+c+'"]');if(row&&c!=='USD'){const v=row.querySelector('.cv'),x=row.querySelector('.cpx');if(v)v.textContent=p!=null?money(C.hold[c]*p):'no price';if(x)x.textContent=p!=null?'at $'+fmtPx(p)+' each':''}});
- a.bal=val;$('cwNow').textContent=money(val);$('cwT').textContent=livePxLabel();const u=$('cwUnr');if(u){u.textContent=money(val-left);u.className=val-left>=0?'pos':'neg'}}
+ coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=C.hold[c]*p;const row=document.querySelector('.coinrow[data-c="'+c+'"]');if(row&&c!=='USD'){const v=row.querySelector('.cv'),x=row.querySelector('.cpx');if(v)v.textContent=p!=null?'worth '+m0(C.hold[c]*p):'';if(x)x.innerHTML=coinPxLine(c)}});
+ a.bal=val;$('cwNow').textContent=m0(val);$('cwT').textContent=livePxLabel();const u=$('cwUnr');if(u){u.textContent=m0(val-left);u.className=val-left>=0?'pos':'neg'}}
 /* Uphold activity file -> coin lines. Only finished lines; each has Uphold's own Id, so a file can be brought in again safely. */
 function upholdRows(text){const R=parseCSV(text);if(R.length<2)return null;const H=R[0].map(h=>h.trim());const ix=n=>H.indexOf(n);
  const need=['Date','Destination','Destination Amount','Destination Currency','Fee Amount','Fee Currency','Id','Origin','Origin Amount','Origin Currency','Status','Type'];
