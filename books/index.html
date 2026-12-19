@@ -674,8 +674,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.70';
+const VERSION='0.3.71';
 const HISTORY=[
+ {v:'0.3.71',d:'Dec 18, 2026',items:[['Prices on all your coins.','CasinoCoin, XDC, JasmyCoin, SwftCoin, EXFI and Sologenic now get a live price on the left side of an investment register, the same as XRP and Flare. XCORE isn’t listed on the price sites, so its price comes from its own market on the XRP network: what a buyer there pays right now.']]},
  {v:'0.3.70',d:'Dec 18, 2026',items:[['How many transactions.','Every register now shows how many transactions it has in a bar at the bottom, for example 160 transactions. When you pick a month, a coin or a year, it says Showing 12 of 160 transactions.'],['Counts in the Account list.','When you open the Account drop-down, each account shows how many transactions it has under its name.']]},
  {v:'0.3.69',d:'Dec 18, 2026',items:[['Flare wallets.','Your four Bifrost wallets are in under Investments, each read straight off the Flare network: every reward, FlareDrop, coin sent and received, and the network fees by month. Each one ties to the coin with what the wallet holds today.'],['Real cost follows your coins.','Flare that came from Uphold, Coinbase or another of your wallets carries what it really cost you, not the day\'s price.']]},
  {v:'0.3.68',d:'Dec 18, 2026',items:[['Easier to see how to pick more than one payee.','The Find payee drop-down now ends with a plain line: Hold Ctrl and click to pick more than one.'],['Find payee list stays open.','If you click back into Find payee right after picking a payee and start typing, the list no longer closes on its own.']]},
@@ -2666,7 +2667,7 @@ $('impGo').onclick=async()=>{
 function tcount(n){n=+n||0;return n.toLocaleString('en-US')+(n===1?' transaction':' transactions')}
 function regCount(shown,all){return '<div class="regcount" id="regCount">'+(shown===all?'<b>'+tcount(all)+'</b>':'Showing <b>'+shown.toLocaleString('en-US')+'</b> of '+tcount(all))+'</div>'}
 const isInv=a=>!!a&&/^(invest|crypto|brokerage)$/.test(a.kind||'');
-const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin'};
+const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin',CSC:'CasinoCoin',XDC:'XDC',XCORE:'XCORE'};
 const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
 let COIN={acct:null,lines:[],px:{},fc:'',fy:''};
 function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(+p.toPrecision(4))}
@@ -2741,16 +2742,20 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
 /* Live coin prices on the left side (0.3.65): CoinGecko, Coinbase if that fails; every 5 minutes while Books is open. */
-const GECKO={FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'onyxcoin',ACH:'alchemy-pay',BTC:'bitcoin',ETH:'ethereum',SOLO:'sologenic',XLM:'stellar'};
+const GECKO={FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'onyxcoin',ACH:'alchemy-pay',BTC:'bitcoin',ETH:'ethereum',SOLO:'solo-coin',XLM:'stellar',CSC:'casinocoin',XDC:'xdce-crowd-sale',JASMY:'jasmycoin',SWFTC:'swftcoin',EXFI:'flare-finance'};
+/* 0.3.71: tokens no price site lists are priced from their own market on the XRP network (what a buyer there pays now, in XRP) */
+const XRPLTOK={XCORE:{c:'58434F5245000000000000000000000000000000',i:'r3dVizzUAS3U29WKaaSALqkieytA2LCoRe'}};
+async function xrplPx(c){const t=XRPLTOK[c];const r=await fetch('https://xrplcluster.com/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'book_offers',params:[{taker_gets:{currency:'XRP'},taker_pays:{currency:t.c,issuer:t.i},limit:1}]})});if(!r.ok)return null;const j=await r.json(),o=j.result&&j.result.offers&&j.result.offers[0];if(!o)return null;const x=(+o.TakerGets)/1e6,q=+(o.TakerPays.value);return q>0?x/q:null}
 let LIVEPX={px:{},t:null,syms:[],timer:null,last:0};
 function livePxLabel(){return LIVEPX.t?'Prices as of '+LIVEPX.t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · update every 5 minutes':'Prices from the last daily close'}
 function livePxStart(syms){LIVEPX.syms=syms;if(!syms.length)return;
  if(Date.now()-LIVEPX.last>60000||syms.some(c=>LIVEPX.px[c]==null))livePxFetch();
  if(!LIVEPX.timer)LIVEPX.timer=setInterval(()=>{if(!document.hidden)livePxFetch()},5*60*1000)}
 async function livePxFetch(){const syms=LIVEPX.syms.slice();if(!syms.length)return;LIVEPX.last=Date.now();let got=false;
- const ids=syms.filter(c=>GECKO[c]).map(c=>GECKO[c]);
- if(ids.length)try{const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids.join(',')+'&vs_currencies=usd');if(r.ok){const j=await r.json();syms.forEach(c=>{const v=GECKO[c]&&j[GECKO[c]];if(v&&v.usd!=null){LIVEPX.px[c]=+v.usd;got=true}})}}catch(e){}
- for(const c of syms)if(!GECKO[c]||!got)try{const r=await fetch('https://api.coinbase.com/v2/prices/'+c+'-USD/spot');if(r.ok){const j=await r.json();if(j.data&&j.data.amount){LIVEPX.px[c]=+j.data.amount;got=true}}}catch(e){}
+ const xt=syms.filter(c=>XRPLTOK[c]);const ids=[...new Set(syms.filter(c=>GECKO[c]).map(c=>GECKO[c]).concat(xt.length?['ripple']:[]))];
+ if(ids.length)try{const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids.join(',')+'&vs_currencies=usd');if(r.ok){const j=await r.json();syms.forEach(c=>{const v=GECKO[c]&&j[GECKO[c]];if(v&&v.usd!=null){LIVEPX.px[c]=+v.usd;got=true}});if(j.ripple&&j.ripple.usd!=null)LIVEPX.px.XRP=+j.ripple.usd}}catch(e){}
+ for(const c of xt)try{const x=await xrplPx(c),u=coinLatest('XRP');if(x!=null&&u!=null){LIVEPX.px[c]=x*u;got=true}}catch(e){}
+ for(const c of syms)if(!XRPLTOK[c]&&(!GECKO[c]||!got))try{const r=await fetch('https://api.coinbase.com/v2/prices/'+c+'-USD/spot');if(r.ok){const j=await r.json();if(j.data&&j.data.amount){LIVEPX.px[c]=+j.data.amount;got=true}}}catch(e){}
  if(got){LIVEPX.t=new Date();livePxPaint()}}
 function livePxPaint(){const K=COIN.calc,a=ACCTS[REGACCT];if(!K||!$('cwNow')||!isInv(a))return;const {C,coins,left}=K;let val=0;
  coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=C.hold[c]*p;const row=document.querySelector('.coinrow[data-c="'+c+'"]');if(row&&c!=='USD'){const v=row.querySelector('.cv'),x=row.querySelector('.cpx');if(v)v.textContent=p!=null?money(C.hold[c]*p):'no price';if(x)x.textContent=p!=null?'at $'+fmtPx(p)+' each':''}});
