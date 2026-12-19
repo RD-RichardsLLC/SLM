@@ -681,8 +681,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.86';
+const VERSION='0.3.87';
 const HISTORY=[
+ {v:'0.3.87',d:'Dec 19, 2026',items:[['Biggest first.','On the left side of every wallet and the master ledger, coins are now listed by what they\'re worth, the biggest dollar value on top. Coins with no price go at the bottom, and cash stays last.']]},
  {v:'0.3.86',d:'Dec 19, 2026',items:[['Clear labels.','On the left side of every wallet and the master ledger, the number of coins now starts with Tokens:, and the dollar amount under it starts with Value:.']]},
  {v:'0.3.85',d:'Dec 19, 2026',items:[['Easier to read.','On the left side of every wallet and the master ledger, each coin\'s price and what it\'s worth are now black instead of gray.'],['Less clutter.','The coin\'s short name no longer shows after the number of coins, since the coin\'s name is right above it.']]},
  {v:'0.3.84',d:'Dec 19, 2026',items:[['Each coin shows its price.','In every wallet and the master ledger, the list on the left shows each coin\'s price right under its name, in green if it\'s up over the last 24 hours and red if it\'s down.'],['Coins and dollars are labeled.','Each coin amount has the coin\'s name after it, and the dollar value under it says worth, so you can tell them apart.'],['No decimals on big numbers.','On the left side, coin amounts and dollar figures over 500, including gain or loss, show as whole numbers.']]},
@@ -2698,6 +2699,8 @@ function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,
 const cq=(v,c)=>c==='USD'?money(v):(+v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<1?6:2});
 /* 0.3.84: left panel — no cents or decimals once a number passes 500; price under each coin, green or red for the last 24 hours */
 const m0=(n,sign)=>{n=+n||0;return Math.abs(n)>=500?(n<0?'-':(sign&&n>0?'+':''))+'$'+Math.round(Math.abs(n)).toLocaleString('en-US'):money(n,sign)};
+/* 0.3.87: biggest dollar value first; no price at the bottom; cash last */
+function coinByVal(q){const v=c=>{const p=coinLatest(c);return p!=null?Math.abs(q[c]*p):-1};return (x,y)=>(x==='USD')-(y==='USD')||v(y)-v(x)||x.localeCompare(y)}
 const cq0=(v,c)=>c==='USD'?m0(v):Math.abs(+v)>=500?Math.round(+v).toLocaleString('en-US'):cq(v,c);
 function coinChg(c){if(LIVEPX.chg[c]!=null)return LIVEPX.chg[c];const P=COIN.px[c]||(PF.px||{})[c];const now=coinLatest(c);if(!P||now==null)return null;
  const y=new Date(Date.now()-864e5).toISOString().slice(0,10),ks=Object.keys(P).sort().filter(k=>k<=y);if(!ks.length)return null;const p=+P[ks[ks.length-1]];return p>0?(now/p-1)*100:null}
@@ -2753,7 +2756,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  if(fetchRows||COIN.acct!==a.id){$('main').innerHTML=wrap(side,'<div class="loading">Loading…</div>');bindAcctPills();try{stale=await coinLoad(a.id)}catch(e){toast(e.message)}}
  if(COIN.fa!==a.id){const o=cfGet(a.id);COIN.fc=o.c||'';COIN.fy=o.y||'';COIN.fa=a.id}
  const C=coinCalc(COIN.lines);
- const coins=Object.keys(C.hold).filter(c=>Math.abs(C.hold[c])>1e-9).sort((x,y)=>(x==='USD')-(y==='USD')||x.localeCompare(y));
+ const coins=Object.keys(C.hold).filter(c=>Math.abs(C.hold[c])>1e-9).sort(coinByVal(C.hold));
  let val=0,unp=[];coins.forEach(c=>{const p=coinLatest(c);if(p==null)unp.push(c);else val+=C.hold[c]*p});a.bal=val;
  const left=coins.reduce((t,c)=>t+(c==='USD'?0:(C.costLeft[c]||0)),0)+(C.hold.USD||0);
  const gAll=Object.values(C.yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(C.yr).reduce((t,x)=>t+x.inc,0);
@@ -2816,7 +2819,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  if(!MST.got){const o=cfGet('ALLCOIN');MST.fw=o.w||'';MST.fc=o.c||'';MST.fy=o.y||'';MST.got=true}if(MST.fw&&!mstAccts().some(a=>a.id===MST.fw))MST.fw='';
  const A=mstAccts(),{per,tot}=mstBuild(),an=id=>(ACCTS[id]||{}).name||'';
  const roth=a=>!!(a.dt&&a.dt.roth);
- const coins=Object.keys(tot).filter(c=>Math.abs(tot[c])>1e-9).sort((x,y)=>(x==='USD')-(y==='USD')||x.localeCompare(y));
+ const coins=Object.keys(tot).filter(c=>Math.abs(tot[c])>1e-9).sort(coinByVal(tot));
  let val=0;coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=tot[c]*p});
  const yr={};let cin=0,cout=0;A.forEach(a=>{const C=per[a.id];if(!C)return;cin+=C.cashIn;cout+=C.cashOut;for(const y in C.yr){const Y=yr[y]||(yr[y]={gain:0,inc:0});Y.gain+=C.yr[y].gain;Y.inc+=C.yr[y].inc}});
  const gAll=Object.values(yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(yr).reduce((t,x)=>t+x.inc,0),ys=Object.keys(yr).sort().reverse();
