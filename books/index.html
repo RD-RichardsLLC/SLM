@@ -677,8 +677,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.75';
+const VERSION='0.3.76';
 const HISTORY=[
+ {v:'0.3.76',d:'Dec 19, 2026',items:[['Airdrops say Airdrop.','FlareDrops and other free coins now show as Airdrop, and Reward is kept for delegation rewards you earn. Both still count as income at that day’s price.']]},
  {v:'0.3.75',d:'Dec 19, 2026',items:[['Reward lines read plainly.','Reward lines in an investment register now just say Reward. The note under each one says what kind it was, such as Delegation reward or FlareDrop, so the two labels no longer seem to say different things.']]},
  {v:'0.3.74',d:'Dec 18, 2026',items:[['Check for new on your Flare wallets.','Your Bifrost wallets now have the Check for new button too. Click it and Books reads the wallet off the Flare network and adds anything missing: delegation rewards, FlareDrops, coins sent and received, and network fees by month. No more adding rewards by hand.']]},
  {v:'0.3.73',d:'Dec 18, 2026',items:[['Crypto portfolio.','Reports, then Crypto portfolio: every coin register on one page. At the top, what it’s all worth right now (prices update every 5 minutes) and how much you’re up against the cash you put in. Then one line per coin with how many you have, today’s price, what they’re worth and your average cost. Click a coin to see which accounts hold it.']]},
@@ -2679,7 +2680,7 @@ const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
 let COIN={acct:null,lines:[],px:{},fc:'',fy:''};
 function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(+p.toPrecision(4))}
 const cq=(v,c)=>c==='USD'?money(v):(+v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<1?6:2});
-const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Reward',airdrop:'Airdrop / reward',fee:'Network fees'};
+const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Reward',airdrop:'Airdrop',fee:'Network fees'};
 function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;
  if(P[d]!=null)return +P[d];const ks=Object.keys(P).sort();let best=null;for(const k of ks){if(k<=d)best=k;else break}return best&&(new Date(d)-new Date(best))/864e5<=7?+P[best]:null}
 function coinLatest(sym){if(STABLE.has(sym))return 1;if(LIVEPX.px[sym]!=null)return LIVEPX.px[sym];const P=COIN.px[sym];if(!P)return null;const ks=Object.keys(P).sort();return ks.length?+P[ks[ks.length-1]]:null}
@@ -2823,7 +2824,7 @@ function flrRows(raw,A,have){const H=new Set(have);const own={};Object.values(AC
   else{if(r.f===A&&r.t!==ZERO)d.cp[r.t]=(d.cp[r.t]||0)-v;if(r.t===A){if(r.f===ZERO)d.mint+=v;else d.cp[r.f]=(d.cp[r.f]||0)+v}}}
  const rows=[],fees={};const iso=t=>new Date(t*1000).toISOString().replace(/\.\d+Z$/,'.000Z');const sh=c=>c.slice(0,6)+'…'+c.slice(-5);
  for(const [h,d] of Object.entries(tx)){const ts=iso(d.ts);if(d.gas>0){const m=ts.slice(0,7);(fees[m]=fees[m]||[0,0]);fees[m][0]+=d.gas;fees[m][1]++}
-  if(d.mint>0&&d.n>=-1e-9){const x='f:'+h.slice(2,18)+':r';if(!H.has(x))rows.push({x,ts,k:'reward',src:'flare',is:'FLR',iq:d.mint,n:d.mint>3000&&d.ts<1771000000?'FlareDrop':'Delegation reward'})}
+  if(d.mint>0&&d.n>=-1e-9){const x='f:'+h.slice(2,18)+':r';if(!H.has(x)){const fd=d.mint>3000&&d.ts<1771000000;rows.push({x,ts,k:fd?'airdrop':'reward',src:'flare',is:'FLR',iq:d.mint,n:fd?'FlareDrop':'Delegation reward'})}}
   for(const [c,v] of Object.entries(d.cp)){if(Math.abs(v)<1e-12||c===WFLR)continue;const x='f:'+h.slice(2,18)+':'+c.slice(2,10);if(H.has(x))continue;const w=own[c]||FLRX[c]||'';
    if(v>0)rows.push({x,ts,k:'receive',src:'flare',is:'FLR',iq:v,n:own[c]?'From your '+w.replace(/^Bifrost /,'')+' wallet':w?'From '+w:'From '+sh(c)});
    else rows.push({x,ts,k:'send',src:'flare',os:'FLR',oq:-v,n:own[c]?'To your '+w.replace(/^Bifrost /,'')+' wallet':w?'To '+w:'To '+sh(c)})}}
