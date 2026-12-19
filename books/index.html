@@ -156,7 +156,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fbbtn:disabled{opacity:.45;cursor:default}
 .impall{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px}.improw[data-ir]{cursor:pointer;user-select:none}.improw.sel{background:#dcebfa;border-radius:8px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
 .impsum{padding:8px 14px!important;margin-bottom:6px}.impsum .big{font-size:18px;display:inline;margin-right:8px}.impsum #impAll{margin-right:10px;font-weight:600;border-color:#1471b3}.impsug .sgnew{color:var(--blue2);border-top:1px dashed #c9d2e0!important;border-radius:0}.impsum .lbl{display:inline}.impshow{margin:4px 0}
-.cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}.coinrow>div{flex:1;min-width:0}.coinrow>span{white-space:nowrap}.coinrow .cpx span{white-space:nowrap}.showhint{font-size:14px;color:#333;margin:0 0 8px}#showList label{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}#showList input{width:20px;height:20px}#showList small{margin-left:auto;color:#111;font-size:14px}#showClose{margin-top:14px}.big[data-dbl]{cursor:pointer;user-select:none}#ovShow{z-index:32}.coinrow .cpx,.coinrow .cv{display:block;font-size:12px;color:#111}.coinrow .cpx .pos{color:var(--green,#12804a)}.coinrow .cpx .neg{color:var(--red,#b42318)}
+.cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}.coinrow>div{flex:1;min-width:0}.coinrow>span{white-space:nowrap}.coinrow .cpx span{white-space:nowrap}.showhint{font-size:14px;color:#333;margin:0 0 8px}#showList label{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}#showList input{width:20px;height:20px}#showList small{margin-left:auto;color:#111;font-size:14px}#showClose{margin-top:14px}#showAll{width:auto;height:auto;margin:0 0 6px;padding:8px 16px;color:var(--blue);border-color:#c9d2e0}.big[data-dbl]{cursor:pointer;user-select:none}#ovShow{z-index:32}.coinrow .cpx,.coinrow .cv{display:block;font-size:12px;color:#111}.coinrow .cpx .pos{color:var(--green,#12804a)}.coinrow .cpx .neg{color:var(--red,#b42318)}
 .coinsum{padding:12px 16px}.coinsum .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}.coinyrs summary{cursor:pointer;color:var(--blue2);font-size:14px;margin:6px 0}.coinnote{font-size:12px;color:var(--sub);margin:8px 0 0}
 .cfilt{display:flex;gap:8px;align-items:center;margin:0 0 10px}.cfilt label{font-size:13px;font-weight:600;color:var(--sub)}.cfilt select{font:inherit;padding:7px 10px;border:1px solid #c9d2e0;border-radius:9px;background:#fff}
 .creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:clip}
@@ -528,7 +528,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="spbtns"><button class="ok" id="spSave">OK</button><button class="spc" id="spCancel">Cancel</button></div>
  <datalist id="spTags"></datalist>
 </div></div></div>
-<div class="ov" id="ovShow"><div class="sheet"><div class="sh"><h2>Coins to show</h2><button class="x" data-close="ovShow" aria-label="Close">×</button></div><div class="sb"><p class="showhint">Checked coins show on the left. Uncheck one to hide it in every wallet and the master ledger. Hidden coins still count in the total.</p><div id="showList"></div><button class="btn" id="showClose" type="button">Close</button></div></div></div>
+<div class="ov" id="ovShow"><div class="sheet"><div class="sh"><h2>Coins to show</h2><button class="x" data-close="ovShow" aria-label="Close">×</button></div><div class="sb"><p class="showhint">Checked coins show on the left. Uncheck one to hide it in every wallet and the master ledger. Hidden coins still count in the total.</p><button class="btn2" id="showAll" type="button">Show all</button><div id="showList"></div><button class="btn" id="showClose" type="button">Close</button></div></div></div>
 <div class="ov" id="ovAcct"><div class="sheet"><div class="sh"><h2>Pick an account</h2><button class="x" data-close="ovAcct">×</button></div><div class="sb clist" id="acctList"></div></div></div>
 
 <!-- import -->
@@ -682,8 +682,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.89';
+const VERSION='0.3.90';
 const HISTORY=[
+ {v:'0.3.90',d:'Dec 19, 2026',items:[['Show all.','The Coins to show panel has a Show all button that brings every hidden coin back, in every wallet and the master ledger, in one click.']]},
  {v:'0.3.89',d:'Dec 19, 2026',items:[['Hide a coin once, gone everywhere.','Unchecking a coin in the Coins to show panel now hides it in every wallet and the master ledger, not just the one you\'re in. Checking it again brings it back everywhere. Coins you already hid stay hidden.']]},
  {v:'0.3.88',d:'Dec 19, 2026',items:[['Hide coins you don\'t want to see.','Double-click the big total at the top left of a wallet or the master ledger. A panel lists every coin with a check box. Uncheck a coin to hide it from the list; check it again to bring it back. Close with the Close button or the X. Hidden coins still count in the total, and each wallet keeps its own picks.']]},
  {v:'0.3.87',d:'Dec 19, 2026',items:[['Biggest first.','On the left side of every wallet and the master ledger, coins are now listed by what they\'re worth, the biggest dollar value on top. Coins with no price go at the bottom, and cash stays last.']]},
@@ -2709,7 +2710,7 @@ function hidPut(L){try{localStorage.setItem('books_hide',JSON.stringify({all:L})
 function showPick(id,coins,q,redraw){const H=new Set(hidGet());
  $('showList').innerHTML=coins.map(c=>{const p=coinLatest(c);return '<label><input type="checkbox" data-sc="'+c+'"'+(H.has(c)?'':' checked')+'> '+esc(COINNM[c]||c)+'<small>'+(c==='USD'?m0(q[c]):p!=null?m0(q[c]*p):'no price')+'</small></label>'}).join('');
  $('showList').querySelectorAll('[data-sc]').forEach(b=>b.onchange=()=>{const S=new Set(hidGet());if(b.checked)S.delete(b.dataset.sc);else S.add(b.dataset.sc);hidPut([...S]);redraw()});
- $('showClose').onclick=()=>$('ovShow').classList.remove('show');$('ovShow').classList.add('show')}
+ $('showAll').onclick=()=>{hidPut([]);$('showList').querySelectorAll('[data-sc]').forEach(x=>x.checked=true);redraw()};$('showClose').onclick=()=>$('ovShow').classList.remove('show');$('ovShow').classList.add('show')}
 /* 0.3.87: biggest dollar value first; no price at the bottom; cash last */
 function coinByVal(q){const v=c=>{const p=coinLatest(c);return p!=null?Math.abs(q[c]*p):-1};return (x,y)=>(x==='USD')-(y==='USD')||v(y)-v(x)||x.localeCompare(y)}
 const cq0=(v,c)=>c==='USD'?m0(v):Math.abs(+v)>=500?Math.round(+v).toLocaleString('en-US'):cq(v,c);
