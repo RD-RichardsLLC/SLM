@@ -159,7 +159,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}
 .coinsum{padding:12px 16px}.coinsum .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}.coinyrs summary{cursor:pointer;color:var(--blue2);font-size:14px;margin:6px 0}.coinnote{font-size:12px;color:var(--sub);margin:8px 0 0}
 .cfilt{display:flex;gap:8px;align-items:center;margin:0 0 10px}.cfilt label{font-size:13px;font-weight:600;color:var(--sub)}.cfilt select{font:inherit;padding:7px 10px;border:1px solid #c9d2e0;border-radius:9px;background:#fff}
-.creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.chead,.cln{display:grid;grid-template-columns:96px 1.2fr 1.2fr 1.2fr 110px 140px 1.3fr;gap:8px;align-items:center;padding:9px 14px}
+.creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.chead,.cln{display:grid;grid-template-columns:96px 1.2fr 1.1fr 1.1fr 92px 110px 140px 1.2fr;gap:8px;align-items:center;padding:9px 14px}
 .chead{background:#f7f9fc;font-size:12px;text-transform:uppercase;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line)}.cln{border-bottom:1px solid #eef0f4;font-size:14px}.cln:nth-child(odd){background:#fbfcfe}
 .cact{font-weight:600}.cact small{display:block;font-weight:400;color:var(--sub);font-size:12px}.creg .r{text-align:right}.creg .q{font-variant-numeric:tabular-nums}.ctag{font-size:11px;padding:1px 5px;border-radius:6px;background:#eef4fb;color:var(--blue2)}.creg .muted,.coinsum .muted{color:var(--sub);font-size:12px}.creg .pos,.coinrow .pos,.coinsum .pos{color:var(--green,#12804a)}.creg .neg,.coinrow .neg,.coinsum .neg{color:var(--red,#b42318)}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
@@ -677,8 +677,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.77';
+const VERSION='0.3.78';
 const HISTORY=[
+ {v:'0.3.78',d:'Dec 19, 2026',items:[['Price column.','Investment registers have a new Price column after the coins: what one coin was worth on the market that day. Coins times price comes out close to the dollars, so each line is easy to check. It’s the market price, not your cost.']]},
  {v:'0.3.77',d:'Dec 19, 2026',items:[['Time of day on every line.','Each line in an investment register now shows its time under the date. Monthly roll-ups and catch-up lines show none, since they have no real time.'],['Cost on transfers and swaps.','The Dollars column now shows what coins cost on transfers in and out, swaps and network fees, in gray (cost $4,062.90). A ≈ means the cost is an estimate from that day’s price.']]},
  {v:'0.3.76',d:'Dec 19, 2026',items:[['Airdrops say Airdrop.','FlareDrops and other free coins now show as Airdrop, and Reward is kept for delegation rewards you earn. Both still count as income at that day’s price.']]},
  {v:'0.3.75',d:'Dec 19, 2026',items:[['Reward lines read plainly.','Reward lines in an investment register now just say Reward. The note under each one says what kind it was, such as Delegation reward or FlareDrop, so the two labels no longer seem to say different things.']]},
@@ -2687,6 +2688,8 @@ function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=C
 function coinLatest(sym){if(STABLE.has(sym))return 1;if(LIVEPX.px[sym]!=null)return LIVEPX.px[sym];const P=COIN.px[sym];if(!P)return null;const ks=Object.keys(P).sort();return ks.length?+P[ks[ks.length-1]]:null}
 /* the gains engine: first in, first out, one pile of lots per coin */
 /* 0.3.77: time of day under the date (your local time); roll-up and catch-up lines have no real time */
+/* 0.3.78: market price of one coin on that line's day (the coin coming in; else the coin going out) */
+function coinLinePx(r){const one=(c,st)=>{if(!c||c==='USD')return null;const p=st!=null?+st:coinPx(c,r.d);return p!=null&&isFinite(p)?p:null};let p=one(r.is,r.pi);if(p!=null)return '$'+fmtPx(p);p=one(r.os,r.po);if(p!=null)return '$'+fmtPx(p)+(r.is&&r.is!=='USD'?' <span class="muted">'+r.os+'</span>':'');return ''}
 function coinTime(r){const x=String(r.x||'');if(/adj|dust|fee:/.test(x))return '';const t=new Date(r.ts);if(isNaN(t))return '';const u=t.toISOString().slice(11,19);if(u==='12:00:00'||u==='00:00:00')return '';return t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 function coinCalc(lines){
  const lots={},hold={},rows=[];let cashIn=0,cashOut=0;const yr={};
@@ -2739,15 +2742,15 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  const allc=[...new Set(COIN.lines.flatMap(l=>[l.is,l.os]).filter(Boolean))].sort(),yrs=[...new Set(COIN.lines.map(l=>String(l.ts).slice(0,4)))].sort().reverse();
  const bar='<div class="cfilt"><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(COIN.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(COIN.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>';
  const L=C.rows.filter(r=>(!COIN.fc||r.is===COIN.fc||r.os===COIN.fc)&&(!COIN.fy||r.d.startsWith(COIN.fy))).reverse();
- let list='<div class="creg"><div class="chead"><div>Date</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">Coins held after</div></div>';
+ let list='<div class="creg"><div class="chead"><div>Date</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">Coins held after</div></div>';
  if(!COIN.lines.length)list+='<div class="empty">Nothing here yet. Tap Import file and pick the activity files you downloaded from your exchange (Uphold or Coinbase; you can pick several at once).</div>';
  list+=L.map(r=>{const hc=COIN.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='money_out'?-r.oq:r.k==='buy'?-(r.os==='USD'?+r.oq:+(r.usd||0)):(r.k==='sell'||r.k==='sellsend')?+(r.usd||0):null;
   const g=r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
-  const tm=coinTime(r),dc=dol==null&&r.cost!=null&&/^(receive|send|fee|trade)$/.test(r.k)?'<span class="muted">'+(r.cest?'≈ ':'')+'cost '+money(r.cost)+'</span>':'';
+  const tm=coinTime(r),dc=dol==null&&r.cost!=null&&Math.abs(r.cost)>=0.005&&/^(receive|send|fee|trade)$/.test(r.k)?'<span class="muted">'+(r.cest?'≈ ':'')+'cost '+money(r.cost)+'</span>':'';
   const ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'}):isoToUS(r.d);
   return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div><div class="cact">'+(KLBL[r.k]||r.k)+'<small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
-  '<div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
+  '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',xrplAddr(a)||flrAddr(a)?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
  a.cn=COIN.lines.length;bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>flrAddr(a)?flrCheck(a,e.currentTarget):xrplCheck(a,e.currentTarget);if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
