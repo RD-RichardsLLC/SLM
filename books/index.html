@@ -682,8 +682,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.90';
+const VERSION='0.3.91';
 const HISTORY=[
+ {v:'0.3.91',d:'Dec 19, 2026',items:[['Monthly wallet check.','Once a month, Books checks every wallet that has an address for anything new, on its own, the first time you open it after the month is up, and tells you what it found. Using Check for new on the master ledger resets the month. You can still use Check for new any time.']]},
  {v:'0.3.90',d:'Dec 19, 2026',items:[['Show all.','The Coins to show panel has a Show all button that brings every hidden coin back, in every wallet and the master ledger, in one click.']]},
  {v:'0.3.89',d:'Dec 19, 2026',items:[['Hide a coin once, gone everywhere.','Unchecking a coin in the Coins to show panel now hides it in every wallet and the master ledger, not just the one you\'re in. Checking it again brings it back everywhere. Coins you already hid stay hidden.']]},
  {v:'0.3.88',d:'Dec 19, 2026',items:[['Hide coins you don\'t want to see.','Double-click the big total at the top left of a wallet or the master ledger. A panel lists every coin with a check box. Uncheck a coin to hide it from the list; check it again to bring it back. Close with the Close button or the X. Hidden coins still count in the total, and each wallet keeps its own picks.']]},
@@ -1281,7 +1282,7 @@ async function load(){
   REVIEW=r||[];PAYEES=p||[];loadReceipts();taxPendCheck();pdNudge();stHoldCheck();if(ran)toast(ran+(ran===1?' scheduled line was':' scheduled lines were')+' entered for you');dueCheck();
   if(!BADGE){const b=m.book||{};BADGE={name:b.bn||'',on:b.bon!==false,photo:null};if(b.bp)rpc('books_badge').then(x=>{if(x&&x.photo){BADGE.photo=x.photo;drawBadge()}}).catch(()=>{})}
   if(!REGACCT||(!ACCTS[REGACCT]&&REGACCT!=='ALLCOIN')){const a=(m.accounts||[]).filter(a=>a.n>0).sort((x,y)=>y.n-x.n)[0]||(m.accounts||[])[0];REGACCT=a&&a.id}
-  await render();
+  await render();setTimeout(autoChk,4000);
  }catch(e){if(e.message!=='signed out')$('main').innerHTML='<div class="empty">Couldn\'t load your books.<br><small>'+esc(e.message)+'</small><br><br><button class="ok" onclick="load()">Try again</button></div>'}
 }
 async function render(){ setTab(TAB,true) }
@@ -2865,10 +2866,23 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  const re=()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK);
  const sv=()=>cfPut('ALLCOIN',{w:MST.fw,c:MST.fc,y:MST.fy});$('mfW').onchange=e=>{MST.fw=e.target.value;sv();re()};$('cfC').onchange=e=>{MST.fc=e.target.value;sv();re()};$('cfY').onchange=e=>{MST.fy=e.target.value;sv();re()};
 }
+/* 0.3.91: once a month, Books checks every wallet that has an address on its own, the first time it's opened after the month is up */
+const AUTOCHK='books_autochk',AUTODAYS=30;
+function autoStamp(){try{localStorage.setItem(AUTOCHK,String(Date.now()))}catch(_){}}
+async function autoChk(){if(autoChk._on)return;let t=0;try{t=+localStorage.getItem(AUTOCHK)||0}catch(_){return}
+ if(!t){autoStamp();return}if(Date.now()-t<AUTODAYS*864e5)return;
+ const W=mstAccts().filter(a=>Object.keys(walletOf(a)).length);if(!W.length){autoStamp();return}
+ autoChk._on=true;let n=0;const bad=[];
+ try{for(const a of W){const w=walletOf(a);for(const [net,fn] of [['xrp',xrplPull],['xlm',xlmPull],['flr',flrPull]]){if(!w[net])continue;try{await coinLoad(a.id);n+=await fn(a)}catch(e){bad.push(a.name)}}}
+  autoStamp();COIN.acct=null;
+  if(TAB==='reg'&&(REGACCT==='ALLCOIN'||isInv(ACCTS[REGACCT])))await drawReg(true);
+  toast('Monthly wallet check: '+(n?'added '+n+(n===1?' new line':' new lines'):'nothing new')+' · checked '+W.length+(W.length===1?' wallet':' wallets')+(bad.length?'. Could not reach: '+[...new Set(bad)].join(', ')+' (it will try again next time you open Books)':''));
+  if(bad.length)try{localStorage.setItem(AUTOCHK,String(Date.now()-(AUTODAYS-1)*864e5))}catch(_){}}
+ finally{autoChk._on=false}}
 async function mstCheck(btn){const W=mstAccts().filter(a=>Object.keys(walletOf(a)).length);btn.disabled=true;let n=0;const bad=[];
  for(let i=0;i<W.length;i++){const a=W[i],w=walletOf(a);btn.textContent='Checking '+(i+1)+' of '+W.length+'…';
   for(const [net,fn] of [['xrp',xrplPull],['xlm',xlmPull],['flr',flrPull]]){if(!w[net])continue;try{await coinLoad(a.id);n+=await fn(a)}catch(e){bad.push(a.name)}}}
- COIN.acct=null;await drawReg(true);
+ autoStamp();COIN.acct=null;await drawReg(true);
  toast((n?'Added '+n+(n===1?' new line':' new lines'):'Up to date: nothing new on the network')+' · checked '+W.length+(W.length===1?' wallet':' wallets')+(bad.length?'. Could not reach: '+[...new Set(bad)].join(', '):''))}
 function mstExport(kind){const an=id=>(ACCTS[id]||{}).name||'',R=mstShown();if(!R.length){toast('Nothing to export');return}
  const head=['Date','Time','Wallet','Type','From wallet','To wallet','Coin in','Amount in','Coin out','Amount out','Fee coin','Fee amount','Price (USD)','Dollars','Cost basis (USD)','Cost is an estimate','Gain or loss (USD)','Income (USD)','Note','Line ID'];
