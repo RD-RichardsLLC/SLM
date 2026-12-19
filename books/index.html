@@ -480,6 +480,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div class="fld"><label for="anDate">As of</label><input class="inp" id="anDate" type="date"></div></div>
  <div style="font-weight:700;margin:14px 0 6px;border-top:1px solid #e2e7ef;padding-top:12px">Account details</div>
  <div class="fld"><label for="adCo" id="adCoL">Bank or card company</label><input class="inp" id="adCo" autocomplete="off" placeholder="Like Capital One"></div>
+ <div class="fld" id="adWalF" style="display:none"><label for="adWal">Wallet address</label><input class="inp" id="adWal" autocomplete="off" spellcheck="false" placeholder="Public receive address: starts with r, 0x or G"><div style="font-size:13px;color:var(--sub);margin-top:5px">Only the public receive address, never your seed words or private key. With it, Check for new can read this wallet straight off its network.</div></div>
  <div class="fld"><label for="adAddr">Address</label><textarea class="inp" id="adAddr" rows="3" style="height:auto;resize:vertical" placeholder="Street, city, state, zip"></textarea></div>
  <div class="two"><div class="fld"><label for="adPh">Phone</label><input class="inp" id="adPh" type="tel" autocomplete="off" placeholder="800-555-1234"></div>
   <div class="fld"><label for="adWeb">Website</label><input class="inp" id="adWeb" autocomplete="off" placeholder="capitalone.com"></div></div>
@@ -677,8 +678,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.78';
+const VERSION='0.3.79';
 const HISTORY=[
+ {v:'0.3.79',d:'Dec 19, 2026',items:[['Check for new on every wallet.','Every wallet now has the Check for new button, the Ledger and Tangem included. The Ledger checks both its XRP and its Stellar. Books reads the network from the address: r for XRP, 0x for Flare, G for Stellar.'],['Wallet address box.','When you add an Investments / crypto account, a Wallet address box asks for the public receive address. Paste it in and the account gets Check for new on its own. Editing an account no longer wipes out the addresses saved on it.']]},
  {v:'0.3.78',d:'Dec 19, 2026',items:[['Price column.','Investment registers have a new Price column after the coins: what one coin was worth on the market that day. Coins times price comes out close to the dollars, so each line is easy to check. It’s the market price, not your cost.']]},
  {v:'0.3.77',d:'Dec 19, 2026',items:[['Time of day on every line.','Each line in an investment register now shows its time under the date. Monthly roll-ups and catch-up lines show none, since they have no real time.'],['Cost on transfers and swaps.','The Dollars column now shows what coins cost on transfers in and out, swaps and network fees, in gray (cost $4,062.90). A ≈ means the cost is an estimate from that day’s price.']]},
  {v:'0.3.76',d:'Dec 19, 2026',items:[['Airdrops say Airdrop.','FlareDrops and other free coins now show as Airdrop, and Reward is kept for delegation rewards you earn. Both still count as income at that day’s price.']]},
@@ -2336,7 +2338,7 @@ function openAcNew(a){ANEDIT=a&&a.id?a:null;const ed=!!ANEDIT,owe=ed&&(a.kind===
  $('anTitle').textContent=ed?'Change account':'New account';$('anGo').textContent=ed?'Save changes':'Add the account';
  $('anName').value=ed?a.name:'';$('anBal').value=ed&&+a.open?money(owe?-a.open:+a.open):'';$('anDate').value=ed&&a.od?a.od:new Date().toLocaleDateString('en-CA');$('anErr').textContent='';
  const pick=(g,v)=>$(g).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',v?b.dataset.k===v:i===0));pick('anKind',ed&&a.kind);pick('anSide',ed&&a.side);
- const D=(ed&&a.dt)||{};$('adCo').value=D.company||'';$('adAddr').value=D.address||'';$('adPh').value=D.phone||'';$('adWeb').value=D.website||'';$('adCt').value=D.contact||'';$('adL4').value=D.last4||'';$('adRate').value=D.rate!=null?D.rate:'';$('adLim').value=ed&&a.lim!=null?money(+a.lim):'';$('adNote').value=D.notes||'';$('adDue').value=D.due||'';$('adMin').value=D.min!=null&&D.min!==''?money(+D.min):'';$('adClose').value=D.close||'';$('adDesc').value=D.desc||'';
+ const D=(ed&&a.dt)||{};$('adCo').value=D.company||'';$('adAddr').value=D.address||'';$('adPh').value=D.phone||'';$('adWeb').value=D.website||'';$('adCt').value=D.contact||'';$('adL4').value=D.last4||'';$('adRate').value=D.rate!=null?D.rate:'';$('adLim').value=ed&&a.lim!=null?money(+a.lim):'';$('adNote').value=D.notes||'';$('adDue').value=D.due||'';$('adMin').value=D.min!=null&&D.min!==''?money(+D.min):'';$('adClose').value=D.close||'';$('adDesc').value=D.desc||'';$('adWal').value=D.wallet||'';
  anBalLab();$('anDel').style.display=ed?'':'none';$('anClose').style.display=$('anCloseNote').style.display=ed?'':'none';$('anDel').textContent='Delete this account';$('anDel').classList.remove('sure');$('ovAcNew').classList.add('show');setTimeout(()=>$('anName').focus(),50)}
 $('anClose').onclick=async()=>{const a=ANEDIT;if(!a)return;$('anClose').disabled=true;
  try{await rpc('books_acct_close',{p_id:a.id,p_closed:true});$('ovAcNew').classList.remove('show');toast(a.name+' closed');
@@ -2367,7 +2369,7 @@ function moneyBox(el){if(!el||el._mb)return;el._mb=1;el.placeholder='$0.00';
  el.addEventListener('blur',()=>{const v=String(el.value).trim();if(!v)return;const n=parseFloat(v.replace(/[$,\s]/g,''));if(!isNaN(n))el.value=money(n)});
  el.addEventListener('focus',()=>{try{el.select()}catch(_){}})}
 ['anBal','adLim','adMin'].forEach(i=>moneyBox($(i)));
-function anBalLab(){const k=anVal('anKind');$('anBalL').textContent=k==='card'||k==='loan'?'What you owe now':k==='asset'?'What it\'s worth now':k==='invoice'?'Owed to you now':'Balance to start with'}
+function anBalLab(){const k=anVal('anKind');$('adWalF').style.display=k==='invest'?'':'none';$('anBalL').textContent=k==='card'||k==='loan'?'What you owe now':k==='asset'?'What it\'s worth now':k==='invoice'?'Owed to you now':'Balance to start with'}
 ['anKind','anSide'].forEach(g=>$(g).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(g).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g==='anKind')anBalLab()}));
 $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();let bal=parseFloat($('anBal').value.replace(/[$,\s]/g,''))||0;
  if(!n){$('anErr').textContent='Type a name for the account.';return}
@@ -2379,7 +2381,7 @@ $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();l
  const due=$('adDue').value.replace(/\D/g,''),cls=$('adClose').value.replace(/\D/g,''),mn=$('adMin').value.replace(/[$,\s]/g,'');
  if((due&&(+due<1||+due>31))||(cls&&(+cls<1||+cls>31))){$('anErr').textContent='Type the due day and closing day as a day of the month, 1 to 31.';return}
  if(mn&&isNaN(+mn)){$('anErr').textContent='Type the minimum payment as a number.';return}
- const det={due,close:cls,min:mn,desc:$('adDesc').value,company:$('adCo').value,address:$('adAddr').value,phone:$('adPh').value,website:$('adWeb').value,contact:$('adCt').value,last4:l4,rate:rt,notes:$('adNote').value};
+ const det={due,close:cls,min:mn,desc:$('adDesc').value,company:$('adCo').value,address:$('adAddr').value,phone:$('adPh').value,website:$('adWeb').value,contact:$('adCt').value,last4:l4,rate:rt,notes:$('adNote').value,wallet:$('adWal').value.trim()};
  $('anGo').disabled=true;$('anErr').textContent='';
  try{const args={p_name:n,p_kind:k,p_side:anVal('anSide'),p_bal:Math.round(bal*100)/100,p_date:$('anDate').value||null};
   const saveDet=id=>rpc('books_acct_details',{p_id:id,p_details:det,p_limit:lm?Math.round(+lm*100)/100:null});
@@ -2752,22 +2754,27 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
- $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',xrplAddr(a)||flrAddr(a)?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
- a.cn=COIN.lines.length;bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>flrAddr(a)?flrCheck(a,e.currentTarget):xrplCheck(a,e.currentTarget);if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
+ $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
+ a.cn=COIN.lines.length;bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
  $('cfC').onchange=e=>{COIN.fc=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
 
 /* 0.3.72: Check for new — read an XRP wallet's history straight off the XRP network and add what's missing */
 const XRPLX={rMdG3ju8pgyVh29ELPWaDuA74CpWW6Fxns:'Uphold',rfKsmLP6sTfVGDvga6rW6XbmSFUzc3G9f3:'Bitrue',r3RaNVLvWjqqtFAawC6jbRhgKyFH7HvRS8:'Bitrue'};
-function xrplAddr(a,any){const d=(a&&a.dt)||{};const v=(any?d.xrp_address||d.address:d.address)||'';return /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(v)?v:''}
+/* 0.3.79: a wallet's public addresses. "wallet" is the box on the account form; the network is read from the address itself
+   (r… XRP, 0x… Flare, G… Stellar). The Ledger also keeps xrp_address / xlm_address. */
+function walletOf(a){const d=(a&&a.dt)||{},o={};const put=v=>{v=String(v||'').trim();if(/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(v))o.xrp=o.xrp||v;else if(/^0x[0-9a-fA-F]{40}$/.test(v))o.flr=o.flr||v.toLowerCase();else if(/^G[A-Z2-7]{55}$/.test(v))o.xlm=o.xlm||v};
+ put(d.wallet);put(d.xrp_address);put(d.xlm_address);if(isInv(a))put(d.address);return o}
+function xrplAddr(a){return walletOf(a).xrp||''}
+function xlmAddr(a){return walletOf(a).xlm||''}
 function xrplCur(c){if(c&&c.length===40){let s='';for(let i=0;i<40;i+=2){const b=parseInt(c.slice(i,i+2),16);if(b)s+=String.fromCharCode(b)}return s||c}return c}
 function xrplDeltas(m,A){const d={};for(const n of (m&&m.AffectedNodes)||[]){const k=Object.keys(n)[0],v=n[k],t=v.LedgerEntryType,f=v.FinalFields||v.NewFields||{},p=v.PreviousFields||{};
   if(t==='AccountRoot'&&f.Account===A){let nb=+(f.Balance||0),pb=k==='CreatedNode'?0:(p.Balance!=null?+p.Balance:nb);if(k==='DeletedNode'){pb=+(f.Balance||0);nb=0}if(nb!==pb)d.XRP=(d.XRP||0)+(nb-pb)/1e6}
   if(t==='RippleState'){const hi=(f.HighLimit||{}).issuer,lo=(f.LowLimit||{}).issuer;if(hi!==A&&lo!==A)continue;const c=xrplCur(f.Balance.currency);let nb=+f.Balance.value,pb=p.Balance?+p.Balance.value:(k==='CreatedNode'?0:nb);if(k==='DeletedNode'){pb=nb;nb=0}let x=nb-pb;if(A===hi)x=-x;if(x)d[c]=(d[c]||0)+x}}
  return d}
 async function xrplHistory(A){let all=[],marker=null;do{const r=await fetch('https://xrplcluster.com/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'account_tx',params:[Object.assign({account:A,ledger_index_min:-1,ledger_index_max:-1,limit:400,forward:true},marker?{marker}:{})]})});if(!r.ok)throw new Error('The XRP network did not answer. Try again in a minute.');const j=await r.json(),res=j.result||{};if(res.error)throw new Error(res.error_message||res.error);all=all.concat(res.transactions||[]);marker=res.marker}while(marker&&all.length<50000);return all}
-function xrplRows(T,A,have){const own={};Object.values(ACCTS).forEach(x=>{const v=xrplAddr(x,true);if(v&&v!==A)own[v]=x.name});const who=a=>own[a]||XRPLX[a]||'';
+function xrplRows(T,A,have){const own={};Object.values(ACCTS).forEach(x=>{const v=xrplAddr(x);if(v&&v!==A)own[v]=x.name});const who=a=>own[a]||XRPLX[a]||'';
  const seen=x=>have.some(h=>h.includes(x));const rows=[],dust={};
  for(const t of T){const tx=t.tx||t.tx_json||{},m=t.meta||t.metaData,h=t.hash||tx.hash;if(!h||tx.date==null)continue;const k20=h.slice(0,20);if(seen(k20))continue;
   const d=xrplDeltas(m,A),ks=Object.keys(d);if(!ks.length)continue;const ts=new Date((tx.date+946684800)*1000).toISOString(),x='xrpl:'+k20,ty=tx.TransactionType,src=tx.Account,dst=tx.Destination;
@@ -2781,11 +2788,7 @@ function xrplRows(T,A,have){const own={};Object.values(ACCTS).forEach(x=>{const 
   if(pos.length===1&&!neg.length){rows.push({x,ts,k:'receive',src:'xrpl',is:pos[0],iq:d[pos[0]],n:'From another address'})}}
  for(const [key,v] of Object.entries(dust)){if(seen(key))continue;rows.push({x:'xrpl:'+key,ts:v.ts,k:'receive',src:'xrpl',is:v.c,iq:v.q,n:'Tiny spam deposits ('+v.n+')'})}
  return rows.sort((a,b)=>a.ts<b.ts?-1:1)}
-async function xrplCheck(a,btn){const A=xrplAddr(a);if(!A)return;btn.disabled=true;const was=btn.textContent;btn.textContent='Checking…';
- try{const T=await xrplHistory(A);const rows=xrplRows(T,A,COIN.lines.map(l=>String(l.x||'')));
-  let n=0;if(rows.length)n=await rpc('books_coin_import',{p_acct:a.id,p_rows:rows});
-  await coinLoad(a.id);await drawReg(false);toast(n?('Added '+n+(n===1?' new line':' new lines')+' from the XRP network'):'Up to date: nothing new on the XRP network')}
- catch(e){toast(e.message||'Could not reach the XRP network');btn.disabled=false;btn.textContent=was}}
+async function xrplPull(a){const A=xrplAddr(a);const T=await xrplHistory(A);const rows=xrplRows(T,A,COIN.lines.map(l=>String(l.x||'')));return rows.length?await rpc('books_coin_import',{p_acct:a.id,p_rows:rows}):0}
 
 /* 0.3.73: Crypto portfolio — every coin register on one page, live prices */
 let PF={rows:null,open:new Set()};
@@ -2822,7 +2825,7 @@ function pfPaint(){if(!PF.rows||!$('ovPf').classList.contains('show'))return;con
    WFLR minted from the zero address = reward (big ones before Feb 2026 = FlareDrop), wraps/unwraps skipped, gas by month. */
 const FLRX={'0xb5e8af6ceb2353b032733f4623266ec9662dcdd3':'Uphold','0x184651f3e80c95b00d90c63c3eb9c5067c0cfe7d':'Caleb & Brown','0x5edcb40b1602ea7db3a035592b8835cb704c3039':'Coinbase','0xaa4593fbe9cbf34c51b36f0be6c674ba55e9c590':'Coinbase','0x11cd1a212f13d82e9fc9596e97769c21af1fff34':'Coinbase','0xd56c0ea37b848939b59e6f5cda119b3fa473b5eb':'a Flare contract'};
 const WFLR='0x1d80c49bbbcd1c0911346656b529df9e5c2f783d',ZERO='0x0000000000000000000000000000000000000000';
-function flrAddr(a){const v=((a&&a.dt&&a.dt.address)||'').toLowerCase();return /^0x[0-9a-f]{40}$/.test(v)?v:''}
+function flrAddr(a){return walletOf(a).flr||''}
 async function flrApi(q){const r=await fetch('https://flare-explorer.flare.network/api?module=account&'+q);if(!r.ok)throw new Error('The Flare explorer did not answer. Try again in a minute.');const j=await r.json();if(j.status!=='1'&&!/No (transactions|token transfers|internal)/i.test(j.message||''))throw new Error(j.message||'Flare explorer error');return j.result||[]}
 async function flrHistory(A){const out=[];for(const [kind,q] of [['txlist','action=txlist'],['txlistinternal','action=txlistinternal'],['tokentx','action=tokentx&contractaddress='+WFLR]]){for(let page=1;page<50;page++){const R=await flrApi(q+'&address='+A+'&sort=asc&page='+page+'&offset=5000');R.forEach(r=>out.push({kind,h:r.hash||r.transactionHash,ts:+r.timeStamp,v:r.value,f:(r.from||'').toLowerCase(),t:(r.to||'').toLowerCase(),gu:r.gasUsed,gp:r.gasPrice,er:r.isError}));if(R.length<5000)break}}return out}
 function flrRows(raw,A,have){const H=new Set(have);const own={};Object.values(ACCTS).forEach(x=>{const v=flrAddr(x);if(v&&v!==A)own[v]=x.name});
@@ -2838,11 +2841,28 @@ function flrRows(raw,A,have){const H=new Set(have);const own={};Object.values(AC
    else rows.push({x,ts,k:'send',src:'flare',os:'FLR',oq:-v,n:own[c]?'To your '+w.replace(/^Bifrost /,'')+' wallet':w?'To '+w:'To '+sh(c)})}}
  for(const [m,[g,n]] of Object.entries(fees)){const x='flr:fee:'+m;if(!H.has(x))rows.push({x,ts:m+'-28T12:00:00.000Z',k:'fee',src:'flare',os:'FLR',oq:g,n:'Network fees ('+n+(n===1?' transaction)':' transactions)')})}
  return rows.sort((a,b)=>a.ts<b.ts?-1:1)}
-async function flrCheck(a,btn){const A=flrAddr(a);if(!A)return;btn.disabled=true;const was=btn.textContent;btn.textContent='Checking…';
- try{const raw=await flrHistory(A);const rows=flrRows(raw,A,COIN.lines.map(l=>String(l.x||'')));let n=0;
-  for(let i=0;i<rows.length;i+=300)n+=await rpc('books_coin_import',{p_acct:a.id,p_rows:rows.slice(i,i+300)});
-  await coinLoad(a.id);await drawReg(false);toast(n?('Added '+n+(n===1?' new line':' new lines')+' from the Flare network'):'Up to date: nothing new on the Flare network')}
- catch(e){toast(e.message||'Could not reach the Flare network');btn.disabled=false;btn.textContent=was}}
+async function flrPull(a){const A=flrAddr(a);const raw=await flrHistory(A);const rows=flrRows(raw,A,COIN.lines.map(l=>String(l.x||'')));let n=0;
+ for(let i=0;i<rows.length;i+=300)n+=await rpc('books_coin_import',{p_acct:a.id,p_rows:rows.slice(i,i+300)});return n}
+/* Stellar: Horizon keeps about a year of history, which is plenty for keeping up. Payments in/out, tiny ones grouped by month, fees by month. */
+const XLMX={GAGJAHDGQKXUWR22XN3YC2IF554UBGGNMACIREFCOYGU3K2CHPWBDLN5:'Caleb & Brown',GBJ52VPLF2UGMV63H5JL33K2ODRI7HS6DOAN63Y3J6D22HEI64JPVCKO:'Caleb & Brown'};
+async function hzAll(url){const out=[];let u=url;for(let i=0;i<60&&u;i++){const r=await fetch(u);if(r.status===404)return out;if(!r.ok)throw new Error('The Stellar network did not answer. Try again in a minute.');const j=await r.json();const recs=(j._embedded&&j._embedded.records)||[];out.push(...recs);u=recs.length===200&&j._links&&j._links.next?j._links.next.href:null}return out}
+async function xlmPull(a){const A=xlmAddr(a);const H='https://horizon.stellar.org/accounts/'+A;const have=COIN.lines.map(l=>String(l.x||''));const H2=new Set(have);
+ const pays=await hzAll(H+'/payments?order=asc&limit=200'),txs=await hzAll(H+'/transactions?order=asc&limit=200');
+ const own={};Object.values(ACCTS).forEach(x=>{const v=xlmAddr(x);if(v&&v!==A)own[v]=x.name});const who=c=>own[c]||XLMX[c]||'';
+ const rows=[],dust={},fees={};
+ for(const p of pays){let from,to,amt;if(p.type==='payment'&&p.asset_type==='native'){from=p.from;to=p.to;amt=+p.amount}else if(p.type==='create_account'){from=p.funder;to=p.account;amt=+p.starting_balance}else if(p.type==='account_merge'){continue}else continue;
+  const x='hz:'+p.id;if(H2.has(x))continue;const ts=new Date(p.created_at).toISOString().replace(/\.\d+Z$/,'.000Z');
+  if(to===A&&from!==A){const w=who(from);if(!w&&amt<0.01){const m=ts.slice(0,7);(dust[m]=dust[m]||[0,0]);dust[m][0]+=amt;dust[m][1]++;continue}rows.push({x,ts,k:'receive',src:'stellar',is:'XLM',iq:amt,n:w?'From '+w:'From another address'})}
+  else if(from===A&&to!==A){const w=who(to);rows.push({x,ts,k:'send',src:'stellar',os:'XLM',oq:amt,n:w?'To '+w:'Sent out'})}}
+ for(const t of txs){if(t.source_account!==A)continue;const m=new Date(t.created_at).toISOString().slice(0,7);(fees[m]=fees[m]||[0,0]);fees[m][0]+=(+t.fee_charged||0)/1e7;fees[m][1]++}
+ for(const [m,[q,c]] of Object.entries(dust)){const x='hz:dust:'+m;if(!H2.has(x)&&!have.some(h=>h.endsWith('dust:'+m)&&h.startsWith('cl:')))rows.push({x,ts:m+'-28T12:00:00.000Z',k:'receive',src:'stellar',is:'XLM',iq:q,n:'Tiny spam deposits ('+c+')'})}
+ for(const [m,[q,c]] of Object.entries(fees)){const x='hz:fee:'+m;if(!H2.has(x)&&q>0)rows.push({x,ts:m+'-28T12:00:00.000Z',k:'fee',src:'stellar',os:'XLM',oq:q,n:'Network fees ('+c+(c===1?' transaction)':' transactions)')})}
+ rows.sort((a,b)=>a.ts<b.ts?-1:1);return rows.length?await rpc('books_coin_import',{p_acct:a.id,p_rows:rows}):0}
+/* One button for every wallet: checks each network the wallet has an address on */
+async function walletCheck(a,btn){const W=walletOf(a);btn.disabled=true;const was=btn.textContent;btn.textContent='Checking…';let n=0;const bad=[];
+ for(const [net,fn,lab] of [['xrp',xrplPull,'XRP'],['xlm',xlmPull,'Stellar'],['flr',flrPull,'Flare']]){if(!W[net])continue;try{n+=await fn(a);await coinLoad(a.id)}catch(e){bad.push(lab)}}
+ await coinLoad(a.id);await drawReg(false);
+ toast(bad.length?('Could not reach the '+bad.join(' and ')+' network'+(n?'. Added '+n+' new line'+(n===1?'':'s')+' from the rest.':'. Try again in a minute.')):n?('Added '+n+(n===1?' new line':' new lines')):'Up to date: nothing new on the network')}
 /* Live coin prices on the left side (0.3.65): CoinGecko, Coinbase if that fails; every 5 minutes while Books is open. */
 const GECKO={FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'onyxcoin',ACH:'alchemy-pay',BTC:'bitcoin',ETH:'ethereum',SOLO:'solo-coin',XLM:'stellar',CSC:'casinocoin',XDC:'xdce-crowd-sale',JASMY:'jasmycoin',SWFTC:'swftcoin',EXFI:'flare-finance'};
 /* 0.3.71: tokens no price site lists are priced from their own market on the XRP network (what a buyer there pays now, in XRP) */
