@@ -156,7 +156,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fbbtn:disabled{opacity:.45;cursor:default}
 .impall{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px}.improw[data-ir]{cursor:pointer;user-select:none}.improw.sel{background:#dcebfa;border-radius:8px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
 .impsum{padding:8px 14px!important;margin-bottom:6px}.impsum .big{font-size:18px;display:inline;margin-right:8px}.impsum #impAll{margin-right:10px;font-weight:600;border-color:#1471b3}.impsug .sgnew{color:var(--blue2);border-top:1px dashed #c9d2e0!important;border-radius:0}.impsum .lbl{display:inline}.impshow{margin:4px 0}
-.cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}.coinrow>div{flex:1;min-width:0}.coinrow>span{white-space:nowrap}.coinrow .cpx,.coinrow .cv{display:block;font-size:12px}.coinrow .cpx .pos{color:var(--green,#12804a)}.coinrow .cpx .neg{color:var(--red,#b42318)}
+.cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}.coinrow>div{flex:1;min-width:0}.coinrow>span{white-space:nowrap}.coinrow .cpx,.coinrow .cv{display:block;font-size:12px;color:#111}.coinrow .cpx .pos{color:var(--green,#12804a)}.coinrow .cpx .neg{color:var(--red,#b42318)}
 .coinsum{padding:12px 16px}.coinsum .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}.coinyrs summary{cursor:pointer;color:var(--blue2);font-size:14px;margin:6px 0}.coinnote{font-size:12px;color:var(--sub);margin:8px 0 0}
 .cfilt{display:flex;gap:8px;align-items:center;margin:0 0 10px}.cfilt label{font-size:13px;font-weight:600;color:var(--sub)}.cfilt select{font:inherit;padding:7px 10px;border:1px solid #c9d2e0;border-radius:9px;background:#fff}
 .creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:clip}
@@ -681,8 +681,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.84';
+const VERSION='0.3.85';
 const HISTORY=[
+ {v:'0.3.85',d:'Dec 19, 2026',items:[['Easier to read.','On the left side of every wallet and the master ledger, each coin\'s price and what it\'s worth are now black instead of gray.'],['Less clutter.','The coin\'s short name no longer shows after the number of coins, since the coin\'s name is right above it.']]},
  {v:'0.3.84',d:'Dec 19, 2026',items:[['Each coin shows its price.','In every wallet and the master ledger, the list on the left shows each coin\'s price right under its name, in green if it\'s up over the last 24 hours and red if it\'s down.'],['Coins and dollars are labeled.','Each coin amount has the coin\'s name after it, and the dollar value under it says worth, so you can tell them apart.'],['No decimals on big numbers.','On the left side, coin amounts and dollar figures over 500, including gain or loss, show as whole numbers.']]},
  {v:'0.3.83',d:'Dec 19, 2026',items:[['Your filter picks stay.','The master ledger and each crypto register remember the wallet, coin and year you picked, after a refresh, after Check for new, and when you come back to them. Each wallet keeps its own picks.']]},
  {v:'0.3.82',d:'Dec 19, 2026',items:[['The filters stay put.','On the master ledger and every crypto register, the Wallet, Coin and Year filters and the column names now stay at the top while you scroll down the list.'],['The Coin list follows the wallet.','On the master ledger, pick a wallet and the Coin list shows only the coins that wallet has lines for.']]},
@@ -2702,7 +2703,7 @@ function coinChg(c){if(LIVEPX.chg[c]!=null)return LIVEPX.chg[c];const P=COIN.px[
 function coinPxLine(c){const p=coinLatest(c);if(p==null)return 'no price';const g=coinChg(c);
  return '$'+fmtPx(p)+' each'+(g!=null?'<br><span class="'+(g>=0?'pos':'neg')+'">'+(g>=0?'▲ ':'▼ ')+Math.abs(g).toFixed(1)+'% (24 hr)</span>':'')}
 function coinRowHtml(c,q,dc){const p=coinLatest(c);
- return '<div class="coinrow"'+(dc?' data-c="'+c+'"':'')+'><div><b>'+esc(COINNM[c]||c)+'</b>'+(c!=='USD'?'<small class="cpx">'+coinPxLine(c)+'</small>':'')+'</div><span>'+cq0(q,c)+(c!=='USD'?' <small>'+esc(c)+'</small><small class="cv">'+(p!=null?'worth '+m0(q*p):'')+'</small>':'')+'</span></div>'}
+ return '<div class="coinrow"'+(dc?' data-c="'+c+'"':'')+'><div><b>'+esc(COINNM[c]||c)+'</b>'+(c!=='USD'?'<small class="cpx">'+coinPxLine(c)+'</small>':'')+'</div><span>'+cq0(q,c)+(c!=='USD'?'<small class="cv">'+(p!=null?'worth '+m0(q*p):'')+'</small>':'')+'</span></div>'}
 const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Reward',airdrop:'Airdrop',fee:'Network fees'};
 function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;
  if(P[d]!=null)return +P[d];const ks=Object.keys(P).sort();let best=null;for(const k of ks){if(k<=d)best=k;else break}return best&&(new Date(d)-new Date(best))/864e5<=7?+P[best]:null}
