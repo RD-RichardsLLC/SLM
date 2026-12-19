@@ -679,8 +679,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.80';
+const VERSION='0.3.81';
 const HISTORY=[
+ {v:'0.3.81',d:'Dec 19, 2026',items:[['The Roth IRA is out of the master ledger.','Nothing in a Roth is taxed, so its lines no longer show in the master ledger, its Wallet list or its exports. The Roth still has its own register.']]},
  {v:'0.3.80',d:'Dec 19, 2026',items:[['Master ledger.','Under Investments, the Account list now starts with All wallets: master ledger. It shows every line from every wallet and exchange in one list, with a Wallet column. A move between two of your own wallets shows as one line, from this wallet to that one, and its cost goes along. Filter by wallet, coin and year.'],['Check for new on the master ledger.','One click checks every wallet that has an address, new wallets included.'],['Export CSV and Export Excel.','The master ledger downloads the lines you see, oldest first, ready for a tax program or your tax attorney.'],['New wallet button.','Under Investments, New wallet makes a new, empty wallet register that works like the others: import, Check for new, prices and cost.']]},
  {v:'0.3.79',d:'Dec 19, 2026',items:[['Check for new on every wallet.','Every wallet now has the Check for new button, the Ledger and Tangem included. The Ledger checks both its XRP and its Stellar. Books reads the network from the address: r for XRP, 0x for Flare, G for Stellar.'],['Wallet address box.','When you add an Investments / crypto account, a Wallet address box asks for the public receive address. Paste it in and the account gets Check for new on its own. Editing an account no longer wipes out the addresses saved on it.']]},
  {v:'0.3.78',d:'Dec 19, 2026',items:[['Price column.','Investment registers have a new Price column after the coins: what one coin was worth on the market that day. Coins times price comes out close to the dollars, so each line is easy to check. It’s the market price, not your cost.']]},
@@ -2770,7 +2771,8 @@ function newWallet(){openAcNew();$('anTitle').textContent='New wallet';$('anGo')
 /* 0.3.80: Master ledger — every wallet and exchange in one list. It reads the wallet registers themselves, so it is never out of step.
    Cost is still worked out wallet by wallet (first in, first out), the way each register shows it. */
 let MST={lines:{},fw:'',fc:'',fy:'',rows:[]};
-function mstAccts(){return (META.accounts||[]).filter(isInv).sort((x,y)=>String(x.name).localeCompare(y.name))}
+/* 0.3.81: Roth IRA accounts stay out — nothing in a Roth is taxed */
+function mstAccts(){return (META.accounts||[]).filter(a=>isInv(a)&&!(a.dt&&a.dt.roth)).sort((x,y)=>String(x.name).localeCompare(y.name))}
 async function mstLoad(){const A=mstAccts(),L={};
  await Promise.all(A.map(async a=>{L[a.id]=await rpc('books_coin_lines',{p_acct:a.id})||[];a.cn=L[a.id].length}));
  const syms=[...new Set(Object.values(L).flat().flatMap(l=>[l.is,l.os]).filter(c=>c&&!STABLE.has(c)))];
@@ -2795,14 +2797,14 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  const roth=a=>!!(a.dt&&a.dt.roth);
  const coins=Object.keys(tot).filter(c=>Math.abs(tot[c])>1e-9).sort((x,y)=>(x==='USD')-(y==='USD')||x.localeCompare(y));
  let val=0;coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=tot[c]*p});
- const yr={};let cin=0,cout=0;A.forEach(a=>{const C=per[a.id];if(!C)return;cin+=C.cashIn;cout+=C.cashOut;if(roth(a))return;for(const y in C.yr){const Y=yr[y]||(yr[y]={gain:0,inc:0});Y.gain+=C.yr[y].gain;Y.inc+=C.yr[y].inc}});
- const gAll=Object.values(yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(yr).reduce((t,x)=>t+x.inc,0),ys=Object.keys(yr).sort().reverse(),hasRoth=A.some(roth);
+ const yr={};let cin=0,cout=0;A.forEach(a=>{const C=per[a.id];if(!C)return;cin+=C.cashIn;cout+=C.cashOut;for(const y in C.yr){const Y=yr[y]||(yr[y]={gain:0,inc:0});Y.gain+=C.yr[y].gain;Y.inc+=C.yr[y].inc}});
+ const gAll=Object.values(yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(yr).reduce((t,x)=>t+x.inc,0),ys=Object.keys(yr).sort().reverse();
  side+='<div class="card sum"><div style="flex:1"><div class="lbl">All wallets — worth now</div><div class="big">'+money(val)+'</div><div class="cpxt">'+livePxLabel()+'</div>'+
   coins.map(c=>{const p=coinLatest(c);return '<div class="coinrow"><b>'+esc(COINNM[c]||c)+'</b><span>'+cq(tot[c],c)+(c!=='USD'?'<br><small class="cv">'+(p!=null?money(tot[c]*p):'no price')+'</small>':'')+'</span></div>'}).join('')+'</div></div>'+
   '<div class="card coinsum"><div class="kv"><span>Wallets and exchanges</span><b>'+A.length+'</b></div><div class="kv"><span>Put in from bank and cards</span><b>'+money(cin)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+money(cout)+'</b></div>'+
-  '<div class="kv"><span>Gain on sales and trades (all years'+(hasRoth?', outside the Roth':'')+')</span><b class="'+(gAll>=0?'pos':'neg')+'">'+money(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income'+(hasRoth?', outside the Roth':'')+')</span><b>'+money(iAll)+'</b></div>'+
+  '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+money(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+money(iAll)+'</b></div>'+
   '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(yr[y].gain>=0?'pos':'neg')+'">'+money(yr[y].gain)+'</b> · income <b>'+money(yr[y].inc)+'</b></span></div>').join('')+'</details>'+
-  '<p class="coinnote">Cost is worked out wallet by wallet, first in, first out. A move between two of your own wallets shows as one line, and its cost goes along with the coins.</p></div>';
+  '<p class="coinnote">Your Roth IRA isn’t in here, since nothing in a Roth is taxed. Cost is worked out wallet by wallet, first in, first out. A move between two of your own wallets shows as one line, and its cost goes along with the coins.</p></div>';
  const all=MST.rows,allc=[...new Set(all.flatMap(r=>[r.is,r.os]).filter(Boolean))].sort(),yrs=[...new Set(all.map(r=>r.d.slice(0,4)))].sort().reverse();
  const bar='<div class="cfilt"><label for="mfW">Wallet</label><select id="mfW"><option value="">All wallets</option>'+A.map(a=>'<option value="'+a.id+'"'+(MST.fw===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(MST.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(MST.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>';
  const L=mstShown().slice().reverse();
