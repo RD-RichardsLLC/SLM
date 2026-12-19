@@ -677,8 +677,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.74';
+const VERSION='0.3.75';
 const HISTORY=[
+ {v:'0.3.75',d:'Dec 19, 2026',items:[['Reward lines read plainly.','Reward lines in an investment register now just say Reward. The note under each one says what kind it was, such as Delegation reward or FlareDrop, so the two labels no longer seem to say different things.']]},
  {v:'0.3.74',d:'Dec 18, 2026',items:[['Check for new on your Flare wallets.','Your Bifrost wallets now have the Check for new button too. Click it and Books reads the wallet off the Flare network and adds anything missing: delegation rewards, FlareDrops, coins sent and received, and network fees by month. No more adding rewards by hand.']]},
  {v:'0.3.73',d:'Dec 18, 2026',items:[['Crypto portfolio.','Reports, then Crypto portfolio: every coin register on one page. At the top, what it’s all worth right now (prices update every 5 minutes) and how much you’re up against the cash you put in. Then one line per coin with how many you have, today’s price, what they’re worth and your average cost. Click a coin to see which accounts hold it.']]},
  {v:'0.3.72',d:'Dec 18, 2026',items:[['Check for new.','An XRP wallet register (like Xaman) now has a Check for new button. Click it and Books reads the wallet straight off the XRP network, skips anything it already has, and adds what’s missing: coins in and out, trades, network fees, and tiny spam deposits grouped by month.']]},
@@ -2678,7 +2679,7 @@ const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
 let COIN={acct:null,lines:[],px:{},fc:'',fy:''};
 function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(+p.toPrecision(4))}
 const cq=(v,c)=>c==='USD'?money(v):(+v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<1?6:2});
-const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Staking reward',airdrop:'Airdrop / reward',fee:'Network fees'};
+const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Reward',airdrop:'Airdrop / reward',fee:'Network fees'};
 function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;
  if(P[d]!=null)return +P[d];const ks=Object.keys(P).sort();let best=null;for(const k of ks){if(k<=d)best=k;else break}return best&&(new Date(d)-new Date(best))/864e5<=7?+P[best]:null}
 function coinLatest(sym){if(STABLE.has(sym))return 1;if(LIVEPX.px[sym]!=null)return LIVEPX.px[sym];const P=COIN.px[sym];if(!P)return null;const ks=Object.keys(P).sort();return ks.length?+P[ks[ks.length-1]]:null}
