@@ -160,6 +160,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .coinsum{padding:12px 16px}.coinsum .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}.coinyrs summary{cursor:pointer;color:var(--blue2);font-size:14px;margin:6px 0}.coinnote{font-size:12px;color:var(--sub);margin:8px 0 0}
 .cfilt{display:flex;gap:8px;align-items:center;margin:0 0 10px}.cfilt label{font-size:13px;font-weight:600;color:var(--sub)}.cfilt select{font:inherit;padding:7px 10px;border:1px solid #c9d2e0;border-radius:9px;background:#fff}
 .creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.chead,.cln{display:grid;grid-template-columns:96px 1.2fr 1.1fr 1.1fr 92px 110px 140px 1.2fr;gap:8px;align-items:center;padding:9px 14px}
+.creg.mst .chead,.creg.mst .cln{grid-template-columns:92px 1fr 1.2fr 1.05fr 1.05fr 86px 106px 120px 1.1fr}.cwal{font-size:13px;color:var(--sub)}.cwal b{color:var(--ink,#1f2937);font-weight:600}.ddr.mst{border-bottom:1px solid var(--line)}.ddr.nw{color:#2563eb;font-weight:600}
 .chead{background:#f7f9fc;font-size:12px;text-transform:uppercase;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line)}.cln{border-bottom:1px solid #eef0f4;font-size:14px}.cln:nth-child(odd){background:#fbfcfe}
 .cact{font-weight:600}.cact small{display:block;font-weight:400;color:var(--sub);font-size:12px}.creg .r{text-align:right}.creg .q{font-variant-numeric:tabular-nums}.ctag{font-size:11px;padding:1px 5px;border-radius:6px;background:#eef4fb;color:var(--blue2)}.creg .muted,.coinsum .muted{color:var(--sub);font-size:12px}.creg .pos,.coinrow .pos,.coinsum .pos{color:var(--green,#12804a)}.creg .neg,.coinrow .neg,.coinsum .neg{color:var(--red,#b42318)}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
@@ -678,8 +679,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.79';
+const VERSION='0.3.80';
 const HISTORY=[
+ {v:'0.3.80',d:'Dec 19, 2026',items:[['Master ledger.','Under Investments, the Account list now starts with All wallets: master ledger. It shows every line from every wallet and exchange in one list, with a Wallet column. A move between two of your own wallets shows as one line, from this wallet to that one, and its cost goes along. Filter by wallet, coin and year.'],['Check for new on the master ledger.','One click checks every wallet that has an address, new wallets included.'],['Export CSV and Export Excel.','The master ledger downloads the lines you see, oldest first, ready for a tax program or your tax attorney.'],['New wallet button.','Under Investments, New wallet makes a new, empty wallet register that works like the others: import, Check for new, prices and cost.']]},
  {v:'0.3.79',d:'Dec 19, 2026',items:[['Check for new on every wallet.','Every wallet now has the Check for new button, the Ledger and Tangem included. The Ledger checks both its XRP and its Stellar. Books reads the network from the address: r for XRP, 0x for Flare, G for Stellar.'],['Wallet address box.','When you add an Investments / crypto account, a Wallet address box asks for the public receive address. Paste it in and the account gets Check for new on its own. Editing an account no longer wipes out the addresses saved on it.']]},
  {v:'0.3.78',d:'Dec 19, 2026',items:[['Price column.','Investment registers have a new Price column after the coins: what one coin was worth on the market that day. Coins times price comes out close to the dollars, so each line is easy to check. It’s the market price, not your cost.']]},
  {v:'0.3.77',d:'Dec 19, 2026',items:[['Time of day on every line.','Each line in an investment register now shows its time under the date. Monthly roll-ups and catch-up lines show none, since they have no real time.'],['Cost on transfers and swaps.','The Dollars column now shows what coins cost on transfers in and out, swaps and network fees, in gray (cost $4,062.90). A ≈ means the cost is an estimate from that day’s price.']]},
@@ -1265,7 +1267,7 @@ async function load(){
   META=m;ACCTS={};setCats(m.cats);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);await loadTracked();
   REVIEW=r||[];PAYEES=p||[];loadReceipts();taxPendCheck();pdNudge();stHoldCheck();if(ran)toast(ran+(ran===1?' scheduled line was':' scheduled lines were')+' entered for you');dueCheck();
   if(!BADGE){const b=m.book||{};BADGE={name:b.bn||'',on:b.bon!==false,photo:null};if(b.bp)rpc('books_badge').then(x=>{if(x&&x.photo){BADGE.photo=x.photo;drawBadge()}}).catch(()=>{})}
-  if(!REGACCT||!ACCTS[REGACCT]){const a=(m.accounts||[]).filter(a=>a.n>0).sort((x,y)=>y.n-x.n)[0]||(m.accounts||[])[0];REGACCT=a&&a.id}
+  if(!REGACCT||(!ACCTS[REGACCT]&&REGACCT!=='ALLCOIN')){const a=(m.accounts||[]).filter(a=>a.n>0).sort((x,y)=>y.n-x.n)[0]||(m.accounts||[])[0];REGACCT=a&&a.id}
   await render();
  }catch(e){if(e.message!=='signed out')$('main').innerHTML='<div class="empty">Couldn\'t load your books.<br><small>'+esc(e.message)+'</small><br><br><button class="ok" onclick="load()">Try again</button></div>'}
 }
@@ -1580,6 +1582,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  const PICK='<div class="rpick"><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button><button class="impbtn" id="bankBtn">🏦 Bank</button></div>';
  let side='<div id="badgeBox"></div>';
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+(ls.startsWith('<div class="regbar">')?ls:'<div class="regbar">'+PICK+'</div>'+ls)+'</section></div>';
+ if(REGACCT==='ALLCOIN'){await drawMaster(fetchRows,wrap,side,PICK);return}
  const a=ACCTS[REGACCT];
  if(!a){$('main').innerHTML=wrap(side,'<div class="empty">No accounts yet.</div>');bindAcctPills();return}
  if(isInv(a)){await drawCoinReg(fetchRows,wrap,side,PICK);return}
@@ -2402,16 +2405,17 @@ let GRP=null;try{GRP=localStorage.getItem('books_grp')}catch(_){}
 function grpAccts(g){return (META.accounts||[]).filter(a=>grpOf(a)===g).sort((x,y)=>((KORD[x.kind]??9)-(KORD[y.kind]??9))||String(x.name).localeCompare(y.name))}
 function ddClose(){['grpPan','accPan'].forEach(i=>{if($(i))$(i).hidden=true})}
 function bindAcctPills(){drawBadge();if(!$('grpBtn'))return;if($('acNewLink'))$('acNewLink').onclick=openAcNew;
- const cur=ACCTS[REGACCT];if(cur&&(!GRP||!GROUPS.includes(GRP)||grpOf(cur)!==GRP))GRP=grpOf(cur);if(!GROUPS.includes(GRP))GRP='Business';
- $('grpTxt').textContent=GRP;$('accTxt').textContent=cur&&grpOf(cur)===GRP?cur.name:'Pick an account';
+ const mst=REGACCT==='ALLCOIN';if(mst)GRP='Investments';const cur=ACCTS[REGACCT];if(cur&&(!GRP||!GROUPS.includes(GRP)||grpOf(cur)!==GRP))GRP=grpOf(cur);if(!GROUPS.includes(GRP))GRP='Business';
+ $('grpTxt').textContent=GRP;$('accTxt').textContent=mst?'All wallets: master ledger':cur&&grpOf(cur)===GRP?cur.name:'Pick an account';
  const head=t=>'<div class="ddh"><span>'+esc(t)+'</span><button class="ddx" type="button" aria-label="Close" data-ddx>✕</button></div>';
  const openG=()=>{$('grpPan').innerHTML=head('Pick a group')+GROUPS.map(g=>{const n=grpAccts(g).length;return '<button type="button" class="ddr'+(g===GRP?' cur':'')+'" data-grp="'+g+'"><span>'+g+'</span><span class="ddn">'+(n?n+(n===1?' account':' accounts'):'none yet')+'</span></button>'}).join('');$('grpPan').hidden=false};
- const openA=()=>{const L=grpAccts(GRP);$('accPan').innerHTML=head(GRP+' accounts')+(L.length?L.map(a=>'<button type="button" class="ddr'+(a.id===REGACCT?' cur':'')+'" data-acc="'+a.id+'"><span>'+esc(a.name)+'<small class="ddc">'+tcount(isInv(a)?a.cn:a.n)+'</small></span><span class="'+(+a.bal<0?'neg':'')+'">'+money(+a.bal||0)+'</span></button>').join(''):'<div class="ddnone">No '+GRP.toLowerCase()+' accounts yet. Use File, then New account.</div>');$('accPan').hidden=false};
+ const openA=()=>{const L=grpAccts(GRP),inv=GRP==='Investments';$('accPan').innerHTML=head(GRP+' accounts')+(inv&&L.length?'<button type="button" class="ddr mst'+(mst?' cur':'')+'" data-acc="ALLCOIN"><span>All wallets: master ledger<small class="ddc">every wallet and exchange in one list</small></span><span></span></button>':'')+(L.length?L.map(a=>'<button type="button" class="ddr'+(a.id===REGACCT?' cur':'')+'" data-acc="'+a.id+'"><span>'+esc(a.name)+'<small class="ddc">'+tcount(isInv(a)?a.cn:a.n)+'</small></span><span class="'+(+a.bal<0?'neg':'')+'">'+money(+a.bal||0)+'</span></button>').join(''):'<div class="ddnone">No '+GRP.toLowerCase()+' accounts yet. Use File, then New account.</div>')+(inv?'<button type="button" class="ddr nw" data-newwal>＋ New wallet</button>':'');$('accPan').hidden=false};
  $('grpBtn').onclick=e=>{e.stopPropagation();const o=!$('grpPan').hidden;ddClose();if(!o)openG()};
  $('accBtn').onclick=e=>{e.stopPropagation();const o=!$('accPan').hidden;ddClose();if(!o)openA()};
  [$('grpPan'),$('accPan')].forEach(p=>p.onclick=e=>{e.stopPropagation();
   if(e.target.closest('[data-ddx]')){ddClose();return}
-  const g=e.target.closest('[data-grp]');if(g){GRP=g.dataset.grp;try{localStorage.setItem('books_grp',GRP)}catch(_){}$('grpTxt').textContent=GRP;const c=ACCTS[REGACCT];$('accTxt').textContent=c&&grpOf(c)===GRP?c.name:'Pick an account';ddClose();openA();return}
+  if(e.target.closest('[data-newwal]')){ddClose();newWallet();return}
+  const g=e.target.closest('[data-grp]');if(g){GRP=g.dataset.grp;try{localStorage.setItem('books_grp',GRP)}catch(_){}$('grpTxt').textContent=GRP;const c=ACCTS[REGACCT];$('accTxt').textContent=REGACCT==='ALLCOIN'&&GRP==='Investments'?'All wallets: master ledger':c&&grpOf(c)===GRP?c.name:'Pick an account';ddClose();openA();return}
   const a=e.target.closest('[data-acc]');if(a){ddClose();if(a.dataset.acc!==REGACCT){REGACCT=a.dataset.acc;REGMON=null;INL=null;saveUI();drawReg(true)}}});
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))ddClose()});
@@ -2754,11 +2758,89 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
- $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
- a.cn=COIN.lines.length;bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
+ $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',(Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'<button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
+ a.cn=COIN.lines.length;bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
  $('cfC').onchange=e=>{COIN.fc=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
+
+/* 0.3.80: New wallet — the same New account window, set to Investments / crypto */
+function newWallet(){openAcNew();$('anTitle').textContent='New wallet';$('anGo').textContent='Make the wallet';
+ $('anKind').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k==='invest'));anBalLab();setTimeout(()=>{try{$('anName').focus()}catch(_){}},50)}
+/* 0.3.80: Master ledger — every wallet and exchange in one list. It reads the wallet registers themselves, so it is never out of step.
+   Cost is still worked out wallet by wallet (first in, first out), the way each register shows it. */
+let MST={lines:{},fw:'',fc:'',fy:'',rows:[]};
+function mstAccts(){return (META.accounts||[]).filter(isInv).sort((x,y)=>String(x.name).localeCompare(y.name))}
+async function mstLoad(){const A=mstAccts(),L={};
+ await Promise.all(A.map(async a=>{L[a.id]=await rpc('books_coin_lines',{p_acct:a.id})||[];a.cn=L[a.id].length}));
+ const syms=[...new Set(Object.values(L).flat().flatMap(l=>[l.is,l.os]).filter(c=>c&&!STABLE.has(c)))];
+ COIN.px=syms.length?(await rpc('books_coin_prices',{p_syms:syms})||{}):{};COIN.acct='ALLCOIN';COIN.lines=[];MST.lines=L}
+function mstBuild(){const A=mstAccts(),per={};let rows=[];
+ A.forEach(a=>{const C=coinCalc(MST.lines[a.id]||[]);per[a.id]=C;C.rows.forEach((r,i)=>{r.w=a.id;r.o=i;rows.push(r)})});
+ rows.sort((x,y)=>x.ts<y.ts?-1:x.ts>y.ts?1:(x.w<y.w?-1:x.w>y.w?1:x.o-y.o));
+ /* pair a send from one of your wallets with the matching receive in another: same coin, within 3 days, and the receive no more than the send
+    and short by at most 2% or a fee worth about $5 (Uphold takes a flat ~55 FLR off each Flare withdrawal) */
+ const recv=rows.filter(r=>r.k==='receive'&&r.is),used=new Set();
+ rows.forEach(s=>{if(s.k!=='send'||!s.os)return;const t0=Date.parse(s.ts),q=+s.oq,sp=coinPx(s.os,s.d),tol=Math.max(q*0.02,sp>0?5/sp:0,1e-6);let best=null,bd=1e99;
+  for(const r of recv){if(used.has(r)||r.w===s.w||r.is!==s.os)continue;const dt=Date.parse(r.ts)-t0;if(dt<-12*36e5||dt>3*864e5)continue;const iq=+r.iq;if(iq>q*1.000001+1e-9||q-iq>tol)continue;const sc=Math.abs(q-iq)/q+Math.abs(dt)/864e5/100;if(sc<bd){bd=sc;best=r}}
+  if(best){used.add(best);s.mv=best}});
+ rows=rows.filter(r=>!used.has(r));
+ const tot={};rows.forEach(r=>{if(r.mv){const f=(+r.oq)-(+r.mv.iq);if(f)tot[r.os]=(tot[r.os]||0)-f}else{if(r.os)tot[r.os]=(tot[r.os]||0)-(+r.oq||0);if(r.is)tot[r.is]=(tot[r.is]||0)+(+r.iq||0)}r.th={...tot}});
+ MST.rows=rows;MST.per=per;return {rows,per,tot}}
+function mstDol(r){return r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='money_out'?-r.oq:r.k==='buy'?-(r.os==='USD'?+r.oq:+(r.usd||0)):(r.k==='sell'||r.k==='sellsend')?+(r.usd||0):null}
+function mstShown(){return MST.rows.filter(r=>(!MST.fw||r.w===MST.fw||(r.mv&&r.mv.w===MST.fw))&&(!MST.fc||r.is===MST.fc||r.os===MST.fc)&&(!MST.fy||r.d.startsWith(MST.fy)))}
+async function drawMaster(fetchRows,wrap,side,PICK){
+ if(fetchRows||COIN.acct!=='ALLCOIN'){$('main').innerHTML=wrap(side,'<div class="loading">Loading every wallet…</div>');bindAcctPills();try{await mstLoad()}catch(e){toast(e.message)}}
+ const A=mstAccts(),{per,tot}=mstBuild(),an=id=>(ACCTS[id]||{}).name||'';
+ const roth=a=>!!(a.dt&&a.dt.roth);
+ const coins=Object.keys(tot).filter(c=>Math.abs(tot[c])>1e-9).sort((x,y)=>(x==='USD')-(y==='USD')||x.localeCompare(y));
+ let val=0;coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=tot[c]*p});
+ const yr={};let cin=0,cout=0;A.forEach(a=>{const C=per[a.id];if(!C)return;cin+=C.cashIn;cout+=C.cashOut;if(roth(a))return;for(const y in C.yr){const Y=yr[y]||(yr[y]={gain:0,inc:0});Y.gain+=C.yr[y].gain;Y.inc+=C.yr[y].inc}});
+ const gAll=Object.values(yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(yr).reduce((t,x)=>t+x.inc,0),ys=Object.keys(yr).sort().reverse(),hasRoth=A.some(roth);
+ side+='<div class="card sum"><div style="flex:1"><div class="lbl">All wallets — worth now</div><div class="big">'+money(val)+'</div><div class="cpxt">'+livePxLabel()+'</div>'+
+  coins.map(c=>{const p=coinLatest(c);return '<div class="coinrow"><b>'+esc(COINNM[c]||c)+'</b><span>'+cq(tot[c],c)+(c!=='USD'?'<br><small class="cv">'+(p!=null?money(tot[c]*p):'no price')+'</small>':'')+'</span></div>'}).join('')+'</div></div>'+
+  '<div class="card coinsum"><div class="kv"><span>Wallets and exchanges</span><b>'+A.length+'</b></div><div class="kv"><span>Put in from bank and cards</span><b>'+money(cin)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+money(cout)+'</b></div>'+
+  '<div class="kv"><span>Gain on sales and trades (all years'+(hasRoth?', outside the Roth':'')+')</span><b class="'+(gAll>=0?'pos':'neg')+'">'+money(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income'+(hasRoth?', outside the Roth':'')+')</span><b>'+money(iAll)+'</b></div>'+
+  '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(yr[y].gain>=0?'pos':'neg')+'">'+money(yr[y].gain)+'</b> · income <b>'+money(yr[y].inc)+'</b></span></div>').join('')+'</details>'+
+  '<p class="coinnote">Cost is worked out wallet by wallet, first in, first out. A move between two of your own wallets shows as one line, and its cost goes along with the coins.</p></div>';
+ const all=MST.rows,allc=[...new Set(all.flatMap(r=>[r.is,r.os]).filter(Boolean))].sort(),yrs=[...new Set(all.map(r=>r.d.slice(0,4)))].sort().reverse();
+ const bar='<div class="cfilt"><label for="mfW">Wallet</label><select id="mfW"><option value="">All wallets</option>'+A.map(a=>'<option value="'+a.id+'"'+(MST.fw===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(MST.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(MST.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>';
+ const L=mstShown().slice().reverse();
+ let list='<div class="creg mst"><div class="chead"><div>Date</div><div>Wallet</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">All wallets hold after</div></div>';
+ if(!all.length)list+='<div class="empty">No wallets yet. Tap New wallet to make one.</div>';
+ list+=L.map(r=>{const hc=MST.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.mv?null:mstDol(r),tm=coinTime(r),ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'}):isoToUS(r.d);
+  const g=r.mv?'':r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
+  const cr=r.mv?r.mv:r,dc=dol==null&&cr.cost!=null&&Math.abs(cr.cost)>=0.005&&/^(receive|send|fee|trade)$/.test(cr.k)?'<span class="muted">'+(cr.cest?'≈ ':'')+'cost '+money(cr.cost)+'</span>':'';
+  const wal=r.mv?'<div class="cwal"><b>'+esc(an(r.w))+'</b><br>→ <b>'+esc(an(r.mv.w))+'</b></div>':'<div class="cwal"><b>'+esc(an(r.w))+'</b></div>';
+  const what=r.mv?'Moved<small>between your wallets'+(+r.oq-(+r.mv.iq)>1e-12?' · fee '+cq(+r.oq-(+r.mv.iq),r.os)+' '+r.os:'')+'</small>':(KLBL[r.k]||r.k)+'<small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small>';
+  return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div>'+wal+'<div class="cact">'+what+'</div>'+
+  '<div class="r q">'+(r.mv?cq(r.mv.iq,r.mv.is)+' <span class="ctag">'+r.mv.is+'</span>':r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
+  '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
+  '<div class="r q">'+(hc&&r.th[hc]!=null?cq(Math.max(0,r.th[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
+ const btns='<button class="impbtn" id="mChk" title="Reads every wallet that has an address straight off its network and adds anything that isn’t here yet">↻ Check for new</button><button class="impbtn" id="mCsv" title="Download the lines you see, oldest first, as a CSV file">⇩ Export CSV</button><button class="impbtn" id="mXls" title="Download the lines you see, oldest first, as an Excel file">⇩ Export Excel</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>';
+ $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="impBtn">⇪ Import statement</button>','').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',btns)+'</div>'+bar+list+(all.length?regCount(L.length,all.length):''));
+ bindAcctPills();$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');
+ livePxStart(coins.filter(c=>!STABLE.has(c)));
+ const re=()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK);
+ $('mfW').onchange=e=>{MST.fw=e.target.value;re()};$('cfC').onchange=e=>{MST.fc=e.target.value;re()};$('cfY').onchange=e=>{MST.fy=e.target.value;re()};
+}
+async function mstCheck(btn){const W=mstAccts().filter(a=>Object.keys(walletOf(a)).length);btn.disabled=true;let n=0;const bad=[];
+ for(let i=0;i<W.length;i++){const a=W[i],w=walletOf(a);btn.textContent='Checking '+(i+1)+' of '+W.length+'…';
+  for(const [net,fn] of [['xrp',xrplPull],['xlm',xlmPull],['flr',flrPull]]){if(!w[net])continue;try{await coinLoad(a.id);n+=await fn(a)}catch(e){bad.push(a.name)}}}
+ COIN.acct=null;await drawReg(true);
+ toast((n?'Added '+n+(n===1?' new line':' new lines'):'Up to date: nothing new on the network')+' · checked '+W.length+(W.length===1?' wallet':' wallets')+(bad.length?'. Could not reach: '+[...new Set(bad)].join(', '):''))}
+function mstExport(kind){const an=id=>(ACCTS[id]||{}).name||'',R=mstShown();if(!R.length){toast('Nothing to export');return}
+ const head=['Date','Time','Wallet','Type','From wallet','To wallet','Coin in','Amount in','Coin out','Amount out','Fee coin','Fee amount','Price (USD)','Dollars','Cost basis (USD)','Cost is an estimate','Gain or loss (USD)','Income (USD)','Note','Line ID'];
+ const num=v=>v==null||v===''||!isFinite(+v)?'':Math.round(+v*1e8)/1e8;
+ const rows=R.map(r=>{const t=new Date(r.ts),tm=coinTime(r),d=isNaN(t)?r.d:tm?t.toLocaleDateString('en-CA'):r.d,px=(()=>{const p=r.pi!=null?+r.pi:coinPx(r.is,r.d);if(p!=null&&r.is!=='USD')return p;const q=r.po!=null?+r.po:coinPx(r.os,r.d);return q!=null&&r.os!=='USD'?q:''})();
+  if(r.mv){const f=(+r.oq)-(+r.mv.iq);return [d,tm,an(r.w),'Transfer between my wallets',an(r.w),an(r.mv.w),r.mv.is,num(r.mv.iq),r.os,num(r.oq),f>1e-12?r.os:'',f>1e-12?num(f):'',num(px),'',num(r.mv.cost),r.mv.cest?'yes':'','','',[r.n,r.mv.n].filter(Boolean).join(' / '),String(r.x||'')+' / '+String(r.mv.x||'')]}
+  const dol=mstDol(r);return [d,tm,an(r.w),KLBL[r.k]||r.k,r.k==='send'?an(r.w):'',r.k==='receive'?an(r.w):'',r.is||'',num(r.iq),r.os||'',num(r.oq),r.fs||'',num(r.fq),num(px),num(dol),num(r.cost),r.cest||r.est?'yes':'',num(r.g),num(r.inc),r.n||'',String(r.x||'')]});
+ const name='Crypto master ledger'+(MST.fy?' '+MST.fy:'')+(MST.fw?' '+an(MST.fw):'')+(MST.fc?' '+MST.fc:'');
+ if(kind==='csv'){const q=v=>{v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  saveBlob(new Blob(['\ufeff'+[head].concat(rows).map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),name.replace(/[^\w\s.-]/g,'').trim()+'.csv');toast(R.length+' lines exported');return}
+ const go=()=>{const ws=XLSX.utils.aoa_to_sheet([head].concat(rows));ws['!cols']=head.map((h,i)=>({wch:[11,9,22,26,22,22,8,16,8,16,8,12,12,12,14,8,14,12,40,30][i]}));ws['!freeze']={xSplit:0,ySplit:1};
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Master ledger');XLSX.writeFile(wb,name.replace(/[^\w\s.-]/g,'').trim()+'.xlsx');toast(R.length+' lines exported')};
+ if(window.XLSX)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=go;s.onerror=()=>toast('Could not load the Excel maker. Try Export CSV; Excel opens that too.');document.head.appendChild(s)}
 
 /* 0.3.72: Check for new — read an XRP wallet's history straight off the XRP network and add what's missing */
 const XRPLX={rMdG3ju8pgyVh29ELPWaDuA74CpWW6Fxns:'Uphold',rfKsmLP6sTfVGDvga6rW6XbmSFUzc3G9f3:'Bitrue',r3RaNVLvWjqqtFAawC6jbRhgKyFH7HvRS8:'Bitrue'};
