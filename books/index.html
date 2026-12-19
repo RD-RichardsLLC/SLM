@@ -156,7 +156,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fbbtn:disabled{opacity:.45;cursor:default}
 .impall{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px}.improw[data-ir]{cursor:pointer;user-select:none}.improw.sel{background:#dcebfa;border-radius:8px}.impall .fbbtn{flex:none}.impall .impnote{margin:0}
 .impsum{padding:8px 14px!important;margin-bottom:6px}.impsum .big{font-size:18px;display:inline;margin-right:8px}.impsum #impAll{margin-right:10px;font-weight:600;border-color:#1471b3}.impsug .sgnew{color:var(--blue2);border-top:1px dashed #c9d2e0!important;border-radius:0}.impsum .lbl{display:inline}.impshow{margin:4px 0}
-.cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}.coinrow>div{flex:1;min-width:0}.coinrow>span{white-space:nowrap}.coinrow .cpx span{white-space:nowrap}.coinrow .cpx,.coinrow .cv{display:block;font-size:12px;color:#111}.coinrow .cpx .pos{color:var(--green,#12804a)}.coinrow .cpx .neg{color:var(--red,#b42318)}
+.cpxt{font-size:12px;color:var(--sub);margin:-2px 0 4px}.coinrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.coinrow span{text-align:right}.coinrow small{color:var(--sub)}.coinrow>div{flex:1;min-width:0}.coinrow>span{white-space:nowrap}.coinrow .cpx span{white-space:nowrap}.showhint{font-size:14px;color:#333;margin:0 0 8px}#showList label{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}#showList input{width:20px;height:20px}#showList small{margin-left:auto;color:#111;font-size:14px}#showClose{margin-top:14px}.big[data-dbl]{cursor:pointer;user-select:none}.coinrow .cpx,.coinrow .cv{display:block;font-size:12px;color:#111}.coinrow .cpx .pos{color:var(--green,#12804a)}.coinrow .cpx .neg{color:var(--red,#b42318)}
 .coinsum{padding:12px 16px}.coinsum .kv{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0}.coinyrs summary{cursor:pointer;color:var(--blue2);font-size:14px;margin:6px 0}.coinnote{font-size:12px;color:var(--sub);margin:8px 0 0}
 .cfilt{display:flex;gap:8px;align-items:center;margin:0 0 10px}.cfilt label{font-size:13px;font-weight:600;color:var(--sub)}.cfilt select{font:inherit;padding:7px 10px;border:1px solid #c9d2e0;border-radius:9px;background:#fff}
 .creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:clip}
@@ -528,6 +528,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="spbtns"><button class="ok" id="spSave">OK</button><button class="spc" id="spCancel">Cancel</button></div>
  <datalist id="spTags"></datalist>
 </div></div></div>
+<div class="ov" id="ovShow"><div class="sheet"><div class="sh"><h2>Coins to show</h2><button class="x" data-close="ovShow" aria-label="Close">×</button></div><div class="sb"><p class="showhint">Checked coins show on the left. Uncheck one to hide it. Hidden coins still count in the total.</p><div id="showList"></div><button class="btn" id="showClose" type="button">Close</button></div></div></div>
 <div class="ov" id="ovAcct"><div class="sheet"><div class="sh"><h2>Pick an account</h2><button class="x" data-close="ovAcct">×</button></div><div class="sb clist" id="acctList"></div></div></div>
 
 <!-- import -->
@@ -681,8 +682,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.87';
+const VERSION='0.3.88';
 const HISTORY=[
+ {v:'0.3.88',d:'Dec 19, 2026',items:[['Hide coins you don\'t want to see.','Double-click the big total at the top left of a wallet or the master ledger. A panel lists every coin with a check box. Uncheck a coin to hide it from the list; check it again to bring it back. Close with the Close button or the X. Hidden coins still count in the total, and each wallet keeps its own picks.']]},
  {v:'0.3.87',d:'Dec 19, 2026',items:[['Biggest first.','On the left side of every wallet and the master ledger, coins are now listed by what they\'re worth, the biggest dollar value on top. Coins with no price go at the bottom, and cash stays last.']]},
  {v:'0.3.86',d:'Dec 19, 2026',items:[['Clear labels.','On the left side of every wallet and the master ledger, the number of coins now starts with Tokens:, and the dollar amount under it starts with Value:.']]},
  {v:'0.3.85',d:'Dec 19, 2026',items:[['Easier to read.','On the left side of every wallet and the master ledger, each coin\'s price and what it\'s worth are now black instead of gray.'],['Less clutter.','The coin\'s short name no longer shows after the number of coins, since the coin\'s name is right above it.']]},
@@ -2699,6 +2701,13 @@ function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,
 const cq=(v,c)=>c==='USD'?money(v):(+v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<1?6:2});
 /* 0.3.84: left panel — no cents or decimals once a number passes 500; price under each coin, green or red for the last 24 hours */
 const m0=(n,sign)=>{n=+n||0;return Math.abs(n)>=500?(n<0?'-':(sign&&n>0?'+':''))+'$'+Math.round(Math.abs(n)).toLocaleString('en-US'):money(n,sign)};
+/* 0.3.88: double-click the big total to pick which coins show on the left; each wallet keeps its own picks */
+function hidGet(id){try{return (JSON.parse(localStorage.getItem('books_hide')||'{}'))[id]||[]}catch(_){return []}}
+function hidPut(id,L){try{const m=JSON.parse(localStorage.getItem('books_hide')||'{}');m[id]=L;localStorage.setItem('books_hide',JSON.stringify(m))}catch(_){}}
+function showPick(id,coins,q,redraw){const H=new Set(hidGet(id));
+ $('showList').innerHTML=coins.map(c=>{const p=coinLatest(c);return '<label><input type="checkbox" data-sc="'+c+'"'+(H.has(c)?'':' checked')+'> '+esc(COINNM[c]||c)+'<small>'+(c==='USD'?m0(q[c]):p!=null?m0(q[c]*p):'no price')+'</small></label>'}).join('');
+ $('showList').querySelectorAll('[data-sc]').forEach(b=>b.onchange=()=>{const L=[...$('showList').querySelectorAll('[data-sc]')].filter(x=>!x.checked).map(x=>x.dataset.sc);hidPut(id,L);redraw()});
+ $('showClose').onclick=()=>$('ovShow').classList.remove('show');$('ovShow').classList.add('show')}
 /* 0.3.87: biggest dollar value first; no price at the bottom; cash last */
 function coinByVal(q){const v=c=>{const p=coinLatest(c);return p!=null?Math.abs(q[c]*p):-1};return (x,y)=>(x==='USD')-(y==='USD')||v(y)-v(x)||x.localeCompare(y)}
 const cq0=(v,c)=>c==='USD'?m0(v):Math.abs(+v)>=500?Math.round(+v).toLocaleString('en-US'):cq(v,c);
@@ -2762,8 +2771,8 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  const gAll=Object.values(C.yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(C.yr).reduce((t,x)=>t+x.inc,0);
  const ys=Object.keys(C.yr).sort().reverse();
  COIN.calc={C,coins,left};
- side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' — worth now</div><div class="big" id="cwNow">'+m0(val)+'</div><div class="cpxt" id="cwT">'+livePxLabel()+'</div>'+
-  coins.map(c=>coinRowHtml(c,C.hold[c],true)).join('')+
+ side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' — worth now</div><div class="big" id="cwNow" data-dbl title="Double-click to pick which coins show">'+m0(val)+'</div><div class="cpxt" id="cwT">'+livePxLabel()+'</div>'+
+  (()=>{const H=new Set(hidGet(a.id));return coins.filter(c=>!H.has(c)).map(c=>coinRowHtml(c,C.hold[c],true)).join('')})()+
   '<div class="coinrow"><b>Not sold yet: gain or loss</b><span id="cwUnr" class="'+(val-left>=0?'pos':'neg')+'">'+m0(val-left)+'</span></div></div></div>'+
   '<div class="card coinsum"><div class="kv"><span>Put in from bank and cards</span><b>'+m0(C.cashIn)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+m0(C.cashOut)+'</b></div>'+
   '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+m0(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+m0(iAll)+'</b></div>'+
@@ -2783,7 +2792,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',(Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'<button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
- a.cn=COIN.lines.length;pinVars();bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
+ a.cn=COIN.lines.length;pinVars();$('cwNow').ondblclick=()=>showPick(a.id,coins,C.hold,()=>drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK));bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
  $('cfC').onchange=e=>{COIN.fc=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
@@ -2823,8 +2832,8 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  let val=0;coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=tot[c]*p});
  const yr={};let cin=0,cout=0;A.forEach(a=>{const C=per[a.id];if(!C)return;cin+=C.cashIn;cout+=C.cashOut;for(const y in C.yr){const Y=yr[y]||(yr[y]={gain:0,inc:0});Y.gain+=C.yr[y].gain;Y.inc+=C.yr[y].inc}});
  const gAll=Object.values(yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(yr).reduce((t,x)=>t+x.inc,0),ys=Object.keys(yr).sort().reverse();
- side+='<div class="card sum"><div style="flex:1"><div class="lbl">All wallets — worth now</div><div class="big">'+m0(val)+'</div><div class="cpxt">'+livePxLabel()+'</div>'+
-  coins.map(c=>coinRowHtml(c,tot[c],false)).join('')+'</div></div>'+
+ side+='<div class="card sum"><div style="flex:1"><div class="lbl">All wallets — worth now</div><div class="big" id="mstNow" data-dbl title="Double-click to pick which coins show">'+m0(val)+'</div><div class="cpxt">'+livePxLabel()+'</div>'+
+  (()=>{const H=new Set(hidGet('ALLCOIN'));return coins.filter(c=>!H.has(c)).map(c=>coinRowHtml(c,tot[c],false)).join('')})()+'</div></div>'+
   '<div class="card coinsum"><div class="kv"><span>Wallets and exchanges</span><b>'+A.length+'</b></div><div class="kv"><span>Put in from bank and cards</span><b>'+m0(cin)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+m0(cout)+'</b></div>'+
   '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+m0(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+m0(iAll)+'</b></div>'+
   '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(yr[y].gain>=0?'pos':'neg')+'">'+m0(yr[y].gain)+'</b> · income <b>'+m0(yr[y].inc)+'</b></span></div>').join('')+'</details>'+
@@ -2848,7 +2857,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
   '<div class="r q">'+(hc&&r.th[hc]!=null?cq(Math.max(0,r.th[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  const btns='<button class="impbtn" id="mChk" title="Reads every wallet that has an address straight off its network and adds anything that isn’t here yet">↻ Check for new</button><button class="impbtn" id="mCsv" title="Download the lines you see, oldest first, as a CSV file">⇩ Export CSV</button><button class="impbtn" id="mXls" title="Download the lines you see, oldest first, as an Excel file">⇩ Export Excel</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="impBtn">⇪ Import statement</button>','').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',btns)+'</div>'+bar+list+(all.length?regCount(L.length,all.length):''));
- pinVars();bindAcctPills();$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');
+ pinVars();bindAcctPills();$('mstNow').ondblclick=()=>showPick('ALLCOIN',coins,tot,()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK));$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');
  livePxStart(coins.filter(c=>!STABLE.has(c)));
  const re=()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK);
  const sv=()=>cfPut('ALLCOIN',{w:MST.fw,c:MST.fc,y:MST.fy});$('mfW').onchange=e=>{MST.fw=e.target.value;sv();re()};$('cfC').onchange=e=>{MST.fc=e.target.value;sv();re()};$('cfY').onchange=e=>{MST.fy=e.target.value;sv();re()};
