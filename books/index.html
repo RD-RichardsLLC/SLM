@@ -674,8 +674,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.71';
+const VERSION='0.3.72';
 const HISTORY=[
+ {v:'0.3.72',d:'Dec 18, 2026',items:[['Check for new.','An XRP wallet register (like Xaman) now has a Check for new button. Click it and Books reads the wallet straight off the XRP network, skips anything it already has, and adds what’s missing: coins in and out, trades, network fees, and tiny spam deposits grouped by month.']]},
  {v:'0.3.71',d:'Dec 18, 2026',items:[['Prices on all your coins.','CasinoCoin, XDC, JasmyCoin, SwftCoin, EXFI and Sologenic now get a live price on the left side of an investment register, the same as XRP and Flare. XCORE isn’t listed on the price sites, so its price comes from its own market on the XRP network: what a buyer there pays right now.']]},
  {v:'0.3.70',d:'Dec 18, 2026',items:[['How many transactions.','Every register now shows how many transactions it has in a bar at the bottom, for example 160 transactions. When you pick a month, a coin or a year, it says Showing 12 of 160 transactions.'],['Counts in the Account list.','When you open the Account drop-down, each account shows how many transactions it has under its name.']]},
  {v:'0.3.69',d:'Dec 18, 2026',items:[['Flare wallets.','Your four Bifrost wallets are in under Investments, each read straight off the Flare network: every reward, FlareDrop, coin sent and received, and the network fees by month. Each one ties to the coin with what the wallet holds today.'],['Real cost follows your coins.','Flare that came from Uphold, Coinbase or another of your wallets carries what it really cost you, not the day\'s price.']]},
@@ -2736,11 +2737,40 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?'':money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
- $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>','')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
- a.cn=COIN.lines.length;bindAcctPills();if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
+ $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',xrplAddr(a)?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off the XRP network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
+ a.cn=COIN.lines.length;bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>xrplCheck(a,e.currentTarget);if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
  $('cfC').onchange=e=>{COIN.fc=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
+
+/* 0.3.72: Check for new — read an XRP wallet's history straight off the XRP network and add what's missing */
+const XRPLX={rMdG3ju8pgyVh29ELPWaDuA74CpWW6Fxns:'Uphold',rfKsmLP6sTfVGDvga6rW6XbmSFUzc3G9f3:'Bitrue',r3RaNVLvWjqqtFAawC6jbRhgKyFH7HvRS8:'Bitrue'};
+function xrplAddr(a,any){const d=(a&&a.dt)||{};const v=(any?d.xrp_address||d.address:d.address)||'';return /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(v)?v:''}
+function xrplCur(c){if(c&&c.length===40){let s='';for(let i=0;i<40;i+=2){const b=parseInt(c.slice(i,i+2),16);if(b)s+=String.fromCharCode(b)}return s||c}return c}
+function xrplDeltas(m,A){const d={};for(const n of (m&&m.AffectedNodes)||[]){const k=Object.keys(n)[0],v=n[k],t=v.LedgerEntryType,f=v.FinalFields||v.NewFields||{},p=v.PreviousFields||{};
+  if(t==='AccountRoot'&&f.Account===A){let nb=+(f.Balance||0),pb=k==='CreatedNode'?0:(p.Balance!=null?+p.Balance:nb);if(k==='DeletedNode'){pb=+(f.Balance||0);nb=0}if(nb!==pb)d.XRP=(d.XRP||0)+(nb-pb)/1e6}
+  if(t==='RippleState'){const hi=(f.HighLimit||{}).issuer,lo=(f.LowLimit||{}).issuer;if(hi!==A&&lo!==A)continue;const c=xrplCur(f.Balance.currency);let nb=+f.Balance.value,pb=p.Balance?+p.Balance.value:(k==='CreatedNode'?0:nb);if(k==='DeletedNode'){pb=nb;nb=0}let x=nb-pb;if(A===hi)x=-x;if(x)d[c]=(d[c]||0)+x}}
+ return d}
+async function xrplHistory(A){let all=[],marker=null;do{const r=await fetch('https://xrplcluster.com/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'account_tx',params:[Object.assign({account:A,ledger_index_min:-1,ledger_index_max:-1,limit:400,forward:true},marker?{marker}:{})]})});if(!r.ok)throw new Error('The XRP network did not answer. Try again in a minute.');const j=await r.json(),res=j.result||{};if(res.error)throw new Error(res.error_message||res.error);all=all.concat(res.transactions||[]);marker=res.marker}while(marker&&all.length<50000);return all}
+function xrplRows(T,A,have){const own={};Object.values(ACCTS).forEach(x=>{const v=xrplAddr(x,true);if(v&&v!==A)own[v]=x.name});const who=a=>own[a]||XRPLX[a]||'';
+ const seen=x=>have.some(h=>h.includes(x));const rows=[],dust={};
+ for(const t of T){const tx=t.tx||t.tx_json||{},m=t.meta||t.metaData,h=t.hash||tx.hash;if(!h||tx.date==null)continue;const k20=h.slice(0,20);if(seen(k20))continue;
+  const d=xrplDeltas(m,A),ks=Object.keys(d);if(!ks.length)continue;const ts=new Date((tx.date+946684800)*1000).toISOString(),x='xrpl:'+k20,ty=tx.TransactionType,src=tx.Account,dst=tx.Destination;
+  const neg=ks.filter(c=>d[c]<0),pos=ks.filter(c=>d[c]>0);
+  if(ty==='Payment'&&dst===A&&src!==A){const c=pos[0];if(!c)continue;const q=d[c],w=who(src);
+   if(!w&&(c==='XRP'?q<0.01:q<2)){const key='dust:'+c+':'+ts.slice(0,7);(dust[key]=dust[key]||{c,q:0,n:0,ts:ts.slice(0,7)+'-28T12:00:00.000Z'});dust[key].q+=q;dust[key].n++;continue}
+   rows.push({x,ts,k:'receive',src:'xrpl',is:c,iq:q,n:w?'From '+w:'From another address'});continue}
+  if(ty==='Payment'&&src===A&&dst!==A){const w=who(dst);for(const c of neg){if(c==='XRP'&&neg.length>1)rows.push({x:x+':fee',ts,k:'fee',src:'xrpl',os:'XRP',oq:-d.XRP,n:'Network fee'});else rows.push({x,ts,k:'send',src:'xrpl',os:c,oq:-d[c],n:w?'To '+w:'Sent out'})}continue}
+  if(neg.length&&pos.length){rows.push({x,ts,k:'trade',src:'xrpl',os:neg[0],oq:-d[neg[0]],is:pos[0],iq:d[pos[0]],n:'Traded on the XRP network'});continue}
+  if(neg.length===1&&neg[0]==='XRP'&&!pos.length){rows.push({x,ts,k:'fee',src:'xrpl',os:'XRP',oq:-d.XRP,n:'Network fee'});continue}
+  if(pos.length===1&&!neg.length){rows.push({x,ts,k:'receive',src:'xrpl',is:pos[0],iq:d[pos[0]],n:'From another address'})}}
+ for(const [key,v] of Object.entries(dust)){if(seen(key))continue;rows.push({x:'xrpl:'+key,ts:v.ts,k:'receive',src:'xrpl',is:v.c,iq:v.q,n:'Tiny spam deposits ('+v.n+')'})}
+ return rows.sort((a,b)=>a.ts<b.ts?-1:1)}
+async function xrplCheck(a,btn){const A=xrplAddr(a);if(!A)return;btn.disabled=true;const was=btn.textContent;btn.textContent='Checking…';
+ try{const T=await xrplHistory(A);const rows=xrplRows(T,A,COIN.lines.map(l=>String(l.x||'')));
+  let n=0;if(rows.length)n=await rpc('books_coin_import',{p_acct:a.id,p_rows:rows});
+  await coinLoad(a.id);await drawReg(false);toast(n?('Added '+n+(n===1?' new line':' new lines')+' from the XRP network'):'Up to date: nothing new on the XRP network')}
+ catch(e){toast(e.message||'Could not reach the XRP network');btn.disabled=false;btn.textContent=was}}
 /* Live coin prices on the left side (0.3.65): CoinGecko, Coinbase if that fails; every 5 minutes while Books is open. */
 const GECKO={FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'onyxcoin',ACH:'alchemy-pay',BTC:'bitcoin',ETH:'ethereum',SOLO:'solo-coin',XLM:'stellar',CSC:'casinocoin',XDC:'xdce-crowd-sale',JASMY:'jasmycoin',SWFTC:'swftcoin',EXFI:'flare-finance'};
 /* 0.3.71: tokens no price site lists are priced from their own market on the XRP network (what a buyer there pays now, in XRP) */
