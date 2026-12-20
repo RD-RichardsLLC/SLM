@@ -481,6 +481,11 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .waitc{display:block!important;padding:12px 14px!important;margin-top:10px}.waitc .lbl{margin-bottom:4px}.waitc button{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;border:0;padding:6px 0;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit}.waitc button:hover span{color:var(--blue)}.waitc b{min-width:22px;text-align:center;border-radius:10px;padding:1px 7px;font-size:12px;color:var(--sub);font-weight:600}.waitc b.hot{background:#d62828;color:#fff}
 .badge.nameonly{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:2px 0}.badge.nameonly .binit{width:40px;height:40px;border-radius:50%;background:#dcebf8;color:#14507f;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}.badge.nameonly .bname{border:0;background:transparent;text-align:left;padding:6px 4px;font-size:15.5px;font-weight:700}.badge.nameonly .bname:focus{background:#fff;box-shadow:0 0 0 1px #c9d2e0}
 /* 0.4.40: crypto screens in the same look */.creg .cln:nth-child(odd){background:#fff}.creg .cln:nth-child(even){background:#f7f9fc}.creg .cln:hover{background:#eaf3fb}.coinsum .kv{padding:4px 0;color:var(--sub)}.coinsum .kv b,.coinsum .kv span:last-child{color:var(--txt)}.coinsum .kv+.kv{border-top:1px solid #f0f2f6}.coinrow{padding:7px 0}.coinrow:hover{background:#f4f8fd}
+/* 0.4.41: soft blue header rows and colored pills */
+.whead,.chead{background:#dce8f4!important;color:#0c447c!important;font-weight:600}.whead .sk:hover{color:#06294d}
+.pill{display:inline-block;max-width:100%;width:auto;border-radius:10px;padding:1px 8px;font-size:12px!important;font-weight:500;font-style:normal!important;vertical-align:top}.wl .sub.pill{margin-top:3px}
+.pl-g{background:#eaf3de;color:#27500a!important}.pl-a{background:#faeeda;color:#633806!important}.pl-b{background:#e6f1fb;color:#0c447c!important}.pl-t{background:#e1f5ee;color:#085041!important}.pl-c{background:#faece7;color:#712b13!important}.pl-k{background:#fbeaf0;color:#72243e!important}.pl-o{background:#f1efe8;color:#4a4a42!important}.pl-x{background:#efefef;color:#444!important}.pl-p{background:#eeedfe;color:#3c3489!important}
+.cact .pill{font-weight:600}
 </style>
 </head>
 <body>
@@ -723,8 +728,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.40';
+const VERSION='0.4.41';
 const HISTORY=[
+ {v:'0.4.41',d:'Dec 20, 2026',items:[['Colored categories and tags in the register.','Each category shows as a colored pill under the payee: income is green, fuel is tan, repairs are blue, transfers are gray, and other groups get their own color. Tags like Kubota show as purple pills. The header row is a soft blue.'],['Crypto lists match.','The wallet lists have the same soft blue header, and what happened (Reward, Airdrop, Bought, Sold) shows as a colored pill.']]},
  {v:'0.4.40',d:'Dec 20, 2026',items:[['Crypto screens match the new look.','The wallet registers and the All wallets list now have the same shaded lines, with the line under your mouse lit up, and the cards on the left are tidied to match.']]},
  {v:'0.4.39',d:'Dec 20, 2026',items:[['Notices stay off the buttons.','The Got it notice in the bottom left corner is narrower, and it moves up when a window is open, so it never sits on top of Uncheck all or the other bottom buttons.']]},
  {v:'0.4.38',d:'Dec 20, 2026',items:[['A cleaner look.','The buttons at the top of the register are solid now, and Bank is the blue one. Every other line in the register and the bank lines window is lightly shaded, and the line under your mouse lights up.'],['Left panel.','Your company name shows as a clean header. The balance card adds Not cleared yet. In and Out are two tiles for the month with the net under them. A new Waiting for you card shows bank lines and receipts waiting; click either one to open it.'],['Bank lines window.','The instructions moved behind a small ? next to the title. Lines you send fade out of the list. The Uncheck buttons are quieter so Send and Enter stand out.'],['Notices moved to the corner.','The Got it notices now sit at the bottom left corner, out of the way of your lines and the Enter and Close buttons.']]},
@@ -2291,11 +2297,14 @@ document.addEventListener('mouseover',e=>{const m=e.target.closest&&e.target.clo
  const im=e.target.id==='iM'?e.target:null;if(im){const r=REGROWS.find(x=>x.id===INL);{const q={...(r||{}),m:im.value};tipShow(im,memoTip(q),memoTipH(q))}}});
 document.addEventListener('mouseout',e=>{if(e.target.closest&&(e.target.closest('.wl .mt')||e.target.id==='iM'))tipHide()});
 document.addEventListener('mousedown',tipHide,true);
+/* 0.4.41: categories show as colored pills: income green, fuel tan, repairs blue, transfers gray; other groups get their own steady color */
+function pillCls(r){if(r.t)return 'pl-x';if(r.s&&r.s.length)return '';const c=CATS[r.c];if(!c)return '';if(c.kind==='income')return 'pl-g';const top=(c.path||'').split(':')[0].trim().toLowerCase();
+ if(top.startsWith('fuel'))return 'pl-a';if(top.startsWith('maint'))return 'pl-b';let h=0;for(const ch of top)h=(h*31+ch.charCodeAt(0))>>>0;return ['pl-t','pl-c','pl-k','pl-a','pl-b','pl-o'][h%6]}
 function wideLineHTML(r){
- const cl=catLabelOf(r);
+ const cl=catLabelOf(r),pc=pillCls(r);
  return '<div class="wl line'+(SEL.has(r.id)?' sel':'')+'" data-r="'+r.id+'"><div class="s">'+isoToUS(r.d)+'</div><div class="s'+(r.n?'':' aref')+'">'+esc(r.n||autoRef(r))+'</div>'+
-  '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+'">'+esc(cl.t)+'</div></div>'+
-  '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub'+(r.s&&r.s.length?' sp':'')+'">'+esc(r.s&&r.s.length?'Split ('+r.s.length+')':(r.g||''))+'</div></div>'+
+  '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+(pc?' pill '+pc:'')+'">'+esc(cl.t)+'</div></div>'+
+  '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub'+(r.s&&r.s.length?' sp':(r.g?' pill pl-p':''))+'">'+esc(r.s&&r.s.length?'Split ('+r.s.length+')':(r.g||''))+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
   '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.hr!=null||r.f!=null&&fuelRow(r)?'<div class="sub" title="'+(hrsLine(r)?'Hour meter':'Odometer')+'" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(hrsLine(r)?(r.hr!=null?'Hrs '+Number(r.hr).toLocaleString('en-US',{maximumFractionDigits:1}):''):(r.o!=null?'Odo '+odoTxt(r.o):''))+(r.f!=null&&fuelRow(r)?((hrsLine(r)?r.hr!=null:r.o!=null)?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
   '<div class="inb"><div class="in">'+(r.a>0?money(+r.a):'&nbsp;')+'</div><div class="sub">'+money(r.bal)+'</div></div></div>';
@@ -2998,6 +3007,7 @@ function coinPxLine(c){const p=coinLatest(c);if(p==null)return 'no price';const 
  return '$'+fmtPx(p)+' each'+(g!=null?'<br><span class="'+(g>=0?'pos':'neg')+'">'+(g>=0?'▲ ':'▼ ')+Math.abs(g).toFixed(1)+'% (24 hr)</span>':'')}
 function coinRowHtml(c,q,dc){const p=coinLatest(c);
  return '<div class="coinrow"'+(dc?' data-c="'+c+'"':'')+'><div><b>'+esc(COINNM[c]||c)+'</b>'+(c!=='USD'?'<small class="cpx">'+coinPxLine(c)+'</small>':'')+'</div><span>'+(c!=='USD'?'Tokens: ':'')+cq0(q,c)+(c!=='USD'?'<small class="cv">'+(p!=null?'Value: '+m0(q*p):'')+'</small>':'')+'</span></div>'}
+const kPill=k=>({reward:'pl-g',airdrop:'pl-a',buy:'pl-b',sell:'pl-c',sellsend:'pl-c',trade:'pl-t',money_in:'pl-g',money_out:'pl-o',fee:'pl-x',send:'pl-x',receive:'pl-x'}[k]||'pl-x');
 const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Reward',airdrop:'Airdrop',fee:'Network fees'};
 function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;
  if(P[d]!=null)return +P[d];const ks=Object.keys(P).sort();let best=null;for(const k of ks){if(k<=d)best=k;else break}return best&&(new Date(d)-new Date(best))/864e5<=7?+P[best]:null}
@@ -3068,7 +3078,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   const g=r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
   const tm=coinTime(r),dc=dol==null&&r.cost!=null&&Math.abs(r.cost)>=0.005&&/^(receive|send|fee|trade)$/.test(r.k)?'<span class="muted">'+(r.cest?'≈ ':'')+'cost '+money(r.cost)+'</span>':'';
   const ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric',timeZone:'UTC'}):isoToUS(r.d);
-  return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div><div class="cact">'+(KLBL[r.k]||r.k)+'<small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
+  return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div><div class="cact"><span class="pill '+kPill(r.k)+'">'+(KLBL[r.k]||r.k)+'</span><small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
@@ -3131,7 +3141,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
   const g=r.mv?'':r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
   const cr=r.mv?r.mv:r,dc=dol==null&&cr.cost!=null&&Math.abs(cr.cost)>=0.005&&/^(receive|send|fee|trade)$/.test(cr.k)?'<span class="muted">'+(cr.cest?'≈ ':'')+'cost '+money(cr.cost)+'</span>':'';
   const wal=r.mv?'<div class="cwal"><b>'+esc(an(r.w))+'</b><br>→ <b>'+esc(an(r.mv.w))+'</b></div>':'<div class="cwal"><b>'+esc(an(r.w))+'</b></div>';
-  const what=r.mv?'Moved<small>between your wallets'+(+r.oq-(+r.mv.iq)>1e-12?' · fee '+cq(+r.oq-(+r.mv.iq),r.os)+' '+r.os:'')+'</small>':(KLBL[r.k]||r.k)+'<small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small>';
+  const what=r.mv?'<span class="pill pl-x">Moved</span><small>between your wallets'+(+r.oq-(+r.mv.iq)>1e-12?' · fee '+cq(+r.oq-(+r.mv.iq),r.os)+' '+r.os:'')+'</small>':'<span class="pill '+kPill(r.k)+'">'+(KLBL[r.k]||r.k)+'</span><small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small>';
   return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div>'+wal+'<div class="cact">'+what+'</div>'+
   '<div class="r q">'+(r.mv?cq(r.mv.iq,r.mv.is)+' <span class="ctag">'+r.mv.is+'</span>':r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
