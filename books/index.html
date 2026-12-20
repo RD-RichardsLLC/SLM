@@ -727,7 +727,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 
 <!-- ask (OK / Cancel) -->
 <div class="ov" id="ovAsk"><div class="sheet" style="max-width:430px"><div class="sh"><h2 id="askT">Are you sure?</h2><button class="x" id="askX">×</button></div>
- <div class="sb"><p id="askM" style="margin-top:0;line-height:1.5"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn2" id="askNo" style="width:auto;margin:0;padding:10px 18px">Cancel</button><button class="btn" id="askOk" style="width:auto;margin:0;padding:10px 22px">OK</button></div></div>
+ <div class="sb"><p id="askM" style="margin-top:0;line-height:1.5"></p><div id="askExtra"></div><div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn2" id="askNo" style="width:auto;margin:0;padding:10px 18px">Cancel</button><button class="btn" id="askOk" style="width:auto;margin:0;padding:10px 22px">OK</button></div></div>
 </div></div>
 <!-- memorize window -->
 <div class="ov" id="ovMem"><div class="sheet" style="max-width:480px"><div class="sh"><h2 id="memT">Memorize</h2><button class="x" id="memX">×</button></div>
@@ -765,8 +765,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.53';
+const VERSION='0.4.54';
 const HISTORY=[
+ {v:'0.4.54',d:'Dec 20, 2026',items:[['A tax line when you set up a category.','When Books asks to set up a new category, the window now has a Tax line box with a best guess already picked from the name. A new subcategory starts on the same line as the category above it. You can change it, pick Decide later, or pick Personal, not on a tax form. The line shows in Reports, Tax summary, and anything left on Decide later shows there as Not on a tax line yet.']]},
  {v:'0.4.53',d:'Dec 20, 2026',items:[['Shrink a window instead of closing it.','The report window and the bank lines window have a minus button beside the X. Click it and the window drops to a tab at the bottom of the screen with everything left the way it was, checks and all. Look something up in the register, then click the tab to bring it back.'],['Pick a report from the left side.','The left side of the report window is now where you pick reports. It has drop-downs for My saved reports, Spending, Income and Transactions, with ready-made reports in each. More reports opens the others, like Profit and loss and Tax summary, and keeps this window waiting at the bottom.'],['A little color in the report.','The report name is bigger and blue, and the subtotals and the total have a soft blue background.']]},
  {v:'0.4.52',d:'Dec 20, 2026',items:[['New categories from the register line.','Typing a new category name on a register line could get stuck when the name started with the same letter as one of your accounts. Books turned it into an account name in [brackets] and Tab did nothing. Now Tab asks to set up the new category, like it should.']]},
  {v:'0.4.51',d:'Dec 20, 2026',items:[['Review, Register and New entry buttons work again.','In 0.4.50 the three buttons at the top right stopped answering clicks. Fixed.']]},
@@ -1404,6 +1405,11 @@ function quickFill(inp,list){inp.addEventListener('input',e=>{if(!e.inputType||!
  const hit=list().filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).find(x=>catNorm(x).startsWith(nt));if(!hit)return;
  inp.value=hit;inp.setSelectionRange(catCut(hit,nt.length),hit.length)})}
 /* "Parent:Sub" that isn't in the list: ask, then set up what's missing (the parent too if it's new) */
+function taxGuess(name,form,income){const n=' '+name.toLowerCase()+' ',h=r=>r.test(n);
+ if(form==='schc'){if(income)return '1 Gross receipts or sales';
+  return h(/repair|maint|tire|parts|shop|service/)?'21 Repairs and maintenance':h(/licen|permit|registr|ifta|2290|plates|\btax/)?'23 Taxes and licenses':h(/insur/)?'15 Insurance (other than health)':h(/interest|finance charge/)?'16c Other interest':h(/office|software|web|hosting|postage/)?'18 Office expense':h(/suppl/)?'22 Supplies':h(/advertis|marketing/)?'8 Advertising':h(/legal|account|attorney|professional|bookkeep/)?'17 Legal and professional services':h(/\brent|lease/)?'20b Rent or lease: other property':h(/utilit|phone|internet|electric/)?'25 Utilities':h(/wage|salar|payroll/)?'26 Wages':h(/meal|per diem/)?'24b Deductible meals':h(/travel|hotel|lodging|motel/)?'24a Travel':h(/contract labor|lumper/)?'11 Contract labor':h(/commission|\bfees?\b/)?'10 Commissions and fees':'27a Other expenses'}
+ if(income)return '1a Gross receipts or sales';
+ return h(/repair|maint|tire|parts|shop|service/)?'9 Repairs and maintenance':h(/licen|permit|registr|ifta|2290|plates|\btax/)?'12 Taxes and licenses':h(/interest|finance charge/)?'13 Interest':h(/\brent|lease/)?'11 Rents':h(/advertis|marketing/)?'16 Advertising':h(/officer/)?'7 Compensation of officers':h(/wage|salar/)?'8 Salaries and wages':h(/deprecia/)?'14 Depreciation':h(/pension|401|retire/)?'17 Pension, profit-sharing, etc., plans':h(/health|benefit/)?'18 Employee benefit programs':'20 Other deductions'}
 async function catSetUp(typed){const parts=typed.split(':').map(x=>x.trim()).filter(Boolean);if(!parts.length)return null;
  /* 0.4.32: a name in [brackets] or starting with Transfer is an account, not a category; making one would turn a transfer into an expense */
  if(parts.some(x=>/[\[\]]/.test(x))||/^transfers?$/i.test(parts[0])){await ask('That\'s an account, not a category','Names in [brackets] are accounts. To move money to an account, pick it from the list (it shows as Transfer: [account]). A transfer can\'t have a sub-category.','OK');return null}
@@ -1411,11 +1417,18 @@ async function catSetUp(typed){const parts=typed.split(':').map(x=>x.trim()).fil
  for(const nm of parts){path=path?path+': '+nm:nm;const have=Object.values(CATS).find(c=>catNorm(c.path)===catNorm(path));if(have){parent=have;plan.push(null)}else plan.push(nm)}
  const newOnes=plan.filter(Boolean);
  const msg=parts.length>1?(newOnes.length===parts.length?'"'+parts.join(': ')+'" is new. It sets up '+parts.map(x=>'"'+x+'"').join(', then ')+' under it.':'"'+parts[parts.length-1]+'" goes in as a sub-category under '+(parent?parent.path:parts.slice(0,-1).join(': '))+'.'):'"'+parts[0]+'" is not in your category list.';
- if(!(await ask('Set up this new category?',msg,'Set it up')))return null;
+ /* 0.4.54: a new business category gets its tax line right here, so the Tax summary never has a hole in it */
+ let tinfo=null;try{tinfo=await rpc('books_tax_info')}catch(e){}
+ const form=(tinfo&&TAXF[tinfo.form])?tinfo.form:'s1120',F=TAXF[form],tl=(tinfo&&tinfo.lines)||{},top=!parent,biz=!parent||parent.side!=='personal';let extra='';
+ if(biz){const pl=parent?tl[parent.id]||'':'' ,guess=pl&&F.l.includes(pl)?pl:taxGuess(parts.join(' '),form,parent&&parent.kind==='income');
+  extra='<label for="ctLine" style="display:block;font-size:13px;color:var(--sub);margin:0 0 4px">Tax line on '+esc(F.n)+'</label><select class="inp" id="ctLine" style="margin-bottom:6px">'+F.l.map(l=>'<option'+(l===guess?' selected':'')+'>'+esc(l)+'</option>').join('')+'<option value="">Decide later (shows as Not on a tax line yet)</option>'+(top?'<option value="_p">Personal, not on a tax form</option>':'')+'</select><p style="font-size:13px;color:var(--sub);margin:0 0 14px">'+(pl&&guess===pl?'Same line as '+esc(parent.path)+'. Change it if this one is different.':'This is Books\' best guess from the name. Change it if it\'s wrong, or ask your tax preparer.')+'</p>'}
+ if(!(await ask('Set up this new category?',msg,'Set it up',extra)))return null;
+ const pickL=biz&&$('ctLine')?$('ctLine').value:'',side=pickL==='_p'?'personal':null,fresh=[];
  let pid=null;path='';
  for(let i=0;i<parts.length;i++){path=path?path+': '+parts[i]:parts[i];const have=Object.values(CATS).find(c=>catNorm(c.path)===catNorm(path));
   if(have){pid=have.id;continue}
-  pid=await rpc('cats_add',{p_name:parts[i],p_parent:pid,p_side:null})}
+  pid=await rpc('cats_add',{p_name:parts[i],p_parent:pid,p_side:side});fresh.push(pid)}
+ if(pickL&&pickL!=='_p')for(const id of fresh){try{await rpc('books_tax_set',{p_cat:id,p_line:pickL})}catch(e){}}
  try{const m=await rpc('books_meta');META.cats=m.cats;setCats(m.cats)}catch(e){}
  toast('New category set up: '+(catName(pid)||parts.join(': ')));return pid}
 
@@ -4830,7 +4843,7 @@ function memDone(ok){$('ovMem').classList.remove('show');const f=MEMR;MEMR=null;
 $('memOk').onclick=()=>memDone(true);$('memNo').onclick=()=>memDone(false);$('memX').onclick=()=>memDone(false);
 $('ovMem').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();memDone(false)}else if(e.key==='Enter'&&e.target.tagName!=='INPUT'||e.key==='Enter'&&e.target.type==='checkbox'){e.preventDefault();e.stopPropagation();memDone(document.activeElement!==$('memNo'))}},true);
 let ASKR=null;
-function ask(title,msg,ok){return new Promise(res=>{ASKR=res;$('askT').textContent=title;$('askM').textContent=msg||'';$('askOk').textContent=ok||'OK';$('ovAsk').classList.add('show');setTimeout(()=>$('askOk').focus(),30)})}
+function ask(title,msg,ok,extra){return new Promise(res=>{ASKR=res;$('askT').textContent=title;$('askM').textContent=msg||'';$('askExtra').innerHTML=extra||'';$('askOk').textContent=ok||'OK';$('ovAsk').classList.add('show');setTimeout(()=>$('askOk').focus(),30)})}
 function askDone(v){$('ovAsk').classList.remove('show');const f=ASKR;ASKR=null;f&&f(v)}
 $('askOk').onclick=()=>askDone(true);$('askNo').onclick=()=>askDone(false);$('askX').onclick=()=>askDone(false);
 $('ovAsk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();askDone(false)}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();askDone(document.activeElement!==$('askNo'))}},true);
