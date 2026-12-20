@@ -366,7 +366,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fr{display:grid;grid-template-columns:96px minmax(0,1fr) 110px;gap:8px;padding:8px 6px;border-bottom:1px solid #eef0f4;cursor:pointer;font-size:14px}.fr:hover{background:#f1f6fb}.fr .s{color:var(--sub);font-size:12px}.fr .a{text-align:right}
 .lsr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid #eef0f4;font-size:14px}.lsr .s{color:var(--sub);font-size:12px}
 .lsr button{border:1px solid #f0c2b5;background:#fff;color:#b42318;border-radius:8px;padding:4px 10px;cursor:pointer}
-.wl.flash,.hrow.flash,#iRow.flash{animation:flash 1.6s ease-out}@keyframes flash{from{background:#fff3bf}to{background:transparent}}
+.wl.flash,.hrow.flash,#iRow.flash{animation:flash 1.6s ease-out}/* 0.4.56: the line you are filling in stays yellow until it is saved or cancelled */.wreg #iRow.iline{background:#fff3bf}.wreg #iRow.iline.flash{animation:flashY 1.6s ease-out}@keyframes flashY{from{background:#ffd43b}to{background:#fff3bf}}@keyframes flash{from{background:#fff3bf}to{background:transparent}}
 
 /* reports */
 /* 0.4.53: shrink a window down to the bottom of the screen; report pick list; a little color in the report */
@@ -765,8 +765,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.55';
+const VERSION='0.4.56';
 const HISTORY=[
+ {v:'0.4.56',d:'Dec 20, 2026',items:[['The line you are working on stays yellow.','A new entry, or a line you opened to change, has a yellow background behind its boxes the whole time, until you save it or cancel it.']]},
  {v:'0.4.55',d:'Dec 20, 2026',items:[['The minus button is on all the big windows.','Reports, Reconcile, Find, Find and change, Bills, Budget, Loans, Net worth, Tax summary, Receipts, Settings and the rest now have the minus beside the X, so you can set a window down instead of closing it. Small pick-one pop-ups, like Pick a category, still just have the X.'],['Smaller tabs that slide.','The tabs at the bottom are smaller. When there are more than fit, arrows show on each end to slide through them.'],['Back to the right account.','Find, Find and change and Reconcile work on one account. If you are on a different account when you bring one back, Books goes back to that account first.']]},
  {v:'0.4.54',d:'Dec 20, 2026',items:[['A tax line when you set up a category.','When Books asks to set up a new category, the window now has a Tax line box with a best guess already picked from the name. A new subcategory starts on the same line as the category above it. You can change it, pick Decide later, or pick Personal, not on a tax form. The line shows in Reports, Tax summary, and anything left on Decide later shows there as Not on a tax line yet.']]},
  {v:'0.4.53',d:'Dec 20, 2026',items:[['Shrink a window instead of closing it.','The report window and the bank lines window have a minus button beside the X. Click it and the window drops to a tab at the bottom of the screen with everything left the way it was, checks and all. Look something up in the register, then click the tab to bring it back.'],['Pick a report from the left side.','The left side of the report window is now where you pick reports. It has drop-downs for My saved reports, Spending, Income and Transactions, with ready-made reports in each. More reports opens the others, like Profit and loss and Tax summary, and keeps this window waiting at the bottom.'],['A little color in the report.','The report name is bigger and blue, and the subtotals and the total have a soft blue background.']]},
