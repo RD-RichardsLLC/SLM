@@ -148,7 +148,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 @media (min-width:900px){.regbar{flex-wrap:nowrap;gap:10px}.regbar .moncombo{width:170px}.regbar .yrbar{gap:6px}}
 @media (max-width:899px){.rpick{flex-wrap:wrap;margin-top:8px}.rpick .impbtn{flex:1 1 100%}}
 .bkitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit}.bkitem:hover{border-color:#2563eb}.bkitem small{display:block}
-#ovFix{z-index:32}#ovFix .sheet{display:flex;flex-direction:column}#fixBody{flex:1;overflow:auto;min-height:0}.fixfoot .btn{width:auto;min-width:180px;margin:0}.fixnc{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;cursor:pointer}.fixnc input{width:18px;height:18px}.fixfoot{padding:10px 16px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:flex-end}.fixfoot .err{flex:1;margin:0}.fixrow{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.fixrow input{width:18px;height:18px;flex:none}.fixrow .fd{width:88px;flex:none;color:var(--sub)}.fixrow .fp{flex:1;min-width:0}.fixrow .fp small{display:block;color:var(--sub)}.fixrow .fa{white-space:nowrap;text-align:right}.fixbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 4px 10px;font-size:14px;color:var(--sub)}
+#ovFix{z-index:32}#ovFix .sheet{display:flex;flex-direction:column}#fixBody{flex:1;overflow:auto;min-height:0}.fixfoot .btn{width:auto;min-width:180px;margin:0}.fixsep{font-size:13px;font-weight:600;color:var(--sub);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.03em}.fixnc{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;cursor:pointer}.fixnc input{width:18px;height:18px}.fixfoot{padding:10px 16px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:flex-end}.fixfoot .err{flex:1;margin:0}.fixrow{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.fixrow input{width:18px;height:18px;flex:none}.fixrow .fd{width:88px;flex:none;color:var(--sub)}.fixrow .fp{flex:1;min-width:0}.fixrow .fp small{display:block;color:var(--sub)}.fixrow .fa{white-space:nowrap;text-align:right}.fixbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 4px 10px;font-size:14px;color:var(--sub)}
 .bkrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.bkrow>div{flex:1;min-width:0}.bkrow small{display:block;color:var(--sub)}.bkrow select{flex:1;max-width:240px;margin:0}
 .impck{width:20px;height:20px;flex:none;margin:0;accent-color:var(--blue)}.improw.off{opacity:.45}.impnote{color:var(--sub);font-size:14px;margin:4px 0 8px}
 #frBody .improw .d{width:auto;min-width:96px;flex:none}
@@ -542,8 +542,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div id="rcMenu" class="rcmenu" hidden><button id="rcAll">Do all like this…</button><button id="rcX">Close</button></div>
 <div class="ov" id="ovBank"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="bkTitle">Bank</h2><button class="x" data-close="ovBank">×</button></div><div class="sb" id="bkBody"></div></div></div>
 <div class="ov" id="ovFix"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="fixTitle">Find and change</h2><button class="x" data-close="ovFix" aria-label="Close">×</button></div>
- <div class="impfind"><div class="impfr"><div class="impqw"><label class="implab" for="fixQ">Find payee</label><input class="inp" id="fixQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="fixSug" hidden></div></div><div class="impqw impcw"><label class="implab" for="fixQC">Find category</label><input class="inp" id="fixQC" placeholder="Start typing a category or transfer" autocomplete="off"><div class="impsug" id="fixQCSug" hidden></div></div></div>
-  <div class="impfr"><div class="implw"><label class="implab" for="fixNm">Change payee name to</label><input class="inp" id="fixNm" placeholder="Leave blank to keep the name" autocomplete="off"></div><div class="impqw impcw"><label class="implab" for="fixCat">Change category to</label><input class="inp" id="fixCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div>
+ <div class="impfind"><div class="impfr"><div class="impqw"><label class="implab" for="fixQ">Find payee</label><input class="inp" id="fixQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="fixSug" hidden></div></div><div class="implw"><label class="implab" for="fixQM">Find memo</label><input class="inp" id="fixQM" placeholder="Any word in the memo, like pay" autocomplete="off"></div></div><div class="impfr"><div class="impqw impcw"><label class="implab" for="fixQC">Find category</label><input class="inp" id="fixQC" placeholder="Start typing a category or transfer" autocomplete="off"><div class="impsug" id="fixQCSug" hidden></div></div><div class="implw"><label class="implab" for="fixQT">Find tag</label><input class="inp" id="fixQT" list="fixTags" placeholder="Any tag" autocomplete="off"></div></div><datalist id="fixTags"></datalist>
+  <div class="fixsep">Change the checked lines</div><div class="impfr"><div class="implw"><label class="implab" for="fixNm">Change payee name to</label><input class="inp" id="fixNm" placeholder="Leave blank to keep the name" autocomplete="off"></div><div class="implw"><label class="implab" for="fixMm">Change memo to</label><input class="inp" id="fixMm" placeholder="Leave blank to keep the memo" autocomplete="off"></div></div><div class="impfr"><div class="impqw impcw"><label class="implab" for="fixCat">Change category to</label><input class="inp" id="fixCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div><div class="implw"><label class="implab" for="fixTg">Change tag to</label><input class="inp" id="fixTg" list="fixTags" placeholder="Leave blank to keep the tag" autocomplete="off"></div></div>
   <label class="fixnc"><input type="checkbox" id="fixNoCat"> Only lines with no category</label></div>
  <div class="sb" id="fixBody"></div>
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixClose" type="button">Close</button><button class="btn" id="fixGo" type="button" disabled>Change</button></div>
@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.96';
+const VERSION='0.3.97';
 const HISTORY=[
+ {v:'0.3.97',d:'Dec 19, 2026',items:[['Find and change by memo and tag too.','Find and change now finds lines by any mix of four things: payee, memo, category and tag. Fill in one box or several, and only the lines that match all of them show. Find memo and Find tag find any line that has those words. Then change any of the four on the checked lines: payee name, memo, category or tag. Leave a change box blank to keep what is there.']]},
  {v:'0.3.96',d:'Dec 19, 2026',items:[['Find by category too.','Find and change has a Find category box next to Find payee. Start typing a category, a transfer or No category, and pick it from the list. It shows how many lines each one has in this register. Use it alone or together with Find payee, so you can find, say, just the Reliable Carriers lines that are transfers to business checking, then change their payee and category at once.']]},
  {v:'0.3.95',d:'Dec 19, 2026',items:[['Transfers in Find and change.','The Change category to box also lists your accounts as Transfer: [account], just like the category box on a line. Type transfer or part of an account name to see them. Pick one to make every checked line a transfer to that account, or pick a regular category to turn transfers back into regular lines. Split lines keep their categories.']]},
  {v:'0.3.94',d:'Dec 19, 2026',items:[['Find and change in every register.','Each bank, card and loan register has a Find and change button up top. It opens the same boxes as the bank lines review: Find payee, Change payee name to and Change category to. Find the lines (hold Ctrl and click to pick more than one payee), uncheck any you want left alone, then tap Change to rename them or give them all one category at once. A new payee name also saves a rule, so new bank lines with that name come in renamed.'],['Only lines with no category.','Check Only lines with no category to see just the lines that still need one. Transfers and split lines keep their category; only their payee name can change here.']]},
@@ -2686,7 +2687,7 @@ $('impCat').onkeydown=e=>{const b=$('impCatSug');if(e.key==='Escape'&&!b.hidden)
 let FIX=null;
 /* 0.3.96: Find category narrows the list by category, transfer account or no category, along with Find payee */
 function fixCatHit(r,qc){if(!qc)return true;if(qc==='none')return !r.c&&!r.t&&!(r.s&&r.s.length);if(qc.startsWith('acct:'))return r.t===qc.slice(5);return r.c===qc||!!(r.s&&r.s.some(x=>x.c===qc))}
-function fixRows(){const q=(FIX.q||'').trim().toLowerCase();return REGROWS.filter(r=>(FIX.qs&&FIX.qs.size?FIX.qs.has(r.p):(!q||(r.p||'').toLowerCase().startsWith(q)))&&fixCatHit(r,FIX.qc)&&(!FIX.nc||(!r.c&&!r.t&&!(r.s&&r.s.length))))}
+function fixRows(){const q=(FIX.q||'').trim().toLowerCase(),qm=$('fixQM').value.trim().toLowerCase(),qt=$('fixQT').value.trim().toLowerCase();return REGROWS.filter(r=>(FIX.qs&&FIX.qs.size?FIX.qs.has(r.p):(!q||(r.p||'').toLowerCase().startsWith(q)))&&fixCatHit(r,FIX.qc)&&(!qm||(r.m||'').toLowerCase().includes(qm))&&(!qt||(r.g||'').toLowerCase().includes(qt))&&(!FIX.nc||(!r.c&&!r.t&&!(r.s&&r.s.length))))}
 function fixQCSug(){const q=catNorm($('fixQC').value.trim()),b=$('fixQCSug');FIX.qc=null;
  if(!q){b.hidden=true;drawFix();return}
  const C={};REGROWS.forEach(r=>{const ks=r.t?['acct:'+r.t]:r.s&&r.s.length?[...new Set(r.s.map(x=>x.c).filter(Boolean))]:[r.c||'none'];ks.forEach(k=>C[k]=(C[k]||0)+1)});
@@ -2697,18 +2698,18 @@ function fixQCSug(){const q=catNorm($('fixQC').value.trim()),b=$('fixQCSug');FIX
  b.querySelectorAll('[data-qc]').forEach(x=>x.onmousedown=e=>{e.preventDefault();FIX.qc=x.dataset.qc;$('fixQC').value=nm(FIX.qc);b.hidden=true;FIX.off.clear();drawFix()});
  $('fixQCX').onmousedown=e=>{e.preventDefault();b.hidden=true};drawFix()}
 function openFix(){const a=ACCTS[REGACCT];if(!a)return;FIX={acct:a.id,q:'',qs:null,qc:null,fc:null,nc:false,off:new Set()};
- $('fixTitle').textContent='Find and change: '+a.name;['fixQ','fixQC','fixNm','fixCat'].forEach(i=>$(i).value='');$('fixNoCat').checked=false;$('fixErr').textContent='';$('ovFix').classList.add('show');drawFix();$('fixQ').focus()}
+ $('fixTitle').textContent='Find and change: '+a.name;['fixQ','fixQM','fixQC','fixQT','fixNm','fixMm','fixCat','fixTg'].forEach(i=>$(i).value='');$('fixTags').innerHTML=[...new Set(REGROWS.map(r=>r.g).filter(Boolean))].sort().map(t=>'<option value="'+esc(t)+'">').join('');$('fixNoCat').checked=false;$('fixErr').textContent='';$('ovFix').classList.add('show');drawFix();$('fixQ').focus()}
 function fixNote(r){return r.s&&r.s.length?'split, category stays':''}
 function drawFix(){const L=fixRows(),on=L.filter(r=>!FIX.off.has(r.id)),nm=$('fixNm').value.trim();
- let h='<div class="fixbar"><span>'+L.length.toLocaleString()+(L.length===1?' line':' lines')+' found'+(L.length!==REGROWS.length?' of '+REGROWS.length.toLocaleString():'')+(on.length!==L.length?', '+on.length+' checked':'')+'</span><span><button class="fbbtn" id="fixAllOn" type="button">Check all</button> <button class="fbbtn" id="fixAllOff" type="button">Uncheck all</button>'+(FIX.q||FIX.qc||FIX.nc?' <button class="fbbtn" id="fixShowAll" type="button">Show all lines</button>':'')+'</span></div>';
+ let h='<div class="fixbar"><span>'+L.length.toLocaleString()+(L.length===1?' line':' lines')+' found'+(L.length!==REGROWS.length?' of '+REGROWS.length.toLocaleString():'')+(on.length!==L.length?', '+on.length+' checked':'')+'</span><span><button class="fbbtn" id="fixAllOn" type="button">Check all</button> <button class="fbbtn" id="fixAllOff" type="button">Uncheck all</button>'+(FIX.q||FIX.qc||FIX.nc||['fixQ','fixQM','fixQC','fixQT'].some(i=>$(i).value.trim())?' <button class="fbbtn" id="fixShowAll" type="button">Show all lines</button>':'')+'</span></div>';
  h+=L.length?L.slice().sort((x,y)=>y.d.localeCompare(x.d)).slice(0,1500).map(r=>{const n=fixNote(r),c=r.t?'Transfer: '+acctName(r.t):r.s&&r.s.length?'Split':r.c?catName(r.c):'No category';
-  return '<label class="fixrow"><input type="checkbox" data-fx="'+r.id+'"'+(FIX.off.has(r.id)?'':' checked')+'><span class="fd">'+esc(isoToUS(r.d))+'</span><span class="fp">'+esc(r.p||'(no payee)')+'<small>'+esc(c)+(n?' · '+n:'')+'</small></span><span class="fa '+(+r.a<0?'neg':'')+'">'+money(+r.a)+'</span></label>'}).join(''):'<div class="empty">No lines match.</div>';
+  return '<label class="fixrow"><input type="checkbox" data-fx="'+r.id+'"'+(FIX.off.has(r.id)?'':' checked')+'><span class="fd">'+esc(isoToUS(r.d))+'</span><span class="fp">'+esc(r.p||'(no payee)')+'<small>'+esc(c)+(r.m?' · '+esc(r.m):'')+(r.g?' · tag '+esc(r.g):'')+(n?' · '+n:'')+'</small></span><span class="fa '+(+r.a<0?'neg':'')+'">'+money(+r.a)+'</span></label>'}).join(''):'<div class="empty">No lines match.</div>';
  $('fixBody').innerHTML=h;
  $('fixBody').querySelectorAll('[data-fx]').forEach(b=>b.onchange=()=>{if(b.checked)FIX.off.delete(b.dataset.fx);else FIX.off.add(b.dataset.fx);fixGoTxt()});
  $('fixAllOn').onclick=()=>{L.forEach(r=>FIX.off.delete(r.id));drawFix()};$('fixAllOff').onclick=()=>{L.forEach(r=>FIX.off.add(r.id));drawFix()};
- if($('fixShowAll'))$('fixShowAll').onclick=()=>{FIX.q='';FIX.qs=null;FIX.qc=null;FIX.nc=false;$('fixQ').value='';$('fixQC').value='';$('fixNoCat').checked=false;drawFix()};
+ if($('fixShowAll'))$('fixShowAll').onclick=()=>{FIX.q='';FIX.qs=null;FIX.qc=null;FIX.nc=false;$('fixQ').value='';$('fixQC').value='';$('fixQM').value='';$('fixQT').value='';$('fixNoCat').checked=false;drawFix()};
  fixGoTxt()}
-function fixGoTxt(){const n=fixRows().filter(r=>!FIX.off.has(r.id)).length,nm=$('fixNm').value.trim(),c=FIX.fc;$('fixGo').disabled=!n||(!nm&&!c);
+function fixGoTxt(){const n=fixRows().filter(r=>!FIX.off.has(r.id)).length,nm=$('fixNm').value.trim()||$('fixMm').value.trim()||$('fixTg').value.trim(),c=FIX.fc;$('fixGo').disabled=!n||(!nm&&!c);
  $('fixGo').textContent=n&&(nm||c)?'Change '+n+(n===1?' line':' lines'):'Change'}
 function fixSug(){const q=(FIX.qs&&FIX.qs.size?FIX.qp:$('fixQ').value).trim().toLowerCase(),b=$('fixSug');if(!q){b.hidden=true;return}
  const C={};REGROWS.filter(r=>(r.p||'').toLowerCase().startsWith(q)).forEach(r=>C[r.p]=(C[r.p]||0)+1);
@@ -2722,7 +2723,8 @@ function fixSug(){const q=(FIX.qs&&FIX.qs.size?FIX.qp:$('fixQ').value).trim().to
 $('fixQ').oninput=()=>{FIX.qs=null;FIX.q=$('fixQ').value;drawFix();fixSug()};
 $('fixQ').onfocus=()=>{if(FIX)fixSug()};$('fixQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('fixQ'))$('fixSug').hidden=true},150);
 $('fixQ').onkeydown=e=>{if(e.key==='Escape'&&!$('fixSug').hidden){e.stopPropagation();$('fixSug').hidden=true}};
-$('fixNm').oninput=()=>fixGoTxt();
+$('fixNm').oninput=()=>fixGoTxt();$('fixMm').oninput=()=>fixGoTxt();$('fixTg').oninput=()=>fixGoTxt();
+$('fixQM').oninput=()=>{FIX.off.clear();drawFix()};$('fixQT').oninput=()=>{FIX.off.clear();drawFix()};
 $('fixQC').oninput=fixQCSug;$('fixQC').onfocus=()=>{if(FIX&&$('fixQC').value.trim())fixQCSug()};$('fixQC').onblur=()=>setTimeout(()=>$('fixQCSug').hidden=true,150);
 $('fixQC').onkeydown=e=>{const b=$('fixQCSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
  if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-qc]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}};
@@ -2743,18 +2745,19 @@ $('fixCat').oninput=fixCatSug;$('fixCat').onblur=()=>setTimeout(()=>$('fixCatSug
 $('fixCat').onkeydown=e=>{const b=$('fixCatSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
  if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-cs]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}};
 $('fixClose').onclick=()=>$('ovFix').classList.remove('show');
-$('fixGo').onclick=async()=>{const L=fixRows().filter(r=>!FIX.off.has(r.id)),nm=$('fixNm').value.trim(),fc=FIX.fc;if(!L.length||(!nm&&!fc))return;
+$('fixGo').onclick=async()=>{const L=fixRows().filter(r=>!FIX.off.has(r.id)),nm=$('fixNm').value.trim(),mm=$('fixMm').value.trim(),tg=$('fixTg').value.trim(),fc=FIX.fc;if(!L.length||(!nm&&!mm&&!tg&&!fc))return;
  $('fixGo').disabled=true;$('fixErr').textContent='';
  try{let np=0,nc=0,kept=0;const ids=L.map(r=>r.id);
   if(nm){const bs=[...new Set(L.map(r=>(r.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
    for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}
    np=await rpc('books_set_payee',{p_ids:ids,p_payee:nm})}
+  let nmt=0;if(mm||tg)nmt=await rpc('books_set_memo_tag',{p_ids:ids,p_memo:mm||null,p_tag:tg||null});
   if(fc){const ok=L.filter(r=>!(r.s&&r.s.length));kept=L.length-ok.length;
    if(fc.startsWith('acct:')){const to=fc.slice(5);for(const r of ok){if(r.t===to){nc++;continue}if(r.t)await rpc('books_link',{p_id:r.id,p_to:null});await rpc('books_link',{p_id:r.id,p_to:to});nc++}}
    else{for(const r of ok)if(r.t)await rpc('books_link',{p_id:r.id,p_to:null});nc=ok.length?await rpc('books_set_cat',{p_ids:ok.map(r=>r.id),p_cat:fc}):0}}
-  toast((nm&&fc?Math.max(np,nc):nm?np:nc)+' lines changed'+(kept?'. '+kept+' split '+(kept===1?'line kept its':'lines kept their')+' categories':'')+(nm?'. New bank lines named like this will come in as '+nm:''));
+  toast(Math.max(np,nc,nmt)+' lines changed'+(kept?'. '+kept+' split '+(kept===1?'line kept its':'lines kept their')+' categories':'')+(nm?'. New bank lines named like this will come in as '+nm:''));
   REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];
-  FIX.q=nm||FIX.q;FIX.qs=null;if(fc&&FIX.qc){FIX.qc=fc;$('fixQC').value=fixCatTxt(fc)}FIX.fc=null;FIX.off.clear();$('fixQ').value=FIX.q;$('fixNm').value='';$('fixCat').value='';drawFix();drawReg(false)}
+  FIX.q=nm||FIX.q;FIX.qs=null;if(fc&&FIX.qc){FIX.qc=fc;$('fixQC').value=fixCatTxt(fc)}FIX.fc=null;FIX.off.clear();$('fixQ').value=FIX.q;if(mm&&$('fixQM').value.trim())$('fixQM').value=mm;if(tg&&$('fixQT').value.trim())$('fixQT').value=tg;['fixNm','fixMm','fixTg','fixCat'].forEach(i=>$(i).value='');$('fixTags').innerHTML=[...new Set(REGROWS.map(r=>r.g).filter(Boolean))].sort().map(t=>'<option value="'+esc(t)+'">').join('');drawFix();drawReg(false)}
  catch(e){$('fixErr').textContent=e.message}
  fixGoTxt()};
 /* 0.3.53: change the name and/or the category of every found line. A new name also saves a renaming rule,
