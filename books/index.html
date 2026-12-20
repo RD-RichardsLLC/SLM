@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.0';
+const VERSION='0.4.1';
 const HISTORY=[
+ {v:'0.4.1',d:'Dec 19, 2026',items:[['Tab stays on the line you are editing.','When you Tab past the trash can on a line you are editing, it now goes back to Category on that same line instead of jumping down to the paper clips on the lines below. Shift+Tab from Date goes back to the buttons.']]},
  {v:'0.4.0',d:'Dec 19, 2026',items:[['Refreshes when a line moves.','Instead of checking every 20 seconds, Books now refreshes the register as soon as a line changes anywhere: the other side of a transfer, a bank download, Find and change, or a change made in another window. If you are typing or have a window open, it waits and catches up the moment you are done.']]},
  {v:'0.3.99',d:'Dec 19, 2026',items:[['The register keeps itself up to date.','You no longer need to refresh the page. When you come back to the Books window, and every 20 seconds while a register is showing, Books checks for changes and redraws the lines and balances by itself, like the other side of a transfer you entered in another account, or a change made in another window. It waits while you are typing, editing a line or have a window open, so it never interrupts you. Crypto wallets are not included.']]},
  {v:'0.3.98',d:'Dec 19, 2026',items:[['Transfers keep both sides in step.','When Find and change gives a new payee name or memo to a transfer, the other side of the transfer, in the other account, gets it too, the same as when you edit one line by hand.']]},
@@ -2236,6 +2237,10 @@ function bindInline(r,focusId){
  function updOdo(){const on=odoOn(),b=$('iBal'),hm=reeferOn();if(hm!==HMODE){const t=$('iO');if(HMODE!==null){if(HMODE)HVAL=t.value;else OVAL=t.value}t.value=hm?HVAL:OVAL;HMODE=hm;$('iOLab').textContent=hm?'Hours':'Odometer';t.placeholder=hm?'hour meter':'miles';t.title=hm?((unitOf($('iT').value)||{name:'Reefer or generator'}).name+' hour meter on this line.'):'Truck odometer for this fuel or repair stop.'}$('iOdoBox').style.display=on?'':'none';$('iFillBox').style.display=fuelOn()?'':'none';b.style.gridColumn=on?'7':'5 / 8';b.classList.toggle('two',on);
   if(r)b.innerHTML=on?'Balance<b>'+money(r.bal)+'</b>':'Balance <b>'+money(r.bal)+'</b>';else b.innerHTML=on?'':'<span class="hint">Tab to move · Enter to save · Esc to cancel</span>'}
  row._updOdo=updOdo;
+ /* 0.4.1: Tab stays inside the line you're editing. After the last button (the trash can) it goes back to Category,
+    instead of falling out to the paper clips on the lines below. Shift+Tab from Date goes to the last button. */
+ row.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const F=[...row.querySelectorAll('input,button,select,textarea')].filter(x=>!x.disabled&&x.offsetParent!==null&&x.tabIndex!==-1);if(!F.length)return;
+  const last=F[F.length-1],first=F[0];if(!e.shiftKey&&document.activeElement===last){e.preventDefault();const c=$('iC');(c&&c.offsetParent!==null?c:first).focus()}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}});
  if(!isSplit){const tg=$('iT');tg.addEventListener('input',updOdo);tg.addEventListener('change',updOdo)}
  $('iO').addEventListener('input',()=>{const t=$('iO');if(HMODE){let v=t.value.replace(/[^\d.]/g,'');const i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'').slice(0,1);t.value=v.slice(0,9);return}const v=t.value.replace(/[^\d]/g,'').slice(0,7);t.value=v?Number(v).toLocaleString('en-US'):''});
  function inlCtx(){const err=$('iErr');err.textContent='';const num=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0;const o=num($('iOut').value),n=num($('iIn').value);
