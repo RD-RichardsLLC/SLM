@@ -147,6 +147,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .rpick{display:flex;gap:8px;align-items:stretch;flex:1;min-width:0}.rpick .gpick{margin:0;flex-wrap:nowrap;flex:1;min-width:0}.rpick .dd{min-width:0;flex:1}.rpick .impbtn{width:auto;flex:none;padding:0 12px;height:auto;min-height:48px;margin:0;white-space:nowrap}
 @media (min-width:900px){.regbar{flex-wrap:nowrap;gap:10px}.regbar .moncombo{width:170px}.regbar .yrbar{gap:6px}}
 @media (max-width:899px){.rpick{flex-wrap:wrap;margin-top:8px}.rpick .impbtn{flex:1 1 100%}}
+.bkitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit}.bkitem:hover{border-color:#2563eb}.bkitem small{display:block}
 .bkrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.bkrow>div{flex:1;min-width:0}.bkrow small{display:block;color:var(--sub)}.bkrow select{flex:1;max-width:240px;margin:0}
 .impck{width:20px;height:20px;flex:none;margin:0;accent-color:var(--blue)}.improw.off{opacity:.45}.impnote{color:var(--sub);font-size:14px;margin:4px 0 8px}
 #frBody .improw .d{width:auto;min-width:96px;flex:none}
@@ -682,8 +683,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.92';
+const VERSION='0.3.93';
 const HISTORY=[
+ {v:'0.3.93',d:'Dec 19, 2026',items:[['Use a bank already connected.','When an account isn\'t connected yet, the bank window has a Use a bank already connected button. Pick the bank sign-in you already connected and match the account to it, so a savings account at the same bank doesn\'t use up a new connection.'],['Add more accounts.','If the account you want isn\'t on that connection because you left it unchecked when you first connected, tap Add more accounts. Plaid opens on that same bank so you can check it, still on the same connection.']]},
  {v:'0.3.92',d:'Dec 19, 2026',items:[['Coins to show opens every time.','The panel now opens on two clicks or taps of the big total even when they are a little slow, like a touchpad double-tap. The wallet name above the total and the line under it work too, so it is easier to hit.']]},
  {v:'0.3.91',d:'Dec 19, 2026',items:[['Monthly wallet check.','Once a month, Books checks every wallet that has an address for anything new, on its own, the first time you open it after the month is up, and tells you what it found. Using Check for new on the master ledger resets the month. You can still use Check for new any time.']]},
  {v:'0.3.90',d:'Dec 19, 2026',items:[['Show all.','The Coins to show panel has a Show all button that brings every hidden coin back, in every wallet and the master ledger, in one click.']]},
@@ -3146,11 +3148,38 @@ async function openBank(){
  try{const r=await fnCall('books-bank',{action:'status',account_id:a.id});if(!r.ok)throw new Error(r.error||'Couldn\'t check the bank connection');BK.st=r;bkDraw()}
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('')}
 }
-function bkWire(){$('bkBody').querySelectorAll('[data-close]').forEach(b=>b.onclick=bkClose);if($('bkCon'))$('bkCon').onclick=bkConnect;if($('bkPull'))$('bkPull').onclick=bkPull}
+function bkWire(){$('bkBody').querySelectorAll('[data-close]').forEach(b=>b.onclick=bkClose);if($('bkCon'))$('bkCon').onclick=bkConnect;if($('bkPull'))$('bkPull').onclick=bkPull;
+ if($('bkOld'))$('bkOld').onclick=bkItems;if($('bkMore'))$('bkMore').onclick=bkAddMore;if($('bkBack'))$('bkBack').onclick=bkDraw;
+ $('bkBody').querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>bkUseItem(b.dataset.item))}
+/* 0.3.93: use a bank connection already made, so a savings account (or anything else at the same sign-in) doesn't use up a new Plaid connection */
+async function bkItems(){
+ $('bkBody').innerHTML='<div class="loading">Getting your bank connections…</div>';
+ try{const r=await fnCall('books-bank',{action:'items'});if(!r.ok)throw new Error(r.error);
+  let h='<p class="rbp">Pick the connection that has '+esc(ACCTS[BK.acct].name)+'. Each one is a bank sign-in. It lists the Books accounts already on it.</p>';
+  r.items.forEach(it=>{const L=(it.accts||[]).map(x=>esc(x.name)).join(', ');
+   h+='<button class="bkitem" data-item="'+it.id+'"><b>'+esc(it.inst||'Bank')+'</b><small>'+(L||'No Books accounts on it yet')+'</small><small style="color:var(--sub)">Connected '+esc(new Date(it.created_at).toLocaleDateString())+'</small></button>'});
+  $('bkBody').innerHTML=h+bkBtns('<button class="fbbtn" id="bkBack">Back</button>');bkWire()}
+ catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('<button class="fbbtn" id="bkBack">Back</button>');bkWire()}
+}
+async function bkUseItem(id){
+ $('bkBody').innerHTML='<div class="loading">Asking the bank which accounts are on this connection…</div>';
+ try{const r=await fnCall('books-bank',{action:'item_accounts',item:id});if(!r.ok)throw new Error(r.error);BK.x=r;BK.upd=id;bkMatch()}
+ catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('<button class="fbbtn" id="bkBack">Back</button>');bkWire()}
+}
+async function bkAddMore(){
+ const id=BK.upd;$('bkBody').innerHTML='<div class="loading">Opening Plaid…</div>';
+ try{await bkScript();const t=await fnCall('books-bank',{action:'link_token',item:id});if(!t.ok)throw new Error(t.error);
+  let done=false;
+  const h=Plaid.create({token:t.link_token,onSuccess:()=>{done=true;bkUseItem(id)},onExit:(err)=>{if(done)return;if(err){$('bkBody').innerHTML='<div class="err">'+esc(err.display_message||err.error_message||'Plaid closed.')+'</div>'+bkBtns('<button class="fbbtn" id="bkBack">Back</button>');bkWire()}else bkUseItem(id)}});
+  h.open()}
+ catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('<button class="fbbtn" id="bkBack">Back</button>');bkWire()}
+}
 function bkDraw(){
  const r=BK.st,a=ACCTS[BK.acct];let h;
  if(!r.keys)h='<p class="rbp">Books can\'t reach Plaid yet. Your Plaid client ID and secret need to go into Supabase first.</p>'+bkBtns('');
- else if(!r.link)h='<p class="rbp">'+esc(a.name)+' isn\'t connected to a bank yet. Tap Connect bank, pick your bank, and sign in to it in Plaid\'s window. Books never sees your bank password.</p>'+bkBtns('<button class="fbbtn pri" id="bkCon">Connect bank</button>');
+ else if(!r.link)h='<p class="rbp">'+esc(a.name)+' isn\'t connected to a bank yet. Tap Connect bank, pick your bank, and sign in to it in Plaid\'s window. Books never sees your bank password.</p>'+
+  (r.items?'<p class="rbp" style="color:var(--sub)">If this account is at a bank you already connected (on the same sign-in), tap Use a bank already connected instead. That adds it to the connection you have and doesn\'t use up a new one.</p>':'')+
+  bkBtns((r.items?'<button class="fbbtn" id="bkOld">Use a bank already connected</button>':'')+'<button class="fbbtn pri" id="bkCon">Connect bank</button>');
  else{const L=r.link;h='<p class="rbp">Connected to <b>'+esc(L.inst||'your bank')+'</b>, '+esc(L.pname||'account')+(L.mask?' ending '+esc(L.mask):'')+'.'+(L.last_pull?'<br><span style="color:var(--sub)">Last checked '+esc(new Date(L.last_pull).toLocaleString())+'</span>':'')+'</p>'+
   '<p class="rbp" style="color:var(--sub)">Get new lines brings in everything posted since '+esc(isoToUS(String(a.od||'2026-01-01').slice(0,10)))+'. You look them over before they go in. Lines already in from a statement or an earlier pull are skipped.</p>'+
   bkBtns('<button class="fbbtn" id="bkCon">Connect again</button><button class="fbbtn pri" id="bkPull">Get new lines</button>')}
@@ -3172,12 +3201,13 @@ function bkMatch(){
  const x=BK.x,L=Object.values(ACCTS).filter(a=>!a.closed&&/bank|card|loan|cash/.test(a.kind||'')).sort((p,q)=>p.name.localeCompare(q.name));
  const l4=a=>String((a.dt&&a.dt.last4)||(a.name.match(/(\d{4})\s*$/)||[])[1]||'');
  let h='<p class="rbp">Connected to <b>'+esc(x.inst||'your bank')+'</b>. Pick which Books account each one goes with. Leave one on Not in Books to skip it.</p>';
- x.accounts.forEach((p,i)=>{const hit=L.find(a=>p.mask&&l4(a)===p.mask);
+ x.accounts.forEach((p,i)=>{const hit=(p.books&&L.find(a=>a.id===p.books.id))||L.find(a=>p.mask&&l4(a)===p.mask);
   h+='<div class="bkrow"><div><b>'+esc(p.name||p.subtype||'Account')+'</b><small>'+(p.mask?'ending '+esc(p.mask):'')+'</small></div><select class="inp" data-bk="'+i+'"><option value="">Not in Books</option>'+L.map(a=>'<option value="'+a.id+'"'+(hit&&hit.id===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></div>'});
- $('bkBody').innerHTML=h+'<div class="err" id="bkErr"></div>'+bkBtns('<button class="fbbtn pri" id="bkSave">Save</button>');bkWire();
+ if(BK.upd)h+='<p class="rbp" style="color:var(--sub)">Account not in this list? Tap Add more accounts. Plaid opens on this same bank so you can check the ones you left out. It doesn\'t use up a new connection.</p>';
+ $('bkBody').innerHTML=h+'<div class="err" id="bkErr"></div>'+bkBtns((BK.upd?'<button class="fbbtn" id="bkMore">Add more accounts</button>':'')+'<button class="fbbtn pri" id="bkSave">Save</button>');bkWire();
  $('bkSave').onclick=async()=>{const links=[];$('bkBody').querySelectorAll('[data-bk]').forEach(s=>{if(s.value){const p=x.accounts[+s.dataset.bk];links.push({account_id:s.value,plaid_acct:p.id,mask:p.mask,name:p.name})}});
   if(new Set(links.map(l=>l.account_id)).size<links.length){$('bkErr').textContent='Two bank accounts are set to the same Books account.';return}
-  try{const r=await fnCall('books-bank',{action:'save_links',item:x.item,links});if(!r.ok)throw new Error(r.error);BK.x=null;toast(r.saved+(r.saved===1?' account':' accounts')+' connected');
+  try{const r=await fnCall('books-bank',{action:'save_links',item:x.item,links});if(!r.ok)throw new Error(r.error);BK.x=null;BK.upd=null;toast(r.saved+(r.saved===1?' account':' accounts')+' connected');
    const s=await fnCall('books-bank',{action:'status',account_id:BK.acct});BK.st=s;bkDraw()}catch(e){$('bkErr').textContent=e.message}}
 }
 async function bkPull(){
