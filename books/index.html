@@ -148,6 +148,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 @media (min-width:900px){.regbar{flex-wrap:nowrap;gap:10px}.regbar .moncombo{width:170px}.regbar .yrbar{gap:6px}}
 @media (max-width:899px){.rpick{flex-wrap:wrap;margin-top:8px}.rpick .impbtn{flex:1 1 100%}}
 .bkitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit}.bkitem:hover{border-color:#2563eb}.bkitem small{display:block}
+#ovFix{z-index:32}#ovFix .sheet{display:flex;flex-direction:column}#fixBody{flex:1;overflow:auto;min-height:0}.fixfoot .btn{width:auto;min-width:180px;margin:0}.fixnc{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;cursor:pointer}.fixnc input{width:18px;height:18px}.fixfoot{padding:10px 16px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:flex-end}.fixfoot .err{flex:1;margin:0}.fixrow{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.fixrow input{width:18px;height:18px;flex:none}.fixrow .fd{width:88px;flex:none;color:var(--sub)}.fixrow .fp{flex:1;min-width:0}.fixrow .fp small{display:block;color:var(--sub)}.fixrow .fa{white-space:nowrap;text-align:right}.fixbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 4px 10px;font-size:14px;color:var(--sub)}
 .bkrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.bkrow>div{flex:1;min-width:0}.bkrow small{display:block;color:var(--sub)}.bkrow select{flex:1;max-width:240px;margin:0}
 .impck{width:20px;height:20px;flex:none;margin:0;accent-color:var(--blue)}.improw.off{opacity:.45}.impnote{color:var(--sub);font-size:14px;margin:4px 0 8px}
 #frBody .improw .d{width:auto;min-width:96px;flex:none}
@@ -540,6 +541,13 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div>
 <div id="rcMenu" class="rcmenu" hidden><button id="rcAll">Do all like this…</button><button id="rcX">Close</button></div>
 <div class="ov" id="ovBank"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="bkTitle">Bank</h2><button class="x" data-close="ovBank">×</button></div><div class="sb" id="bkBody"></div></div></div>
+<div class="ov" id="ovFix"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="fixTitle">Find and change</h2><button class="x" data-close="ovFix" aria-label="Close">×</button></div>
+ <div class="impfind"><div class="impqw"><label class="implab" for="fixQ">Find payee</label><input class="inp" id="fixQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="fixSug" hidden></div></div>
+  <div class="impfr"><div class="implw"><label class="implab" for="fixNm">Change payee name to</label><input class="inp" id="fixNm" placeholder="Leave blank to keep the name" autocomplete="off"></div><div class="impqw impcw"><label class="implab" for="fixCat">Change category to</label><input class="inp" id="fixCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div>
+  <label class="fixnc"><input type="checkbox" id="fixNoCat"> Only lines with no category</label></div>
+ <div class="sb" id="fixBody"></div>
+ <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixClose" type="button">Close</button><button class="btn" id="fixGo" type="button" disabled>Change</button></div>
+</div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button class="x" data-close="ovImp">×</button></div>
  <div id="impFind" class="impfind" hidden><div class="impqw"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div>
   <div class="impfr"><div class="implw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"></div><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
@@ -683,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.93';
+const VERSION='0.3.94';
 const HISTORY=[
+ {v:'0.3.94',d:'Dec 19, 2026',items:[['Find and change in every register.','Each bank, card and loan register has a Find and change button up top. It opens the same boxes as the bank lines review: Find payee, Change payee name to and Change category to. Find the lines (hold Ctrl and click to pick more than one payee), uncheck any you want left alone, then tap Change to rename them or give them all one category at once. A new payee name also saves a rule, so new bank lines with that name come in renamed.'],['Only lines with no category.','Check Only lines with no category to see just the lines that still need one. Transfers and split lines keep their category; only their payee name can change here.']]},
  {v:'0.3.93',d:'Dec 19, 2026',items:[['Use a bank already connected.','When an account isn\'t connected yet, the bank window has a Use a bank already connected button. Pick the bank sign-in you already connected and match the account to it, so a savings account at the same bank doesn\'t use up a new connection.'],['Add more accounts.','If the account you want isn\'t on that connection because you left it unchecked when you first connected, tap Add more accounts. Plaid opens on that same bank so you can check it, still on the same connection.']]},
  {v:'0.3.92',d:'Dec 19, 2026',items:[['Coins to show opens every time.','The panel now opens on two clicks or taps of the big total even when they are a little slow, like a touchpad double-tap. The wallet name above the total and the line under it work too, so it is easier to hit.']]},
  {v:'0.3.91',d:'Dec 19, 2026',items:[['Monthly wallet check.','Once a month, Books checks every wallet that has an address for anything new, on its own, the first time you open it after the month is up, and tells you what it found. Using Check for new on the master ledger resets the month. You can still use Check for new any time.']]},
@@ -1596,7 +1605,7 @@ function badgePick(){const f=document.createElement('input');f.type='file';f.acc
  f.click()}
 /* ---------- register ---------- */
 async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT='';REGSORT={k:'d',up:false}}drawReg._a=REGACCT;
- const PICK='<div class="rpick"><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button><button class="impbtn" id="bankBtn">🏦 Bank</button></div>';
+ const PICK='<div class="rpick"><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button><button class="impbtn" id="bankBtn">🏦 Bank</button><button class="impbtn" id="fixBtn">✎ Find and change</button></div>';
  let side='<div id="badgeBox"></div>';
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+(ls.startsWith('<div class="regbar">')?ls:'<div class="regbar">'+PICK+'</div>'+ls)+'</section></div>';
  if(REGACCT==='ALLCOIN'){await drawMaster(fetchRows,wrap,side,PICK);return}
@@ -1646,7 +1655,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
  const h=wrap(side,'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length):''));
- $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;
+ $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;if($('fixBtn'))$('fixBtn').onclick=openFix;
  if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
  document.querySelectorAll('.whead [data-sk]').forEach(x=>x.onclick=()=>{const k=x.dataset.sk;REGSORT=REGSORT.k===k?{k,up:!REGSORT.up}:{k,up:k==='p'||k==='n'};INL=null;drawReg(false)});
  if($('regMon'))combo($('regMon'),$('monDrop'),$('monArrow'),
@@ -2669,6 +2678,64 @@ function impCatSug(){const q=catNorm($('impCat').value.trim()),b=$('impCatSug');
 $('impCat').oninput=impCatSug;$('impCat').onblur=()=>setTimeout(()=>$('impCatSug').hidden=true,150);
 $('impCat').onkeydown=e=>{const b=$('impCatSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
  if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-cs]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}};
+
+/* 0.3.94: Find and change in any register: find lines by payee (Ctrl+click for more than one), then change the payee name
+   and/or the category of every checked line at once. Same boxes as the bank-lines review. A new name also saves a renaming rule. */
+let FIX=null;
+function fixRows(){const q=(FIX.q||'').trim().toLowerCase();return REGROWS.filter(r=>(FIX.qs&&FIX.qs.size?FIX.qs.has(r.p):(!q||(r.p||'').toLowerCase().startsWith(q)))&&(!FIX.nc||(!r.c&&!r.t&&!(r.s&&r.s.length))))}
+function openFix(){const a=ACCTS[REGACCT];if(!a)return;FIX={acct:a.id,q:'',qs:null,fc:null,nc:false,off:new Set()};
+ $('fixTitle').textContent='Find and change: '+a.name;['fixQ','fixNm','fixCat'].forEach(i=>$(i).value='');$('fixNoCat').checked=false;$('fixErr').textContent='';$('ovFix').classList.add('show');drawFix();$('fixQ').focus()}
+function fixNote(r){return r.t?'transfer, category stays':r.s&&r.s.length?'split, category stays':''}
+function drawFix(){const L=fixRows(),on=L.filter(r=>!FIX.off.has(r.id)),nm=$('fixNm').value.trim();
+ let h='<div class="fixbar"><span>'+L.length.toLocaleString()+(L.length===1?' line':' lines')+' found'+(L.length!==REGROWS.length?' of '+REGROWS.length.toLocaleString():'')+(on.length!==L.length?', '+on.length+' checked':'')+'</span><span><button class="fbbtn" id="fixAllOn" type="button">Check all</button> <button class="fbbtn" id="fixAllOff" type="button">Uncheck all</button>'+(FIX.q||FIX.nc?' <button class="fbbtn" id="fixShowAll" type="button">Show all lines</button>':'')+'</span></div>';
+ h+=L.length?L.slice().sort((x,y)=>y.d.localeCompare(x.d)).slice(0,1500).map(r=>{const n=fixNote(r),c=r.t?'Transfer: '+acctName(r.t):r.s&&r.s.length?'Split':r.c?catName(r.c):'No category';
+  return '<label class="fixrow"><input type="checkbox" data-fx="'+r.id+'"'+(FIX.off.has(r.id)?'':' checked')+'><span class="fd">'+esc(isoToUS(r.d))+'</span><span class="fp">'+esc(r.p||'(no payee)')+'<small>'+esc(c)+(n?' · '+n:'')+'</small></span><span class="fa '+(+r.a<0?'neg':'')+'">'+money(+r.a)+'</span></label>'}).join(''):'<div class="empty">No lines match.</div>';
+ $('fixBody').innerHTML=h;
+ $('fixBody').querySelectorAll('[data-fx]').forEach(b=>b.onchange=()=>{if(b.checked)FIX.off.delete(b.dataset.fx);else FIX.off.add(b.dataset.fx);fixGoTxt()});
+ $('fixAllOn').onclick=()=>{L.forEach(r=>FIX.off.delete(r.id));drawFix()};$('fixAllOff').onclick=()=>{L.forEach(r=>FIX.off.add(r.id));drawFix()};
+ if($('fixShowAll'))$('fixShowAll').onclick=()=>{FIX.q='';FIX.qs=null;FIX.nc=false;$('fixQ').value='';$('fixNoCat').checked=false;drawFix()};
+ fixGoTxt()}
+function fixGoTxt(){const n=fixRows().filter(r=>!FIX.off.has(r.id)).length,nm=$('fixNm').value.trim(),c=FIX.fc;$('fixGo').disabled=!n||(!nm&&!c);
+ $('fixGo').textContent=n&&(nm||c)?'Change '+n+(n===1?' line':' lines'):'Change'}
+function fixSug(){const q=(FIX.qs&&FIX.qs.size?FIX.qp:$('fixQ').value).trim().toLowerCase(),b=$('fixSug');if(!q){b.hidden=true;return}
+ const C={};REGROWS.filter(r=>(r.p||'').toLowerCase().startsWith(q)).forEach(r=>C[r.p]=(C[r.p]||0)+1);
+ const L=Object.keys(C).sort();if(!L.length||(L.length===1&&L[0].toLowerCase()===q&&!(FIX.qs&&FIX.qs.size))){b.hidden=true;return}
+ b.innerHTML=L.map(p=>'<button data-sg="'+esc(p)+'"'+(FIX.qs&&FIX.qs.has(p)?' class="on"':'')+'>'+(FIX.qs&&FIX.qs.has(p)?'✓ ':'')+esc(p)+'<span>'+C[p]+'</span></button>').join('')+'<div class="sgfoot">Hold <b>Ctrl</b> and click to pick more than one.</div><button class="sgx" id="fixSgX">'+(FIX.qs&&FIX.qs.size?'Done':'Close')+'</button>';b.hidden=false;
+ b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();const p=x.dataset.sg;
+  if(e.ctrlKey||e.metaKey){if(!FIX.qs||!FIX.qs.size){FIX.qs=new Set();FIX.qp=$('fixQ').value}if(FIX.qs.has(p))FIX.qs.delete(p);else FIX.qs.add(p);
+   const v=[...FIX.qs].join(' + ');$('fixQ').value=v||FIX.qp;FIX.q=v||FIX.qp;drawFix();fixSug();return}
+  FIX.qs=null;$('fixQ').value=p;FIX.q=p;b.hidden=true;drawFix();$('fixNm').focus()});
+ $('fixSgX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
+$('fixQ').oninput=()=>{FIX.qs=null;FIX.q=$('fixQ').value;drawFix();fixSug()};
+$('fixQ').onfocus=()=>{if(FIX)fixSug()};$('fixQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('fixQ'))$('fixSug').hidden=true},150);
+$('fixQ').onkeydown=e=>{if(e.key==='Escape'&&!$('fixSug').hidden){e.stopPropagation();$('fixSug').hidden=true}};
+$('fixNm').oninput=()=>fixGoTxt();
+$('fixNoCat').onchange=()=>{FIX.nc=$('fixNoCat').checked;drawFix()};
+function fixCatSug(){const q=catNorm($('fixCat').value.trim()),b=$('fixCatSug');FIX.fc=null;
+ if(!q){b.hidden=true;fixGoTxt();return}
+ const L=Object.values(CATS).filter(c=>!c.h&&(catNorm(c.path).startsWith(q)||catNorm(c.path).split(':').some(x=>x.startsWith(q)))).sort((a,b)=>a.path.localeCompare(b.path)).slice(0,12);
+ const ex=Object.values(CATS).find(c=>catNorm(c.path)===q);if(ex)FIX.fc=ex.id;
+ const raw=$('fixCat').value.trim().replace(/\s*:\s*/g,': ');
+ b.innerHTML=(L.length?L.map(c=>'<button data-cs="'+c.id+'">'+esc(c.path)+'</button>').join(''):'')+(ex?'':'<button class="sgnew" id="fixCsNew">＋ Make new category: <b>'+esc(raw)+'</b></button>')+'<button class="sgx" id="fixCsX">Close</button>';b.hidden=false;
+ if($('fixCsNew'))$('fixCsNew').onmousedown=async e=>{e.preventDefault();b.hidden=true;let id=null;try{id=await catSetUp(raw)}catch(er){toast(er.message)}if(!id){$('fixCat').focus();return}FIX.fc=id;$('fixCat').value=catName(id);fixGoTxt()};
+ b.querySelectorAll('[data-cs]').forEach(x=>x.onmousedown=e=>{e.preventDefault();FIX.fc=x.dataset.cs;$('fixCat').value=catName(FIX.fc);b.hidden=true;fixGoTxt()});
+ $('fixCsX').onmousedown=e=>{e.preventDefault();b.hidden=true};fixGoTxt()}
+$('fixCat').oninput=fixCatSug;$('fixCat').onblur=()=>setTimeout(()=>$('fixCatSug').hidden=true,150);
+$('fixCat').onkeydown=e=>{const b=$('fixCatSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
+ if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-cs]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}};
+$('fixClose').onclick=()=>$('ovFix').classList.remove('show');
+$('fixGo').onclick=async()=>{const L=fixRows().filter(r=>!FIX.off.has(r.id)),nm=$('fixNm').value.trim(),fc=FIX.fc;if(!L.length||(!nm&&!fc))return;
+ $('fixGo').disabled=true;$('fixErr').textContent='';
+ try{let np=0,nc=0,kept=0;const ids=L.map(r=>r.id);
+  if(nm){const bs=[...new Set(L.map(r=>(r.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
+   for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}
+   np=await rpc('books_set_payee',{p_ids:ids,p_payee:nm})}
+  if(fc){const ok=L.filter(r=>!r.t&&!(r.s&&r.s.length)).map(r=>r.id);kept=L.length-ok.length;nc=ok.length?await rpc('books_set_cat',{p_ids:ok,p_cat:fc}):0}
+  toast((nm&&fc?Math.max(np,nc):nm?np:nc)+' lines changed'+(kept?'. '+kept+' transfer or split '+(kept===1?'line kept its':'lines kept their')+' category':'')+(nm?'. New bank lines named like this will come in as '+nm:''));
+  REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];
+  FIX.q=nm||FIX.q;FIX.qs=null;FIX.fc=null;FIX.off.clear();$('fixQ').value=FIX.q;$('fixNm').value='';$('fixCat').value='';drawFix();drawReg(false)}
+ catch(e){$('fixErr').textContent=e.message}
+ fixGoTxt()};
 /* 0.3.53: change the name and/or the category of every found line. A new name also saves a renaming rule,
    so the next download with that bank name comes in with your name. */
 $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc;if(!nm&&!fc)return;
@@ -2800,7 +2867,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
- $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',(Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'<button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
+ $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="fixBtn">✎ Find and change</button>','').replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',(Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'<button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
  a.cn=COIN.lines.length;pinVars();dbl2($('cwNow'),()=>showPick(a.id,coins,C.hold,()=>drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)));bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
  $('cfC').onchange=e=>{COIN.fc=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
@@ -2865,7 +2932,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.th[hc]!=null?cq(Math.max(0,r.th[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  const btns='<button class="impbtn" id="mChk" title="Reads every wallet that has an address straight off its network and adds anything that isn’t here yet">↻ Check for new</button><button class="impbtn" id="mCsv" title="Download the lines you see, oldest first, as a CSV file">⇩ Export CSV</button><button class="impbtn" id="mXls" title="Download the lines you see, oldest first, as an Excel file">⇩ Export Excel</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>';
- $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="impBtn">⇪ Import statement</button>','').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',btns)+'</div>'+bar+list+(all.length?regCount(L.length,all.length):''));
+ $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="fixBtn">✎ Find and change</button>','').replace('<button class="impbtn" id="impBtn">⇪ Import statement</button>','').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',btns)+'</div>'+bar+list+(all.length?regCount(L.length,all.length):''));
  pinVars();bindAcctPills();dbl2($('mstNow'),()=>showPick('ALLCOIN',coins,tot,()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK)));$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');
  livePxStart(coins.filter(c=>!STABLE.has(c)));
  const re=()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK);
