@@ -486,6 +486,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .pill{display:inline-block;max-width:100%;width:auto;border-radius:10px;padding:1px 8px;font-size:12px!important;font-weight:500;font-style:normal!important;vertical-align:top}.wl .sub.pill{margin-top:3px}
 .pl-g{background:#eaf3de;color:#27500a!important}.pl-a{background:#faeeda;color:#633806!important}.pl-b{background:#e6f1fb;color:#0c447c!important}.pl-t{background:#e1f5ee;color:#085041!important}.pl-c{background:#faece7;color:#712b13!important}.pl-k{background:#fbeaf0;color:#72243e!important}.pl-o{background:#f1efe8;color:#4a4a42!important}.pl-x{background:#efefef;color:#444!important}.pl-p{background:#eeedfe;color:#3c3489!important}
 .cact .pill{font-weight:600}
+/* 0.4.42: room for the whole account name in the top row */.regbar{gap:8px!important}.regbar .impbtn{padding:0 10px!important;font-size:14px!important}.regbar .moncombo{width:150px!important;flex:none}.regbar .gpick{gap:6px;flex-wrap:nowrap!important;align-items:center}.regbar .gpick .dd:first-child{flex:0 0 112px}.regbar .gpick .dd:nth-child(2){flex:1 1 160px;min-width:160px}@media(max-width:1420px){.regbar{flex-wrap:wrap!important}.regbar .rpick{flex:1 1 100%;margin-top:0}}.regbar .ddb{padding:7px 10px;gap:4px}
 </style>
 </head>
 <body>
@@ -728,8 +729,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.41';
+const VERSION='0.4.42';
 const HISTORY=[
+ {v:'0.4.42',d:'Dec 20, 2026',items:[['The account name fits again.','The Account box at the top of the register is wider and the buttons beside it are a little tighter, so a name like NFCU-BC-3274 shows in full.']]},
  {v:'0.4.41',d:'Dec 20, 2026',items:[['Colored categories and tags in the register.','Each category shows as a colored pill under the payee: income is green, fuel is tan, repairs are blue, transfers are gray, and other groups get their own color. Tags like Kubota show as purple pills. The header row is a soft blue.'],['Crypto lists match.','The wallet lists have the same soft blue header, and what happened (Reward, Airdrop, Bought, Sold) shows as a colored pill.']]},
  {v:'0.4.40',d:'Dec 20, 2026',items:[['Crypto screens match the new look.','The wallet registers and the All wallets list now have the same shaded lines, with the line under your mouse lit up, and the cards on the left are tidied to match.']]},
  {v:'0.4.39',d:'Dec 20, 2026',items:[['Notices stay off the buttons.','The Got it notice in the bottom left corner is narrower, and it moves up when a window is open, so it never sits on top of Uncheck all or the other bottom buttons.']]},
