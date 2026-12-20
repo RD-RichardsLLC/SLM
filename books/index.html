@@ -465,6 +465,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #flashNote{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d3557;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s}#flashNote.on{opacity:1}
 #ovImp .closebar{justify-content:flex-start;flex-wrap:wrap;row-gap:6px}#ovImp .closebar .imptools{flex-wrap:nowrap}
 .wgrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}.wgrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}.wgrip:hover:before{background:#1471b3}.sheet>.sb{flex:1 1 auto;min-height:0}
+#bankBtn{position:relative}.bkn{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#d62828;color:#fff;font-size:12px;font-weight:700;text-align:center}
 </style>
 </head>
 <body>
@@ -706,8 +707,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.34';
+const VERSION='0.4.35';
 const HISTORY=[
+ {v:'0.4.35',d:'Dec 20, 2026',items:[['See new bank lines before you look.','The 🏦 Bank button now shows a red number when new bank lines are waiting for that account. Books checks the bank once a day when you open the account\'s register. Point at the button to see when it last checked. The number goes down as you send lines in.']]},
  {v:'0.4.34',d:'Dec 20, 2026',items:[['Send found lines without changing them.','In the bank lines window, find lines (like Blue Beacon) and leave every change box blank: the button says Send 2 lines to register. It sends just the checked lines you found, exactly as they are. Type anything in a change box and it goes back to Change.']]},
  {v:'0.4.33',d:'Dec 20, 2026',items:[['Tags are remembered.','Once a payee has a tag, like Ace Radiator with Kubota, the next bank lines from that payee come in with the same tag already on them. You can still change it before you send.']]},
  {v:'0.4.32',d:'Dec 20, 2026',items:[['Stretch any window taller.','Every pop-up window now has the little gray bar on its bottom edge. Drag it down to make the window taller, or up to make it shorter. The width stays the same, and Books remembers each window\'s height.'],['No more fake transfer categories.','Typing a name in [brackets], or one starting with Transfer, no longer makes a new category. Books tells you to pick the account from the list instead, because a category with an account name counts as an expense, not a transfer.']]},
@@ -1732,7 +1734,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
  const h=wrap(side,'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length):''));
- $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
+ $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;setTimeout(bkDaily,400);if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
  /* 0.4.13: a loan register gets its own Loan button: rate, payment, record a payment, schedule it monthly, all in one window */
  {const la=ACCTS[REGACCT];if(la&&la.kind==='loan'&&$('fixBtn')&&!$('loanBtn')){const lb=document.createElement('button');lb.className='impbtn';lb.id='loanBtn';lb.textContent='💲 Loan payments';$('fixBtn').after(lb);lb.onclick=()=>{LOANI=REGACCT;LOANTAB='det';openLoans()}}}
  if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
@@ -2756,7 +2758,7 @@ function drawImport(){
   drawImport()});
  $('impBody').querySelectorAll('[data-ik]').forEach(b=>b.onchange=()=>{IMP.rows[+b.dataset.ik].off=!b.checked;drawImport()});
  $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()},IMP.acct)});
- const on=nw.filter(o=>!o.off).length,off=nw.length-on;
+ const on=nw.filter(o=>!o.off).length,off=nw.length-on;if(IMP.bank&&IMP.acct)bkSet(IMP.acct,nw.length);
  $('impFoot').style.display=(nw.length||mt)?'block':'none';$('impGo').textContent=on?'Enter '+on+(on===1?' checked line':' checked lines')+(mt?' and check off '+mt:''):mt?'Check off '+mt+(mt===1?' match':' matches'):'Nothing checked';$('impGo').disabled=!on&&!mt;
 }
 /* 0.3.53: as you type, a little list of the payees that match drops down; pick one to fill the box */
@@ -2928,7 +2930,7 @@ $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$
 $('impGo').onclick=async()=>{
  const sk=[],wait=IMP.rows.filter(o=>!o.dup&&!o.match&&o.off).length,nw=IMP.rows.filter(o=>!o.dup&&!(o.off&&!o.match)),mt=nw.filter(o=>o.match).length;if(!nw.length)return;const bt=crypto.randomUUID();$('impGo').disabled=true;$('impErr').textContent='';
  try{let n=0;if(sk.length)await rpc('books_skip',{p_acct:IMP.acct,p_ext:sk});for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x,g:o.g||''})),p_batch:bt});
-  $('ovImp').classList.remove('show');undoOffer(bt,nw,n+(n===1?' line':' lines')+' entered');toast(n+(n===1?' line':' lines')+' added'+(nw.length-n>0?', '+(nw.length-n)+' checked off':'')+(wait?'. '+wait+' unchecked '+(wait===1?'line waits':'lines wait')+' for next time':''));REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
+  if(IMP.bank)bkSet(IMP.acct,wait);$('ovImp').classList.remove('show');undoOffer(bt,nw,n+(n===1?' line':' lines')+' entered');toast(n+(n===1?' line':' lines')+' added'+(nw.length-n>0?', '+(nw.length-n)+' checked off':'')+(wait?'. '+wait+' unchecked '+(wait===1?'line waits':'lines wait')+' for next time':''));REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
  catch(e){$('impErr').textContent=e.message}
  $('impGo').disabled=false;
 };
@@ -3457,14 +3459,24 @@ function bkMatch(){
   try{const r=await fnCall('books-bank',{action:'save_links',item:x.item,links});if(!r.ok)throw new Error(r.error);BK.x=null;BK.upd=null;toast(r.saved+(r.saved===1?' account':' accounts')+' connected');
    const s=await fnCall('books-bank',{action:'status',account_id:BK.acct});BK.st=s;bkDraw()}catch(e){$('bkErr').textContent=e.message}}
 }
+/* 0.4.35: the Bank button shows how many new bank lines are waiting. Books checks the bank once a day per account. */
+function bkCache(){try{return JSON.parse(localStorage.getItem('books_bkn')||'{}')}catch(_){return {}}}
+function bkSet(acct,n){const m=bkCache();m[acct]={day:today(),n};try{localStorage.setItem('books_bkn',JSON.stringify(m))}catch(_){}bkBadge()}
+function bkBadge(){const b=$('bankBtn');if(!b||!REGACCT)return;const c=bkCache()[REGACCT];let s=b.querySelector('.bkn');
+ if(c&&c.n>0){if(!s){s=document.createElement('span');s.className='bkn';b.appendChild(s)}s.textContent=c.n;b.title=c.n+(c.n===1?' new bank line is':' new bank lines are')+' waiting (checked '+(c.day===today()?'today':isoToUS(c.day))+')'}
+ else{if(s)s.remove();b.title=c?'No new bank lines (checked '+(c.day===today()?'today':isoToUS(c.day))+')':''}}
+async function bkDaily(){const a=REGACCT;if(!a||!$('bankBtn'))return;bkBadge();const c=bkCache()[a];if(c&&c.day===today())return;if(bkDaily._busy===a)return;bkDaily._busy=a;
+ try{const st=await fnCall('books-bank',{action:'status',account_id:a});if(!st||!st.ok||!st.link){bkSet(a,0);return}
+  const r=await fnCall('books-bank',{action:'pull',account_id:a});if(!r||!r.ok)return;const n=await bkRows(r.rows||[],r.pending,a);if(n!=null)bkSet(a,n)}catch(_){}finally{bkDaily._busy=null}}
 async function bkPull(){
  $('bkBody').innerHTML='<div class="loading">Getting lines from the bank…</div>';
  try{const r=await fnCall('books-bank',{action:'pull',account_id:BK.acct});if(!r.ok)throw new Error(r.error);
-  bkClose();IMP={acct:BK.acct,rows:[]};$('impFind').hidden=true;impReset();$('impTitle').textContent='Bank lines for '+ACCTS[BK.acct].name;$('impFoot').style.display='none';$('impErr').textContent='';
+  bkClose();IMP={acct:BK.acct,rows:[],bank:true};$('impFind').hidden=true;impReset();$('impTitle').textContent='Bank lines for '+ACCTS[BK.acct].name;$('impFoot').style.display='none';$('impErr').textContent='';
   $('impBody').innerHTML='<div class="loading">Looking them over…</div>';$('ovImp').classList.add('show');await bkRows(r.rows,r.pending)}
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns(BK.st&&BK.st.link?'<button class="fbbtn pri" id="bkPull">Try again</button>':'');bkWire()}
 }
-async function bkRows(rows,pending){
+/* 0.4.35: with cnt set, nothing is drawn: it just counts the new lines waiting for that account */
+async function bkRows(rows,pending,cnt){const A=cnt||IMP.acct;
  const pmem={},ptag={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg});
  let PN={};try{PN=await rpc('books_payee_names')||{}}catch(e){}
  const PK=Object.keys(PN).map(b=>[payKey(b),PN[b]]).filter(x=>x[0]);
@@ -3472,16 +3484,17 @@ async function bkRows(rows,pending){
  const out=rows.map(t=>{const raw=t.merchant||t.name,p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||pnKey(p0)||p0;
   return {d:t.d,a:t.a,p,b:p0,c:pmem[p.toLowerCase()]||null,g:ptag[p.toLowerCase()]||'',m:/^(online )?transfer|payment (thank you|received)/i.test(t.name)?'Transfer':'',n:t.check||'',x:'plaid:'+t.id}});
  out.forEach(o=>{if(o.m)o.c=null});
- if(!out.length){$('impBody').innerHTML='<div class="empty">No posted lines at the bank yet'+(pending?' ('+pending+' still pending)':'')+'.</div>';return}
- let have=[];try{for(let i=0;i<out.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:IMP.acct,p_ext:out.slice(i,i+400).map(o=>o.x)})||[])}catch(e){$('impBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+ if(!out.length){if(cnt)return 0;$('impBody').innerHTML='<div class="empty">No posted lines at the bank yet'+(pending?' ('+pending+' still pending)':'')+'.</div>';return}
+ let have=[];try{for(let i=0;i<out.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:A,p_ext:out.slice(i,i+400).map(o=>o.x)})||[])}catch(e){if(cnt)return null;$('impBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
  const hs=new Set(have);out.forEach(o=>o.dup=hs.has(o.x));out.sort((a,b)=>b.d.localeCompare(a.d));
  /* lines already typed in from a statement: same amount within 3 days, one for one */
  const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
- try{const ds=out.filter(o=>!o.dup).map(o=>o.d).sort();if(ds.length){const T=(await rpc('books_amount_twins',{p_acct:IMP.acct,p_from:ds[0],p_to:ds[ds.length-1]}))||[],used=new Set();
+ try{const ds=out.filter(o=>!o.dup).map(o=>o.d).sort();if(ds.length){const T=(await rpc('books_amount_twins',{p_acct:A,p_from:ds[0],p_to:ds[ds.length-1]}))||[],used=new Set();
   /* 0.4.21: a bank line already in Books is skipped even when the bank gives it a new ID number (same date, same amount, one for one).
      Lines typed in or from a statement match within 3 days. */
   const xs=new Set(out.map(o=>o.x));
   out.filter(o=>!o.dup).forEach(o=>{let best=null;T.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const pl=String(c.x||'').startsWith('plaid:');if(pl&&xs.has(c.x))return;const k=dd(c.d,o.d);if((pl?k===0:k<=3)&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.dup=true}})}}catch(_){}
+ if(cnt)return out.filter(o=>!o.dup).length;
  IMP.rows=out;drawImport();
 }
 
