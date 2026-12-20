@@ -487,7 +487,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #ovImp .closebar{justify-content:flex-start;flex-wrap:wrap;row-gap:6px}#ovImp .closebar .imptools{flex-wrap:nowrap}
 .wgrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}.wgrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}.wgrip:hover:before{background:#1471b3}.sheet>.sb{flex:1 1 auto;min-height:0}
 #bankBtn{position:relative}.bkn{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#d62828;color:#fff;font-size:12px;font-weight:700;text-align:center}
-/* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}.top{z-index:9}
+/* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}.top{z-index:9}@media (min-width:900px){.tabs{z-index:10}}
 /* 0.4.38: new look */
 .impbtn{border:1px solid #c9d6e6!important;border-style:solid!important;background:#fff!important;color:var(--blue2,#1471b3)}.impbtn:hover{background:#f1f6fc!important;border-color:#9bbcd9!important}
 #bankBtn{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}#bankBtn:hover{filter:brightness(1.08)}
@@ -757,8 +757,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.50';
+const VERSION='0.4.51';
 const HISTORY=[
+ {v:'0.4.51',d:'Dec 20, 2026',items:[['Review, Register and New entry buttons work again.','In 0.4.50 the three buttons at the top right stopped answering clicks. Fixed.']]},
  {v:'0.4.50',d:'Dec 20, 2026',items:[['Create a report.','Reports, then Create a report. Pick the dates, what to subtotal by (category, payee, tag, account or month) and how to sort. Check off the accounts, categories, payees and tags you want in it. Click the little arrow beside a category to pick just some of its subcategories. Amount from and Amount to work the way they do in Find.'],['My saved reports.','Type a report name and click Save report. It shows in the list on the left and under the Reports menu. Click it any time to run it again with fresh numbers.'],['Cleared, transfers and every line.','The Include line picks Cleared, Not cleared and Reconciled lines, adds Transfers, and Show each line lists every transaction under its total. Click any line to go to it in the register.'],['Print or Excel.','Print gives just the report. Export to Excel saves a file that opens in Excel or Google Sheets.'],['Menus fixed.','The first choices in the File, Edit, Tools and Reports menus were hiding behind the year and Account row on the register. They show again.']]},
  {v:'0.4.49',d:'Dec 20, 2026',items:[['Ending balance at the bottom of the register.','The bar at the bottom of each account register now shows the ending balance on the right, next to the number of transactions.']]},
  {v:'0.4.48',d:'Dec 20, 2026',items:[['Smaller add button in the Account list.','The button at the top of the Account drop-down is smaller and just says ＋ New, so it no longer crowds headings like Assets and loans accounts.']]},
