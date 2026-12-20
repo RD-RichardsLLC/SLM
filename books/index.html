@@ -60,7 +60,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .ddx{border:0;background:none;width:40px;height:40px;font-size:18px;color:#444;cursor:pointer}
 .ddr{display:flex;justify-content:space-between;gap:18px;width:100%;border:0;border-bottom:1px solid #f1f3f6;background:#fff;padding:12px 14px;font-size:16px;color:var(--txt);cursor:pointer;text-align:left}
 .ddr:hover{background:#f4f8fc}.ddr.cur{background:#e6f1fb;color:#0c447c;font-weight:700}.ddr span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.ddr .neg{color:#b3261e}.ctm{display:block;font-size:12px;color:var(--sub);margin-top:1px}.ddc{display:block;font-size:13px;color:var(--sub);font-weight:400;margin-top:2px}
-.regcount{position:sticky;bottom:0;z-index:5;background:#f7f9fc;border:1px solid #dfe5ec;border-radius:10px;padding:9px 14px;margin-top:10px;font-size:14px;color:var(--sub);text-align:right}.regcount b{color:var(--txt)}.ddn{color:var(--txt);font-size:16px}
+.regcount{position:sticky;bottom:0;z-index:5;background:#f7f9fc;border:1px solid #dfe5ec;border-radius:10px;padding:9px 14px;margin-top:10px;font-size:14px;color:var(--sub);text-align:right}.regcount b{color:var(--txt)}.regend{margin-left:22px;padding-left:22px;border-left:1px solid #cfd8e3}.ddn{color:var(--txt);font-size:16px}
 .ddnone{padding:12px;color:var(--sub);font-size:14px}
 .gpick .dd:last-child .ddp{left:auto;right:0}
 .clistbox{display:none;position:absolute;left:0;right:0;top:52px;z-index:8;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(17,24,39,.12);max-height:320px;overflow-y:auto}
@@ -731,8 +731,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.48';
+const VERSION='0.4.49';
 const HISTORY=[
+ {v:'0.4.49',d:'Dec 20, 2026',items:[['Ending balance at the bottom of the register.','The bar at the bottom of each account register now shows the ending balance on the right, next to the number of transactions.']]},
  {v:'0.4.48',d:'Dec 20, 2026',items:[['Smaller add button in the Account list.','The button at the top of the Account drop-down is smaller and just says ＋ New, so it no longer crowds headings like Assets and loans accounts.']]},
  {v:'0.4.47',d:'Dec 20, 2026',items:[['New account and New wallet moved to the top of the list.','In the Account drop-down, the ＋ New wallet button now sits at the top right of the Investments list. The Business, Personal and other lists have a ＋ New account button in the same spot.']]},
  {v:'0.4.46',d:'Dec 20, 2026',items:[['Wallets show what they\'re worth in the Account list.','When you open the Account drop-down under Investments, each wallet now shows what it is worth today, not $0.00. It shows three dots for a second while it adds them up.']]},
@@ -1771,7 +1772,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
   }
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
- const h=wrap(side+waitCard(),'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length):''));
+ const h=wrap(side+waitCard(),'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length,money(sh(bal))):''));
  $('main').innerHTML=h;pinVars();bindAcctPills();if($('wBank'))$('wBank').onclick=openBank;if($('wRc'))$('wRc').onclick=openReceipts;if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;setTimeout(bkDaily,400);if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
  /* 0.4.13: a loan register gets its own Loan button: rate, payment, record a payment, schedule it monthly, all in one window */
  {const la=ACCTS[REGACCT];if(la&&la.kind==='loan'&&$('fixBtn')&&!$('loanBtn')){const lb=document.createElement('button');lb.className='impbtn';lb.id='loanBtn';lb.textContent='💲 Loan payments';$('fixBtn').after(lb);lb.onclick=()=>{LOANI=REGACCT;LOANTAB='det';openLoans()}}}
@@ -2991,7 +2992,7 @@ $('impGo').onclick=async()=>{
    Coins sent to your own wallets carry what they cost with them (no gain). Nothing here touches the money register. */
 /* 0.3.70: how many transactions, like Quicken shows under its register */
 function tcount(n){n=+n||0;return n.toLocaleString('en-US')+(n===1?' transaction':' transactions')}
-function regCount(shown,all){return '<div class="regcount" id="regCount">'+(shown===all?'<b>'+tcount(all)+'</b>':'Showing <b>'+shown.toLocaleString('en-US')+'</b> of '+tcount(all))+'</div>'}
+function regCount(shown,all,end){return '<div class="regcount" id="regCount">'+(shown===all?'<b>'+tcount(all)+'</b>':'Showing <b>'+shown.toLocaleString('en-US')+'</b> of '+tcount(all))+(end!=null?'<span class="regend" id="regEnd">Ending balance <b>'+end+'</b></span>':'')+'</div>'}
 const isInv=a=>!!a&&/^(invest|crypto|brokerage)$/.test(a.kind||'');
 const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin',CSC:'CasinoCoin',XDC:'XDC',XCORE:'XCORE'};
 const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
