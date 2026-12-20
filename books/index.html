@@ -464,6 +464,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #ovImp .closebar button{white-space:nowrap}#ovImp .closebar{gap:8px}#ovImp .closebar #impGo,#ovImp .closebar #impUndo{padding:9px 14px;font-size:14px;margin-right:0}#ovImp .closebar .imptools{margin-right:0}
 #flashNote{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d3557;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s}#flashNote.on{opacity:1}
 #ovImp .closebar{justify-content:flex-start;flex-wrap:wrap;row-gap:6px}#ovImp .closebar .imptools{flex-wrap:nowrap}
+.wgrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}.wgrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}.wgrip:hover:before{background:#1471b3}.sheet>.sb{flex:1 1 auto;min-height:0}
 </style>
 </head>
 <body>
@@ -705,8 +706,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.31';
+const VERSION='0.4.32';
 const HISTORY=[
+ {v:'0.4.32',d:'Dec 20, 2026',items:[['Stretch any window taller.','Every pop-up window now has the little gray bar on its bottom edge. Drag it down to make the window taller, or up to make it shorter. The width stays the same, and Books remembers each window\'s height.'],['No more fake transfer categories.','Typing a name in [brackets], or one starting with Transfer, no longer makes a new category. Books tells you to pick the account from the list instead, because a category with an account name counts as an expense, not a transfer.']]},
  {v:'0.4.31',d:'Dec 20, 2026',items:[['A Find button in the register.','A 🔍 Find button now sits next to Find and change at the top of the register. Type part of a payee, an amount, a category or a tag, then click a line in the list and the register jumps right to it. Ctrl+F does the same.']]},
  {v:'0.4.30',d:'Dec 20, 2026',items:[['A way back out of Send.','When the button turns green to send lines to the register, a Cancel button shows right beside it. Click Cancel and nothing is sent; the lines stay in the window so you can change them again.']]},
  {v:'0.4.29',d:'Dec 20, 2026',items:[['Undo asks what to take back.','Click Undo and a small window asks: Undo the last batch you sent, or Undo everything you sent since you opened Books. It has a Cancel button and an X.'],['No more Got it after Change.','Clicking Change in the bank lines window no longer pops up a note. The count of new lines no longer hangs off the left edge of the bottom line. After you send lines, a short note says how many went in and how many are left, then goes away by itself.']]},
@@ -1323,6 +1325,8 @@ function quickFill(inp,list){inp.addEventListener('input',e=>{if(!e.inputType||!
  inp.value=hit;inp.setSelectionRange(catCut(hit,nt.length),hit.length)})}
 /* "Parent:Sub" that isn't in the list: ask, then set up what's missing (the parent too if it's new) */
 async function catSetUp(typed){const parts=typed.split(':').map(x=>x.trim()).filter(Boolean);if(!parts.length)return null;
+ /* 0.4.32: a name in [brackets] or starting with Transfer is an account, not a category; making one would turn a transfer into an expense */
+ if(parts.some(x=>/[\[\]]/.test(x))||/^transfers?$/i.test(parts[0])){await ask('That\'s an account, not a category','Names in [brackets] are accounts. To move money to an account, pick it from the list (it shows as Transfer: [account]). A transfer can\'t have a sub-category.','OK');return null}
  let parent=null,path='',made=[];const plan=[];
  for(const nm of parts){path=path?path+': '+nm:nm;const have=Object.values(CATS).find(c=>catNorm(c.path)===catNorm(path));if(have){parent=have;plan.push(null)}else plan.push(nm)}
  const newOnes=plan.filter(Boolean);
@@ -4663,6 +4667,15 @@ $('undoGo').onclick=undoAsk;
   const mv=ev=>{const h=Math.max(320,Math.min(innerHeight-10,h0+(ev.clientY-y0)));sh.style.setProperty('--imph',h+'px')};
   const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);try{localStorage.setItem('books_imph',Math.round(sh.getBoundingClientRect().height))}catch(_){}};
   g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)})}
+/* 0.4.32: every pop-up window gets the little bar on its bottom edge: drag it to make the window taller or shorter (width stays). Books remembers each one. */
+document.querySelectorAll('.ov').forEach(o=>{if(o.id==='ovImp'||o.id==='ovLogin')return;const sh=o.querySelector(':scope > .sheet');if(!sh||sh.querySelector(':scope > .wgrip'))return;
+ sh.style.position='relative';const g=document.createElement('div');g.className='wgrip';g.title='Drag to make the window taller or shorter';sh.appendChild(g);
+ const setH=h=>{sh.style.setProperty('height',h+'px','important');sh.style.setProperty('max-height','calc(100vh - 10px)','important')};
+ try{const v=+(JSON.parse(localStorage.getItem('books_winh')||'{}')[o.id]);if(v>200)setH(v)}catch(_){}
+ g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const y0=e.clientY,h0=sh.getBoundingClientRect().height;g.setPointerCapture(e.pointerId);
+  const mv=ev=>setH(Math.max(200,Math.min(innerHeight-10,h0+(ev.clientY-y0))));
+  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);try{const m=JSON.parse(localStorage.getItem('books_winh')||'{}');m[o.id]=Math.round(sh.getBoundingClientRect().height);localStorage.setItem('books_winh',JSON.stringify(m))}catch(_){}};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)})});
 /* 0.4.24: the bank-lines buttons go on the bottom line, next to Close */
 {const cb=$('ovImp').querySelector(':scope .sheet > .closebar');if(cb){cb.style.alignItems='center';cb.prepend($('impTools'));const g=$('impGo'),f=$('impFoot');cb.insertBefore(g,cb.lastElementChild);const ub=document.createElement('button');ub.id='impUndo';ub.type='button';ub.hidden=true;ub.textContent='Undo';ub.title='Take the lines you just sent back out of the register';ub.onclick=undoAsk;cb.insertBefore(ub,$('impTools').nextSibling);new MutationObserver(()=>undoSync()).observe($('ovImp'),{attributes:true,attributeFilter:['class']});
  /* 0.4.25: Enter checked lines sits on the bottom line beside Close; it shows when the old footer would */
