@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.97';
+const VERSION='0.3.98';
 const HISTORY=[
+ {v:'0.3.98',d:'Dec 19, 2026',items:[['Transfers keep both sides in step.','When Find and change gives a new payee name or memo to a transfer, the other side of the transfer, in the other account, gets it too, the same as when you edit one line by hand.']]},
  {v:'0.3.97',d:'Dec 19, 2026',items:[['Find and change by memo and tag too.','Find and change now finds lines by any mix of four things: payee, memo, category and tag. Fill in one box or several, and only the lines that match all of them show. Find memo and Find tag find any line that has those words. Then change any of the four on the checked lines: payee name, memo, category or tag. Leave a change box blank to keep what is there.']]},
  {v:'0.3.96',d:'Dec 19, 2026',items:[['Find by category too.','Find and change has a Find category box next to Find payee. Start typing a category, a transfer or No category, and pick it from the list. It shows how many lines each one has in this register. Use it alone or together with Find payee, so you can find, say, just the Reliable Carriers lines that are transfers to business checking, then change their payee and category at once.']]},
  {v:'0.3.95',d:'Dec 19, 2026',items:[['Transfers in Find and change.','The Change category to box also lists your accounts as Transfer: [account], just like the category box on a line. Type transfer or part of an account name to see them. Pick one to make every checked line a transfer to that account, or pick a regular category to turn transfers back into regular lines. Split lines keep their categories.']]},
