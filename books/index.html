@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.6';
+const VERSION='0.4.7';
 const HISTORY=[
+ {v:'0.4.7',d:'Dec 20, 2026',items:[['Accounts in the orange category picker in the bank lines window.','Tapping a line\'s orange category in the bank lines window now lists your other accounts at the top as transfers, so you can make that line a transfer right there. Type nfcu, navy federal, cu, reliable or any part of an account name to find it.']]},
  {v:'0.4.6',d:'Dec 20, 2026',items:[['Transfers in the bank lines window.','The Change category to box in the bank lines window now lists your accounts as Transfer: [account], the same as in Find and change. Type transfer, or words from the account name like Navy Federal BC 3274 or Reliable. Lines you mark as a transfer go in tied to that account, so the other side shows up there too.']]},
  {v:'0.4.5',d:'Dec 19, 2026',items:[['Find payee finds a word anywhere in the name.','In the bank lines window and in Find and change, typing reliable now finds Deposit Reliablecarr3835 Driver Pay too. Before, the payee had to start with what you typed.'],['Double-click a payee to find it.','Double-click a payee name in the list, and it goes into Find payee so you see every line with that name.']]},
  {v:'0.4.4',d:'Dec 19, 2026',items:[['Find amount in the bank lines window.','Next to Find payee there is now a Find amount box. Type 707 to see every new line whose amount starts with 707, like 707.03 and 707.63, or the whole amount to find just that one. It works together with Find payee. If a line with that amount is already in the account, the window tells you so.']]},
@@ -1411,7 +1412,7 @@ function pickCat(title,cb,own){
 }
 function drawCats(){
  const q=$('catQ').value.trim().toLowerCase();let h='',side=null;
- if(catOwn){const ac=Object.values(ACCTS).filter(a=>a.id!==catOwn&&(!q||a.name.toLowerCase().includes(q)||'transfer'.startsWith(q)));
+ if(catOwn){const W=xNorm(q).split(' ').filter(Boolean),ac=Object.values(ACCTS).filter(a=>a.id!==catOwn&&!a.closed&&(!q||'transfer'.startsWith(q)||W.every(w=>acctWords(a).some(x=>x.startsWith(w)))));
   if(ac.length){h+='<div class="hd">Transfer to or from an account</div>';ac.forEach(a=>h+='<button class="acc" data-id="acct:'+a.id+'">['+esc(a.name)+']</button>')}}
  Object.values(CATS).forEach(c=>{
   if(q&&!catNorm(c.path).includes(catNorm(q)))return;
@@ -2679,7 +2680,7 @@ function drawImport(){
    if(!IMP.sel.size)return;IMP.sel.clear();IMP.anc=null}
   drawImport()});
  $('impBody').querySelectorAll('[data-ik]').forEach(b=>b.onchange=()=>{IMP.rows[+b.dataset.ik].off=!b.checked;drawImport()});
- $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()})});
+ $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()},IMP.acct)});
  const on=nw.filter(o=>!o.off).length,off=nw.length-on;
  $('impFoot').style.display=(nw.length||mt)?'block':'none';$('impGo').textContent=on?'Enter '+on+(on===1?' line':' lines')+(mt?' and check off '+mt:'')+(off?', leave out '+off:''):mt?'Check off '+mt+(mt===1?' match':' matches')+(off?', leave out '+off:''):'Leave out '+off+(off===1?' line':' lines');
 }
@@ -2709,9 +2710,10 @@ $('impNm').oninput=()=>drawImport();
    (or any part of it, like Interest in Interest: Credit Card) starts with what you typed */
 /* 0.4.6: transfers in the category boxes of the bank lines window and Find and change. Type transfer, or any words
    of an account's name (NFCU-BC-3274 or Navy Federal Credit Union BC 3274), to pick Transfer: [account]. */
+function acctWords(a){let w=xNorm(a.name)+' '+xNorm(longName(a.name));if(/credit union/.test(w))w+=' cu';return w.split(' ')}
 function xNorm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 function xferSug(raw,excl){const q=xNorm(raw).replace(/^transfer\s*/,''),tr=/^tr/.test(xNorm(raw))&&'transfer'.startsWith(xNorm(raw).slice(0,8));
- const W=q?q.split(' '):[];return (META.accounts||[]).filter(a=>a.id!==excl&&!a.closed&&(tr&&!q||W.length&&W.every(w=>(xNorm(a.name)+' '+xNorm(longName(a.name))).split(' ').some(x=>x.startsWith(w))))).sort((x,y)=>String(x.name).localeCompare(y.name)).slice(0,10)}
+ const W=q?q.split(' '):[];return (META.accounts||[]).filter(a=>a.id!==excl&&!a.closed&&(tr&&!q||W.length&&W.every(w=>acctWords(a).some(x=>x.startsWith(w))))).sort((x,y)=>String(x.name).localeCompare(y.name)).slice(0,10)}
 function catOrX(c){return c&&String(c).startsWith('acct:')?'Transfer: ['+acctName(c.slice(5))+']':catName(c)}
 function impCatSug(){const q=catNorm($('impCat').value.trim()),b=$('impCatSug');IMP.fc=null;
  if(!q){b.hidden=true;drawImport();return}
