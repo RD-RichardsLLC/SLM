@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.98';
+const VERSION='0.3.99';
 const HISTORY=[
+ {v:'0.3.99',d:'Dec 19, 2026',items:[['The register keeps itself up to date.','You no longer need to refresh the page. When you come back to the Books window, and every 20 seconds while a register is showing, Books checks for changes and redraws the lines and balances by itself, like the other side of a transfer you entered in another account, or a change made in another window. It waits while you are typing, editing a line or have a window open, so it never interrupts you. Crypto wallets are not included.']]},
  {v:'0.3.98',d:'Dec 19, 2026',items:[['Transfers keep both sides in step.','When Find and change gives a new payee name or memo to a transfer, the other side of the transfer, in the other account, gets it too, the same as when you edit one line by hand.']]},
  {v:'0.3.97',d:'Dec 19, 2026',items:[['Find and change by memo and tag too.','Find and change now finds lines by any mix of four things: payee, memo, category and tag. Fill in one box or several, and only the lines that match all of them show. Find memo and Find tag find any line that has those words. Then change any of the four on the checked lines: payee name, memo, category or tag. Leave a change box blank to keep what is there.']]},
  {v:'0.3.96',d:'Dec 19, 2026',items:[['Find by category too.','Find and change has a Find category box next to Find payee. Start typing a category, a transfer or No category, and pick it from the list. It shows how many lines each one has in this register. Use it alone or together with Find payee, so you can find, say, just the Reliable Carriers lines that are transfers to business checking, then change their payee and category at once.']]},
@@ -1363,6 +1364,21 @@ async function okGroup(i){
  try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:null,p_set_cat:false,p_reviewed:true});REVIEW.splice(i,1);OPEN={};drawReview();toast('OK’d '+g.n+(g.n>1?' lines':' line'))}catch(e){toast(e.message)}
 }
 async function reloadMetaQuiet(){try{const m=await rpc('books_meta');META.accounts=m.accounts;ACCTS={};m.accounts.forEach(a=>ACCTS[a.id]=a)}catch(e){}}
+/* 0.3.99: keep the register up to date by itself. When you come back to the Books window, and every 20 seconds while it's
+   showing, Books quietly checks the register you're on. If a line changed anywhere (another account's side of a transfer,
+   another window, a fix made for you), it redraws with the new lines and balances. It waits while you're typing,
+   editing a line or have a window open, so nothing you're doing gets interrupted. */
+let LIVE_BUSY=false;
+async function liveRefresh(){
+ if(LIVE_BUSY||document.hidden||TAB!=='reg'||!REGACCT||REGACCT==='ALLCOIN'||!ACCTS[REGACCT]||isInv(ACCTS[REGACCT]))return;
+ if(INL||document.querySelector('.ov.show')||document.querySelector('.ddp:not([hidden])'))return;
+ const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+ LIVE_BUSY=true;const acct=REGACCT;
+ try{const rows=(await rpc('books_register',{p_acct:acct}))||[];
+  if(acct!==REGACCT||INL||document.querySelector('.ov.show'))return;
+  if(JSON.stringify(rows)!==JSON.stringify(REGROWS)){REGROWS=rows;await reloadMetaQuiet();const y=window.scrollY;await drawReg(false);window.scrollTo(0,y)}}
+ catch(_){}finally{LIVE_BUSY=false}}
+window.addEventListener('focus',()=>liveRefresh());document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveRefresh()});setInterval(liveRefresh,20000);
 async function applyGroup(i,cat){
  const g=REVIEW[i];
  try{
