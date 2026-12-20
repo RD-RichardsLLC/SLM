@@ -693,8 +693,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.20';
+const VERSION='0.4.21';
 const HISTORY=[
+ {v:'0.4.21',d:'Dec 20, 2026',items:[['No more doubles when the bank renumbers its lines.','Sometimes the bank sends lines you already have with new ID numbers. Get new lines now skips any line already in the account with the same date and the same amount, one for one, so nothing goes in twice.']]},
  {v:'0.4.20',d:'Dec 20, 2026',items:[['Send keeps your boxes filled in.','After you send lines to the register, Find payee, Change payee name to and Change category to keep what you typed. Only Find amount clears, and the cursor waits there, so the next batch is just a new amount and Change.']]},
  {v:'0.4.19',d:'Dec 20, 2026',items:[['The payee list gets out of the way.','In the bank lines window, the list of payees under Find payee closes as soon as you click into Find amount, Change payee name to or Change category to, so it no longer covers those boxes.']]},
  {v:'0.4.18',d:'Dec 20, 2026',items:[['Send just the lines you changed.','In the bank lines window, after you press Change, the same button turns green and says Send 5 lines to register (or however many). Press it and only those lines go into the register. They drop off the list, so it gets shorter as you work, and the window stays open for the rest.']]},
@@ -3425,7 +3426,10 @@ async function bkRows(rows,pending){
  /* lines already typed in from a statement: same amount within 3 days, one for one */
  const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
  try{const ds=out.filter(o=>!o.dup).map(o=>o.d).sort();if(ds.length){const T=(await rpc('books_amount_twins',{p_acct:IMP.acct,p_from:ds[0],p_to:ds[ds.length-1]}))||[],used=new Set();
-  out.filter(o=>!o.dup).forEach(o=>{let best=null;T.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const k=dd(c.d,o.d);if(k<=3&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.dup=true}})}}catch(_){}
+  /* 0.4.21: a bank line already in Books is skipped even when the bank gives it a new ID number (same date, same amount, one for one).
+     Lines typed in or from a statement match within 3 days. */
+  const xs=new Set(out.map(o=>o.x));
+  out.filter(o=>!o.dup).forEach(o=>{let best=null;T.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const pl=String(c.x||'').startsWith('plaid:');if(pl&&xs.has(c.x))return;const k=dd(c.d,o.d);if((pl?k===0:k<=3)&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.dup=true}})}}catch(_){}
  IMP.rows=out;drawImport();
 }
 
