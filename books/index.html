@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.11';
+const VERSION='0.4.12';
 const HISTORY=[
+ {v:'0.4.12',d:'Dec 20, 2026',items:[['Split lines can go to an account.','In a split, a line can now be a transfer to another account, like Quicken. A loan payment can be one line: principal to [SBA loan 7807] and interest to Business Loan: Interest. Type the account name in the split line\'s category box and pick it from the top of the list. The principal shows up in the loan register by itself. To change it, open the split in the account the payment came from.']]},
  {v:'0.4.11',d:'Dec 20, 2026',items:[['Change keeps your search in the bank lines window.','After you press Change, the lines you found stay on screen instead of the whole list coming back. If you renamed the payee, the search switches to the new name. Show all lines brings everything back.']]},
  {v:'0.4.10',d:'Dec 20, 2026',items:[['Crypto times show in UTC, 24-hour.','Crypto registers and the crypto master ledger now show each trade time in UTC, 24-hour, like 19:29 UTC, the same clock the exchanges use. The date is the UTC date too. The export says Date (UTC) and Time (UTC). Your saved data did not change.']]},
  {v:'0.4.9',d:'Dec 20, 2026',items:[['Enter only the lines you check in the bank lines window.','Only checked lines go in when you press Enter. Unchecked lines are not entered and are not thrown away; they come back the next time you get bank lines. Uncheck all, find the lines you want, change them (Change checks them for you), then Enter. Check all and Uncheck all now keep your Find payee search.']]},
@@ -1258,7 +1259,8 @@ let JUST=-1,META=null,CATS={},CATN={},SEL=new Set(),SELA=null,ACCTS={},REVIEW=[]
 try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
 const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').replace(/^PenFed\b/i,'PenFed Credit Union');
-const catName=id=>id&&CATN[id]?CATN[id].path:null;
+/* 0.4.12: a split line can be a transfer to an account (id 'acct:<uuid>'), shown as [Account] */
+const catName=id=>id&&String(id).startsWith('acct:')?'['+acctName(String(id).slice(5))+']':id&&CATN[id]?CATN[id].path:null;
 const isReeferCat=id=>{const n=catName(id);return !!n&&/^Fuel: Reefer$/.test(n)};
 /* 0.3.13: things you want to track (reefer, APU, generator, PTO...), named by the driver; a line tagged with one gets an Hours box */
 let TRACKED=[];
@@ -1706,6 +1708,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
   /* v0.3.38: while a line is open, a click on another line does nothing, so a stray tap can't throw away what you're typing */
   if(WIDE()&&INL&&INL!==r.id&&$('iRow')){const o=$('iRow');o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash');toast('Finish this line first: Enter saves it, Esc cancels.');return}
   if(SEL.size){SEL.clear();SELA=null}
+  if(r&&r.so){toast('This line is part of a split in '+acctName(r.t)+'. Open that account and change the split there.');return}
   if(WIDE()){INL=r.id;INLFOCUS=clickField(e.target,b);drawReg(false)}else openEntry(r)}});
  {const ids=new Set([...$('main').querySelectorAll('[data-r]')].map(x=>x.dataset.r));[...SEL].forEach(i=>{if(!ids.has(i))SEL.delete(i)});drawSelBar()}
  if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
@@ -2053,7 +2056,7 @@ function spRowEl(i){
  const show=()=>{const q=ci.value.slice(0,ci.selectionStart??ci.value.length).trim(),nq=catNorm(q);
   items=Object.values(CATS).filter(c=>!nq||catNorm(c.path).includes(nq)||catNorm(c.path).replace(/[()]/g,'').includes(nq.replace(/[()]/g,'')));
   items.sort((a,b)=>nq?(catHead(b,nq)-catHead(a,nq))||a.path.localeCompare(b.path):a.path.localeCompare(b.path));
-  items=items.slice(0,50);hi=0;
+  items=xferSug(q.replace(/[\[\]]/g,''),SP.acct).map(a=>({id:'acct:'+a.id,path:'['+a.name+']'})).concat(items).slice(0,50);hi=0;
   drop.innerHTML=items.length?items.map((c,k)=>'<button data-k="'+k+'" class="'+(k?'':'hi')+'">'+esc(c.path)+'</button>').join(''):'<div class="none">Not in your list. Press Tab and it asks to set it up.</div>';
   drop.style.display='block';placeDrop(ci,drop);drop.querySelectorAll('[data-k]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(items[+b.dataset.k]);d.querySelector('[data-pg]').focus()})};
  const mark=()=>{drop.querySelectorAll('[data-k]').forEach((b,k)=>b.classList.toggle('hi',k===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})};
@@ -2148,7 +2151,8 @@ $('spSave').onclick=async()=>{
  const mem=$('spMem').checked?rows.map(x=>SP.pct?{c:x.c,m:x.m.trim(),g:x.g.trim(),p:spNum(x.p)}:{c:x.c,m:x.m.trim(),g:x.g.trim(),a:Math.round(spNum(x.a)*100)/100}):null;
  if(mem&&rows.length<2)return err.textContent='A split needs two or more lines to remember.';
  const sg=SP.a<0?-1:1;$('spSave').disabled=true;
- try{if(rows.length<=1)await saveSplit([],rows[0]&&rows[0].c);
+ try{if(rows.length<=1&&rows[0]&&String(rows[0].c).startsWith('acct:')){err.textContent='One line to an account is a plain transfer. Pick the account in the line\'s Category box instead.';$('spSave').disabled=false;return}
+  if(rows.length<=1)await saveSplit([],rows[0]&&rows[0].c);
   else{if(rows.some(x=>x.h!=null&&x.h!==''&&!isFinite(+x.h))){$('spSave').disabled=false;return err.textContent='Hours should be a number, like 7640.7.'}
    await saveSplit(rows.map(x=>({c:x.c,g:x.g.trim(),m:x.m.trim(),a:Math.round(spNum(x.a)*100)/100*sg,gl:x.gl??null,h:hrsLine(x)?(x.h??null):null,f:x.f??null})),null,mem)}}catch(e){err.textContent=e.message}
  $('spSave').disabled=false;
