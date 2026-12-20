@@ -692,8 +692,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.16';
+const VERSION='0.4.17';
 const HISTORY=[
+ {v:'0.4.17',d:'Dec 20, 2026',items:[['Enter works in the Change category to box.','In the bank lines window and in Find and change, Enter picks the first category in the list, or makes the new category when it isn\'t there yet. Press Enter again and it changes the lines, same as the Change button.']]},
  {v:'0.4.16',d:'Dec 20, 2026',items:[['Enter leaves the what-if box.','On the Payoff table tab, pressing Enter in What if I paid each month finishes the number and leaves the box.']]},
  {v:'0.4.15',d:'Dec 20, 2026',items:[['Payoff totals and a what-if payment.','The Payoff table tab now shows at the top how many payments are left, the payoff month, and the total principal and interest if you pay it out. Type a bigger payment in What if I paid each month to see the new payoff date, how much interest you\'d save and how much sooner you\'d finish.']]},
  {v:'0.4.14',d:'Dec 20, 2026',items:[['Tabs in the loan window.','The loan window has tabs across the top, like Quicken: Loan details, Record a payment, Pay it every month and Payoff table. Click a tab to see that part, so nothing is hiding below.']]},
@@ -2761,7 +2762,9 @@ function impCatSug(){const q=catNorm($('impCat').value.trim()),b=$('impCatSug');
  $('impCsX').onmousedown=e=>{e.preventDefault();b.hidden=true};drawImport()}
 $('impCat').oninput=impCatSug;$('impCat').onblur=()=>setTimeout(()=>$('impCatSug').hidden=true,150);
 $('impCat').onkeydown=e=>{const b=$('impCatSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
- if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-cs]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}};
+ /* 0.4.17: Enter picks the first choice, or makes the new category when that's the only choice; Enter again presses Change */
+ if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-cs]')||(e.key==='Enter'&&$('impCsNew'));if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}
+ else if(e.key==='Enter'&&b.hidden&&IMP.fc){e.preventDefault();$('impApply').click()}};
 
 /* 0.3.94: Find and change in any register: find lines by payee (Ctrl+click for more than one), then change the payee name
    and/or the category of every checked line at once. Same boxes as the bank-lines review. A new name also saves a renaming rule. */
@@ -2825,7 +2828,8 @@ function fixCatSug(){const q=catNorm($('fixCat').value.trim()),b=$('fixCatSug');
  $('fixCsX').onmousedown=e=>{e.preventDefault();b.hidden=true};fixGoTxt()}
 $('fixCat').oninput=fixCatSug;$('fixCat').onblur=()=>setTimeout(()=>$('fixCatSug').hidden=true,150);
 $('fixCat').onkeydown=e=>{const b=$('fixCatSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
- if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-cs]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}};
+ if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-cs]')||(e.key==='Enter'&&$('fixCsNew'));if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}
+ else if(e.key==='Enter'&&b.hidden&&FIX.fc){e.preventDefault();$('fixGo').click()}};
 $('fixClose').onclick=()=>$('ovFix').classList.remove('show');
 $('fixGo').onclick=async()=>{const L=fixRows().filter(r=>!FIX.off.has(r.id)),nm=$('fixNm').value.trim(),mm=$('fixMm').value.trim(),tg=$('fixTg').value.trim(),fc=FIX.fc;if(!L.length||(!nm&&!mm&&!tg&&!fc))return;
  $('fixGo').disabled=true;$('fixErr').textContent='';
