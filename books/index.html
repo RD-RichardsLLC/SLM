@@ -453,6 +453,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #bellBox{display:none;position:fixed;top:58px;right:14px;width:min(400px,94vw);max-height:70vh;overflow-y:auto;background:#fff;color:var(--txt);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.22);z-index:40;padding:6px}
 #bellBox .bh{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 2px 10px}#bellBox h3{margin:8px 0 6px;font-size:15px}#bellBox .bx{background:none;border:0;font-size:24px;line-height:1;color:var(--sub);cursor:pointer;padding:4px 8px}#bellBox .bf{display:flex;justify-content:flex-end;border-top:1px solid var(--line);margin-top:4px;padding:8px 6px 4px}#bellBox .bf .bclose{background:#1d6fd6;color:#fff;border:0;border-radius:10px;padding:8px 20px;font-weight:700;cursor:pointer}#bellBox .bi{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px}#bellBox .bi:hover{background:#f3f7fc}#bellBox .bi .t{flex:1;font-size:14px;line-height:1.35}#bellBox .bi button{background:#1d6fd6;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;white-space:nowrap}#bellBox .none{padding:14px 10px;color:var(--sub);font-size:14px}
 .lnsum>div{background:#f4f7fb;border-radius:10px;padding:8px 10px}.lnsum small{display:block;color:var(--sub);font-size:12px}.lnsum b{font-size:16px}
+#impApply.send{background:#1f8a3a;border-color:#1f8a3a;color:#fff}
 </style>
 </head>
 <body>
@@ -692,8 +693,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.17';
+const VERSION='0.4.18';
 const HISTORY=[
+ {v:'0.4.18',d:'Dec 20, 2026',items:[['Send just the lines you changed.','In the bank lines window, after you press Change, the same button turns green and says Send 5 lines to register (or however many). Press it and only those lines go into the register. They drop off the list, so it gets shorter as you work, and the window stays open for the rest.']]},
  {v:'0.4.17',d:'Dec 20, 2026',items:[['Enter works in the Change category to box.','In the bank lines window and in Find and change, Enter picks the first category in the list, or makes the new category when it isn\'t there yet. Press Enter again and it changes the lines, same as the Change button.']]},
  {v:'0.4.16',d:'Dec 20, 2026',items:[['Enter leaves the what-if box.','On the Payoff table tab, pressing Enter in What if I paid each month finishes the number and leaves the box.']]},
  {v:'0.4.15',d:'Dec 20, 2026',items:[['Payoff totals and a what-if payment.','The Payoff table tab now shows at the top how many payments are left, the payoff month, and the total principal and interest if you pay it out. Type a bigger payment in What if I paid each month to see the new payoff date, how much interest you\'d save and how much sooner you\'d finish.']]},
@@ -2687,8 +2689,11 @@ function drawImport(){
  const qa=($('impQA').value||'').trim(),q=((IMP.q||'').trim().toLowerCase())||(qa?' ':''),hit=impHit,sh=nw.filter(hit);
  $('impFind').hidden=nw.length<2&&!qa;if(!IMP.q)$('impQ').value='';
  if(!IMP.sel)IMP.sel=new Set();
- const tg=impTargets(),doN=$('impNm').value.trim();$('impApply').disabled=!(tg.length&&(doN||IMP.fc));
- $('impApply').textContent='Change '+tg.length+(IMP.sel.size?' selected':(tg.length===1?' line':' lines'));
+ const tg=impTargets(),doN=$('impNm').value.trim();
+ /* 0.4.18: after Change, the same button turns into Send N to register, for just the lines you changed */
+ if(IMP.ready)IMP.ready=IMP.ready.filter(o=>IMP.rows.includes(o));const rdy=IMP.ready&&IMP.ready.length&&!doN&&!IMP.fc;
+ $('impApply').disabled=rdy?false:!(tg.length&&(doN||IMP.fc));$('impApply').classList.toggle('send',!!rdy);
+ $('impApply').textContent=rdy?'Send '+IMP.ready.length+(IMP.ready.length===1?' line':' lines')+' to register':'Change '+tg.length+(IMP.sel.size?' selected':(tg.length===1?' line':' lines'));
  const qaSkip=qa?IMP.rows.filter(o=>(o.dup||o.match)&&impAmtHit(o)).length:0;
  if(q)h+='<div class="fbar impshow">Showing '+sh.length+' of '+nw.length+' lines'+(IMP.qs&&IMP.qs.size?' for '+IMP.qs.size+' payees':(IMP.q||'').trim()?' with “'+esc(IMP.q.trim())+'” in the payee':'')+(qa?' with an amount starting '+esc(qa):'')+' <button id="impShowAll">Show all lines</button></div>';
  if(qaSkip)h+='<div class="impnote">'+qaSkip+(qaSkip===1?' line with that amount is':' lines with that amount are')+' already in this account, so '+(qaSkip===1?'it isn’t':'they aren’t')+' listed here.</div>';
@@ -2709,7 +2714,7 @@ function drawImport(){
  /* 0.3.57: click a line to pick it, Ctrl+click to add or drop one, Shift+click for a run of lines */
  $('impBody').querySelectorAll('[data-ir] .p').forEach(p=>p.ondblclick=e=>{e.stopPropagation();const o=IMP.rows[+p.closest('[data-ir]').dataset.ir];if(!o)return;IMP.qs=null;if(IMP.sel)IMP.sel.clear();IMP.q=o.p;$('impQ').value=o.p;$('impSug').hidden=true;drawImport()});
  $('impBody').querySelectorAll('[data-ir]').forEach(r=>r.onclick=e=>{if(e.target.closest('input,button'))return;const o=IMP.rows[+r.dataset.ir];
-  if(e.shiftKey&&IMP.anc&&sh.includes(IMP.anc)){const a=sh.indexOf(IMP.anc),b=sh.indexOf(o);sh.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>IMP.sel.add(x))}
+  IMP.ready=null;if(e.shiftKey&&IMP.anc&&sh.includes(IMP.anc)){const a=sh.indexOf(IMP.anc),b=sh.indexOf(o);sh.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>IMP.sel.add(x))}
   else if(e.ctrlKey||e.metaKey){if(IMP.sel.has(o))IMP.sel.delete(o);else IMP.sel.add(o);IMP.anc=o}
   else{/* 0.3.62: a plain click no longer picks a line (that kept Change stuck on one line); only Ctrl or Shift picks */
    if(!IMP.sel.size)return;IMP.sel.clear();IMP.anc=null}
@@ -2724,13 +2729,14 @@ function impSug(){const q=(IMP&&IMP.qs&&IMP.qs.size?IMP.qp:$('impQ').value).trim
  const C={};IMP.rows.filter(o=>!o.dup&&!o.match&&(o.p||'').toLowerCase().includes(q)).forEach(o=>C[o.p]=(C[o.p]||0)+1);
  const L=Object.keys(C).sort();if(!L.length||(L.length===1&&L[0].toLowerCase()===q&&!(IMP.qs&&IMP.qs.size))){b.hidden=true;return}
  b.innerHTML=L.map(p=>'<button data-sg="'+esc(p)+'"'+(IMP.qs&&IMP.qs.has(p)?' class="on"':'')+'>'+(IMP.qs&&IMP.qs.has(p)?'✓ ':'')+esc(p)+'<span>'+C[p]+'</span></button>').join('')+'<div class="sgfoot">Hold <b>Ctrl</b> and click to pick more than one.</div><button class="sgx" id="impSgX">'+(IMP.qs&&IMP.qs.size?'Done':'Close')+'</button>';b.hidden=false;
- b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();const p=x.dataset.sg;
+ b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();IMP.ready=null;const p=x.dataset.sg;
   if(e.ctrlKey||e.metaKey){if(!IMP.qs||!IMP.qs.size){IMP.qs=new Set();IMP.qp=$('impQ').value}if(IMP.qs.has(p))IMP.qs.delete(p);else IMP.qs.add(p);
    const v=[...IMP.qs].join(' + ');$('impQ').value=v;IMP.q=v||IMP.qp;if(!IMP.qs.size){$('impQ').value=IMP.qp}drawImport();impSug();return}
   IMP.qs=null;if(IMP.sel)IMP.sel.clear();$('impQ').value=p;IMP.q=p;b.hidden=true;drawImport();$('impNm').focus()});
  $('impSgX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
-$('impQA').oninput=()=>{if(IMP.sel)IMP.sel.clear();drawImport()};
-$('impQ').oninput=()=>{IMP.qs=null;if(IMP.sel)IMP.sel.clear();IMP.q=$('impQ').value;drawImport();impSug()};
+$('impQA').oninput=()=>{IMP.ready=null;if(IMP.sel)IMP.sel.clear();drawImport()};
+function showAllImp(){IMP.q='';IMP.qs=null;if(IMP.sel)IMP.sel.clear();$('impQ').value='';$('impQA').value='';$('impSug').hidden=true}
+$('impQ').oninput=()=>{IMP.ready=null;IMP.qs=null;if(IMP.sel)IMP.sel.clear();IMP.q=$('impQ').value;drawImport();impSug()};
 $('impQ').onfocus=impSug;$('impQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('impQ'))$('impSug').hidden=true},150);
 $('impQ').onkeydown=e=>{if(e.key==='Escape'&&!$('impSug').hidden){e.stopPropagation();$('impSug').hidden=true}};
 function impReset(){if($('impQA'))$('impQA').value='';['impQ','impNm','impCat'].forEach(k=>$(k).value='')}
@@ -2848,11 +2854,16 @@ $('fixGo').onclick=async()=>{const L=fixRows().filter(r=>!FIX.off.has(r.id)),nm=
  fixGoTxt()};
 /* 0.3.53: change the name and/or the category of every found line. A new name also saves a renaming rule,
    so the next download with that bank name comes in with your name. */
-$('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc;if(!nm&&!fc)return;
+$('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc;
+ if(!nm&&!fc&&IMP.ready&&IMP.ready.length){const R=IMP.ready.filter(o=>!o.dup);$('impApply').disabled=true;$('impErr').textContent='';
+  try{let n=0;for(let i=0;i<R.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:R.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
+   IMP.rows=IMP.rows.filter(o=>!R.includes(o));IMP.ready=null;showAllImp();toast(n+(n===1?' line':' lines')+' sent to the register. '+IMP.rows.filter(o=>!o.dup).length+' left here.');RDIRTY=true;drawImport();reloadQuiet()}
+  catch(e){$('impErr').textContent=e.message;$('impApply').disabled=false}return}
+ if(!nm&&!fc)return;
  const L=impTargets();if(!L.length)return;
  if(nm){const bs=[...new Set(L.map(o=>(o.b||o.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
   for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}
- L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}o.off=false});
+ L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}o.off=false});IMP.ready=L.slice();
  toast(L.length+(L.length===1?' line':' lines')+' changed'+(nm?'. New ones named like this will come in as '+nm:''));
  if(nm){IMP.q=nm;IMP.qs=null;$('impQ').value=nm}IMP.fc=null;IMP.sel.clear();$('impSug').hidden=true;$('impNm').value='';$('impCat').value='';drawImport()};
 $('impGo').onclick=async()=>{
