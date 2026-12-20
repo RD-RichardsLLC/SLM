@@ -692,8 +692,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.15';
+const VERSION='0.4.16';
 const HISTORY=[
+ {v:'0.4.16',d:'Dec 20, 2026',items:[['Enter leaves the what-if box.','On the Payoff table tab, pressing Enter in What if I paid each month finishes the number and leaves the box.']]},
  {v:'0.4.15',d:'Dec 20, 2026',items:[['Payoff totals and a what-if payment.','The Payoff table tab now shows at the top how many payments are left, the payoff month, and the total principal and interest if you pay it out. Type a bigger payment in What if I paid each month to see the new payoff date, how much interest you\'d save and how much sooner you\'d finish.']]},
  {v:'0.4.14',d:'Dec 20, 2026',items:[['Tabs in the loan window.','The loan window has tabs across the top, like Quicken: Loan details, Record a payment, Pay it every month and Payoff table. Click a tab to see that part, so nothing is hiding below.']]},
  {v:'0.4.13',d:'Dec 20, 2026',items:[['Loan payments every month, already split.','In the loan\'s register, press 💲 Loan payments (or Tools, then Loans). Under Pay it every month, pick the next payment date, the account it\'s paid from, and whether it goes in by itself or reminds you. Each month the payment goes in as one line, split: Books figures the interest by the day (what you owe × the rate × the days since the last payment) and puts the rest on the loan. For your SBA loan this matches the SBA\'s own numbers to the penny.'],['Record a payment is one split line now.','Recording a loan payment by hand makes one line, split into principal and interest, instead of two lines. The interest fills in by the day for the date you pick.']]},
@@ -1956,7 +1957,8 @@ function loanDraw(){const L=LOANS.find(x=>x.id===LOANI),exp=Object.values(CATS).
  /* 0.4.15: what-if payment on the Payoff table tab */
  if($('lnW')){const base=amort(L.bal,L.rate,+L.pay),bi=base?base.reduce((t,x)=>t+x.i,0):0;$('lnW').oninput=()=>{const w=parseFloat($('lnW').value.replace(/[$,\s]/g,'')),o=$('lnWr');if(!(w>0)){o.innerHTML='Type a bigger payment to see when the loan would be paid off and how much interest you\'d save.';return}
   const r=amort(L.bal,L.rate,w);if(r===null){o.innerHTML='<span class="err">'+money(w)+' doesn\'t cover the monthly interest, so the loan never pays off.</span>';return}const ii=r.reduce((t,x)=>t+x.i,0),sv=bi-ii,sm=(base?base.length:0)-r.length;
-  o.innerHTML='At <b>'+money(w)+'</b> a month: paid off <b>'+mo(r.length)+'</b> ('+r.length+' payments), total interest <b>'+money(ii)+'</b>.'+(sv>0.005?' You\'d save <b>'+money(sv)+'</b> in interest and finish <b>'+(sm>=12?Math.floor(sm/12)+' yr'+(sm%12?' '+sm%12+' mo':''):sm+' mo')+'</b> sooner.':'')}}
+  o.innerHTML='At <b>'+money(w)+'</b> a month: paid off <b>'+mo(r.length)+'</b> ('+r.length+' payments), total interest <b>'+money(ii)+'</b>.'+(sv>0.005?' You\'d save <b>'+money(sv)+'</b> in interest and finish <b>'+(sm>=12?Math.floor(sm/12)+' yr'+(sm%12?' '+sm%12+' mo':''):sm+' mo')+'</b> sooner.':'')};
+  $('lnW').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const w=parseFloat($('lnW').value.replace(/[$,\s]/g,''));if(w>0)$('lnW').value=w.toFixed(2);$('lnW').blur()}}}
  const lnTab=t=>{LOANTAB=t;$('loanBody').querySelectorAll('[data-ltp]').forEach(d=>d.hidden=d.dataset.ltp!==t);$('loanBody').querySelectorAll('[data-lt]').forEach(b=>b.classList.toggle('on',b.dataset.lt===t))};
  $('loanBody').querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>lnTab(b.dataset.lt));lnTab(LOANTAB);
  $('loanBody').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{LOANI=b.dataset.ln;loanDraw()});
