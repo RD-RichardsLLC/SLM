@@ -458,8 +458,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .imptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-start;margin-right:10px}.closebar .imptools button{background:#fff;color:var(--blue2);border:1px solid #c9d2e0;font-weight:500;padding:7px 12px;font-size:14px}.closebar .imptools #impAll{font-weight:700;border-color:#1471b3}.imptools:empty{display:none}.imptools .fbbtn{padding:5px 10px;font-size:13px}.imptools #impAll{font-weight:600;border-color:#1471b3}.impcnt{font-weight:700;color:var(--ink,#1d3557);margin-right:4px;white-space:nowrap}.impsum2{font-size:13px;color:var(--sub);margin:2px 0 6px}
 #impFoot{padding:0 16px!important;border:0!important}#impFoot .err:empty{display:none}.closebar #impGo{width:auto;margin:0 10px 0 0;height:auto;padding:9px 20px;font-size:15px;font-weight:700;border-radius:10px;background:#1471b3}.closebar #impGo:disabled{opacity:.5}
 .impaw{width:105px}.imptw{width:200px;flex:none}.imptw .inp{width:100%}.imptag{display:inline-block;margin-left:8px;font-size:12px;color:#7a4b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:10px;padding:1px 8px;font-weight:600}
-#undoBar{position:fixed;left:16px;bottom:16px;z-index:9999;background:#1d3557;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#undoBar[hidden]{display:none}#undoBar button{border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}#undoGo{background:#ffb020;color:#1d1d1d}#undoX{background:transparent;color:#fff;font-size:20px!important;padding:2px 8px!important}
+#undoBar{position:fixed;left:16px;bottom:16px;z-index:9999;background:#1d3557;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#undoBar[hidden]{display:none}#undoBar button{border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}#undoGo{background:#d62828;color:#fff}#undoX{background:transparent;color:#fff;font-size:20px!important;padding:2px 8px!important}
 #ovImp .sheet{height:var(--imph,calc(100vh - 10px))!important;max-height:calc(100vh - 10px)!important;position:relative}#impGrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}#impGrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}#impGrip:hover:before{background:#1471b3}
+.closebar #impUndo{background:#d62828;color:#fff;margin-right:auto}.closebar .imptools{flex:none}.closebar #impGo{margin-left:auto}.closebar #impUndo:not([hidden])~#impGo{margin-left:0}.closebar #impUndo[hidden]{display:none}
+#ovImp .closebar button{white-space:nowrap}#ovImp .closebar{gap:8px}#ovImp .closebar #impGo,#ovImp .closebar #impUndo{padding:9px 14px;font-size:14px;margin-right:0}#ovImp .closebar .imptools{margin-right:0}
 </style>
 </head>
 <body>
@@ -700,8 +702,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.27';
+const VERSION='0.4.28';
 const HISTORY=[
+ {v:'0.4.28',d:'Dec 20, 2026',items:[['Undo is in the window.','After you send lines to the register, a red Undo button is on the bottom line of the bank lines window, right after the Uncheck buttons. It says how many lines it will take back. After Enter, the window closes, so the Undo shows at the bottom left of the screen instead.']]},
  {v:'0.4.27',d:'Dec 20, 2026',items:[['Change counts only checked lines.','In the bank lines window, uncheck a line you found and Change skips it, and the button count goes down (Change 8 lines becomes Change 7 lines). If none of the found lines are checked, like after Uncheck all, Change does all of them.'],['Boxes clear after Send.','After you send lines to the register, Find payee, Change payee name to, Amount from, Amount to, Change category to and Tag all clear, ready for the next batch.'],['Stretch the window taller or shorter.','Drag the little gray bar at the bottom edge of the bank lines window up or down. The width stays the same, and Books remembers the height.']]},
  {v:'0.4.26',d:'Dec 20, 2026',items:[['Undo after Enter or Send.','Right after you enter or send bank lines, a bar at the bottom left says how many went in, with an Undo button. Undo takes that whole batch back out of the register and puts the lines back in the bank lines window. Click the X to close the bar.'],['Find amounts from and to.','Amount from and Amount to find every line in between, like 100 to 150. Fill in only Amount from and it works like before.'],['Tag lines from the bank lines window.','Type a tag, like Toyota, in the Tag box and click Change. The tag shows on the line and goes into the register with it.'],['New box layout and a taller window.','Top line: Find payee, Change payee name to, Amount from, Amount to. Second line: Change category to, Tag, and the Change button. The window now runs nearly the full height of the screen.']]},
  {v:'0.4.25',d:'Dec 20, 2026',items:[['Enter checked lines moved to the bottom line.','In the bank lines window, the Enter checked lines button now sits on the very bottom line, right beside Close, so the list gets more room.']]},
@@ -4626,14 +4629,16 @@ async function trkDel(u){if(!u)return;
 /* 0.4.23: Sign out sits in the top bar, with who you're signed in as when you point at it */
 /* 0.4.26: Undo right after Enter or Send: takes that whole batch back out of the register and puts the lines back in the bank lines window */
 let UNDO=null;
-function undoOffer(bt,rows,msg){UNDO={bt,acct:IMP.acct,title:$('impTitle').textContent,rows:rows.map(o=>Object.assign({},o,{off:false}))};$('undoT').textContent=msg+'.';$('undoGo').disabled=false;$('undoGo').textContent='Undo';$('undoBar').hidden=false}
-$('undoX').onclick=()=>{$('undoBar').hidden=true;UNDO=null};
+function undoOffer(bt,rows,msg){UNDO={bt,acct:IMP.acct,title:$('impTitle').textContent,rows:rows.map(o=>Object.assign({},o,{off:false}))};$('undoT').textContent=msg+'.';$('undoGo').disabled=false;$('undoGo').textContent='Undo';$('impUndo').textContent='Undo '+rows.length+(rows.length===1?' line':' lines');$('impUndo').disabled=false;undoSync()}
+/* 0.4.28: while the bank lines window is open, Undo sits in it on the bottom line; only when the window is closed (after Enter) does it show at the bottom of the screen */
+function undoSync(){const open=$('ovImp').classList.contains('show');$('impUndo').hidden=!UNDO||!open;$('undoBar').hidden=!UNDO||open}
+$('undoX').onclick=()=>{UNDO=null;undoSync()};
 $('undoGo').onclick=async()=>{const u=UNDO;if(!u)return;$('undoGo').disabled=true;$('undoGo').textContent='Undoing…';
- try{await rpc('books_import_undo',{p_batch:u.bt});$('undoBar').hidden=true;UNDO=null;
+ try{await rpc('books_import_undo',{p_batch:u.bt});UNDO=null;undoSync();
   if(IMP&&IMP.acct===u.acct&&IMP.rows){const back=new Set(u.rows.map(o=>o.x));IMP.rows=IMP.rows.filter(o=>!back.has(o.x)).concat(u.rows);IMP.rows.sort((a,b)=>b.d.localeCompare(a.d));IMP.ready=null;
    if(!$('ovImp').classList.contains('show')){$('impTitle').textContent=u.title;$('ovImp').classList.add('show')}drawImport()}
   toast(u.rows.length+(u.rows.length===1?' line':' lines')+' taken back out. They\'re back in the bank lines window.');RDIRTY=true;await reloadQuiet()}
- catch(e){$('undoGo').disabled=false;$('undoGo').textContent='Undo';toast('Undo didn\'t work: '+e.message)}};
+ catch(e){$('undoGo').disabled=false;$('undoGo').textContent='Undo';$('impUndo').disabled=false;toast('Undo didn\'t work: '+e.message)}};
 /* 0.4.27: drag the little bar at the bottom edge to make the window taller or shorter (the width stays). Books remembers it. */
 {const sh=$('ovImp').querySelector('.sheet'),g=document.createElement('div');g.id='impGrip';g.title='Drag to make the window taller or shorter';sh.appendChild(g);
  try{const v=+localStorage.getItem('books_imph');if(v>300)sh.style.setProperty('--imph',v+'px')}catch(_){}
@@ -4642,7 +4647,7 @@ $('undoGo').onclick=async()=>{const u=UNDO;if(!u)return;$('undoGo').disabled=tru
   const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);try{localStorage.setItem('books_imph',Math.round(sh.getBoundingClientRect().height))}catch(_){}};
   g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)})}
 /* 0.4.24: the bank-lines buttons go on the bottom line, next to Close */
-{const cb=$('ovImp').querySelector(':scope .sheet > .closebar');if(cb){cb.style.alignItems='center';cb.prepend($('impTools'));const g=$('impGo'),f=$('impFoot');cb.insertBefore(g,cb.lastElementChild);
+{const cb=$('ovImp').querySelector(':scope .sheet > .closebar');if(cb){cb.style.alignItems='center';cb.prepend($('impTools'));const g=$('impGo'),f=$('impFoot');cb.insertBefore(g,cb.lastElementChild);const ub=document.createElement('button');ub.id='impUndo';ub.type='button';ub.hidden=true;ub.textContent='Undo';ub.title='Take the lines you just sent back out of the register';ub.onclick=()=>{ub.disabled=true;$('undoGo').click()};cb.insertBefore(ub,$('impTools').nextSibling);new MutationObserver(()=>undoSync()).observe($('ovImp'),{attributes:true,attributeFilter:['class']});
  /* 0.4.25: Enter checked lines sits on the bottom line beside Close; it shows when the old footer would */
  const sy=()=>{g.style.display=f.style.display==='none'?'none':''};sy();new MutationObserver(sy).observe(f,{attributes:true,attributeFilter:['style']})}}
 new MutationObserver(()=>{const f=$('impBody').firstElementChild;if(!f||!f.classList.contains('impsum2'))$('impTools').innerHTML=''}).observe($('impBody'),{childList:true});
