@@ -466,6 +466,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #ovImp .closebar{justify-content:flex-start;flex-wrap:wrap;row-gap:6px}#ovImp .closebar .imptools{flex-wrap:nowrap}
 .wgrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}.wgrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}.wgrip:hover:before{background:#1471b3}.sheet>.sb{flex:1 1 auto;min-height:0}
 #bankBtn{position:relative}.bkn{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#d62828;color:#fff;font-size:12px;font-weight:700;text-align:center}
+/* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}
 </style>
 </head>
 <body>
@@ -707,8 +708,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.35';
+const VERSION='0.4.36';
 const HISTORY=[
+ {v:'0.4.36',d:'Dec 20, 2026',items:[['The Showing bar stays at the bottom.','When a month has only a line or two, the Showing 1 of 11 transactions bar now stays down at the bottom of the screen instead of riding up under the first line. The Group, Account and month drop-downs open over it, so nothing gets covered.']]},
  {v:'0.4.35',d:'Dec 20, 2026',items:[['See new bank lines before you look.','The 🏦 Bank button now shows a red number when new bank lines are waiting for that account. Books checks the bank once a day when you open the account\'s register. Point at the button to see when it last checked. The number goes down as you send lines in.']]},
  {v:'0.4.34',d:'Dec 20, 2026',items:[['Send found lines without changing them.','In the bank lines window, find lines (like Blue Beacon) and leave every change box blank: the button says Send 2 lines to register. It sends just the checked lines you found, exactly as they are. Type anything in a change box and it goes back to Change.']]},
  {v:'0.4.33',d:'Dec 20, 2026',items:[['Tags are remembered.','Once a payee has a tag, like Ace Radiator with Kubota, the next bank lines from that payee come in with the same tag already on them. You can still change it before you send.']]},
