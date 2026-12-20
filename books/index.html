@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.10';
+const VERSION='0.4.11';
 const HISTORY=[
+ {v:'0.4.11',d:'Dec 20, 2026',items:[['Change keeps your search in the bank lines window.','After you press Change, the lines you found stay on screen instead of the whole list coming back. If you renamed the payee, the search switches to the new name. Show all lines brings everything back.']]},
  {v:'0.4.10',d:'Dec 20, 2026',items:[['Crypto times show in UTC, 24-hour.','Crypto registers and the crypto master ledger now show each trade time in UTC, 24-hour, like 19:29 UTC, the same clock the exchanges use. The date is the UTC date too. The export says Date (UTC) and Time (UTC). Your saved data did not change.']]},
  {v:'0.4.9',d:'Dec 20, 2026',items:[['Enter only the lines you check in the bank lines window.','Only checked lines go in when you press Enter. Unchecked lines are not entered and are not thrown away; they come back the next time you get bank lines. Uncheck all, find the lines you want, change them (Change checks them for you), then Enter. Check all and Uncheck all now keep your Find payee search.']]},
  {v:'0.4.8',d:'Dec 20, 2026',items:[['Find payee runs all the way across again in the bank lines window.','Find payee gets the whole width again, so you can see what is in it when you pick more than one payee with Ctrl. Find amount is now a small box at the end of that row.']]},
@@ -2819,7 +2820,7 @@ $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc;if(!n
   for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}
  L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}o.off=false});
  toast(L.length+(L.length===1?' line':' lines')+' changed'+(nm?'. New ones named like this will come in as '+nm:''));
- IMP.q='';IMP.qs=null;IMP.fc=null;IMP.sel.clear();$('impQ').value='';$('impNm').value='';$('impCat').value='';drawImport()};
+ if(nm){IMP.q=nm;IMP.qs=null;$('impQ').value=nm}IMP.fc=null;IMP.sel.clear();$('impSug').hidden=true;$('impNm').value='';$('impCat').value='';drawImport()};
 $('impGo').onclick=async()=>{
  const sk=[],wait=IMP.rows.filter(o=>!o.dup&&!o.match&&o.off).length,nw=IMP.rows.filter(o=>!o.dup&&!(o.off&&!o.match)),mt=nw.filter(o=>o.match).length;if(!nw.length)return;$('impGo').disabled=true;$('impErr').textContent='';
  try{let n=0;if(sk.length)await rpc('books_skip',{p_acct:IMP.acct,p_ext:sk});for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
