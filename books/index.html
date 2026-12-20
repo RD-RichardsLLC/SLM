@@ -459,7 +459,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #impFoot{padding:0 16px!important;border:0!important}#impFoot .err:empty{display:none}.closebar #impGo{width:auto;margin:0 10px 0 0;height:auto;padding:9px 20px;font-size:15px;font-weight:700;border-radius:10px;background:#1471b3}.closebar #impGo:disabled{opacity:.5}
 .impaw{width:105px}.imptw{width:200px;flex:none}.imptw .inp{width:100%}.imptag{display:inline-block;margin-left:8px;font-size:12px;color:#7a4b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:10px;padding:1px 8px;font-weight:600}
 #undoBar{position:fixed;left:16px;bottom:16px;z-index:9999;background:#1d3557;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#undoBar[hidden]{display:none}#undoBar button{border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}#undoGo{background:#ffb020;color:#1d1d1d}#undoX{background:transparent;color:#fff;font-size:20px!important;padding:2px 8px!important}
-#ovImp .sheet{height:calc(100vh - 10px)!important;max-height:calc(100vh - 10px)!important}
+#ovImp .sheet{height:var(--imph,calc(100vh - 10px))!important;max-height:calc(100vh - 10px)!important;position:relative}#impGrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}#impGrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}#impGrip:hover:before{background:#1471b3}
 </style>
 </head>
 <body>
@@ -700,8 +700,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.26';
+const VERSION='0.4.27';
 const HISTORY=[
+ {v:'0.4.27',d:'Dec 20, 2026',items:[['Change counts only checked lines.','In the bank lines window, uncheck a line you found and Change skips it, and the button count goes down (Change 8 lines becomes Change 7 lines). If none of the found lines are checked, like after Uncheck all, Change does all of them.'],['Boxes clear after Send.','After you send lines to the register, Find payee, Change payee name to, Amount from, Amount to, Change category to and Tag all clear, ready for the next batch.'],['Stretch the window taller or shorter.','Drag the little gray bar at the bottom edge of the bank lines window up or down. The width stays the same, and Books remembers the height.']]},
  {v:'0.4.26',d:'Dec 20, 2026',items:[['Undo after Enter or Send.','Right after you enter or send bank lines, a bar at the bottom left says how many went in, with an Undo button. Undo takes that whole batch back out of the register and puts the lines back in the bank lines window. Click the X to close the bar.'],['Find amounts from and to.','Amount from and Amount to find every line in between, like 100 to 150. Fill in only Amount from and it works like before.'],['Tag lines from the bank lines window.','Type a tag, like Toyota, in the Tag box and click Change. The tag shows on the line and goes into the register with it.'],['New box layout and a taller window.','Top line: Find payee, Change payee name to, Amount from, Amount to. Second line: Change category to, Tag, and the Change button. The window now runs nearly the full height of the screen.']]},
  {v:'0.4.25',d:'Dec 20, 2026',items:[['Enter checked lines moved to the bottom line.','In the bank lines window, the Enter checked lines button now sits on the very bottom line, right beside Close, so the list gets more room.']]},
  {v:'0.4.24',d:'Dec 20, 2026',items:[['Uncheck all stays in sight.','In the bank lines window, the count of new lines and the Uncheck all, Check all, Show all lines and Uncheck the ones with no category buttons now sit on the bottom line next to the Close button. They stay put when you scroll, and the list has more room.']]},
@@ -2758,8 +2759,10 @@ $('impQ').oninput=()=>{IMP.ready=null;IMP.qs=null;if(IMP.sel)IMP.sel.clear();IMP
 $('impQ').onfocus=impSug;$('impQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('impQ'))$('impSug').hidden=true},150);
 $('impQ').onkeydown=e=>{if(e.key==='Escape'&&!$('impSug').hidden){e.stopPropagation();$('impSug').hidden=true}};
 function impReset(){if($('impQA'))$('impQA').value='';['impQB','impTag','impQ','impNm','impCat'].forEach(k=>$(k).value='')}
-function impTargets(){const nw=IMP.rows.filter(o=>!o.dup&&!o.match);if(IMP.sel&&IMP.sel.size)return nw.filter(o=>IMP.sel.has(o));
- return (IMP.q||'').trim()?nw.filter(impHit):[]}
+/* 0.4.27: Change only does the checked lines you found. If none of them are checked (after Uncheck all), it does all of them, like before. */
+function impTargets(){const nw=IMP.rows.filter(o=>!o.dup&&!o.match);let L;if(IMP.sel&&IMP.sel.size)L=nw.filter(o=>IMP.sel.has(o));
+ else L=((IMP.q||'').trim()||impAmtV('impQA')||impAmtV('impQB'))?nw.filter(impHit):[];
+ const on=L.filter(o=>!o.off);return on.length?on:L}
 /* 0.3.60: payees picked from the drop-down with Ctrl+click are all shown together */
 /* 0.4.4: Find amount. Typing 707 finds 707.03 and 707.63; typing 707.03 finds just that. Works with Find payee. */
 /* 0.4.26: Amount from and Amount to. Only From: amounts starting with it (like before). Both: every amount from one to the other. Only To: up to it. */
@@ -2893,7 +2896,7 @@ $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$
   try{let n=0;for(let i=0;i<R.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:R.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x,g:o.g||''})),p_batch:bt});
    IMP.rows=IMP.rows.filter(o=>!R.includes(o));IMP.ready=null;
    /* 0.4.20: after Send, the find and change boxes keep what you typed (all but the amount), so the next batch is one amount away */
-   const ls=IMP.last;showAllImp();if(ls){IMP.q=ls.q||'';IMP.qs=ls.qs?new Set(ls.qs):null;$('impQ').value=ls.q||'';$('impNm').value=ls.nm||'';$('impTag').value=ls.tg||'';IMP.fc=ls.fc||null;$('impCat').value=ls.fc?catOrX(ls.fc):'';setTimeout(()=>{$('impQA').focus()},50)}undoOffer(bt,R,n+(n===1?' line':' lines')+' sent to the register');toast(n+(n===1?' line':' lines')+' sent to the register. '+IMP.rows.filter(o=>!o.dup).length+' left here.');RDIRTY=true;drawImport();reloadQuiet()}
+   /* 0.4.27: after Send, every box clears for the next batch */showAllImp();IMP.fc=null;['impNm','impCat','impTag'].forEach(k=>$(k).value='');setTimeout(()=>{$('impQ').focus()},50);undoOffer(bt,R,n+(n===1?' line':' lines')+' sent to the register');toast(n+(n===1?' line':' lines')+' sent to the register. '+IMP.rows.filter(o=>!o.dup).length+' left here.');RDIRTY=true;drawImport();reloadQuiet()}
   catch(e){$('impErr').textContent=e.message;$('impApply').disabled=false}return}
  if(!nm&&!fc&&!tgv)return;
  const L=impTargets();if(!L.length)return;
@@ -4631,6 +4634,13 @@ $('undoGo').onclick=async()=>{const u=UNDO;if(!u)return;$('undoGo').disabled=tru
    if(!$('ovImp').classList.contains('show')){$('impTitle').textContent=u.title;$('ovImp').classList.add('show')}drawImport()}
   toast(u.rows.length+(u.rows.length===1?' line':' lines')+' taken back out. They\'re back in the bank lines window.');RDIRTY=true;await reloadQuiet()}
  catch(e){$('undoGo').disabled=false;$('undoGo').textContent='Undo';toast('Undo didn\'t work: '+e.message)}};
+/* 0.4.27: drag the little bar at the bottom edge to make the window taller or shorter (the width stays). Books remembers it. */
+{const sh=$('ovImp').querySelector('.sheet'),g=document.createElement('div');g.id='impGrip';g.title='Drag to make the window taller or shorter';sh.appendChild(g);
+ try{const v=+localStorage.getItem('books_imph');if(v>300)sh.style.setProperty('--imph',v+'px')}catch(_){}
+ g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const y0=e.clientY,h0=sh.getBoundingClientRect().height;g.setPointerCapture(e.pointerId);
+  const mv=ev=>{const h=Math.max(320,Math.min(innerHeight-10,h0+(ev.clientY-y0)));sh.style.setProperty('--imph',h+'px')};
+  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);try{localStorage.setItem('books_imph',Math.round(sh.getBoundingClientRect().height))}catch(_){}};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)})}
 /* 0.4.24: the bank-lines buttons go on the bottom line, next to Close */
 {const cb=$('ovImp').querySelector(':scope .sheet > .closebar');if(cb){cb.style.alignItems='center';cb.prepend($('impTools'));const g=$('impGo'),f=$('impFoot');cb.insertBefore(g,cb.lastElementChild);
  /* 0.4.25: Enter checked lines sits on the bottom line beside Close; it shows when the old footer would */
