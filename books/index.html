@@ -488,6 +488,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .cact .pill{font-weight:600}
 /* 0.4.42: room for the whole account name in the top row */.regbar{gap:8px!important}.regbar .impbtn{padding:0 10px!important;font-size:14px!important}.regbar .moncombo{width:150px!important;flex:none}.regbar .gpick{gap:6px;flex-wrap:nowrap!important;align-items:center}.regbar .gpick .dd:first-child{flex:0 0 112px}.regbar .gpick .dd:nth-child(2){flex:0 1 230px;min-width:160px}@media(max-width:1420px){.regbar{flex-wrap:wrap!important}.regbar .rpick{flex:1 1 100%;margin-top:0}}.regbar .ddb{padding:7px 10px;gap:4px}
 .kic{width:18px;height:18px;vertical-align:-4px;margin:0 4px 0 -2px}
+.ddh .ddadd{margin-left:auto;margin-right:6px;border:1px solid #c9d6e6;background:#f1f6fc;color:var(--blue2,#1471b3);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}.ddh .ddadd:hover{background:#e2eefa}
 </style>
 </head>
 <body>
@@ -730,8 +731,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.46';
+const VERSION='0.4.47';
 const HISTORY=[
+ {v:'0.4.47',d:'Dec 20, 2026',items:[['New account and New wallet moved to the top of the list.','In the Account drop-down, the ＋ New wallet button now sits at the top right of the Investments list. The Business, Personal and other lists have a ＋ New account button in the same spot.']]},
  {v:'0.4.46',d:'Dec 20, 2026',items:[['Wallets show what they\'re worth in the Account list.','When you open the Account drop-down under Investments, each wallet now shows what it is worth today, not $0.00. It shows three dots for a second while it adds them up.']]},
  {v:'0.4.45',d:'Dec 20, 2026',items:[['Show just one kind of line in a wallet.','The wallet lists have a new Show box next to Coin and Year. Pick Airdrops, Rewards, Bought, Sold or any other kind, and the list shows only those. It lists only the kinds that wallet really has. Pick Everything to see it all again.']]},
  {v:'0.4.44',d:'Dec 20, 2026',items:[['Pictures on Airdrop and Reward.','In the wallet lists, the Airdrop pill has a little parachute and the Reward pill has a hand catching a coin.']]},
@@ -2577,14 +2579,16 @@ function ddClose(){['grpPan','accPan'].forEach(i=>{if($(i))$(i).hidden=true})}
 function bindAcctPills(){drawBadge();if(!$('grpBtn'))return;if($('acNewLink'))$('acNewLink').onclick=openAcNew;
  const mst=REGACCT==='ALLCOIN';if(mst)GRP='Investments';const cur=ACCTS[REGACCT];if(cur&&(!GRP||!GROUPS.includes(GRP)||grpOf(cur)!==GRP))GRP=grpOf(cur);if(!GROUPS.includes(GRP))GRP='Business';
  $('grpTxt').textContent=GRP;$('accTxt').textContent=mst?'All wallets: master ledger':cur&&grpOf(cur)===GRP?cur.name:'Pick an account';
- const head=t=>'<div class="ddh"><span>'+esc(t)+'</span><button class="ddx" type="button" aria-label="Close" data-ddx>✕</button></div>';
+ /* 0.4.47: the add button sits in the list's header, where it always shows */
+ const head=(t,add)=>'<div class="ddh"><span>'+esc(t)+'</span>'+(add?'<button type="button" class="ddadd" '+add[0]+'>＋ '+add[1]+'</button>':'')+'<button class="ddx" type="button" aria-label="Close" data-ddx>✕</button></div>';
  const openG=()=>{$('grpPan').innerHTML=head('Pick a group')+GROUPS.map(g=>{const n=grpAccts(g).length;return '<button type="button" class="ddr'+(g===GRP?' cur':'')+'" data-grp="'+g+'"><span>'+g+'</span><span class="ddn">'+(n?n+(n===1?' account':' accounts'):'none yet')+'</span></button>'}).join('');$('grpPan').hidden=false};
- const openA=()=>{const L=grpAccts(GRP),inv=GRP==='Investments';$('accPan').innerHTML=head(GRP+' accounts')+(inv&&L.length?'<button type="button" class="ddr mst'+(mst?' cur':'')+'" data-acc="ALLCOIN"><span>All wallets: master ledger<small class="ddc">every wallet and exchange in one list</small></span><span></span></button>':'')+(L.length?L.map(a=>'<button type="button" class="ddr'+(a.id===REGACCT?' cur':'')+'" data-acc="'+a.id+'"><span>'+esc(a.name)+'<small class="ddc">'+tcount(isInv(a)?a.cn:a.n)+'</small></span><span class="'+(+a.bal<0?'neg':'')+'">'+(isInv(a)&&!a.wv?'…':money(+a.bal||0))+'</span></button>').join(''):'<div class="ddnone">No '+GRP.toLowerCase()+' accounts yet. Use File, then New account.</div>')+(inv?'<button type="button" class="ddr nw" data-newwal>＋ New wallet</button>':'');$('accPan').hidden=false;if(inv&&L.some(a=>isInv(a)&&!a.wv)){WALV.at=0;walValAll().then(ok=>{if(ok&&$('accPan')&&!$('accPan').hidden&&GRP==='Investments')openA()})}};
+ const openA=()=>{const L=grpAccts(GRP),inv=GRP==='Investments';$('accPan').innerHTML=head(GRP+' accounts',inv?['data-newwal','New wallet']:['data-newacc','New account'])+(inv&&L.length?'<button type="button" class="ddr mst'+(mst?' cur':'')+'" data-acc="ALLCOIN"><span>All wallets: master ledger<small class="ddc">every wallet and exchange in one list</small></span><span></span></button>':'')+(L.length?L.map(a=>'<button type="button" class="ddr'+(a.id===REGACCT?' cur':'')+'" data-acc="'+a.id+'"><span>'+esc(a.name)+'<small class="ddc">'+tcount(isInv(a)?a.cn:a.n)+'</small></span><span class="'+(+a.bal<0?'neg':'')+'">'+(isInv(a)&&!a.wv?'…':money(+a.bal||0))+'</span></button>').join(''):'<div class="ddnone">No '+GRP.toLowerCase()+' accounts yet. Use File, then New account.</div>');$('accPan').hidden=false;if(inv&&L.some(a=>isInv(a)&&!a.wv)){WALV.at=0;walValAll().then(ok=>{if(ok&&$('accPan')&&!$('accPan').hidden&&GRP==='Investments')openA()})}};
  $('grpBtn').onclick=e=>{e.stopPropagation();const o=!$('grpPan').hidden;ddClose();if(!o)openG()};
  $('accBtn').onclick=e=>{e.stopPropagation();const o=!$('accPan').hidden;ddClose();if(!o)openA()};
  [$('grpPan'),$('accPan')].forEach(p=>p.onclick=e=>{e.stopPropagation();
   if(e.target.closest('[data-ddx]')){ddClose();return}
   if(e.target.closest('[data-newwal]')){ddClose();newWallet();return}
+  if(e.target.closest('[data-newacc]')){ddClose();openAcNew();return}
   const g=e.target.closest('[data-grp]');if(g){GRP=g.dataset.grp;try{localStorage.setItem('books_grp',GRP)}catch(_){}$('grpTxt').textContent=GRP;const c=ACCTS[REGACCT];$('accTxt').textContent=REGACCT==='ALLCOIN'&&GRP==='Investments'?'All wallets: master ledger':c&&grpOf(c)===GRP?c.name:'Pick an account';ddClose();openA();return}
   const a=e.target.closest('[data-acc]');if(a){ddClose();if(a.dataset.acc!==REGACCT){REGACCT=a.dataset.acc;REGMON=null;INL=null;saveUI();drawReg(true)}}});
 }
