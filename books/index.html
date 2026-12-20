@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.94';
+const VERSION='0.3.95';
 const HISTORY=[
+ {v:'0.3.95',d:'Dec 19, 2026',items:[['Transfers in Find and change.','The Change category to box also lists your accounts as Transfer: [account], just like the category box on a line. Type transfer or part of an account name to see them. Pick one to make every checked line a transfer to that account, or pick a regular category to turn transfers back into regular lines. Split lines keep their categories.']]},
  {v:'0.3.94',d:'Dec 19, 2026',items:[['Find and change in every register.','Each bank, card and loan register has a Find and change button up top. It opens the same boxes as the bank lines review: Find payee, Change payee name to and Change category to. Find the lines (hold Ctrl and click to pick more than one payee), uncheck any you want left alone, then tap Change to rename them or give them all one category at once. A new payee name also saves a rule, so new bank lines with that name come in renamed.'],['Only lines with no category.','Check Only lines with no category to see just the lines that still need one. Transfers and split lines keep their category; only their payee name can change here.']]},
  {v:'0.3.93',d:'Dec 19, 2026',items:[['Use a bank already connected.','When an account isn\'t connected yet, the bank window has a Use a bank already connected button. Pick the bank sign-in you already connected and match the account to it, so a savings account at the same bank doesn\'t use up a new connection.'],['Add more accounts.','If the account you want isn\'t on that connection because you left it unchecked when you first connected, tap Add more accounts. Plaid opens on that same bank so you can check it, still on the same connection.']]},
  {v:'0.3.92',d:'Dec 19, 2026',items:[['Coins to show opens every time.','The panel now opens on two clicks or taps of the big total even when they are a little slow, like a touchpad double-tap. The wallet name above the total and the line under it work too, so it is easier to hit.']]},
@@ -2685,7 +2686,7 @@ let FIX=null;
 function fixRows(){const q=(FIX.q||'').trim().toLowerCase();return REGROWS.filter(r=>(FIX.qs&&FIX.qs.size?FIX.qs.has(r.p):(!q||(r.p||'').toLowerCase().startsWith(q)))&&(!FIX.nc||(!r.c&&!r.t&&!(r.s&&r.s.length))))}
 function openFix(){const a=ACCTS[REGACCT];if(!a)return;FIX={acct:a.id,q:'',qs:null,fc:null,nc:false,off:new Set()};
  $('fixTitle').textContent='Find and change: '+a.name;['fixQ','fixNm','fixCat'].forEach(i=>$(i).value='');$('fixNoCat').checked=false;$('fixErr').textContent='';$('ovFix').classList.add('show');drawFix();$('fixQ').focus()}
-function fixNote(r){return r.t?'transfer, category stays':r.s&&r.s.length?'split, category stays':''}
+function fixNote(r){return r.s&&r.s.length?'split, category stays':''}
 function drawFix(){const L=fixRows(),on=L.filter(r=>!FIX.off.has(r.id)),nm=$('fixNm').value.trim();
  let h='<div class="fixbar"><span>'+L.length.toLocaleString()+(L.length===1?' line':' lines')+' found'+(L.length!==REGROWS.length?' of '+REGROWS.length.toLocaleString():'')+(on.length!==L.length?', '+on.length+' checked':'')+'</span><span><button class="fbbtn" id="fixAllOn" type="button">Check all</button> <button class="fbbtn" id="fixAllOff" type="button">Uncheck all</button>'+(FIX.q||FIX.nc?' <button class="fbbtn" id="fixShowAll" type="button">Show all lines</button>':'')+'</span></div>';
  h+=L.length?L.slice().sort((x,y)=>y.d.localeCompare(x.d)).slice(0,1500).map(r=>{const n=fixNote(r),c=r.t?'Transfer: '+acctName(r.t):r.s&&r.s.length?'Split':r.c?catName(r.c):'No category';
@@ -2711,14 +2712,17 @@ $('fixQ').onfocus=()=>{if(FIX)fixSug()};$('fixQ').onblur=()=>setTimeout(()=>{if(
 $('fixQ').onkeydown=e=>{if(e.key==='Escape'&&!$('fixSug').hidden){e.stopPropagation();$('fixSug').hidden=true}};
 $('fixNm').oninput=()=>fixGoTxt();
 $('fixNoCat').onchange=()=>{FIX.nc=$('fixNoCat').checked;drawFix()};
+function fixCatTxt(c){return c&&c.startsWith('acct:')?'Transfer: ['+acctName(c.slice(5))+']':catName(c)}
 function fixCatSug(){const q=catNorm($('fixCat').value.trim()),b=$('fixCatSug');FIX.fc=null;
  if(!q){b.hidden=true;fixGoTxt();return}
  const L=Object.values(CATS).filter(c=>!c.h&&(catNorm(c.path).startsWith(q)||catNorm(c.path).split(':').some(x=>x.startsWith(q)))).sort((a,b)=>a.path.localeCompare(b.path)).slice(0,12);
  const ex=Object.values(CATS).find(c=>catNorm(c.path)===q);if(ex)FIX.fc=ex.id;
  const raw=$('fixCat').value.trim().replace(/\s*:\s*/g,': ');
- b.innerHTML=(L.length?L.map(c=>'<button data-cs="'+c.id+'">'+esc(c.path)+'</button>').join(''):'')+(ex?'':'<button class="sgnew" id="fixCsNew">＋ Make new category: <b>'+esc(raw)+'</b></button>')+'<button class="sgx" id="fixCsX">Close</button>';b.hidden=false;
+ const qa=q.replace(/^transfer:?\s*\[?/,''),XA=(META.accounts||[]).filter(a=>a.id!==FIX.acct&&(/^tr/.test(q)&&'transfer'.startsWith(q.slice(0,8))||qa&&String(a.name).toLowerCase().includes(qa))).sort((x,y)=>String(x.name).localeCompare(y.name)).slice(0,10);
+ const exA=XA.find(a=>catNorm('transfer: ['+a.name+']')===q||catNorm('transfer: '+a.name)===q);if(exA)FIX.fc='acct:'+exA.id;
+ b.innerHTML=(L.length?L.map(c=>'<button data-cs="'+c.id+'">'+esc(c.path)+'</button>').join(''):'')+XA.map(a=>'<button data-cs="acct:'+a.id+'">Transfer: ['+esc(a.name)+']</button>').join('')+(ex||exA||XA.length&&/^tr/.test(q)?'':'<button class="sgnew" id="fixCsNew">＋ Make new category: <b>'+esc(raw)+'</b></button>')+'<button class="sgx" id="fixCsX">Close</button>';b.hidden=false;
  if($('fixCsNew'))$('fixCsNew').onmousedown=async e=>{e.preventDefault();b.hidden=true;let id=null;try{id=await catSetUp(raw)}catch(er){toast(er.message)}if(!id){$('fixCat').focus();return}FIX.fc=id;$('fixCat').value=catName(id);fixGoTxt()};
- b.querySelectorAll('[data-cs]').forEach(x=>x.onmousedown=e=>{e.preventDefault();FIX.fc=x.dataset.cs;$('fixCat').value=catName(FIX.fc);b.hidden=true;fixGoTxt()});
+ b.querySelectorAll('[data-cs]').forEach(x=>x.onmousedown=e=>{e.preventDefault();FIX.fc=x.dataset.cs;$('fixCat').value=fixCatTxt(FIX.fc);b.hidden=true;fixGoTxt()});
  $('fixCsX').onmousedown=e=>{e.preventDefault();b.hidden=true};fixGoTxt()}
 $('fixCat').oninput=fixCatSug;$('fixCat').onblur=()=>setTimeout(()=>$('fixCatSug').hidden=true,150);
 $('fixCat').onkeydown=e=>{const b=$('fixCatSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
@@ -2730,8 +2734,10 @@ $('fixGo').onclick=async()=>{const L=fixRows().filter(r=>!FIX.off.has(r.id)),nm=
   if(nm){const bs=[...new Set(L.map(r=>(r.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
    for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}
    np=await rpc('books_set_payee',{p_ids:ids,p_payee:nm})}
-  if(fc){const ok=L.filter(r=>!r.t&&!(r.s&&r.s.length)).map(r=>r.id);kept=L.length-ok.length;nc=ok.length?await rpc('books_set_cat',{p_ids:ok,p_cat:fc}):0}
-  toast((nm&&fc?Math.max(np,nc):nm?np:nc)+' lines changed'+(kept?'. '+kept+' transfer or split '+(kept===1?'line kept its':'lines kept their')+' category':'')+(nm?'. New bank lines named like this will come in as '+nm:''));
+  if(fc){const ok=L.filter(r=>!(r.s&&r.s.length));kept=L.length-ok.length;
+   if(fc.startsWith('acct:')){const to=fc.slice(5);for(const r of ok){if(r.t===to){nc++;continue}if(r.t)await rpc('books_link',{p_id:r.id,p_to:null});await rpc('books_link',{p_id:r.id,p_to:to});nc++}}
+   else{for(const r of ok)if(r.t)await rpc('books_link',{p_id:r.id,p_to:null});nc=ok.length?await rpc('books_set_cat',{p_ids:ok.map(r=>r.id),p_cat:fc}):0}}
+  toast((nm&&fc?Math.max(np,nc):nm?np:nc)+' lines changed'+(kept?'. '+kept+' split '+(kept===1?'line kept its':'lines kept their')+' categories':'')+(nm?'. New bank lines named like this will come in as '+nm:''));
   REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];
   FIX.q=nm||FIX.q;FIX.qs=null;FIX.fc=null;FIX.off.clear();$('fixQ').value=FIX.q;$('fixNm').value='';$('fixCat').value='';drawFix();drawReg(false)}
  catch(e){$('fixErr').textContent=e.message}
