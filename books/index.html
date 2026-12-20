@@ -708,8 +708,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.36';
+const VERSION='0.4.37';
 const HISTORY=[
+ {v:'0.4.37',d:'Dec 20, 2026',items:[['Find payee matches from the start of the name.','In the bank lines window, typing lo finds Lowe\'s and Love\'s, but not Florida Department of Highway Safety. The drop-down list under Find payee works the same way.']]},
  {v:'0.4.36',d:'Dec 20, 2026',items:[['The Showing bar stays at the bottom.','When a month has only a line or two, the Showing 1 of 11 transactions bar now stays down at the bottom of the screen instead of riding up under the first line. The Group, Account and month drop-downs open over it, so nothing gets covered.']]},
  {v:'0.4.35',d:'Dec 20, 2026',items:[['See new bank lines before you look.','The 🏦 Bank button now shows a red number when new bank lines are waiting for that account. Books checks the bank once a day when you open the account\'s register. Point at the button to see when it last checked. The number goes down as you send lines in.']]},
  {v:'0.4.34',d:'Dec 20, 2026',items:[['Send found lines without changing them.','In the bank lines window, find lines (like Blue Beacon) and leave every change box blank: the button says Send 2 lines to register. It sends just the checked lines you found, exactly as they are. Type anything in a change box and it goes back to Change.']]},
@@ -2765,7 +2766,7 @@ function drawImport(){
 }
 /* 0.3.53: as you type, a little list of the payees that match drops down; pick one to fill the box */
 function impSug(){const q=(IMP&&IMP.qs&&IMP.qs.size?IMP.qp:$('impQ').value).trim().toLowerCase(),b=$('impSug');if(!q||!IMP){b.hidden=true;return}
- const C={};IMP.rows.filter(o=>!o.dup&&!o.match&&(o.p||'').toLowerCase().includes(q)).forEach(o=>C[o.p]=(C[o.p]||0)+1);
+ const C={};IMP.rows.filter(o=>!o.dup&&!o.match&&(o.p||'').toLowerCase().startsWith(q)).forEach(o=>C[o.p]=(C[o.p]||0)+1);
  const L=Object.keys(C).sort();if(!L.length||(L.length===1&&L[0].toLowerCase()===q&&!(IMP.qs&&IMP.qs.size))){b.hidden=true;return}
  b.innerHTML=L.map(p=>'<button data-sg="'+esc(p)+'"'+(IMP.qs&&IMP.qs.has(p)?' class="on"':'')+'>'+(IMP.qs&&IMP.qs.has(p)?'✓ ':'')+esc(p)+'<span>'+C[p]+'</span></button>').join('')+'<div class="sgfoot">Hold <b>Ctrl</b> and click to pick more than one.</div><button class="sgx" id="impSgX">'+(IMP.qs&&IMP.qs.size?'Done':'Close')+'</button>';b.hidden=false;
  b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();IMP.ready=null;const p=x.dataset.sg;
@@ -2793,7 +2794,7 @@ function impAmtV(id){return ($(id)&&$(id).value||'').replace(/[$,\s-]/g,'')}
 function impAmtHit(o){const t=impAmtV('impQA'),u=impAmtV('impQB'),v=Math.abs(+o.a);if(!t&&!u)return true;
  if(t&&!u)return v.toFixed(2).startsWith(t);const lo=t?+t:0,hi=+u;if(isNaN(lo)||isNaN(hi))return false;return v>=Math.min(lo,hi)-0.0001&&v<=Math.max(lo,hi)+0.0001}
 function impAmtTxt(){const t=impAmtV('impQA'),u=impAmtV('impQB');return t&&u?' with amounts from '+t+' to '+u:u?' with amounts up to '+u:t?' with an amount starting '+t:''}
-function impHit(o){if(!impAmtHit(o))return false;if(IMP.qs&&IMP.qs.size)return IMP.qs.has(o.p);const q=(IMP.q||'').trim().toLowerCase();return !q||(o.p||'').toLowerCase().includes(q)}
+function impHit(o){if(!impAmtHit(o))return false;if(IMP.qs&&IMP.qs.size)return IMP.qs.has(o.p);const q=(IMP.q||'').trim().toLowerCase();/* 0.4.37: matches from the start of the name, so lo finds Lowe's and Love's but not Florida */return !q||(o.p||'').toLowerCase().startsWith(q)}
 /* 0.4.22: Change payee name to lists your payee names as you type, like Quicken */
 function impNmSug(){const q=$('impNm').value.trim().toLowerCase(),b=$('impNmSug');if(!q){b.hidden=true;return}
  const all=[...new Set(PAYEES.map(x=>x.p).filter(Boolean))],st=all.filter(p=>p.toLowerCase().startsWith(q)),inn=all.filter(p=>!p.toLowerCase().startsWith(q)&&p.toLowerCase().includes(q)),L=st.sort((a,c)=>a.localeCompare(c)).concat(inn.sort((a,c)=>a.localeCompare(c))).slice(0,12);
