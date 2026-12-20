@@ -369,6 +369,27 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .wl.flash,.hrow.flash,#iRow.flash{animation:flash 1.6s ease-out}@keyframes flash{from{background:#fff3bf}to{background:transparent}}
 
 /* reports */
+/* 0.4.50: Create a report window */
+#ovRB .sheet{max-width:1180px;height:94vh;max-height:94vh}.rbbody{display:flex;flex:1;min-height:0;border-top:1px solid var(--line)}
+#rbList{width:190px;flex:none;overflow-y:auto;padding:10px;border-right:1px solid var(--line);background:#f8fafc}.rbl{font-size:12px;color:var(--sub);font-weight:600;margin:2px 4px 6px}
+.rbsv{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:7px;font-size:14px;color:var(--txt);cursor:pointer}.rbsv:hover{background:#eef3f9}.rbsv.on{background:#dce8f4;color:#0c447c;font-weight:600}
+.rbnone{font-size:13px;color:var(--sub);padding:4px}.rbnew{display:block;width:100%;margin-top:10px;border:1px solid #c5d2e0;background:#fff;border-radius:8px;padding:8px;font-size:14px;color:#0c447c;cursor:pointer}
+.rbmain{flex:1;min-width:0;display:flex;flex-direction:column}#rbCtl{flex:none;padding:8px 16px 4px}
+.rbrow{display:flex;gap:10px;margin-bottom:8px}.rbrow>div{flex:1;min-width:0}#rbCtl label{display:block;font-size:12px;color:var(--sub);margin:0 0 2px}#rbCtl .inp{height:34px;font-size:14px;padding:0 8px;width:100%}
+.rbbh{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:2px}.rbbh button{border:0;background:none;color:var(--blue2,#1471b3);font-size:12px;padding:0;cursor:pointer}
+.rbbox{border:1px solid #c5d2e0;border-radius:7px;height:128px;overflow-y:auto;padding:4px 8px;background:#fff}
+#rbCtl label.ck{display:flex;gap:6px;align-items:center;color:var(--txt);font-size:13px;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rbCtl label.ck input{flex:none}
+.rbbox .cg{font-size:11px;color:var(--sub);font-weight:600;margin:5px 0 1px}.rbpar{display:flex;align-items:center;gap:2px}.rbpar .ck{flex:1}.rbtw{border:0;background:none;width:18px;padding:0;font-size:13px;color:#0c447c;cursor:pointer;flex:none}.rbkids{padding-left:36px}.rbbox .rbleaf{padding-left:20px}
+.rbinc{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-bottom:6px}.rbinc .ck{margin:0!important}
+#rbOut{flex:1;min-height:110px;overflow-y:auto;margin:0 16px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.rbh h3{margin:0;font-size:18px}.rbh{color:var(--sub);font-size:13px;margin-bottom:10px}.rbh h3{color:var(--txt)}.rbh2{font-size:12px}
+.rbr{display:grid;gap:8px;padding:5px 8px;align-items:center;font-size:13px}.rbr>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rbrt{text-align:right}
+.rbhd{background:#dce8f4;color:#0c447c;font-weight:600;font-size:12px;border-radius:6px}.rbg{font-weight:600;padding:9px 8px 3px;font-size:14px}.rbi:nth-of-type(even),.rbgt:nth-of-type(even){background:#f7f9fc}.rbi{cursor:pointer}.rbi:hover{background:#eaf2fb}
+.rbsub{font-weight:600;border-top:1px solid #c5d2e0}.rbtot{font-weight:700;font-size:15px;border-top:2px solid var(--txt);margin-top:8px;padding-top:9px}.rba.neg{color:#c0392b}.rbn{color:var(--sub);font-size:12px;margin-top:8px}
+.rbfoot{flex:none;display:flex;gap:8px;padding:10px 16px 16px;flex-wrap:wrap}.rbfoot button{border:1px solid #c5d2e0;background:#fff;border-radius:8px;padding:8px 14px;font-size:14px;color:#0c447c;cursor:pointer}.rbfoot #rbSave{background:#1471b3;border-color:#1471b3;color:#fff;font-weight:600}.rbfoot #rbDel{color:#a32d2d}.rbfoot #rbClose{margin-left:auto}
+@media(max-width:899px){.rbbody{flex-direction:column;overflow-y:auto}#rbList{width:auto;border-right:0;border-bottom:1px solid var(--line)}.rbrow{flex-wrap:wrap}.rbrow>div{flex:1 1 45%}#rbOut{overflow:visible}}
+@media print{body.prt2>*{display:none!important}body.prt2>#ovRB{display:block!important;position:static;background:none}body.prt2 #rbList,body.prt2 #rbCtl,body.prt2 .rbfoot,body.prt2 #ovRB .sh,body.prt2 .wgrip,body.prt2 .rbn{display:none!important}
+ body.prt2 #ovRB .sheet{max-height:none!important;height:auto!important;max-width:none;border-radius:0}body.prt2 .rbbody,body.prt2 .rbmain{display:block;border:0}body.prt2 #rbOut{overflow:visible;border:0;margin:0;padding:0}}
 #ovRpt .sheet{max-width:1180px;height:94vh}
 .rpbody{display:flex;flex:1;min-height:0;border-top:1px solid var(--line)}
 #rpCtl{width:290px;flex:none;overflow-y:auto;padding:6px 14px 16px;border-right:1px solid var(--line);background:#f8fafc}
@@ -466,7 +487,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #ovImp .closebar{justify-content:flex-start;flex-wrap:wrap;row-gap:6px}#ovImp .closebar .imptools{flex-wrap:nowrap}
 .wgrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}.wgrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}.wgrip:hover:before{background:#1471b3}.sheet>.sb{flex:1 1 auto;min-height:0}
 #bankBtn{position:relative}.bkn{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#d62828;color:#fff;font-size:12px;font-weight:700;text-align:center}
-/* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}
+/* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}.top{z-index:9}
 /* 0.4.38: new look */
 .impbtn{border:1px solid #c9d6e6!important;border-style:solid!important;background:#fff!important;color:var(--blue2,#1471b3)}.impbtn:hover{background:#f1f6fc!important;border-color:#9bbcd9!important}
 #bankBtn{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}#bankBtn:hover{filter:brightness(1.08)}
@@ -492,7 +513,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="frc">Find and replace category…</button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="pf">Crypto portfolio…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button><button class="topout" id="topOut" type="button">Sign out</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="frc">Find and replace category…</button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="crp">Create a report…</button><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="pf">Crypto portfolio…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button><button class="topout" id="topOut" type="button">Sign out</button></div>
 <div id="dueBar" style="display:none"></div>
 <div id="undoBar" hidden><span id="undoT"></span><button id="undoGo" type="button">Undo</button><button id="undoX" type="button" aria-label="Close" title="Close">×</button></div>
 <div class="ov" id="ovUndo" style="z-index:60"><div class="sheet" style="max-width:420px"><div class="sh"><h2>Undo</h2><button class="x" data-close="ovUndo" aria-label="Close">×</button></div><div class="sb" id="undoAskB"></div></div></div>
@@ -680,6 +701,11 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="rpbody"><div id="rpCtl"></div><div id="rpOut"></div></div>
 </div></div>
 
+<div class="ov" id="ovRB"><div class="sheet"><div class="sh"><h2>Create a report</h2><button class="x" data-close="ovRB">×</button></div>
+ <div class="rbbody"><div id="rbList"></div><div class="rbmain"><div id="rbCtl"></div><div id="rbOut"></div>
+  <div class="rbfoot"><button type="button" id="rbSave">Save report</button><button type="button" id="rbPrint">Print</button><button type="button" id="rbCsv">Export to Excel</button><button type="button" id="rbDel">Delete this report</button><button type="button" id="rbClose">Close</button></div></div></div>
+</div></div>
+
 <!-- reimbursables -->
 <div class="ov" id="ovRbMark"><div class="sheet" style="max-width:460px"><div class="sh"><h2 id="rbmT">Mark as reimbursable</h2><button class="x" data-close="ovRbMark">×</button></div>
  <div class="sb"><p class="rbp">Each line gets its own number like R-0001 in the Ref column and goes in the Reimbursable category, so it isn't counted as an expense or as income when you're paid back.</p>
@@ -731,8 +757,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.49';
+const VERSION='0.4.50';
 const HISTORY=[
+ {v:'0.4.50',d:'Dec 20, 2026',items:[['Create a report.','Reports, then Create a report. Pick the dates, what to subtotal by (category, payee, tag, account or month) and how to sort. Check off the accounts, categories, payees and tags you want in it. Click the little arrow beside a category to pick just some of its subcategories. Amount from and Amount to work the way they do in Find.'],['My saved reports.','Type a report name and click Save report. It shows in the list on the left and under the Reports menu. Click it any time to run it again with fresh numbers.'],['Cleared, transfers and every line.','The Include line picks Cleared, Not cleared and Reconciled lines, adds Transfers, and Show each line lists every transaction under its total. Click any line to go to it in the register.'],['Print or Excel.','Print gives just the report. Export to Excel saves a file that opens in Excel or Google Sheets.'],['Menus fixed.','The first choices in the File, Edit, Tools and Reports menus were hiding behind the year and Account row on the register. They show again.']]},
  {v:'0.4.49',d:'Dec 20, 2026',items:[['Ending balance at the bottom of the register.','The bar at the bottom of each account register now shows the ending balance on the right, next to the number of transactions.']]},
  {v:'0.4.48',d:'Dec 20, 2026',items:[['Smaller add button in the Account list.','The button at the top of the Account drop-down is smaller and just says ＋ New, so it no longer crowds headings like Assets and loans accounts.']]},
  {v:'0.4.47',d:'Dec 20, 2026',items:[['New account and New wallet moved to the top of the list.','In the Account drop-down, the ＋ New wallet button now sits at the top right of the Investments list. The Business, Personal and other lists have a ＋ New account button in the same spot.']]},
@@ -3959,6 +3986,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'hide':$('hcOpen').click();break;
   case 'crev':$('crOpen').click();break;
   case 'badge':badgeToggle();break;
+  case 'crp':openCR();break;
   case 'rpt':openRpt();break;
   case 'dt':openRpt(null,'dt');break;
   case 'mpg':openMpg();break;
@@ -3989,11 +4017,11 @@ async function loadRpts(){try{RPTS=await rpc('books_reports')||[]}catch(e){if(!R
 function rptMenu(){const m=$('rpMenu');if(!m)return;if(RPTS===null){RPTS=[];loadRpts().then(rptMenu);return}
  m.innerHTML=RPTS.length?'<hr>'+RPTS.map(r=>'<button data-rid="'+r.id+'">'+esc(r.name)+'</button>').join(''):'';
  m.querySelectorAll('[data-rid]').forEach(b=>b.onclick=e=>{e.stopPropagation();document.querySelectorAll('#menubar .mnu.open').forEach(x=>x.classList.remove('open'));openRpt(b.dataset.rid)})}
-async function openRpt(id,type){if(RPTS===null)await loadRpts();RPID=null;RPNAME='';RP=type==='dt'?dtDefault():rptDefault();RKEY='';
+async function openRpt(id,type){if(RPTS===null)await loadRpts();if(id){const z=(RPTS||[]).find(x=>x.id===id);if(z&&z.s&&z.s.type==='cr')return openCR(id)}RPID=null;RPNAME='';RP=type==='dt'?dtDefault():rptDefault();RKEY='';
  if(id){const r=(RPTS||[]).find(x=>x.id===id);if(r){RPID=r.id;RPNAME=r.name;RP=Object.assign(r.s&&r.s.type==='dt'?dtDefault():rptDefault(),r.s||{})}}
  $('ovRpt').classList.add('show');rptCtl();await rptRun()}
 function rptPickHtml(){const cur=RPID||(RP.type==='dt'?'_dt':''),o=(v,l)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+l+'</option>';
- return '<label for="rpPick">Report</label><select class="inp" id="rpPick">'+o('','Profit and loss (new)')+o('_dt','Downtime claim (new)')+(RPTS||[]).map(r=>o(r.id,esc(r.name))).join('')+'</select>'}
+ return '<label for="rpPick">Report</label><select class="inp" id="rpPick">'+o('','Profit and loss (new)')+o('_dt','Downtime claim (new)')+(RPTS||[]).filter(r=>!(r.s&&r.s.type==='cr')).map(r=>o(r.id,esc(r.name))).join('')+'</select>'}
 function rptPickWire(){$('rpPick').onchange=()=>{const v=$('rpPick').value;v==='_dt'?openRpt(null,'dt'):openRpt(v||null)}}
 function rptCtl(){if(RP.type==='dt')return dtCtl();const s=RP,ac=Object.values(ACCTS),cats=(META&&META.cats||[]).filter(c=>!c.h||s.xc.includes(c.id));
  const opt=(v,l,cur)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+l+'</option>';
@@ -4122,6 +4150,115 @@ async function rptSave(){rptRead();const n=$('rpName').value.trim();if(!n){$('rp
 async function rptDel(){if(!RPID)return;if(!(await ask('Delete '+RPNAME+'?','The memorized report goes away. Your transactions aren\'t touched.','Delete')))return;
  try{await rpc('books_report_del',{p_id:RPID});await loadRpts();toast('Deleted '+RPNAME);openRpt(null)}catch(e){toast(e.message)}}
 document.querySelector('[data-close="ovRpt"]').addEventListener('click',()=>{if(RDIRTY){RDIRTY=false;if(TAB==='reg'&&REGACCT)drawReg(true)}});
+/* ---------- 0.4.50: Create a report (pick accounts, categories, payees and tags; My saved reports) ---------- */
+let CRU=null,CRID=null,CRROWS=[],CRKEY='',CRSEQ=0,CROPEN={},CRMODEL=null;
+const CRR=[['ty','This year'],['ly','Last year'],['q1','1st quarter'],['q2','2nd quarter'],['q3','3rd quarter'],['q4','4th quarter'],['mtd','This month'],['custom','Custom dates']];
+const CRGRP={cat:'Category',payee:'Payee',tag:'Tag',acct:'Account',month:'Month'},CRSORT={d:'Date',acct:'Account',payee:'Payee',amt:'Amount'};
+function crDefault(){return {type:'cr',range:'ty',from:'',to:'',grp:'cat',sort:'d',amin:'',amax:'',xa:[],xc:[],xp:[],xg:[],cl:true,ncl:true,rec:true,xfer:false,items:false}}
+function crDates(s){const T=new Date(),y=T.getFullYear(),m=T.getMonth();
+ if(s.range==='ty')return [y+'-01-01',y+'-12-31'];if(s.range==='ly')return [(y-1)+'-01-01',(y-1)+'-12-31'];
+ if(/^q[1-4]$/.test(s.range)){const q=(+s.range[1]-1)*3;return [isoD(new Date(y,q,1)),isoD(new Date(y,q+3,0))]}
+ if(s.range==='mtd')return [isoD(new Date(y,m,1)),isoD(new Date(y,m+1,0))];
+ let a=s.from||y+'-01-01',b=s.to||isoD(T);if(a>b)[a,b]=[b,a];return [a,b]}
+const crPK=r=>String(r.p||'').trim().toLowerCase(),crGK=r=>String(r.g||'').trim().toLowerCase();
+const crSaved=()=>(RPTS||[]).filter(r=>r.s&&r.s.type==='cr');
+async function openCR(id){if(RPTS===null)await loadRpts();CRID=null;CRU=crDefault();CROPEN={};
+ if(id){const r=crSaved().find(x=>x.id===id);if(r){CRID=r.id;CRU=Object.assign(crDefault(),r.s)}}
+ $('ovRpt').classList.remove('show');$('ovRB').classList.add('show');crCtl();await crRun(true)}
+function crList(){const l=crSaved();
+ $('rbList').innerHTML='<div class="rbl">My saved reports</div>'+(l.length?l.map(r=>'<button type="button" class="rbsv'+(r.id===CRID?' on':'')+'" data-sv="'+r.id+'">'+esc(r.name)+'</button>').join(''):'<div class="rbnone">None yet. Set up a report, give it a name and click Save report.</div>')+'<button type="button" class="rbnew" id="rbNew">＋ New report</button>';
+ $('rbList').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>openCR(b.dataset.sv));$('rbNew').onclick=()=>{openCR(null).then(()=>$('rbName').focus())}}
+function crCatBox(){const s=CRU,used=new Set(CRROWS.map(r=>r.c)),cats=(META&&META.cats||[]).filter(c=>!c.h||used.has(c.id)||s.xc.includes(c.id));let h='';
+ const ck=(id,l,cls)=>'<label class="ck'+(cls||'')+'"><input type="checkbox" data-xc="'+id+'"'+(s.xc.includes(id)?'':' checked')+'> '+esc(l)+'</label>';
+ ['business','personal'].forEach(sd=>{const l=cats.filter(c=>c.side===sd);if(!l.length)return;h+='<div class="cg">'+(sd==='business'?'Business':'Personal')+'</div>';
+  const tops=[],by={};l.forEach(c=>{const t=c.path.split(': ')[0];if(!by[t]){by[t]=[];tops.push(t)}by[t].push(c)});
+  tops.forEach(t=>{const k=by[t];if(k.length===1&&k[0].path===t){h+=ck(k[0].id,t,' rbleaf');return}
+   const key=sd+'|'+t,op=!!CROPEN[key];
+   h+='<div class="rbpar"><button type="button" class="rbtw" data-tw="'+esc(key)+'" aria-label="Show or hide the subcategories of '+esc(t)+'" title="Show or hide subcategories">'+(op?'▾':'▸')+'</button><label class="ck"><input type="checkbox" data-par="'+esc(key)+'"> '+esc(t)+'</label></div><div class="rbkids" data-kids="'+esc(key)+'"'+(op?'':' hidden')+'>'+k.map(c=>ck(c.id,c.path===t?t+' (no subcategory)':c.path.slice(t.length+2))).join('')+'</div>'})});
+ h+='<div class="cg">Other</div>'+ck('_none','No category',' rbleaf');return h}
+function crParSync(){document.querySelectorAll('#rbCats [data-par]').forEach(p=>{const k=[...document.querySelectorAll('#rbCats [data-kids="'+CSS.escape(p.dataset.par)+'"] [data-xc]')],n=k.filter(x=>x.checked).length;p.checked=n===k.length;p.indeterminate=n>0&&n<k.length})}
+function crPTBoxes(){const s=CRU,P=new Map(),G=new Map();CRROWS.forEach(r=>{const a=crPK(r);if(!P.has(a))P.set(a,r.p||'(no payee)');const b=crGK(r);if(!G.has(b))G.set(b,r.g||'No tag')});
+ const srt=m=>[...m.entries()].sort((a,b)=>(a[0]===''?1:0)-(b[0]===''?1:0)||a[1].localeCompare(b[1],undefined,{sensitivity:'base'}));
+ $('rbPays').innerHTML=srt(P).map(([k,l])=>'<label class="ck"><input type="checkbox" data-xp="'+esc(k)+'"'+(s.xp.includes(k)?'':' checked')+'> '+esc(l)+'</label>').join('')||'<div class="rbnone">No payees in these dates.</div>';
+ $('rbTags').innerHTML=srt(G).map(([k,l])=>'<label class="ck"><input type="checkbox" data-xg="'+esc(k)+'"'+(s.xg.includes(k)?'':' checked')+'> '+esc(l)+'</label>').join('')||'<div class="rbnone">No tags in these dates.</div>';
+ $('rbCats').innerHTML=crCatBox();crParSync();crBoxWire()}
+function crBoxWire(){const c=$('rbCtl');
+ c.querySelectorAll('.rbbox input[type=checkbox]').forEach(x=>x.onchange=()=>{if(x.dataset.par!=null)document.querySelectorAll('#rbCats [data-kids="'+CSS.escape(x.dataset.par)+'"] [data-xc]').forEach(k=>k.checked=x.checked);crParSync();crRun()});
+ c.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{const k=b.dataset.tw;CROPEN[k]=!CROPEN[k];b.textContent=CROPEN[k]?'▾':'▸';document.querySelector('#rbCats [data-kids="'+CSS.escape(k)+'"]').hidden=!CROPEN[k]})}
+function crCtl(){const s=CRU,ac=Object.values(ACCTS),[f,t]=crDates(s),cur=crSaved().find(r=>r.id===CRID);
+ const opt=(v,l,c)=>'<option value="'+v+'"'+(v===c?' selected':'')+'>'+l+'</option>',chk=(id,l,on)=>'<label class="ck"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'> '+l+'</label>';
+ const box=(k,l,id,inner)=>'<div class="rbcol"><div class="rbbh"><span>'+l+'</span><span><button type="button" data-all="'+k+'1">all</button> · <button type="button" data-all="'+k+'0">none</button></span></div><div class="rbbox" id="'+id+'">'+inner+'</div></div>';
+ $('rbCtl').innerHTML=
+  '<div class="rbrow"><div style="flex:1.4"><label for="rbName">Report name</label><input class="inp" id="rbName" autocomplete="off" placeholder="Like Generator costs 2026" value="'+esc(cur?cur.name:'')+'"></div>'+
+   '<div><label for="rbRange">Dates</label><select class="inp" id="rbRange">'+CRR.map(r=>opt(r[0],r[1],s.range)).join('')+'</select></div>'+
+   '<div><label for="rbGrp">Subtotal by</label><select class="inp" id="rbGrp">'+Object.keys(CRGRP).map(k=>opt(k,CRGRP[k],s.grp)).join('')+'</select></div>'+
+   '<div><label for="rbSort">Sort by</label><select class="inp" id="rbSort">'+Object.keys(CRSORT).map(k=>opt(k,CRSORT[k],s.sort)).join('')+'</select></div></div>'+
+  '<div class="rbrow"><div><label for="rbFrom">From</label><input class="inp" type="date" id="rbFrom" value="'+f+'"></div><div><label for="rbTo">To</label><input class="inp" type="date" id="rbTo" value="'+t+'"></div>'+
+   '<div><label for="rbAmin">Amount from</label><input class="inp" id="rbAmin" inputmode="decimal" autocomplete="off" value="'+esc(s.amin)+'"></div><div><label for="rbAmax">Amount to</label><input class="inp" id="rbAmax" inputmode="decimal" autocomplete="off" value="'+esc(s.amax)+'"></div></div>'+
+  '<div class="rbrow rbboxes">'+box('xa','Accounts','rbAccts',ac.map(a=>'<label class="ck"><input type="checkbox" data-xa="'+a.id+'"'+(s.xa.includes(a.id)?'':' checked')+'> '+esc(a.name)+'</label>').join(''))+box('xc','Categories','rbCats','')+box('xp','Payees','rbPays','')+box('xg','Tags','rbTags','')+'</div>'+
+  '<div class="rbinc"><span>Include:</span>'+chk('rbCl','Cleared',s.cl)+chk('rbNcl','Not cleared',s.ncl)+chk('rbRec','Reconciled',s.rec)+chk('rbXf','Transfers',s.xfer)+chk('rbIt','Show each line',s.items)+'</div>';
+ const c=$('rbCtl');crList();crPTBoxes();
+ $('rbRange').onchange=()=>{CRU.range=$('rbRange').value;if(CRU.range!=='custom'){const d=crDates(CRU);$('rbFrom').value=d[0];$('rbTo').value=d[1]}crRun()};
+ ['rbFrom','rbTo'].forEach(i=>$(i).onchange=()=>{$('rbRange').value='custom';crRun()});
+ ['rbGrp','rbSort','rbCl','rbNcl','rbRec','rbXf','rbIt'].forEach(i=>$(i).onchange=()=>crRun());
+ ['rbAmin','rbAmax'].forEach(i=>{$(i).oninput=()=>crRun()});
+ $('rbName').oninput=()=>{if(CRMODEL)crOut()};$('rbName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();crSave()}};
+ c.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const k=b.dataset.all.slice(0,2),on=b.dataset.all.endsWith('1');c.querySelectorAll('[data-'+k+']').forEach(x=>x.checked=on);crParSync();crRun()})}
+function crRead(){const s=CRU;if(!$('rbRange'))return;s.range=$('rbRange').value;s.from=$('rbFrom').value||'';s.to=$('rbTo').value||'';s.grp=$('rbGrp').value;s.sort=$('rbSort').value;
+ s.amin=$('rbAmin').value.replace(/[$,\s-]/g,'');s.amax=$('rbAmax').value.replace(/[$,\s-]/g,'');s.cl=$('rbCl').checked;s.ncl=$('rbNcl').checked;s.rec=$('rbRec').checked;s.xfer=$('rbXf').checked;s.items=$('rbIt').checked;
+ ['xa','xc','xp','xg'].forEach(k=>{const all=[...document.querySelectorAll('#rbCtl [data-'+k+']')],here=new Set(all.map(x=>x.dataset[k]));s[k]=s[k].filter(v=>!here.has(v)).concat(all.filter(x=>!x.checked).map(x=>x.dataset[k]))})}
+async function crRun(first){if(!first)crRead();const [f,t]=crDates(CRU),key=f+'|'+t,q=++CRSEQ;
+ if(key!==CRKEY||first){$('rbOut').innerHTML='<div class="loading">Loading…</div>';
+  try{const a=await rpc('books_report_lines',{p_from:f,p_to:t});if(q!==CRSEQ)return;CRROWS=a||[];CRKEY=key;crPTBoxes()}catch(e){if(q===CRSEQ)$('rbOut').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}}
+ if(q!==CRSEQ)return;crBuild(f,t);crOut()}
+function crAmt(r){const s=CRU,a=s.amin,b=s.amax,v=Math.abs(+r.a);if(!a&&!b)return true;if(a&&!b)return v.toFixed(2).startsWith(a);const lo=a?+a:0,hi=+b;if(isNaN(lo)||isNaN(hi))return false;return v>=Math.min(lo,hi)-0.0001&&v<=Math.max(lo,hi)+0.0001}
+function crHit(r){const s=CRU;if(s.xa.includes(r.ac))return false;if(r.x){if(!s.xfer)return false}else if(s.xc.includes(r.c||'_none'))return false;
+ if(s.xp.includes(crPK(r))||s.xg.includes(crGK(r)))return false;const cl=r.cl==='R'?s.rec:r.cl==='c'?s.cl:s.ncl;if(!cl)return false;return crAmt(r)}
+const crCat=r=>r.x?'Transfer: ['+acctName(r.xa)+']':catName(r.c)||'No category';
+function crBuild(f,t){const s=CRU,ord={};(META&&META.cats||[]).forEach((x,i)=>ord[x.id]=i);const rows=CRROWS.filter(crHit),G=new Map();
+ rows.forEach(r=>{let k,l,o=0;
+  if(s.grp==='cat'){l=crCat(r);k=l;o=r.x?2e9:r.c?(ord[r.c]??1e9):1.5e9}
+  else if(s.grp==='payee'){k=crPK(r);l=r.p||'(no payee)'}else if(s.grp==='tag'){k=crGK(r);l=r.g||'No tag';o=k?0:1}
+  else if(s.grp==='acct'){k=r.ac;l=acctName(r.ac)}else{k=String(r.d).slice(0,7);l=MONL[+k.slice(5,7)-1]+' '+k.slice(0,4)}
+  if(!G.has(k))G.set(k,{k,l,o,rows:[],tot:0});const g=G.get(k);g.rows.push(r);g.tot+= +r.a});
+ const an=r=>acctName(r.ac).toLowerCase(),dc=(a,b)=>a.d<b.d?-1:a.d>b.d?1:0;
+ const cmp={d:dc,acct:(a,b)=>an(a).localeCompare(an(b))||dc(a,b),payee:(a,b)=>crPK(a).localeCompare(crPK(b))||dc(a,b),amt:(a,b)=>Math.abs(+b.a)-Math.abs(+a.a)||dc(a,b)}[s.sort]||dc;
+ const groups=[...G.values()];groups.forEach(g=>{g.rows.sort(cmp);g.tot=Math.round(g.tot*100)/100});
+ groups.sort((a,b)=>s.sort==='amt'?Math.abs(b.tot)-Math.abs(a.tot)||a.l.localeCompare(b.l):s.grp==='month'?a.k.localeCompare(b.k):a.o-b.o||a.l.localeCompare(b.l,undefined,{sensitivity:'base'}));
+ const accts=Object.values(ACCTS),na=accts.filter(a=>!s.xa.includes(a.id)).length,tags=[...new Set(rows.map(r=>r.g).filter(Boolean))];
+ const st=[s.cl&&'cleared',s.ncl&&'not cleared',s.rec&&'reconciled'].filter(Boolean);
+ CRMODEL={f,t,groups,n:rows.length,tot:Math.round(rows.reduce((a,r)=>a+ +r.a,0)*100)/100,
+  sub:[(na===accts.length?'All accounts':na+' of '+accts.length+' accounts'),s.xg.length&&tags.length?'tags: '+tags.slice(0,6).join(', ')+(tags.length>6?' and more':''):'',st.length===3?'':st.length?st.join(' and ')+' only':'',s.xfer?'with transfers':'',(s.amin||s.amax)?'amounts '+(s.amin&&s.amax?s.amin+' to '+s.amax:s.amax?'up to '+s.amax:'starting '+s.amin):''].filter(Boolean).join(' · ')}}
+function crTitle(){return ($('rbName')&&$('rbName').value.trim())||'New report'}
+function crCols(){const g=CRU.grp;return [['d','Date'],g!=='acct'&&['ac','Account'],g!=='payee'&&['p','Payee'],g!=='cat'&&['c','Category'],g!=='tag'&&['g','Tag']].filter(Boolean)}
+function crOut(){const m=CRMODEL,s=CRU;if(!m)return;const cols=crCols(),am=v=>'<span class="rba'+(v<0?' neg':'')+'">'+money(v)+'</span>';
+ const cell=(r,k)=>k==='d'?isoToUS(r.d):k==='ac'?esc(acctName(r.ac)):k==='p'?esc(r.p||'(no payee)'):k==='c'?esc(crCat(r)):r.g?'<span class="pill pl-p">'+esc(r.g)+'</span>':'';
+ const tpl='style="grid-template-columns:86px '+cols.slice(1).map(c=>c[0]==='p'||c[0]==='c'?'minmax(0,1.4fr)':'minmax(0,1fr)').join(' ')+' 110px"';
+ let h='<div class="rbh"><h3 id="rbTitle">'+esc(crTitle())+'</h3><div>'+esc([(BADGE&&BADGE.name)||'',isoToUS(m.f)+' to '+isoToUS(m.t),'by '+CRGRP[s.grp].toLowerCase()].filter(Boolean).join(' · '))+'</div><div class="rbh2">'+esc(m.sub)+'</div></div>';
+ if(!m.n)h+='<div class="empty">Nothing in these dates with these settings.</div>';
+ else{
+  if(s.items){h+='<div class="rbr rbhd" '+tpl+'>'+cols.map(c=>'<span>'+c[1]+'</span>').join('')+'<span class="rbrt">Amount</span></div>';
+   m.groups.forEach(g=>{h+='<div class="rbg">'+esc(g.l)+'</div>'+g.rows.map(r=>'<div class="rbr rbi" '+tpl+' data-go="'+r.id+'" data-ac="'+r.ac+'" title="Click to go to this line in the register">'+cols.map(c=>'<span>'+cell(r,c[0])+'</span>').join('')+'<span class="rbrt">'+am(+r.a)+'</span></div>').join('')+'<div class="rbr rbsub" style="grid-template-columns:minmax(0,1fr) 110px"><span>Total '+esc(g.l)+'</span><span class="rbrt">'+am(g.tot)+'</span></div>'})}
+  else{h+='<div class="rbr rbhd" style="grid-template-columns:minmax(0,1fr) 80px 110px"><span>'+CRGRP[s.grp]+'</span><span class="rbrt">Lines</span><span class="rbrt">Amount</span></div>'+m.groups.map(g=>'<div class="rbr rbgt" style="grid-template-columns:minmax(0,1fr) 80px 110px"><span>'+esc(g.l)+'</span><span class="rbrt">'+g.rows.length+'</span><span class="rbrt">'+am(g.tot)+'</span></div>').join('')}
+  h+='<div class="rbr rbtot" style="grid-template-columns:minmax(0,1fr) 110px"><span>Total</span><span class="rbrt" id="rbTot">'+am(m.tot)+'</span></div><div class="rbn" id="rbN">'+m.n.toLocaleString('en-US')+(m.n===1?' line':' lines')+(s.items?' · click any line to go to it in the register':' · check Show each line to see them')+'</div>'}
+ $('rbOut').innerHTML=h;
+ $('rbOut').querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{$('ovRB').classList.remove('show');const a=el.dataset.ac;if(TAB!=='reg'&&a===REGACCT)REGACCT=null;goToTxn(a,el.dataset.go)});
+ $('rbDel').style.display=CRID?'':'none'}
+function crCsv(){const m=CRMODEL;if(!m)return;const s=CRU,q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},n=x=>(Math.round(x*100)/100).toFixed(2),title=crTitle();
+ const L=[[title],[[(BADGE&&BADGE.name)||'',isoToUS(m.f)+' to '+isoToUS(m.t),'by '+CRGRP[s.grp].toLowerCase()].filter(Boolean).join(' - ')],[m.sub],[]];
+ if(s.items){L.push([CRGRP[s.grp],'Date','Account','Payee','Category','Tag','Memo','Amount']);m.groups.forEach(g=>{g.rows.forEach(r=>L.push([g.l,isoToUS(r.d),acctName(r.ac),r.p||'',crCat(r),r.g||'',r.m||'',n(+r.a)]));L.push(['Total '+g.l,'','','','','','',n(g.tot)])});L.push(['Total','','','','','','',n(m.tot)])}
+ else{L.push([CRGRP[s.grp],'Lines','Amount']);m.groups.forEach(g=>L.push([g.l,g.rows.length,n(g.tot)]));L.push(['Total',m.n,n(m.tot)])}
+ const blob=new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=(title.replace(/[^\w\s.-]/g,'').trim()||'Report')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function crSave(){crRead();const n=$('rbName').value.trim();if(!n){$('rbName').focus();toast('Type a name for the report first.');return}
+ const cur=crSaved().find(r=>r.id===CRID),same=(RPTS||[]).find(r=>r.name.toLowerCase()===n.toLowerCase()&&r.id!==CRID);
+ if(same&&!(await ask('Replace '+same.name+'?','You already have a saved report with that name. Its settings will be replaced with these.','Replace')))return;
+ const keep=cur&&cur.name.toLowerCase()===n.toLowerCase();
+ try{const id=await rpc('books_report_save',{p_id:same?same.id:keep?CRID:null,p_name:n,p_settings:CRU});await loadRpts();rptMenu();CRID=id;crList();crOut();toast('Saved '+n)}catch(e){toast(e.message)}}
+async function crDel(){const cur=crSaved().find(r=>r.id===CRID);if(!cur)return;if(!(await ask('Delete '+cur.name+'?','The saved report goes away. Your transactions aren\'t touched.','Delete')))return;
+ try{await rpc('books_report_del',{p_id:CRID});await loadRpts();rptMenu();toast('Deleted '+cur.name);openCR(null)}catch(e){toast(e.message)}}
+$('rbSave').onclick=crSave;$('rbDel').onclick=crDel;$('rbCsv').onclick=crCsv;$('rbClose').onclick=()=>$('ovRB').classList.remove('show');
+$('rbPrint').onclick=()=>{document.body.classList.add('prt2');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prt2'),300)},30)};
 /* ---------- downtime claim report ---------- */
 function dtDefault(){return {type:'dt',acc:'',back:'',lb:6,wd:'',mi:'',tow:'',rent:'',hot:'',oth:'',othd:''}}
 const dtNum=v=>+String(v||'').replace(/[^\d.]/g,'')||0;
