@@ -371,8 +371,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 /* reports */
 /* 0.4.53: shrink a window down to the bottom of the screen; report pick list; a little color in the report */
 .mnb{background:none;border:0;font-size:28px;font-weight:700;color:var(--sub);line-height:1;padding:0 8px 4px;cursor:pointer}.mnb:hover{color:var(--blue2,#1471b3)}
-#minDock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:19;display:flex;gap:8px;align-items:flex-end}
-.mchip{display:flex;align-items:center;background:#1471b3;color:#fff;border-radius:10px 10px 0 0;box-shadow:0 -2px 10px rgba(0,0,0,.18);overflow:hidden}.mchip button{border:0;background:none;color:#fff;font-size:14px;font-weight:600;padding:9px 12px;cursor:pointer;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mchip button:hover{background:rgba(255,255,255,.15)}.mchip .mcx{padding:9px 10px;font-size:16px;border-left:1px solid rgba(255,255,255,.3)}
+#minDock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:19;display:flex;gap:4px;align-items:flex-end;max-width:min(760px,calc(100vw - 560px))}#minRow{display:flex;gap:6px;align-items:flex-end;overflow:hidden;min-width:0;padding-top:6px}.mchip{flex:none}.mda{flex:none;border:0;background:#0c447c;color:#fff;font-size:18px;font-weight:700;width:26px;height:30px;border-radius:8px 8px 0 0;cursor:pointer}.mda[hidden]{display:none}@media(max-width:899px){#minDock{max-width:calc(100vw - 20px);bottom:64px}}
+.mchip{display:flex;align-items:center;background:#1471b3;color:#fff;border-radius:10px 10px 0 0;box-shadow:0 -2px 10px rgba(0,0,0,.18);overflow:hidden}.mchip button{border:0;background:none;color:#fff;font-size:12px;font-weight:600;padding:6px 9px;cursor:pointer;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mchip button:hover{background:rgba(255,255,255,.15)}.mchip .mcx{padding:6px 8px;font-size:14px;border-left:1px solid rgba(255,255,255,.3)}
 #rbList details{margin-bottom:4px}#rbList summary{cursor:pointer;font-size:13px;font-weight:600;color:#0c447c;padding:6px 4px;border-radius:6px;list-style-position:inside}#rbList summary:hover{background:#eef3f9}#rbList details .rbsv{padding-left:20px}
 .rbh h3{font-size:21px!important;color:#0c447c!important;border-bottom:3px solid #dce8f4;padding-bottom:5px;margin-bottom:4px!important}.rbg{color:#0c447c}.rbsub{background:#eef4fb;border-radius:0 0 6px 6px}.rbtot{background:#e6f1fb;border-radius:6px;color:#0c447c}.rbtot .rba.neg{color:#a32d2d}
 #rbOut,#rbOut *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -708,7 +708,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="rpbody"><div id="rpCtl"></div><div id="rpOut"></div></div>
 </div></div>
 
-<div id="minDock"></div>
+<div id="minDock"><button type="button" class="mda" id="minL" hidden aria-label="Show the tabs to the left" title="More tabs this way">‹</button><div id="minRow"></div><button type="button" class="mda" id="minR" hidden aria-label="Show the tabs to the right" title="More tabs this way">›</button></div>
 <div class="ov" id="ovRB"><div class="sheet"><div class="sh"><h2>Create a report</h2><button type="button" class="mnb" data-min="ovRB" aria-label="Shrink this window down to the bottom of the screen" title="Shrink this window down to the bottom of the screen. Click it there to bring it back.">–</button><button class="x" data-close="ovRB">×</button></div>
  <div class="rbbody"><div id="rbList"></div><div class="rbmain"><div id="rbCtl"></div><div id="rbOut"></div>
   <div class="rbfoot"><button type="button" id="rbSave">Save report</button><button type="button" id="rbPrint">Print</button><button type="button" id="rbCsv">Export to Excel</button><button type="button" id="rbDel">Delete this report</button><button type="button" id="rbClose">Close</button></div></div></div>
@@ -765,8 +765,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.54';
+const VERSION='0.4.55';
 const HISTORY=[
+ {v:'0.4.55',d:'Dec 20, 2026',items:[['The minus button is on all the big windows.','Reports, Reconcile, Find, Find and change, Bills, Budget, Loans, Net worth, Tax summary, Receipts, Settings and the rest now have the minus beside the X, so you can set a window down instead of closing it. Small pick-one pop-ups, like Pick a category, still just have the X.'],['Smaller tabs that slide.','The tabs at the bottom are smaller. When there are more than fit, arrows show on each end to slide through them.'],['Back to the right account.','Find, Find and change and Reconcile work on one account. If you are on a different account when you bring one back, Books goes back to that account first.']]},
  {v:'0.4.54',d:'Dec 20, 2026',items:[['A tax line when you set up a category.','When Books asks to set up a new category, the window now has a Tax line box with a best guess already picked from the name. A new subcategory starts on the same line as the category above it. You can change it, pick Decide later, or pick Personal, not on a tax form. The line shows in Reports, Tax summary, and anything left on Decide later shows there as Not on a tax line yet.']]},
  {v:'0.4.53',d:'Dec 20, 2026',items:[['Shrink a window instead of closing it.','The report window and the bank lines window have a minus button beside the X. Click it and the window drops to a tab at the bottom of the screen with everything left the way it was, checks and all. Look something up in the register, then click the tab to bring it back.'],['Pick a report from the left side.','The left side of the report window is now where you pick reports. It has drop-downs for My saved reports, Spending, Income and Transactions, with ready-made reports in each. More reports opens the others, like Profit and loss and Tax summary, and keeps this window waiting at the bottom.'],['A little color in the report.','The report name is bigger and blue, and the subtotals and the total have a soft blue background.']]},
  {v:'0.4.52',d:'Dec 20, 2026',items:[['New categories from the register line.','Typing a new category name on a register line could get stuck when the name started with the same letter as one of your accounts. Books turned it into an account name in [brackets] and Tab did nothing. Now Tab asks to set up the new category, like it should.']]},
@@ -4303,18 +4304,27 @@ async function crSave(){crRead();const n=$('rbName').value.trim();if(!n){$('rbNa
 async function crDel(){const cur=crSaved().find(r=>r.id===CRID);if(!cur)return;if(!(await ask('Delete '+cur.name+'?','The saved report goes away. Your transactions aren\'t touched.','Delete')))return;
  try{await rpc('books_report_del',{p_id:CRID});await loadRpts();rptMenu();toast('Deleted '+cur.name);openCR(null)}catch(e){toast(e.message)}}
 /* 0.4.53: the minus button shrinks a window to a tab at the bottom of the screen; everything in it stays as it was */
-function minLabel(id){if(id==='ovRB')return 'Report: '+crTitle();const n=IMP&&IMP.rows?IMP.rows.filter(o=>!o.dup).length:0;return ($('impTitle').textContent||'Bank lines')+(n?' ('+n+')':'')}
-function minWin(id){const o=$(id);if(!o.classList.contains('show'))return;MINNING=true;o.classList.remove('show');MINNING=false;minDrop(id);
- const c=document.createElement('div');c.className='mchip';c.dataset.mw=id;c.innerHTML='<button type="button" class="mcup" title="Bring this window back">▲ '+esc(minLabel(id))+'</button><button type="button" class="mcx" aria-label="Close this window for good" title="Close it for good">×</button>';
+const MINOK=['ovRB','ovImp','ovAcList','ovFR','ovFix','ovRcpt','ovDocs','ovRules','ovBills','ovBud','ovTaxAp','ovPd','ovPdY','ovPlan','ovLoan','ovPf','ovNw','ovTax','ovInv','ovCR','ovHide','ovRec','ovRecRpt','ovRpt','ovGph','ovMpg','ovRbl','ovFb','ovFf','ovKeys','ovFind','ovGear'],MINACCT=['ovFix','ovFind','ovRec','ovFR'];
+function minLabel(id){if(id==='ovRB')return 'Report: '+crTitle();if(id==='ovImp'){const n=IMP&&IMP.rows?IMP.rows.filter(o=>!o.dup).length:0;return ($('impTitle').textContent||'Bank lines')+(n?' ('+n+')':'')}
+ const h=$(id).querySelector('.sh h2'),t=(h&&h.textContent.trim())||'Window';return MINACCT.includes(id)&&ACCTS[REGACCT]?t+': '+ACCTS[REGACCT].name:t}
+function minWin(id){const o=$(id);if(!o.classList.contains('show'))return;o.classList.remove('show');minDrop(id);
+ const c=document.createElement('div');c.className='mchip';c.dataset.mw=id;c.dataset.acct=REGACCT||'';const l=minLabel(id);c.innerHTML='<button type="button" class="mcup" title="Bring back: '+esc(l)+'">▲ '+esc(l)+'</button><button type="button" class="mcx" aria-label="Close this window for good" title="Close it for good">×</button>';
  c.querySelector('.mcup').onclick=()=>minBack(id);c.querySelector('.mcx').onclick=()=>{const x=o.querySelector('.sh .x');o.classList.add('show');x.click()};
- $('minDock').appendChild(c);if(id==='ovImp')undoSync()}
-function minDrop(id){const c=document.querySelector('#minDock [data-mw="'+id+'"]');if(c)c.remove()}
-function minBack(id){$(id).classList.add('show');if(id==='ovImp')undoSync()}
-let MINNING=false;
+ $('minRow').appendChild(c);c.scrollIntoView({inline:'nearest',block:'nearest'});minFit();if(id==='ovImp')undoSync()}
+function minDrop(id){const c=document.querySelector('#minRow [data-mw="'+id+'"]');if(c){c.remove();minFit()}}
+/* a window that works on one account goes back to that account's register first, so nothing lands in the wrong place */
+async function minBack(id){const c=document.querySelector('#minRow [data-mw="'+id+'"]'),a=c&&c.dataset.acct;
+ if(MINACCT.includes(id)&&a&&ACCTS[a]&&(a!==REGACCT||TAB!=='reg')){REGACCT=a;REGMON=null;INL=null;saveUI();if(TAB!=='reg')$('tReg').click();else await drawReg(true);toast('Back on '+ACCTS[a].name)}
+ $(id).classList.add('show');if(id==='ovImp')undoSync()}
+/* when there are more tabs than fit, arrows on each end slide through them */
+function minFit(){const r=$('minRow'),over=r.scrollWidth>r.clientWidth+2;$('minL').hidden=$('minR').hidden=!over}
+$('minL').onclick=()=>$('minRow').scrollBy({left:-220,behavior:'smooth'});$('minR').onclick=()=>$('minRow').scrollBy({left:220,behavior:'smooth'});window.addEventListener('resize',minFit);
+MINOK.forEach(id=>{const o=$(id);if(!o)return;const x=o.querySelector(':scope > .sheet > .sh .x');
+ if(x&&!o.querySelector('.sh .mnb')){const b=document.createElement('button');b.type='button';b.className='mnb';b.dataset.min=id;b.setAttribute('aria-label','Shrink this window down to the bottom of the screen');b.title='Shrink this window down to the bottom of the screen. Click it there to bring it back.';b.textContent='–';x.parentNode.insertBefore(b,x)}
+ new MutationObserver(()=>{if(o.classList.contains('show'))minDrop(id)}).observe(o,{attributes:true,attributeFilter:['class']})});
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>minWin(b.dataset.min));
-['ovRB','ovImp'].forEach(id=>new MutationObserver(()=>{if($(id).classList.contains('show'))minDrop(id)}).observe($(id),{attributes:true,attributeFilter:['class']}));
 /* the Bank button brings a shrunk bank window back instead of starting over */
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bankBtn,#wBank');if(!b||!document.querySelector('#minDock [data-mw="ovImp"]')||!IMP||IMP.acct!==REGACCT)return;e.preventDefault();e.stopPropagation();minBack('ovImp')},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bankBtn,#wBank');if(!b||!document.querySelector('#minRow [data-mw="ovImp"]')||!IMP||IMP.acct!==REGACCT)return;e.preventDefault();e.stopPropagation();minBack('ovImp')},true);
 $('rbSave').onclick=crSave;$('rbDel').onclick=crDel;$('rbCsv').onclick=crCsv;$('rbClose').onclick=()=>$('ovRB').classList.remove('show');
 $('rbPrint').onclick=()=>{document.body.classList.add('prt2');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prt2'),300)},30)};
 /* ---------- downtime claim report ---------- */
