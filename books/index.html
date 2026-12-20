@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.9';
+const VERSION='0.4.10';
 const HISTORY=[
+ {v:'0.4.10',d:'Dec 20, 2026',items:[['Crypto times show in UTC, 24-hour.','Crypto registers and the crypto master ledger now show each trade time in UTC, 24-hour, like 19:29 UTC, the same clock the exchanges use. The date is the UTC date too. The export says Date (UTC) and Time (UTC). Your saved data did not change.']]},
  {v:'0.4.9',d:'Dec 20, 2026',items:[['Enter only the lines you check in the bank lines window.','Only checked lines go in when you press Enter. Unchecked lines are not entered and are not thrown away; they come back the next time you get bank lines. Uncheck all, find the lines you want, change them (Change checks them for you), then Enter. Check all and Uncheck all now keep your Find payee search.']]},
  {v:'0.4.8',d:'Dec 20, 2026',items:[['Find payee runs all the way across again in the bank lines window.','Find payee gets the whole width again, so you can see what is in it when you pick more than one payee with Ctrl. Find amount is now a small box at the end of that row.']]},
  {v:'0.4.7',d:'Dec 20, 2026',items:[['Accounts in the orange category picker in the bank lines window.','Tapping a line\'s orange category in the bank lines window now lists your other accounts at the top as transfers, so you can make that line a transfer right there. Type nfcu, navy federal, cu, reliable or any part of an account name to find it.']]},
@@ -2875,7 +2876,7 @@ function coinLatest(sym){if(STABLE.has(sym))return 1;if(LIVEPX.px[sym]!=null)ret
 /* 0.3.77: time of day under the date (your local time); roll-up and catch-up lines have no real time */
 /* 0.3.78: market price of one coin on that line's day (the coin coming in; else the coin going out) */
 function coinLinePx(r){const one=(c,st)=>{if(!c||c==='USD')return null;const p=st!=null?+st:coinPx(c,r.d);return p!=null&&isFinite(p)?p:null};let p=one(r.is,r.pi);if(p!=null)return '$'+fmtPx(p);p=one(r.os,r.po);if(p!=null)return '$'+fmtPx(p)+(r.is&&r.is!=='USD'?' <span class="muted">'+r.os+'</span>':'');return ''}
-function coinTime(r){const x=String(r.x||'');if(/adj|dust|fee:/.test(x))return '';const t=new Date(r.ts);if(isNaN(t))return '';const u=t.toISOString().slice(11,19);if(u==='12:00:00'||u==='00:00:00')return '';return t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+function coinTime(r){const x=String(r.x||'');if(/adj|dust|fee:/.test(x))return '';const t=new Date(r.ts);if(isNaN(t))return '';const u=t.toISOString().slice(11,19);if(u==='12:00:00'||u==='00:00:00')return '';return t.toISOString().slice(11,16)+' UTC'}
 function coinCalc(lines){
  const lots={},hold={},rows=[];let cashIn=0,cashOut=0;const yr={};
  const Y=y=>yr[y]||(yr[y]={gain:0,inc:0});
@@ -2936,7 +2937,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  list+=L.map(r=>{const hc=COIN.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='money_out'?-r.oq:r.k==='buy'?-(r.os==='USD'?+r.oq:+(r.usd||0)):(r.k==='sell'||r.k==='sellsend')?+(r.usd||0):null;
   const g=r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
   const tm=coinTime(r),dc=dol==null&&r.cost!=null&&Math.abs(r.cost)>=0.005&&/^(receive|send|fee|trade)$/.test(r.k)?'<span class="muted">'+(r.cest?'≈ ':'')+'cost '+money(r.cost)+'</span>':'';
-  const ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'}):isoToUS(r.d);
+  const ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric',timeZone:'UTC'}):isoToUS(r.d);
   return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div><div class="cact">'+(KLBL[r.k]||r.k)+'<small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
@@ -2996,7 +2997,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  const L=mstShown().slice().reverse();
  let list='<div class="creg mst"><div class="chead"><div>Date</div><div>Wallet</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">All wallets hold after</div></div>';
  if(!all.length)list+='<div class="empty">No wallets yet. Tap New wallet to make one.</div>';
- list+=L.map(r=>{const hc=MST.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.mv?null:mstDol(r),tm=coinTime(r),ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'}):isoToUS(r.d);
+ list+=L.map(r=>{const hc=MST.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.mv?null:mstDol(r),tm=coinTime(r),ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric',timeZone:'UTC'}):isoToUS(r.d);
   const g=r.mv?'':r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
   const cr=r.mv?r.mv:r,dc=dol==null&&cr.cost!=null&&Math.abs(cr.cost)>=0.005&&/^(receive|send|fee|trade)$/.test(cr.k)?'<span class="muted">'+(cr.cest?'≈ ':'')+'cost '+money(cr.cost)+'</span>':'';
   const wal=r.mv?'<div class="cwal"><b>'+esc(an(r.w))+'</b><br>→ <b>'+esc(an(r.mv.w))+'</b></div>':'<div class="cwal"><b>'+esc(an(r.w))+'</b></div>';
@@ -3031,9 +3032,9 @@ async function mstCheck(btn){const W=mstAccts().filter(a=>Object.keys(walletOf(a
  autoStamp();COIN.acct=null;await drawReg(true);
  toast((n?'Added '+n+(n===1?' new line':' new lines'):'Up to date: nothing new on the network')+' · checked '+W.length+(W.length===1?' wallet':' wallets')+(bad.length?'. Could not reach: '+[...new Set(bad)].join(', '):''))}
 function mstExport(kind){const an=id=>(ACCTS[id]||{}).name||'',R=mstShown();if(!R.length){toast('Nothing to export');return}
- const head=['Date','Time','Wallet','Type','From wallet','To wallet','Coin in','Amount in','Coin out','Amount out','Fee coin','Fee amount','Price (USD)','Dollars','Cost basis (USD)','Cost is an estimate','Gain or loss (USD)','Income (USD)','Note','Line ID'];
+ const head=['Date (UTC)','Time (UTC)','Wallet','Type','From wallet','To wallet','Coin in','Amount in','Coin out','Amount out','Fee coin','Fee amount','Price (USD)','Dollars','Cost basis (USD)','Cost is an estimate','Gain or loss (USD)','Income (USD)','Note','Line ID'];
  const num=v=>v==null||v===''||!isFinite(+v)?'':Math.round(+v*1e8)/1e8;
- const rows=R.map(r=>{const t=new Date(r.ts),tm=coinTime(r),d=isNaN(t)?r.d:tm?t.toLocaleDateString('en-CA'):r.d,px=(()=>{const p=r.pi!=null?+r.pi:coinPx(r.is,r.d);if(p!=null&&r.is!=='USD')return p;const q=r.po!=null?+r.po:coinPx(r.os,r.d);return q!=null&&r.os!=='USD'?q:''})();
+ const rows=R.map(r=>{const t=new Date(r.ts),tm=coinTime(r).replace(' UTC',''),d=isNaN(t)?r.d:tm?t.toISOString().slice(0,10):r.d,px=(()=>{const p=r.pi!=null?+r.pi:coinPx(r.is,r.d);if(p!=null&&r.is!=='USD')return p;const q=r.po!=null?+r.po:coinPx(r.os,r.d);return q!=null&&r.os!=='USD'?q:''})();
   if(r.mv){const f=(+r.oq)-(+r.mv.iq);return [d,tm,an(r.w),'Transfer between my wallets',an(r.w),an(r.mv.w),r.mv.is,num(r.mv.iq),r.os,num(r.oq),f>1e-12?r.os:'',f>1e-12?num(f):'',num(px),'',num(r.mv.cost),r.mv.cest?'yes':'','','',[r.n,r.mv.n].filter(Boolean).join(' / '),String(r.x||'')+' / '+String(r.mv.x||'')]}
   const dol=mstDol(r);return [d,tm,an(r.w),KLBL[r.k]||r.k,r.k==='send'?an(r.w):'',r.k==='receive'?an(r.w):'',r.is||'',num(r.iq),r.os||'',num(r.oq),r.fs||'',num(r.fq),num(px),num(dol),num(r.cost),r.cest||r.est?'yes':'',num(r.g),num(r.inc),r.n||'',String(r.x||'')]});
  const name='Crypto master ledger'+(MST.fy?' '+MST.fy:'')+(MST.fw?' '+an(MST.fw):'')+(MST.fc?' '+MST.fc:'');
