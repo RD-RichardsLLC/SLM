@@ -542,7 +542,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div id="rcMenu" class="rcmenu" hidden><button id="rcAll">Do all like this…</button><button id="rcX">Close</button></div>
 <div class="ov" id="ovBank"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="bkTitle">Bank</h2><button class="x" data-close="ovBank">×</button></div><div class="sb" id="bkBody"></div></div></div>
 <div class="ov" id="ovFix"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="fixTitle">Find and change</h2><button class="x" data-close="ovFix" aria-label="Close">×</button></div>
- <div class="impfind"><div class="impqw"><label class="implab" for="fixQ">Find payee</label><input class="inp" id="fixQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="fixSug" hidden></div></div>
+ <div class="impfind"><div class="impfr"><div class="impqw"><label class="implab" for="fixQ">Find payee</label><input class="inp" id="fixQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="fixSug" hidden></div></div><div class="impqw impcw"><label class="implab" for="fixQC">Find category</label><input class="inp" id="fixQC" placeholder="Start typing a category or transfer" autocomplete="off"><div class="impsug" id="fixQCSug" hidden></div></div></div>
   <div class="impfr"><div class="implw"><label class="implab" for="fixNm">Change payee name to</label><input class="inp" id="fixNm" placeholder="Leave blank to keep the name" autocomplete="off"></div><div class="impqw impcw"><label class="implab" for="fixCat">Change category to</label><input class="inp" id="fixCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div>
   <label class="fixnc"><input type="checkbox" id="fixNoCat"> Only lines with no category</label></div>
  <div class="sb" id="fixBody"></div>
@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.95';
+const VERSION='0.3.96';
 const HISTORY=[
+ {v:'0.3.96',d:'Dec 19, 2026',items:[['Find by category too.','Find and change has a Find category box next to Find payee. Start typing a category, a transfer or No category, and pick it from the list. It shows how many lines each one has in this register. Use it alone or together with Find payee, so you can find, say, just the Reliable Carriers lines that are transfers to business checking, then change their payee and category at once.']]},
  {v:'0.3.95',d:'Dec 19, 2026',items:[['Transfers in Find and change.','The Change category to box also lists your accounts as Transfer: [account], just like the category box on a line. Type transfer or part of an account name to see them. Pick one to make every checked line a transfer to that account, or pick a regular category to turn transfers back into regular lines. Split lines keep their categories.']]},
  {v:'0.3.94',d:'Dec 19, 2026',items:[['Find and change in every register.','Each bank, card and loan register has a Find and change button up top. It opens the same boxes as the bank lines review: Find payee, Change payee name to and Change category to. Find the lines (hold Ctrl and click to pick more than one payee), uncheck any you want left alone, then tap Change to rename them or give them all one category at once. A new payee name also saves a rule, so new bank lines with that name come in renamed.'],['Only lines with no category.','Check Only lines with no category to see just the lines that still need one. Transfers and split lines keep their category; only their payee name can change here.']]},
  {v:'0.3.93',d:'Dec 19, 2026',items:[['Use a bank already connected.','When an account isn\'t connected yet, the bank window has a Use a bank already connected button. Pick the bank sign-in you already connected and match the account to it, so a savings account at the same bank doesn\'t use up a new connection.'],['Add more accounts.','If the account you want isn\'t on that connection because you left it unchecked when you first connected, tap Add more accounts. Plaid opens on that same bank so you can check it, still on the same connection.']]},
@@ -2683,18 +2684,29 @@ $('impCat').onkeydown=e=>{const b=$('impCatSug');if(e.key==='Escape'&&!b.hidden)
 /* 0.3.94: Find and change in any register: find lines by payee (Ctrl+click for more than one), then change the payee name
    and/or the category of every checked line at once. Same boxes as the bank-lines review. A new name also saves a renaming rule. */
 let FIX=null;
-function fixRows(){const q=(FIX.q||'').trim().toLowerCase();return REGROWS.filter(r=>(FIX.qs&&FIX.qs.size?FIX.qs.has(r.p):(!q||(r.p||'').toLowerCase().startsWith(q)))&&(!FIX.nc||(!r.c&&!r.t&&!(r.s&&r.s.length))))}
-function openFix(){const a=ACCTS[REGACCT];if(!a)return;FIX={acct:a.id,q:'',qs:null,fc:null,nc:false,off:new Set()};
- $('fixTitle').textContent='Find and change: '+a.name;['fixQ','fixNm','fixCat'].forEach(i=>$(i).value='');$('fixNoCat').checked=false;$('fixErr').textContent='';$('ovFix').classList.add('show');drawFix();$('fixQ').focus()}
+/* 0.3.96: Find category narrows the list by category, transfer account or no category, along with Find payee */
+function fixCatHit(r,qc){if(!qc)return true;if(qc==='none')return !r.c&&!r.t&&!(r.s&&r.s.length);if(qc.startsWith('acct:'))return r.t===qc.slice(5);return r.c===qc||!!(r.s&&r.s.some(x=>x.c===qc))}
+function fixRows(){const q=(FIX.q||'').trim().toLowerCase();return REGROWS.filter(r=>(FIX.qs&&FIX.qs.size?FIX.qs.has(r.p):(!q||(r.p||'').toLowerCase().startsWith(q)))&&fixCatHit(r,FIX.qc)&&(!FIX.nc||(!r.c&&!r.t&&!(r.s&&r.s.length))))}
+function fixQCSug(){const q=catNorm($('fixQC').value.trim()),b=$('fixQCSug');FIX.qc=null;
+ if(!q){b.hidden=true;drawFix();return}
+ const C={};REGROWS.forEach(r=>{const ks=r.t?['acct:'+r.t]:r.s&&r.s.length?[...new Set(r.s.map(x=>x.c).filter(Boolean))]:[r.c||'none'];ks.forEach(k=>C[k]=(C[k]||0)+1)});
+ const nm=k=>k==='none'?'No category':fixCatTxt(k);
+ const L=Object.keys(C).filter(k=>{const n=catNorm(nm(k));return n.startsWith(q)||n.split(/[:\[\] ]+/).some(x=>x&&x.startsWith(q))}).sort((a,b)=>nm(a).localeCompare(nm(b))).slice(0,15);
+ const ex=L.find(k=>catNorm(nm(k))===q);if(ex)FIX.qc=ex;
+ b.innerHTML=(L.length?L.map(k=>'<button data-qc="'+k+'">'+esc(nm(k))+'<span>'+C[k]+'</span></button>').join(''):'<div class="sgfoot">No category like that in this register.</div>')+'<button class="sgx" id="fixQCX">Close</button>';b.hidden=false;
+ b.querySelectorAll('[data-qc]').forEach(x=>x.onmousedown=e=>{e.preventDefault();FIX.qc=x.dataset.qc;$('fixQC').value=nm(FIX.qc);b.hidden=true;FIX.off.clear();drawFix()});
+ $('fixQCX').onmousedown=e=>{e.preventDefault();b.hidden=true};drawFix()}
+function openFix(){const a=ACCTS[REGACCT];if(!a)return;FIX={acct:a.id,q:'',qs:null,qc:null,fc:null,nc:false,off:new Set()};
+ $('fixTitle').textContent='Find and change: '+a.name;['fixQ','fixQC','fixNm','fixCat'].forEach(i=>$(i).value='');$('fixNoCat').checked=false;$('fixErr').textContent='';$('ovFix').classList.add('show');drawFix();$('fixQ').focus()}
 function fixNote(r){return r.s&&r.s.length?'split, category stays':''}
 function drawFix(){const L=fixRows(),on=L.filter(r=>!FIX.off.has(r.id)),nm=$('fixNm').value.trim();
- let h='<div class="fixbar"><span>'+L.length.toLocaleString()+(L.length===1?' line':' lines')+' found'+(L.length!==REGROWS.length?' of '+REGROWS.length.toLocaleString():'')+(on.length!==L.length?', '+on.length+' checked':'')+'</span><span><button class="fbbtn" id="fixAllOn" type="button">Check all</button> <button class="fbbtn" id="fixAllOff" type="button">Uncheck all</button>'+(FIX.q||FIX.nc?' <button class="fbbtn" id="fixShowAll" type="button">Show all lines</button>':'')+'</span></div>';
+ let h='<div class="fixbar"><span>'+L.length.toLocaleString()+(L.length===1?' line':' lines')+' found'+(L.length!==REGROWS.length?' of '+REGROWS.length.toLocaleString():'')+(on.length!==L.length?', '+on.length+' checked':'')+'</span><span><button class="fbbtn" id="fixAllOn" type="button">Check all</button> <button class="fbbtn" id="fixAllOff" type="button">Uncheck all</button>'+(FIX.q||FIX.qc||FIX.nc?' <button class="fbbtn" id="fixShowAll" type="button">Show all lines</button>':'')+'</span></div>';
  h+=L.length?L.slice().sort((x,y)=>y.d.localeCompare(x.d)).slice(0,1500).map(r=>{const n=fixNote(r),c=r.t?'Transfer: '+acctName(r.t):r.s&&r.s.length?'Split':r.c?catName(r.c):'No category';
   return '<label class="fixrow"><input type="checkbox" data-fx="'+r.id+'"'+(FIX.off.has(r.id)?'':' checked')+'><span class="fd">'+esc(isoToUS(r.d))+'</span><span class="fp">'+esc(r.p||'(no payee)')+'<small>'+esc(c)+(n?' · '+n:'')+'</small></span><span class="fa '+(+r.a<0?'neg':'')+'">'+money(+r.a)+'</span></label>'}).join(''):'<div class="empty">No lines match.</div>';
  $('fixBody').innerHTML=h;
  $('fixBody').querySelectorAll('[data-fx]').forEach(b=>b.onchange=()=>{if(b.checked)FIX.off.delete(b.dataset.fx);else FIX.off.add(b.dataset.fx);fixGoTxt()});
  $('fixAllOn').onclick=()=>{L.forEach(r=>FIX.off.delete(r.id));drawFix()};$('fixAllOff').onclick=()=>{L.forEach(r=>FIX.off.add(r.id));drawFix()};
- if($('fixShowAll'))$('fixShowAll').onclick=()=>{FIX.q='';FIX.qs=null;FIX.nc=false;$('fixQ').value='';$('fixNoCat').checked=false;drawFix()};
+ if($('fixShowAll'))$('fixShowAll').onclick=()=>{FIX.q='';FIX.qs=null;FIX.qc=null;FIX.nc=false;$('fixQ').value='';$('fixQC').value='';$('fixNoCat').checked=false;drawFix()};
  fixGoTxt()}
 function fixGoTxt(){const n=fixRows().filter(r=>!FIX.off.has(r.id)).length,nm=$('fixNm').value.trim(),c=FIX.fc;$('fixGo').disabled=!n||(!nm&&!c);
  $('fixGo').textContent=n&&(nm||c)?'Change '+n+(n===1?' line':' lines'):'Change'}
@@ -2711,6 +2723,9 @@ $('fixQ').oninput=()=>{FIX.qs=null;FIX.q=$('fixQ').value;drawFix();fixSug()};
 $('fixQ').onfocus=()=>{if(FIX)fixSug()};$('fixQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('fixQ'))$('fixSug').hidden=true},150);
 $('fixQ').onkeydown=e=>{if(e.key==='Escape'&&!$('fixSug').hidden){e.stopPropagation();$('fixSug').hidden=true}};
 $('fixNm').oninput=()=>fixGoTxt();
+$('fixQC').oninput=fixQCSug;$('fixQC').onfocus=()=>{if(FIX&&$('fixQC').value.trim())fixQCSug()};$('fixQC').onblur=()=>setTimeout(()=>$('fixQCSug').hidden=true,150);
+$('fixQC').onkeydown=e=>{const b=$('fixQCSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
+ if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-qc]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}};
 $('fixNoCat').onchange=()=>{FIX.nc=$('fixNoCat').checked;drawFix()};
 function fixCatTxt(c){return c&&c.startsWith('acct:')?'Transfer: ['+acctName(c.slice(5))+']':catName(c)}
 function fixCatSug(){const q=catNorm($('fixCat').value.trim()),b=$('fixCatSug');FIX.fc=null;
@@ -2739,7 +2754,7 @@ $('fixGo').onclick=async()=>{const L=fixRows().filter(r=>!FIX.off.has(r.id)),nm=
    else{for(const r of ok)if(r.t)await rpc('books_link',{p_id:r.id,p_to:null});nc=ok.length?await rpc('books_set_cat',{p_ids:ok.map(r=>r.id),p_cat:fc}):0}}
   toast((nm&&fc?Math.max(np,nc):nm?np:nc)+' lines changed'+(kept?'. '+kept+' split '+(kept===1?'line kept its':'lines kept their')+' categories':'')+(nm?'. New bank lines named like this will come in as '+nm:''));
   REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];
-  FIX.q=nm||FIX.q;FIX.qs=null;FIX.fc=null;FIX.off.clear();$('fixQ').value=FIX.q;$('fixNm').value='';$('fixCat').value='';drawFix();drawReg(false)}
+  FIX.q=nm||FIX.q;FIX.qs=null;if(fc&&FIX.qc){FIX.qc=fc;$('fixQC').value=fixCatTxt(fc)}FIX.fc=null;FIX.off.clear();$('fixQ').value=FIX.q;$('fixNm').value='';$('fixCat').value='';drawFix();drawReg(false)}
  catch(e){$('fixErr').textContent=e.message}
  fixGoTxt()};
 /* 0.3.53: change the name and/or the category of every found line. A new name also saves a renaming rule,
