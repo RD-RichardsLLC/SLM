@@ -467,6 +467,19 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .wgrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}.wgrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}.wgrip:hover:before{background:#1471b3}.sheet>.sb{flex:1 1 auto;min-height:0}
 #bankBtn{position:relative}.bkn{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#d62828;color:#fff;font-size:12px;font-weight:700;text-align:center}
 /* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}
+/* 0.4.38: new look */
+.impbtn{border:1px solid #c9d6e6!important;border-style:solid!important;background:#fff!important;color:var(--blue2,#1471b3)}.impbtn:hover{background:#f1f6fc!important;border-color:#9bbcd9!important}
+#bankBtn{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}#bankBtn:hover{filter:brightness(1.08)}
+.wreg .wl:nth-child(even){background:#f7f9fc}.wreg .wl:hover{background:#eaf3fb}
+.improw[data-ir]:nth-of-type(even){background:#f8fafc}.improw[data-ir]:hover{background:#eef5fc}.improw{transition:opacity .25s,transform .25s}.improw.going{opacity:0;transform:translateX(24px)}
+#noticeBox{left:18px!important;right:auto;bottom:18px!important;transform:none!important;max-width:min(440px,92vw)!important}
+.imphq{width:24px;height:24px;border-radius:50%;border:1px solid #c9d2e0;background:#fff;color:var(--sub);font-weight:700;font-size:14px;cursor:pointer;margin-left:8px;flex:none;line-height:1}.imphq:hover{border-color:var(--blue);color:var(--blue)}
+.imphelp{display:flex;gap:10px;align-items:flex-start;margin:6px 16px 0;padding:8px 10px 8px 12px;background:#f4f8fd;border:1px solid #d6e3f1;border-radius:10px;font-size:13.5px;color:#1d3557}.imphelp[hidden]{display:none}.imphelp span{flex:1}.imphelp button{border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--sub);line-height:1}
+#ovImp .closebar .imptools button{border-color:#dfe5ec!important;color:var(--sub)!important;font-weight:500!important}
+.ballines{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:13.5px}.ballines div{display:flex;justify-content:space-between;padding:3px 0;color:var(--sub)}.ballines b{color:var(--txt);font-weight:600}
+.iocard{display:block!important;padding:12px 14px!important}.iocard .lbl{margin-bottom:8px}.iotiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.iot{background:#f4f6f9;border-radius:10px;padding:8px 10px;min-width:0}.iot small{display:block;color:var(--sub);font-size:12px}.iot b{font-size:15px;font-weight:700;word-break:break-all}.ionet{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:13.5px;color:var(--sub)}.ionet b{color:var(--txt)}
+.waitc{display:block!important;padding:12px 14px!important;margin-top:10px}.waitc .lbl{margin-bottom:4px}.waitc button{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;border:0;padding:6px 0;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit}.waitc button:hover span{color:var(--blue)}.waitc b{min-width:22px;text-align:center;border-radius:10px;padding:1px 7px;font-size:12px;color:var(--sub);font-weight:600}.waitc b.hot{background:#d62828;color:#fff}
+.badge.nameonly{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:2px 0}.badge.nameonly .binit{width:40px;height:40px;border-radius:50%;background:#dcebf8;color:#14507f;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}.badge.nameonly .bname{border:0;background:transparent;text-align:left;padding:6px 4px;font-size:15.5px;font-weight:700}.badge.nameonly .bname:focus{background:#fff;box-shadow:0 0 0 1px #c9d2e0}
 </style>
 </head>
 <body>
@@ -565,9 +578,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="sb" id="fixBody"></div>
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixClose" type="button">Close</button><button class="btn" id="fixGo" type="button" disabled>Change</button></div>
 </div></div>
-<div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><div class="imptools" id="impTools"></div><button class="x" data-close="ovImp">×</button></div>
+<div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button type="button" class="imphq" id="impHq" aria-label="How this window works" title="How this window works">?</button><div class="imptools" id="impTools"></div><button class="x" data-close="ovImp">×</button></div>
  <div id="impFind" class="impfind" hidden><div class="impfr"><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Type or double-click a payee" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="implw impqw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"><div class="impsug" id="impNmSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Amount from</label><input class="inp" id="impQA" inputmode="decimal" placeholder="100.00" autocomplete="off"></div><div class="impaw"><label class="implab" for="impQB">Amount to</label><input class="inp" id="impQB" inputmode="decimal" placeholder="150.00" autocomplete="off"></div></div>
   <div class="impfr"><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><div class="imptw"><label class="implab" for="impTag">Tag</label><input class="inp" id="impTag" placeholder="Like Toyota" autocomplete="off"></div><button class="fbbtn pri" id="impApply" disabled>Change</button><button class="fbbtn" id="impReadyX" type="button" hidden title="Don't send them; go back to Change">Cancel</button></div></div>
+ <div class="imphelp" id="impHelp" hidden><span>Only checked lines go in. Unchecked lines aren’t entered and come back next time you get bank lines. Ctrl+click lines to pick just some of them; otherwise Change does every checked line showing.</span><button type="button" id="impHelpX" aria-label="Close" title="Close">×</button></div>
  <div class="sb" id="impBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
 </div></div>
@@ -708,8 +722,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.37';
+const VERSION='0.4.38';
 const HISTORY=[
+ {v:'0.4.38',d:'Dec 20, 2026',items:[['A cleaner look.','The buttons at the top of the register are solid now, and Bank is the blue one. Every other line in the register and the bank lines window is lightly shaded, and the line under your mouse lights up.'],['Left panel.','Your company name shows as a clean header. The balance card adds Not cleared yet. In and Out are two tiles for the month with the net under them. A new Waiting for you card shows bank lines and receipts waiting; click either one to open it.'],['Bank lines window.','The instructions moved behind a small ? next to the title. Lines you send fade out of the list. The Uncheck buttons are quieter so Send and Enter stand out.'],['Notices moved to the corner.','The Got it notices now sit at the bottom left corner, out of the way of your lines and the Enter and Close buttons.']]},
  {v:'0.4.37',d:'Dec 20, 2026',items:[['Find payee matches from the start of the name.','In the bank lines window, typing lo finds Lowe\'s and Love\'s, but not Florida Department of Highway Safety. The drop-down list under Find payee works the same way.']]},
  {v:'0.4.36',d:'Dec 20, 2026',items:[['The Showing bar stays at the bottom.','When a month has only a line or two, the Showing 1 of 11 transactions bar now stays down at the bottom of the screen instead of riding up under the first line. The Group, Account and month drop-downs open over it, so nothing gets covered.']]},
  {v:'0.4.35',d:'Dec 20, 2026',items:[['See new bank lines before you look.','The 🏦 Bank button now shows a red number when new bank lines are waiting for that account. Books checks the bank once a day when you open the account\'s register. Point at the button to see when it last checked. The number goes down as you send lines in.']]},
@@ -1667,7 +1682,7 @@ let BADGE=null;
 function drawBadge(){const box=$('badgeBox');if(!box)return;if(!BADGE||!BADGE.on){box.innerHTML='';return}
  const nm='<input class="bname" id="bName" maxlength="40" autocomplete="off" placeholder="Type your company name" value="'+esc(BADGE.name||'')+'">';
  if(BADGE.photo)box.innerHTML='<div class="badge" id="badgeEl"><div class="bphoto" style="background-image:url(\''+BADGE.photo+'\')"><div class="btools"><button id="bPic" title="Pick a different photo">Change photo</button><button id="bDel" title="Take the photo out">Remove</button></div></div>'+nm+'</div>';
- else if(BADGE.name)box.innerHTML='<div class="badge nameonly" id="badgeEl">'+nm+'<div class="btools"><button id="bPic" title="Add a photo above the name">Add photo</button></div></div>';
+ else if(BADGE.name)box.innerHTML='<div class="badge nameonly" id="badgeEl"><div class="binit" aria-hidden="true">'+esc((w=>/^[A-Z0-9]{2,3}$/.test(w[0]||'')?w[0]:w.slice(0,2).map(x=>x[0].toUpperCase()).join(''))(BADGE.name.split(/\s+/).filter(Boolean)))+'</div>'+nm+'<div class="btools"><button id="bPic" title="Add a photo above the name">Add photo</button></div></div>';
  else box.innerHTML='<div class="badge empty" id="badgeEl">'+nm+'<div class="brow"><button id="bPic">Import photo</button><button class="no" id="bOff">Don\'t use</button></div></div>';
  const n=$('bName');n.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();if(e.key==='Escape')n.value=BADGE.name||'';n.blur()}};
  n.onchange=async()=>{const v=n.value.trim(),was=!!BADGE.name;BADGE.name=v;try{await rpc('books_badge_set',{p:{name:v}});toast('Company name saved');if(!BADGE.photo&&was!==!!v)drawBadge()}catch(e){toast(e.message)}};
@@ -1705,7 +1720,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  try{const mm=JSON.parse(localStorage.getItem('books_regmon')||'{}');if(REGACCT&&REGMON&&mm[REGACCT]!==REGMON){mm[REGACCT]=REGMON;localStorage.setItem('books_regmon',JSON.stringify(mm))}}catch(_){}
  const yr=REGMON?REGMON.slice(0,4):null;
  side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(longName(a.name))+(owe?' — you owe':' balance')+'</div><div class="big">'+money(sh(bal))+'</div>'+
-  '<div class="balx">'+(Math.abs(cur-bal)>0.004?'<span>Today <b>'+money(sh(cur))+'</b></span>':'')+'<span>Cleared <b>'+money(sh(clr))+'</b></span>'+(Math.abs(cur-bal)>0.004?'<span>Ending <b>'+money(sh(bal))+'</b></span>':'')+'</div></div></div>';
+  '<div class="ballines">'+(Math.abs(cur-bal)>0.004?'<div><span>Today</span><b>'+money(sh(cur))+'</b></div>':'')+'<div><span>Cleared</span><b>'+money(sh(clr))+'</b></div><div><span>Not cleared yet</span><b>'+money(sh(bal-clr))+'</b></div>'+(Math.abs(cur-bal)>0.004?'<div><span>Ending</span><b>'+money(sh(bal))+'</b></div>':'')+'</div></div></div>';
  let bar='';
  if(years.length){
   const yi=years.indexOf(yr);
@@ -1715,11 +1730,12 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  const fq=REGFILT.toLowerCase();let rows=(REGFILT?REGROWS.filter(r=>findHit(r,fq)):REGROWS.filter(r=>REGMON&&r.d.startsWith(REGMON))).slice().reverse();
  if(REGSORT.k!=='d'||REGSORT.up){const K={d:r=>r.d,n:r=>(r.n||'').padStart(12,'0'),p:r=>(r.p||'').toLowerCase(),a:r=>+r.a}[REGSORT.k]||(r=>r.d);
   rows.sort((x,y)=>{const a=K(x),b=K(y);return (a<b?-1:a>b?1:0)*(REGSORT.up?1:-1)})}
+ const waitCard=()=>{const bn=(bkCache()[REGACCT]||{}).n||0,rn=(typeof RCPTS!=='undefined'&&RCPTS)?RCPTS.length:0;return '<div class="card waitc"><div class="lbl">Waiting for you</div><button type="button" id="wBank"><span>🏦 Bank lines</span><b class="'+(bn?'hot':'')+'" id="wBankN">'+bn+'</b></button><button type="button" id="wRc"><span>🧾 Receipts to review</span><b class="'+(rn?'hot':'')+'">'+rn+'</b></button></div>'};
  let list='';
  if(!rows.length)list=(INL==='new'&&WIDE()?'<div class="card reg wreg">'+inlineHTML(null)+'</div>':'')+'<div class="empty">Nothing in this account yet.</div>';
  else{
   let inn=0,out=0;rows.forEach(r=>r.a>0?inn+=+r.a:out+=+r.a);
-  side+='<div class="inout"><span>'+(owe?'Payments':'In')+' <b style="color:var(--green)">'+money(inn)+'</b></span><span>'+(owe?'Charges':'Out')+' <b style="color:var(--txt)">'+money(owe?-out:out)+'</b></span></div>';
+  side+='<div class="card iocard"><div class="lbl">'+(REGFILT?'Lines found':REGMON===yr?'Whole year '+yr:MONL[+REGMON.slice(5)-1]+' '+yr)+'</div><div class="iotiles"><div class="iot"><small>↙ '+(owe?'Payments':'In')+'</small><b style="color:var(--green)">'+money(inn)+'</b></div><div class="iot"><small>↗ '+(owe?'Charges':'Out')+'</small><b style="color:#c0392b">'+money(Math.abs(out))+'</b></div></div><div class="ionet"><span>'+(owe?'Change in what you owe':'Net')+'</span><b>'+money(owe?-(inn+out):inn+out)+'</b></div></div>';
   if(WIDE()){
    const ar=k=>REGSORT.k===k?(REGSORT.up?' ▲':' ▼'):'';
    list='<div class="card reg wreg"><div class="whead"><div data-sk="d" class="sk">Date'+ar('d')+'</div><div data-sk="n" class="sk">'+numLabel()+ar('n')+'</div><div data-sk="p" class="sk">Payee / Category'+ar('p')+'</div><div>Memo / Tag</div><div style="text-align:center">Clr</div><div data-sk="a" class="sk" style="text-align:right">'+(owe?'Charge':'Out')+ar('a')+'</div><div data-sk="a" class="sk" style="text-align:right">'+(owe?'Payment / Owed':'In / Balance')+'</div></div>'+
@@ -1736,8 +1752,8 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
   }
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
- const h=wrap(side,'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length):''));
- $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;setTimeout(bkDaily,400);if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
+ const h=wrap(side+waitCard(),'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length):''));
+ $('main').innerHTML=h;pinVars();bindAcctPills();if($('wBank'))$('wBank').onclick=openBank;if($('wRc'))$('wRc').onclick=openReceipts;if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;setTimeout(bkDaily,400);if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
  /* 0.4.13: a loan register gets its own Loan button: rate, payment, record a payment, schedule it monthly, all in one window */
  {const la=ACCTS[REGACCT];if(la&&la.kind==='loan'&&$('fixBtn')&&!$('loanBtn')){const lb=document.createElement('button');lb.className='impbtn';lb.id='loanBtn';lb.textContent='💲 Loan payments';$('fixBtn').after(lb);lb.onclick=()=>{LOANI=REGACCT;LOANTAB='det';openLoans()}}}
  if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
@@ -2742,8 +2758,7 @@ function drawImport(){
  let tb='<span class="impcnt">'+nw.length+' new</span>'+(q?'<button class="fbbtn" id="impShowAll">Show all lines</button>':'');
  if(sh.length){const allOff=sh.every(o=>o.off);
   const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
-  tb+='<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'');
-  h=h.replace('<div class="improw','<p class="impnote">Only checked lines go in. Unchecked lines aren’t entered and come back next time you get bank lines. Ctrl+click lines to pick just some of them; otherwise Change does every line showing.</p><div class="improw')}
+  tb+='<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')}
  $('impBody').innerHTML=h;$('impTools').innerHTML=tb;
  const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impQA').value='';$('impQB').value='';$('impSug').hidden=true};
  if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
@@ -2775,6 +2790,7 @@ function impSug(){const q=(IMP&&IMP.qs&&IMP.qs.size?IMP.qp:$('impQ').value).trim
   IMP.qs=null;if(IMP.sel)IMP.sel.clear();$('impQ').value=p;IMP.q=p;b.hidden=true;drawImport();$('impNm').focus()});
  $('impSgX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
 /* 0.4.30: Cancel beside the green Send button: the lines stay in the window, changed, and the button goes back to Change */
+$('impHq').onclick=()=>{$('impHelp').hidden=!$('impHelp').hidden};$('impHelpX').onclick=()=>{$('impHelp').hidden=true};
 $('impReadyX').onclick=()=>{IMP.ready=null;IMP.noPlain=true;drawImport();$('impCat').focus()};
 $('impTag').oninput=()=>{IMP.ready=null;drawImport()};$('impTag').onkeydown=e=>{if(e.key==='Enter'&&!$('impApply').disabled){e.preventDefault();$('impApply').click()}};
 $('impQA').oninput=$('impQB').oninput=()=>{IMP.ready=null;IMP.noPlain=false;if(IMP.sel)IMP.sel.clear();drawImport()};
@@ -2919,6 +2935,7 @@ $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$
  if(!nm&&!fc&&!tgv&&!$('impCat').value.trim()&&!(IMP.ready&&IMP.ready.length)){const P=impTargets().filter(o=>!o.off);if(P.length)IMP.ready=P.slice()}
  if(!nm&&!fc&&!tgv&&IMP.ready&&IMP.ready.length){const R=IMP.ready.filter(o=>!o.dup),bt=crypto.randomUUID();$('impApply').disabled=true;$('impErr').textContent='';
   try{let n=0;for(let i=0;i<R.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:R.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x,g:o.g||''})),p_batch:bt});
+   /* 0.4.38: sent lines fade out of the list */R.forEach(o=>{const el=$('impBody').querySelector('[data-ir="'+IMP.rows.indexOf(o)+'"]');if(el)el.classList.add('going')});await new Promise(r=>setTimeout(r,280));
    IMP.rows=IMP.rows.filter(o=>!R.includes(o));IMP.ready=null;
    /* 0.4.20: after Send, the find and change boxes keep what you typed (all but the amount), so the next batch is one amount away */
    rpc('books_payees').then(x=>{if(x)PAYEES=x}).catch(()=>{});/* 0.4.27: after Send, every box clears for the next batch */showAllImp();IMP.fc=null;['impNm','impCat','impTag'].forEach(k=>$(k).value='');setTimeout(()=>{$('impQ').focus()},50);undoOffer(bt,R,n+(n===1?' line':' lines')+' sent to the register');flash(n+(n===1?' line':' lines')+' sent to the register. '+IMP.rows.filter(o=>!o.dup).length+' left here.');RDIRTY=true;drawImport();reloadQuiet()}
@@ -3465,7 +3482,7 @@ function bkMatch(){
 /* 0.4.35: the Bank button shows how many new bank lines are waiting. Books checks the bank once a day per account. */
 function bkCache(){try{return JSON.parse(localStorage.getItem('books_bkn')||'{}')}catch(_){return {}}}
 function bkSet(acct,n){const m=bkCache();m[acct]={day:today(),n};try{localStorage.setItem('books_bkn',JSON.stringify(m))}catch(_){}bkBadge()}
-function bkBadge(){const b=$('bankBtn');if(!b||!REGACCT)return;const c=bkCache()[REGACCT];let s=b.querySelector('.bkn');
+function bkBadge(){const b=$('bankBtn');if(!b||!REGACCT)return;const c=bkCache()[REGACCT];if($('wBankN')){$('wBankN').textContent=c?c.n:0;$('wBankN').className=c&&c.n?'hot':''}let s=b.querySelector('.bkn');
  if(c&&c.n>0){if(!s){s=document.createElement('span');s.className='bkn';b.appendChild(s)}s.textContent=c.n;b.title=c.n+(c.n===1?' new bank line is':' new bank lines are')+' waiting (checked '+(c.day===today()?'today':isoToUS(c.day))+')'}
  else{if(s)s.remove();b.title=c?'No new bank lines (checked '+(c.day===today()?'today':isoToUS(c.day))+')':''}}
 async function bkDaily(){const a=REGACCT;if(!a||!$('bankBtn'))return;bkBadge();const c=bkCache()[a];if(c&&c.day===today())return;if(bkDaily._busy===a)return;bkDaily._busy=a;
