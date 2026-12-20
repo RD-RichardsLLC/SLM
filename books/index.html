@@ -705,8 +705,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.30';
+const VERSION='0.4.31';
 const HISTORY=[
+ {v:'0.4.31',d:'Dec 20, 2026',items:[['A Find button in the register.','A 🔍 Find button now sits next to Find and change at the top of the register. Type part of a payee, an amount, a category or a tag, then click a line in the list and the register jumps right to it. Ctrl+F does the same.']]},
  {v:'0.4.30',d:'Dec 20, 2026',items:[['A way back out of Send.','When the button turns green to send lines to the register, a Cancel button shows right beside it. Click Cancel and nothing is sent; the lines stay in the window so you can change them again.']]},
  {v:'0.4.29',d:'Dec 20, 2026',items:[['Undo asks what to take back.','Click Undo and a small window asks: Undo the last batch you sent, or Undo everything you sent since you opened Books. It has a Cancel button and an X.'],['No more Got it after Change.','Clicking Change in the bank lines window no longer pops up a note. The count of new lines no longer hangs off the left edge of the bottom line. After you send lines, a short note says how many went in and how many are left, then goes away by itself.']]},
  {v:'0.4.28',d:'Dec 20, 2026',items:[['Undo is in the window.','After you send lines to the register, a red Undo button is on the bottom line of the bank lines window, right after the Uncheck buttons. It says how many lines it will take back. After Enter, the window closes, so the Undo shows at the bottom left of the screen instead.']]},
@@ -1675,7 +1676,7 @@ function badgePick(){const f=document.createElement('input');f.type='file';f.acc
  f.click()}
 /* ---------- register ---------- */
 async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT='';REGSORT={k:'d',up:false}}drawReg._a=REGACCT;
- const PICK='<div class="rpick"><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button><button class="impbtn" id="bankBtn">🏦 Bank</button><button class="impbtn" id="fixBtn">✎ Find and change</button></div>';
+ const PICK='<div class="rpick"><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button><button class="impbtn" id="bankBtn">🏦 Bank</button><button class="impbtn" id="findBtn" title="Find a line in this account and jump to it (Ctrl+F)">🔍 Find</button><button class="impbtn" id="fixBtn">✎ Find and change</button></div>';
  let side='<div id="badgeBox"></div>';
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+(ls.startsWith('<div class="regbar">')?ls:'<div class="regbar">'+PICK+'</div>'+ls)+'</section></div>';
  if(REGACCT==='ALLCOIN'){await drawMaster(fetchRows,wrap,side,PICK);return}
@@ -1725,7 +1726,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
  const h=wrap(side,'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length):''));
- $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;if($('fixBtn'))$('fixBtn').onclick=openFix;
+ $('main').innerHTML=h;pinVars();bindAcctPills();if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
  /* 0.4.13: a loan register gets its own Loan button: rate, payment, record a payment, schedule it monthly, all in one window */
  {const la=ACCTS[REGACCT];if(la&&la.kind==='loan'&&$('fixBtn')&&!$('loanBtn')){const lb=document.createElement('button');lb.className='impbtn';lb.id='loanBtn';lb.textContent='💲 Loan payments';$('fixBtn').after(lb);lb.onclick=()=>{LOANI=REGACCT;LOANTAB='det';openLoans()}}}
  if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
@@ -4580,7 +4581,7 @@ $('fOnly').onclick=()=>{const q=$('fq').value.trim();if(!q)return;REGFILT=q;INL=
 $('fq').oninput=()=>{const q=$('fq').value.trim().toLowerCase();if(!q){$('fres').innerHTML='';return}
  const hits=REGROWS.filter(r=>findHit(r,q)).slice().reverse();
  $('fn').textContent=hits.length+' found'+(hits.length>200?' (showing the newest 200)':'');
- $('fres').innerHTML=hits.slice(0,200).map(r=>'<div class="fr" data-f="'+r.id+'"><div>'+isoToUS(r.d)+'</div><div><div>'+esc(r.p||'')+'</div><div class="s">'+esc(catLabelOf(r).t)+(r.m?' · '+esc(r.m):'')+'</div></div><div class="a">'+money(r.a,true)+'</div></div>').join('');
+ $('fres').innerHTML=hits.slice(0,200).map(r=>'<div class="fr" data-f="'+r.id+'"><div>'+isoToUS(r.d)+'</div><div><div>'+esc(r.p||'')+'</div><div class="s">'+esc(catLabelOf(r).t)+(r.m?' · '+esc(r.m):'')+(r.g?' · '+esc(r.g):'')+'</div></div><div class="a">'+money(r.a,true)+'</div></div>').join('');
  $('fres').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{$('ovFind').classList.remove('show');goToTxn(REGACCT,x.dataset.f)})};
 $('fq').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('fres').querySelector('[data-f]');if(f)f.click()}});
 function openGo(){$('goErr').textContent='';$('goD').value=isoToUS(today());$('ovGo').classList.add('show');setTimeout(()=>{$('goD').focus();$('goD').select()},30)}
