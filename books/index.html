@@ -456,6 +456,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #impApply.send{background:#1f8a3a;border-color:#1f8a3a;color:#fff}
 .topout{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;margin-left:6px;cursor:pointer;white-space:nowrap}.topout:hover{background:rgba(255,255,255,.15)}
 .imptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-start;margin-right:10px}.closebar .imptools button{background:#fff;color:var(--blue2);border:1px solid #c9d2e0;font-weight:500;padding:7px 12px;font-size:14px}.closebar .imptools #impAll{font-weight:700;border-color:#1471b3}.imptools:empty{display:none}.imptools .fbbtn{padding:5px 10px;font-size:13px}.imptools #impAll{font-weight:600;border-color:#1471b3}.impcnt{font-weight:700;color:var(--ink,#1d3557);margin-right:4px;white-space:nowrap}.impsum2{font-size:13px;color:var(--sub);margin:2px 0 6px}
+#impFoot{padding:0 16px!important;border:0!important}#impFoot .err:empty{display:none}.closebar #impGo{width:auto;margin:0 10px 0 0;height:auto;padding:9px 20px;font-size:15px;font-weight:700;border-radius:10px;background:#1471b3}.closebar #impGo:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -695,8 +696,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.24';
+const VERSION='0.4.25';
 const HISTORY=[
+ {v:'0.4.25',d:'Dec 20, 2026',items:[['Enter checked lines moved to the bottom line.','In the bank lines window, the Enter checked lines button now sits on the very bottom line, right beside Close, so the list gets more room.']]},
  {v:'0.4.24',d:'Dec 20, 2026',items:[['Uncheck all stays in sight.','In the bank lines window, the count of new lines and the Uncheck all, Check all, Show all lines and Uncheck the ones with no category buttons now sit on the bottom line next to the Close button. They stay put when you scroll, and the list has more room.']]},
  {v:'0.4.23',d:'Dec 20, 2026',items:[['Sign out is easy to find.','A Sign out button now sits at the top right, next to the gear. Point at it to see which email you\'re signed in with.']]},
  {v:'0.4.22',d:'Dec 20, 2026',items:[['Payee names to pick from.','In the bank lines window, typing in Change payee name to lists the payee names you already use (like Paychex - Salary when you type PAY). Click one, or press Enter for the top one. The Find payee box also says you can double-click a payee in the list.']]},
@@ -4610,7 +4612,9 @@ async function trkDel(u){if(!u)return;
  try{await rpc('books_tracked_delete',{p_id:u.id});await trkDraw();toast('Stopped tracking '+u.name+'.')}catch(e){$('trkErr').textContent=e.message}}
 /* 0.4.23: Sign out sits in the top bar, with who you're signed in as when you point at it */
 /* 0.4.24: the bank-lines buttons go on the bottom line, next to Close */
-{const cb=$('ovImp').querySelector(':scope .sheet > .closebar');if(cb){cb.style.alignItems='center';cb.prepend($('impTools'))}}
+{const cb=$('ovImp').querySelector(':scope .sheet > .closebar');if(cb){cb.style.alignItems='center';cb.prepend($('impTools'));const g=$('impGo'),f=$('impFoot');cb.insertBefore(g,cb.lastElementChild);
+ /* 0.4.25: Enter checked lines sits on the bottom line beside Close; it shows when the old footer would */
+ const sy=()=>{g.style.display=f.style.display==='none'?'none':''};sy();new MutationObserver(sy).observe(f,{attributes:true,attributeFilter:['style']})}}
 new MutationObserver(()=>{const f=$('impBody').firstElementChild;if(!f||!f.classList.contains('impsum2'))$('impTools').innerHTML=''}).observe($('impBody'),{childList:true});
 $('topOut').onclick=()=>$('logout').click();
 setInterval(()=>{const b=$('topOut');if(b)b.title=S&&S.email?'Signed in as '+S.email+'. Click to sign out.':'Sign out'},1500);
