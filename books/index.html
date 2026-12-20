@@ -730,8 +730,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.44';
+const VERSION='0.4.45';
 const HISTORY=[
+ {v:'0.4.45',d:'Dec 20, 2026',items:[['Show just one kind of line in a wallet.','The wallet lists have a new Show box next to Coin and Year. Pick Airdrops, Rewards, Bought, Sold or any other kind, and the list shows only those. It lists only the kinds that wallet really has. Pick Everything to see it all again.']]},
  {v:'0.4.44',d:'Dec 20, 2026',items:[['Pictures on Airdrop and Reward.','In the wallet lists, the Airdrop pill has a little parachute and the Reward pill has a hand catching a coin.']]},
  {v:'0.4.43',d:'Dec 20, 2026',items:[['Account box trimmed.','The Account box at the top of the register is about 40% narrower. It still fits the whole account name.']]},
  {v:'0.4.42',d:'Dec 20, 2026',items:[['The account name fits again.','The Account box at the top of the register is wider and the buttons beside it are a little tighter, so a name like NFCU-BC-3274 shows in full.']]},
@@ -3050,6 +3051,9 @@ function coinCalc(lines){
  const costLeft={};for(const c in lots)costLeft[c]=lots[c].reduce((t,x)=>t+x.cost,0);
  return {rows,hold,cashIn,cashOut,yr,costLeft}}
 /* 0.3.83: each crypto register and the master ledger keep their Wallet / Coin / Year picks, even after a refresh */
+/* 0.4.45: a Show filter on the wallet lists: just airdrops, just rewards, and so on. It lists only the kinds that wallet has. */
+const kKey=r=>r.mv?'moved':r.k,kName=k=>k==='moved'?'Moved between wallets':({reward:'Rewards',airdrop:'Airdrops',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Trades',send:'Sent out',receive:'Received',money_in:'Money in',money_out:'Dollars out',fee:'Network fees'}[k]||k);
+const kSel=(rows,cur)=>{const ks=[...new Set(rows.map(kKey))].sort((a,b)=>kName(a).localeCompare(kName(b)));return '<label for="cfK">Show</label><select id="cfK"><option value="">Everything</option>'+ks.map(k=>'<option value="'+k+'"'+(cur===k?' selected':'')+'>'+esc(kName(k))+'</option>').join('')+'</select>'};
 function cfGet(id){try{return (JSON.parse(localStorage.getItem('books_cfilt')||'{}'))[id]||{}}catch(_){return {}}}
 function cfPut(id,o){try{const m=JSON.parse(localStorage.getItem('books_cfilt')||'{}');m[id]=o;localStorage.setItem('books_cfilt',JSON.stringify(m))}catch(_){}}
 async function coinLoad(id){
@@ -3061,7 +3065,7 @@ async function coinLoad(id){
 async function drawCoinReg(fetchRows,wrap,side,PICK){
  const a=ACCTS[REGACCT];let stale=[];
  if(fetchRows||COIN.acct!==a.id){$('main').innerHTML=wrap(side,'<div class="loading">Loading…</div>');bindAcctPills();try{stale=await coinLoad(a.id)}catch(e){toast(e.message)}}
- if(COIN.fa!==a.id){const o=cfGet(a.id);COIN.fc=o.c||'';COIN.fy=o.y||'';COIN.fa=a.id}
+ if(COIN.fa!==a.id){const o=cfGet(a.id);COIN.fc=o.c||'';COIN.fy=o.y||'';COIN.fk=o.k||'';COIN.fa=a.id}
  const C=coinCalc(COIN.lines);
  const coins=Object.keys(C.hold).filter(c=>Math.abs(C.hold[c])>1e-9).sort(coinByVal(C.hold));
  let val=0,unp=[];coins.forEach(c=>{const p=coinLatest(c);if(p==null)unp.push(c);else val+=C.hold[c]*p});a.bal=val;
@@ -3077,8 +3081,8 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(C.yr[y].gain>=0?'pos':'neg')+'">'+m0(C.yr[y].gain)+'</b> · income <b>'+m0(C.yr[y].inc)+'</b></span></div>').join('')+'</details>'+
   '<p class="coinnote">Gains are first in, first out (FIFO), like CoinLedger. Lines marked ≈ used a market price where the real cost isn’t known.</p></div>';
  const allc=[...new Set(COIN.lines.flatMap(l=>[l.is,l.os]).filter(Boolean))].sort(),yrs=[...new Set(COIN.lines.map(l=>String(l.ts).slice(0,4)))].sort().reverse();if(COIN.lines.length){if(COIN.fc&&!allc.includes(COIN.fc))COIN.fc='';if(COIN.fy&&!yrs.includes(COIN.fy))COIN.fy=''}
- const bar='<div class="cfilt"><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(COIN.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(COIN.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>';
- const L=C.rows.filter(r=>(!COIN.fc||r.is===COIN.fc||r.os===COIN.fc)&&(!COIN.fy||r.d.startsWith(COIN.fy))).reverse();
+ const bar='<div class="cfilt"><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(COIN.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(COIN.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select>'+((COIN.fk&&!C.rows.some(r=>kKey(r)===COIN.fk)?(COIN.fk=''):0),kSel(C.rows,COIN.fk))+'</div>';
+ const L=C.rows.filter(r=>(!COIN.fc||r.is===COIN.fc||r.os===COIN.fc)&&(!COIN.fy||r.d.startsWith(COIN.fy))&&(!COIN.fk||kKey(r)===COIN.fk)).reverse();
  let list='<div class="creg"><div class="chead"><div>Date</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">Coins held after</div></div>';
  if(!COIN.lines.length)list+='<div class="empty">Nothing here yet. Tap Import file and pick the activity files you downloaded from your exchange (Uphold or Coinbase; you can pick several at once).</div>';
  list+=L.map(r=>{const hc=COIN.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='money_out'?-r.oq:r.k==='buy'?-(r.os==='USD'?+r.oq:+(r.usd||0)):(r.k==='sell'||r.k==='sellsend')?+(r.usd||0):null;
@@ -3091,7 +3095,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="fixBtn">✎ Find and change</button>','').replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',(Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'<button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
  a.cn=COIN.lines.length;pinVars();dbl2($('cwNow'),()=>showPick(a.id,coins,C.hold,()=>drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)));bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
- $('cfC').onchange=e=>{COIN.fc=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
+ $('cfK').onchange=e=>{COIN.fk=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy,k:COIN.fk});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfC').onchange=e=>{COIN.fc=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy,k:COIN.fk});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy,k:COIN.fk});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
 
@@ -3120,10 +3124,10 @@ function mstBuild(){const A=mstAccts(),per={};let rows=[];
  const tot={};rows.forEach(r=>{if(r.mv){const f=(+r.oq)-(+r.mv.iq);if(f)tot[r.os]=(tot[r.os]||0)-f}else{if(r.os)tot[r.os]=(tot[r.os]||0)-(+r.oq||0);if(r.is)tot[r.is]=(tot[r.is]||0)+(+r.iq||0)}r.th={...tot}});
  MST.rows=rows;MST.per=per;return {rows,per,tot}}
 function mstDol(r){return r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='money_out'?-r.oq:r.k==='buy'?-(r.os==='USD'?+r.oq:+(r.usd||0)):(r.k==='sell'||r.k==='sellsend')?+(r.usd||0):null}
-function mstShown(){return MST.rows.filter(r=>(!MST.fw||r.w===MST.fw||(r.mv&&r.mv.w===MST.fw))&&(!MST.fc||r.is===MST.fc||r.os===MST.fc)&&(!MST.fy||r.d.startsWith(MST.fy)))}
+function mstShown(){return MST.rows.filter(r=>(!MST.fw||r.w===MST.fw||(r.mv&&r.mv.w===MST.fw))&&(!MST.fc||r.is===MST.fc||r.os===MST.fc)&&(!MST.fy||r.d.startsWith(MST.fy))&&(!MST.fk||kKey(r)===MST.fk))}
 async function drawMaster(fetchRows,wrap,side,PICK){
  if(fetchRows||COIN.acct!=='ALLCOIN'){$('main').innerHTML=wrap(side,'<div class="loading">Loading every wallet…</div>');bindAcctPills();try{await mstLoad()}catch(e){toast(e.message)}}
- if(!MST.got){const o=cfGet('ALLCOIN');MST.fw=o.w||'';MST.fc=o.c||'';MST.fy=o.y||'';MST.got=true}if(MST.fw&&!mstAccts().some(a=>a.id===MST.fw))MST.fw='';
+ if(!MST.got){const o=cfGet('ALLCOIN');MST.fw=o.w||'';MST.fc=o.c||'';MST.fy=o.y||'';MST.fk=o.k||'';MST.got=true}if(MST.fw&&!mstAccts().some(a=>a.id===MST.fw))MST.fw='';
  const A=mstAccts(),{per,tot}=mstBuild(),an=id=>(ACCTS[id]||{}).name||'';
  const roth=a=>!!(a.dt&&a.dt.roth);
  const coins=Object.keys(tot).filter(c=>Math.abs(tot[c])>1e-9).sort(coinByVal(tot));
@@ -3140,7 +3144,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  /* 0.3.82: the Coin list shows only coins that have lines here, for the wallet picked */
  const allc=[...new Set(all.filter(inW).flatMap(r=>[r.is,r.os]).filter(Boolean))].sort((x,y)=>String(COINNM[x]||x).localeCompare(COINNM[y]||y));if(MST.fc&&!allc.includes(MST.fc))MST.fc='';
  const yrs=[...new Set(all.filter(inW).map(r=>r.d.slice(0,4)))].sort().reverse();if(MST.fy&&!yrs.includes(MST.fy))MST.fy='';
- const bar='<div class="cfilt"><label for="mfW">Wallet</label><select id="mfW"><option value="">All wallets</option>'+A.map(a=>'<option value="'+a.id+'"'+(MST.fw===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(MST.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(MST.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>';
+ const bar='<div class="cfilt"><label for="mfW">Wallet</label><select id="mfW"><option value="">All wallets</option>'+A.map(a=>'<option value="'+a.id+'"'+(MST.fw===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(MST.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(MST.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select>'+((MST.fk&&!all.filter(inW).some(r=>kKey(r)===MST.fk)?(MST.fk=''):0),kSel(all.filter(inW),MST.fk))+'</div>';
  const L=mstShown().slice().reverse();
  let list='<div class="creg mst"><div class="chead"><div>Date</div><div>Wallet</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">All wallets hold after</div></div>';
  if(!all.length)list+='<div class="empty">No wallets yet. Tap New wallet to make one.</div>';
@@ -3158,7 +3162,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  pinVars();bindAcctPills();dbl2($('mstNow'),()=>showPick('ALLCOIN',coins,tot,()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK)));$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');
  livePxStart(coins.filter(c=>!STABLE.has(c)));
  const re=()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK);
- const sv=()=>cfPut('ALLCOIN',{w:MST.fw,c:MST.fc,y:MST.fy});$('mfW').onchange=e=>{MST.fw=e.target.value;sv();re()};$('cfC').onchange=e=>{MST.fc=e.target.value;sv();re()};$('cfY').onchange=e=>{MST.fy=e.target.value;sv();re()};
+ const sv=()=>cfPut('ALLCOIN',{w:MST.fw,c:MST.fc,y:MST.fy,k:MST.fk});$('cfK').onchange=e=>{MST.fk=e.target.value;sv();re()};$('mfW').onchange=e=>{MST.fw=e.target.value;sv();re()};$('cfC').onchange=e=>{MST.fc=e.target.value;sv();re()};$('cfY').onchange=e=>{MST.fy=e.target.value;sv();re()};
 }
 /* 0.3.91: once a month, Books checks every wallet that has an address on its own, the first time it's opened after the month is up */
 const AUTOCHK='books_autochk',AUTODAYS=30;
