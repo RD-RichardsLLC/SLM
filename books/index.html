@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.8';
+const VERSION='0.4.9';
 const HISTORY=[
+ {v:'0.4.9',d:'Dec 20, 2026',items:[['Enter only the lines you check in the bank lines window.','Only checked lines go in when you press Enter. Unchecked lines are not entered and are not thrown away; they come back the next time you get bank lines. Uncheck all, find the lines you want, change them (Change checks them for you), then Enter. Check all and Uncheck all now keep your Find payee search.']]},
  {v:'0.4.8',d:'Dec 20, 2026',items:[['Find payee runs all the way across again in the bank lines window.','Find payee gets the whole width again, so you can see what is in it when you pick more than one payee with Ctrl. Find amount is now a small box at the end of that row.']]},
  {v:'0.4.7',d:'Dec 20, 2026',items:[['Accounts in the orange category picker in the bank lines window.','Tapping a line\'s orange category in the bank lines window now lists your other accounts at the top as transfers, so you can make that line a transfer right there. Type nfcu, navy federal, cu, reliable or any part of an account name to find it.']]},
  {v:'0.4.6',d:'Dec 20, 2026',items:[['Transfers in the bank lines window.','The Change category to box in the bank lines window now lists your accounts as Transfer: [account], the same as in Find and change. Type transfer, or words from the account name like Navy Federal BC 3274 or Reliable. Lines you mark as a transfer go in tied to that account, so the other side shows up there too.']]},
@@ -2664,12 +2665,12 @@ function drawImport(){
  if(sh.length){const allOff=sh.every(o=>o.off);
   const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
   h=h.replace('<span id="impAllSlot"></span>','<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>');
-  h=h.replace('<div class="improw','<div class="impall">'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')+'</div><p class="impnote">Uncheck a line to leave it out (it won’t come back). Ctrl+click lines to pick just some of them; otherwise Change does every line showing.</p><div class="improw')}
+  h=h.replace('<div class="improw','<div class="impall">'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')+'</div><p class="impnote">Only checked lines go in. Unchecked lines aren’t entered and come back next time you get bank lines. Ctrl+click lines to pick just some of them; otherwise Change does every line showing.</p><div class="improw')}
  $('impBody').innerHTML=h;
  const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impQA').value='';$('impSug').hidden=true};
  if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
  /* 0.3.59: after unchecking the lines you found, the whole list comes back so you can see the rest */
- if($('impAll'))$('impAll').onclick=()=>{const off=!sh.every(o=>o.off);sh.forEach(o=>o.off=off);if(q)showAll();drawImport()};
+ if($('impAll'))$('impAll').onclick=()=>{const off=!sh.every(o=>o.off);sh.forEach(o=>o.off=off);drawImport()};
  if($('impNoCat'))$('impNoCat').onclick=()=>{sh.forEach(o=>{if(!o.c&&!o.m)o.off=true});if(q)showAll();drawImport()};
  if($('impSelX'))$('impSelX').onclick=()=>{IMP.sel.clear();drawImport()};
  /* 0.3.57: click a line to pick it, Ctrl+click to add or drop one, Shift+click for a run of lines */
@@ -2683,7 +2684,7 @@ function drawImport(){
  $('impBody').querySelectorAll('[data-ik]').forEach(b=>b.onchange=()=>{IMP.rows[+b.dataset.ik].off=!b.checked;drawImport()});
  $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()},IMP.acct)});
  const on=nw.filter(o=>!o.off).length,off=nw.length-on;
- $('impFoot').style.display=(nw.length||mt)?'block':'none';$('impGo').textContent=on?'Enter '+on+(on===1?' line':' lines')+(mt?' and check off '+mt:'')+(off?', leave out '+off:''):mt?'Check off '+mt+(mt===1?' match':' matches')+(off?', leave out '+off:''):'Leave out '+off+(off===1?' line':' lines');
+ $('impFoot').style.display=(nw.length||mt)?'block':'none';$('impGo').textContent=on?'Enter '+on+(on===1?' checked line':' checked lines')+(mt?' and check off '+mt:''):mt?'Check off '+mt+(mt===1?' match':' matches'):'Nothing checked';$('impGo').disabled=!on&&!mt;
 }
 /* 0.3.53: as you type, a little list of the payees that match drops down; pick one to fill the box */
 function impSug(){const q=(IMP&&IMP.qs&&IMP.qs.size?IMP.qp:$('impQ').value).trim().toLowerCase(),b=$('impSug');if(!q||!IMP){b.hidden=true;return}
@@ -2815,13 +2816,13 @@ $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc;if(!n
  const L=impTargets();if(!L.length)return;
  if(nm){const bs=[...new Set(L.map(o=>(o.b||o.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
   for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}
- L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}});
+ L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}o.off=false});
  toast(L.length+(L.length===1?' line':' lines')+' changed'+(nm?'. New ones named like this will come in as '+nm:''));
  IMP.q='';IMP.qs=null;IMP.fc=null;IMP.sel.clear();$('impQ').value='';$('impNm').value='';$('impCat').value='';drawImport()};
 $('impGo').onclick=async()=>{
- const sk=IMP.rows.filter(o=>!o.dup&&!o.match&&o.off).map(o=>o.x),nw=IMP.rows.filter(o=>!o.dup&&!(o.off&&!o.match)),mt=nw.filter(o=>o.match).length;$('impGo').disabled=true;$('impErr').textContent='';
+ const sk=[],wait=IMP.rows.filter(o=>!o.dup&&!o.match&&o.off).length,nw=IMP.rows.filter(o=>!o.dup&&!(o.off&&!o.match)),mt=nw.filter(o=>o.match).length;if(!nw.length)return;$('impGo').disabled=true;$('impErr').textContent='';
  try{let n=0;if(sk.length)await rpc('books_skip',{p_acct:IMP.acct,p_ext:sk});for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
-  $('ovImp').classList.remove('show');toast(n+(n===1?' line':' lines')+' added'+(nw.length-n>0?', '+(nw.length-n)+' checked off':'')+(sk.length?', '+sk.length+' left out':''));REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
+  $('ovImp').classList.remove('show');toast(n+(n===1?' line':' lines')+' added'+(nw.length-n>0?', '+(nw.length-n)+' checked off':'')+(wait?'. '+wait+' unchecked '+(wait===1?'line waits':'lines wait')+' for next time':''));REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
  catch(e){$('impErr').textContent=e.message}
  $('impGo').disabled=false;
 };
