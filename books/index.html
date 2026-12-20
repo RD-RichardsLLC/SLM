@@ -455,6 +455,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .lnsum>div{background:#f4f7fb;border-radius:10px;padding:8px 10px}.lnsum small{display:block;color:var(--sub);font-size:12px}.lnsum b{font-size:16px}
 #impApply.send{background:#1f8a3a;border-color:#1f8a3a;color:#fff}
 .topout{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;margin-left:6px;cursor:pointer;white-space:nowrap}.topout:hover{background:rgba(255,255,255,.15)}
+.imptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-start;margin-right:10px}.closebar .imptools button{background:#fff;color:var(--blue2);border:1px solid #c9d2e0;font-weight:500;padding:7px 12px;font-size:14px}.closebar .imptools #impAll{font-weight:700;border-color:#1471b3}.imptools:empty{display:none}.imptools .fbbtn{padding:5px 10px;font-size:13px}.imptools #impAll{font-weight:600;border-color:#1471b3}.impcnt{font-weight:700;color:var(--ink,#1d3557);margin-right:4px;white-space:nowrap}.impsum2{font-size:13px;color:var(--sub);margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -551,7 +552,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="sb" id="fixBody"></div>
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixClose" type="button">Close</button><button class="btn" id="fixGo" type="button" disabled>Change</button></div>
 </div></div>
-<div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button class="x" data-close="ovImp">×</button></div>
+<div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><div class="imptools" id="impTools"></div><button class="x" data-close="ovImp">×</button></div>
  <div id="impFind" class="impfind" hidden><div class="impfr"><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Type a payee, or double-click one in the list" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Find amount</label><input class="inp" id="impQA" inputmode="decimal" placeholder="707.03" autocomplete="off"></div></div>
   <div class="impfr"><div class="implw impqw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"><div class="impsug" id="impNmSug" hidden></div></div><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
  <div class="sb" id="impBody"></div>
@@ -694,8 +695,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.23';
+const VERSION='0.4.24';
 const HISTORY=[
+ {v:'0.4.24',d:'Dec 20, 2026',items:[['Uncheck all stays in sight.','In the bank lines window, the count of new lines and the Uncheck all, Check all, Show all lines and Uncheck the ones with no category buttons now sit on the bottom line next to the Close button. They stay put when you scroll, and the list has more room.']]},
  {v:'0.4.23',d:'Dec 20, 2026',items:[['Sign out is easy to find.','A Sign out button now sits at the top right, next to the gear. Point at it to see which email you\'re signed in with.']]},
  {v:'0.4.22',d:'Dec 20, 2026',items:[['Payee names to pick from.','In the bank lines window, typing in Change payee name to lists the payee names you already use (like Paychex - Salary when you type PAY). Click one, or press Enter for the top one. The Find payee box also says you can double-click a payee in the list.']]},
  {v:'0.4.21',d:'Dec 20, 2026',items:[['No more doubles when the bank renumbers its lines.','Sometimes the bank sends lines you already have with new ID numbers. Get new lines now skips any line already in the account with the same date and the same amount, one for one, so nothing goes in twice.']]},
@@ -2690,7 +2692,7 @@ async function readImport(f){
 }
 function drawImport(){
  const nw=IMP.rows.filter(o=>!o.dup&&!o.match),dup=IMP.rows.filter(o=>o.dup).length,mt=IMP.rows.filter(o=>!o.dup&&o.match).length;
- let h='<div class="card sum impsum"><div style="flex:1"><div class="big">'+nw.length+' new</div><span id="impAllSlot"></span><div class="lbl">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div></div></div>';
+ let h='<div class="impsum2">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div>';
  if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
  const qa=($('impQA').value||'').trim(),q=((IMP.q||'').trim().toLowerCase())||(qa?' ':''),hit=impHit,sh=nw.filter(hit);
  $('impFind').hidden=nw.length<2&&!qa;if(!IMP.q)$('impQ').value='';
@@ -2701,16 +2703,18 @@ function drawImport(){
  $('impApply').disabled=rdy?false:!(tg.length&&(doN||IMP.fc));$('impApply').classList.toggle('send',!!rdy);
  $('impApply').textContent=rdy?'Send '+IMP.ready.length+(IMP.ready.length===1?' line':' lines')+' to register':'Change '+tg.length+(IMP.sel.size?' selected':(tg.length===1?' line':' lines'));
  const qaSkip=qa?IMP.rows.filter(o=>(o.dup||o.match)&&impAmtHit(o)).length:0;
- if(q)h+='<div class="fbar impshow">Showing '+sh.length+' of '+nw.length+' lines'+(IMP.qs&&IMP.qs.size?' for '+IMP.qs.size+' payees':(IMP.q||'').trim()?' with “'+esc(IMP.q.trim())+'” in the payee':'')+(qa?' with an amount starting '+esc(qa):'')+' <button id="impShowAll">Show all lines</button></div>';
+ if(q)h+='<div class="fbar impshow">Showing '+sh.length+' of '+nw.length+' lines'+(IMP.qs&&IMP.qs.size?' for '+IMP.qs.size+' payees':(IMP.q||'').trim()?' with “'+esc(IMP.q.trim())+'” in the payee':'')+(qa?' with an amount starting '+esc(qa):'')+'</div>';
  if(qaSkip)h+='<div class="impnote">'+qaSkip+(qaSkip===1?' line with that amount is':' lines with that amount are')+' already in this account, so '+(qaSkip===1?'it isn’t':'they aren’t')+' listed here.</div>';
  if(q&&!sh.length)h+='<div class="empty">No new lines match that.</div>';
  sh.forEach((o,i)=>{const c=catOrX(o.c);
   h+='<div class="improw'+(o.off?' off':'')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
+ /* 0.4.24: the count and the Uncheck all / Show all buttons sit up on the title line, so they stay put when you scroll */
+ let tb='<span class="impcnt">'+nw.length+' new</span>'+(q?'<button class="fbbtn" id="impShowAll">Show all lines</button>':'');
  if(sh.length){const allOff=sh.every(o=>o.off);
   const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
-  h=h.replace('<span id="impAllSlot"></span>','<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>');
-  h=h.replace('<div class="improw','<div class="impall">'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')+'</div><p class="impnote">Only checked lines go in. Unchecked lines aren’t entered and come back next time you get bank lines. Ctrl+click lines to pick just some of them; otherwise Change does every line showing.</p><div class="improw')}
- $('impBody').innerHTML=h;
+  tb+='<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'');
+  h=h.replace('<div class="improw','<p class="impnote">Only checked lines go in. Unchecked lines aren’t entered and come back next time you get bank lines. Ctrl+click lines to pick just some of them; otherwise Change does every line showing.</p><div class="improw')}
+ $('impBody').innerHTML=h;$('impTools').innerHTML=tb;
  const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impQA').value='';$('impSug').hidden=true};
  if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
  /* 0.3.59: after unchecking the lines you found, the whole list comes back so you can see the rest */
@@ -4605,6 +4609,9 @@ async function trkDel(u){if(!u)return;
  if(!(await ask('Stop tracking '+u.name+'?','Your lines keep the '+u.name+' tag and their hours. They just won\'t get the Hours box, and its fuel will count in miles per gallon again.','Stop tracking')))return;
  try{await rpc('books_tracked_delete',{p_id:u.id});await trkDraw();toast('Stopped tracking '+u.name+'.')}catch(e){$('trkErr').textContent=e.message}}
 /* 0.4.23: Sign out sits in the top bar, with who you're signed in as when you point at it */
+/* 0.4.24: the bank-lines buttons go on the bottom line, next to Close */
+{const cb=$('ovImp').querySelector(':scope .sheet > .closebar');if(cb){cb.style.alignItems='center';cb.prepend($('impTools'))}}
+new MutationObserver(()=>{const f=$('impBody').firstElementChild;if(!f||!f.classList.contains('impsum2'))$('impTools').innerHTML=''}).observe($('impBody'),{childList:true});
 $('topOut').onclick=()=>$('logout').click();
 setInterval(()=>{const b=$('topOut');if(b)b.title=S&&S.email?'Signed in as '+S.email+'. Click to sign out.':'Sign out'},1500);
 $('logout').onclick=()=>{saveS(null);$('ovGear').classList.remove('show');META=null;$('main').innerHTML='';showLogin()};
