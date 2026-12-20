@@ -472,7 +472,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #bankBtn{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}#bankBtn:hover{filter:brightness(1.08)}
 .wreg .wl:nth-child(even){background:#f7f9fc}.wreg .wl:hover{background:#eaf3fb}
 .improw[data-ir]:nth-of-type(even){background:#f8fafc}.improw[data-ir]:hover{background:#eef5fc}.improw{transition:opacity .25s,transform .25s}.improw.going{opacity:0;transform:translateX(24px)}
-#noticeBox{left:18px!important;right:auto;bottom:18px!important;transform:none!important;max-width:min(440px,92vw)!important}
+#noticeBox{left:14px!important;right:auto;bottom:18px!important;transform:none!important;max-width:240px!important;flex-wrap:wrap}body:has(.ov.show) #noticeBox{bottom:86px!important}
 .imphq{width:24px;height:24px;border-radius:50%;border:1px solid #c9d2e0;background:#fff;color:var(--sub);font-weight:700;font-size:14px;cursor:pointer;margin-left:8px;flex:none;line-height:1}.imphq:hover{border-color:var(--blue);color:var(--blue)}
 .imphelp{display:flex;gap:10px;align-items:flex-start;margin:6px 16px 0;padding:8px 10px 8px 12px;background:#f4f8fd;border:1px solid #d6e3f1;border-radius:10px;font-size:13.5px;color:#1d3557}.imphelp[hidden]{display:none}.imphelp span{flex:1}.imphelp button{border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--sub);line-height:1}
 #ovImp .closebar .imptools button{border-color:#dfe5ec!important;color:var(--sub)!important;font-weight:500!important}
@@ -722,8 +722,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.38';
+const VERSION='0.4.39';
 const HISTORY=[
+ {v:'0.4.39',d:'Dec 20, 2026',items:[['Notices stay off the buttons.','The Got it notice in the bottom left corner is narrower, and it moves up when a window is open, so it never sits on top of Uncheck all or the other bottom buttons.']]},
  {v:'0.4.38',d:'Dec 20, 2026',items:[['A cleaner look.','The buttons at the top of the register are solid now, and Bank is the blue one. Every other line in the register and the bank lines window is lightly shaded, and the line under your mouse lights up.'],['Left panel.','Your company name shows as a clean header. The balance card adds Not cleared yet. In and Out are two tiles for the month with the net under them. A new Waiting for you card shows bank lines and receipts waiting; click either one to open it.'],['Bank lines window.','The instructions moved behind a small ? next to the title. Lines you send fade out of the list. The Uncheck buttons are quieter so Send and Enter stand out.'],['Notices moved to the corner.','The Got it notices now sit at the bottom left corner, out of the way of your lines and the Enter and Close buttons.']]},
  {v:'0.4.37',d:'Dec 20, 2026',items:[['Find payee matches from the start of the name.','In the bank lines window, typing lo finds Lowe\'s and Love\'s, but not Florida Department of Highway Safety. The drop-down list under Find payee works the same way.']]},
  {v:'0.4.36',d:'Dec 20, 2026',items:[['The Showing bar stays at the bottom.','When a month has only a line or two, the Showing 1 of 11 transactions bar now stays down at the bottom of the screen instead of riding up under the first line. The Group, Account and month drop-downs open over it, so nothing gets covered.']]},
