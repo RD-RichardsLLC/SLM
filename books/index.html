@@ -691,8 +691,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.3.99';
+const VERSION='0.4.0';
 const HISTORY=[
+ {v:'0.4.0',d:'Dec 19, 2026',items:[['Refreshes when a line moves.','Instead of checking every 20 seconds, Books now refreshes the register as soon as a line changes anywhere: the other side of a transfer, a bank download, Find and change, or a change made in another window. If you are typing or have a window open, it waits and catches up the moment you are done.']]},
  {v:'0.3.99',d:'Dec 19, 2026',items:[['The register keeps itself up to date.','You no longer need to refresh the page. When you come back to the Books window, and every 20 seconds while a register is showing, Books checks for changes and redraws the lines and balances by itself, like the other side of a transfer you entered in another account, or a change made in another window. It waits while you are typing, editing a line or have a window open, so it never interrupts you. Crypto wallets are not included.']]},
  {v:'0.3.98',d:'Dec 19, 2026',items:[['Transfers keep both sides in step.','When Find and change gives a new payee name or memo to a transfer, the other side of the transfer, in the other account, gets it too, the same as when you edit one line by hand.']]},
  {v:'0.3.97',d:'Dec 19, 2026',items:[['Find and change by memo and tag too.','Find and change now finds lines by any mix of four things: payee, memo, category and tag. Fill in one box or several, and only the lines that match all of them show. Find memo and Find tag find any line that has those words. Then change any of the four on the checked lines: payee name, memo, category or tag. Leave a change box blank to keep what is there.']]},
@@ -1364,8 +1365,8 @@ async function okGroup(i){
  try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:null,p_set_cat:false,p_reviewed:true});REVIEW.splice(i,1);OPEN={};drawReview();toast('OK’d '+g.n+(g.n>1?' lines':' line'))}catch(e){toast(e.message)}
 }
 async function reloadMetaQuiet(){try{const m=await rpc('books_meta');META.accounts=m.accounts;ACCTS={};m.accounts.forEach(a=>ACCTS[a.id]=a)}catch(e){}}
-/* 0.3.99: keep the register up to date by itself. When you come back to the Books window, and every 20 seconds while it's
-   showing, Books quietly checks the register you're on. If a line changed anywhere (another account's side of a transfer,
+/* 0.3.99/0.4.0: keep the register up to date by itself. The database marks the moment any line changes (books_stamp);
+   Books checks that mark every few seconds and redraws the register you're on only when something actually moved. If a line changed anywhere (another account's side of a transfer,
    another window, a fix made for you), it redraws with the new lines and balances. It waits while you're typing,
    editing a line or have a window open, so nothing you're doing gets interrupted. */
 let LIVE_BUSY=false;
@@ -1378,7 +1379,11 @@ async function liveRefresh(){
   if(acct!==REGACCT||INL||document.querySelector('.ov.show'))return;
   if(JSON.stringify(rows)!==JSON.stringify(REGROWS)){REGROWS=rows;await reloadMetaQuiet();const y=window.scrollY;await drawReg(false);window.scrollTo(0,y)}}
  catch(_){}finally{LIVE_BUSY=false}}
-window.addEventListener('focus',()=>liveRefresh());document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveRefresh()});setInterval(liveRefresh,20000);
+let LIVE_STAMP=null,LIVE_PEND=false;
+async function liveTick(){if(document.hidden)return;try{const st=await rpc('books_stamp');if(LIVE_STAMP===null){LIVE_STAMP=st;return}if(st!==LIVE_STAMP){LIVE_STAMP=st;LIVE_PEND=true}}catch(_){}
+ if(LIVE_PEND){const r0=REGROWS;await liveRefresh();if(!LIVE_BUSY&&(REGROWS!==r0||liveIdle()))LIVE_PEND=false}}
+function liveIdle(){const ae=document.activeElement;return !(INL||document.querySelector('.ov.show')||document.querySelector('.ddp:not([hidden])')||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))}
+window.addEventListener('focus',()=>liveTick());document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});setInterval(liveTick,4000);
 async function applyGroup(i,cat){
  const g=REVIEW[i];
  try{
