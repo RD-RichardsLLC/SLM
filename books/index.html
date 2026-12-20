@@ -551,8 +551,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixClose" type="button">Close</button><button class="btn" id="fixGo" type="button" disabled>Change</button></div>
 </div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button class="x" data-close="ovImp">×</button></div>
- <div id="impFind" class="impfind" hidden><div class="impfr"><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Start typing a payee, like int" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Find amount</label><input class="inp" id="impQA" inputmode="decimal" placeholder="707.03" autocomplete="off"></div></div>
-  <div class="impfr"><div class="implw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"></div><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
+ <div id="impFind" class="impfind" hidden><div class="impfr"><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Type a payee, or double-click one in the list" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Find amount</label><input class="inp" id="impQA" inputmode="decimal" placeholder="707.03" autocomplete="off"></div></div>
+  <div class="impfr"><div class="implw impqw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"><div class="impsug" id="impNmSug" hidden></div></div><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
  <div class="sb" id="impBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
 </div></div>
@@ -693,8 +693,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.21';
+const VERSION='0.4.22';
 const HISTORY=[
+ {v:'0.4.22',d:'Dec 20, 2026',items:[['Payee names to pick from.','In the bank lines window, typing in Change payee name to lists the payee names you already use (like Paychex - Salary when you type PAY). Click one, or press Enter for the top one. The Find payee box also says you can double-click a payee in the list.']]},
  {v:'0.4.21',d:'Dec 20, 2026',items:[['No more doubles when the bank renumbers its lines.','Sometimes the bank sends lines you already have with new ID numbers. Get new lines now skips any line already in the account with the same date and the same amount, one for one, so nothing goes in twice.']]},
  {v:'0.4.20',d:'Dec 20, 2026',items:[['Send keeps your boxes filled in.','After you send lines to the register, Find payee, Change payee name to and Change category to keep what you typed. Only Find amount clears, and the cursor waits there, so the next batch is just a new amount and Change.']]},
  {v:'0.4.19',d:'Dec 20, 2026',items:[['The payee list gets out of the way.','In the bank lines window, the list of payees under Find payee closes as soon as you click into Find amount, Change payee name to or Change category to, so it no longer covers those boxes.']]},
@@ -2749,7 +2750,17 @@ function impTargets(){const nw=IMP.rows.filter(o=>!o.dup&&!o.match);if(IMP.sel&&
 /* 0.4.4: Find amount. Typing 707 finds 707.03 and 707.63; typing 707.03 finds just that. Works with Find payee. */
 function impAmtHit(o){const t=($('impQA')&&$('impQA').value||'').replace(/[$,\s-]/g,'');if(!t)return true;return Math.abs(+o.a).toFixed(2).startsWith(t)}
 function impHit(o){if(!impAmtHit(o))return false;if(IMP.qs&&IMP.qs.size)return IMP.qs.has(o.p);const q=(IMP.q||'').trim().toLowerCase();return !q||(o.p||'').toLowerCase().includes(q)}
-$('impNm').oninput=()=>drawImport();
+/* 0.4.22: Change payee name to lists your payee names as you type, like Quicken */
+function impNmSug(){const q=$('impNm').value.trim().toLowerCase(),b=$('impNmSug');if(!q){b.hidden=true;return}
+ const all=[...new Set(PAYEES.map(x=>x.p).filter(Boolean))],st=all.filter(p=>p.toLowerCase().startsWith(q)),inn=all.filter(p=>!p.toLowerCase().startsWith(q)&&p.toLowerCase().includes(q)),L=st.sort((a,c)=>a.localeCompare(c)).concat(inn.sort((a,c)=>a.localeCompare(c))).slice(0,12);
+ if(!L.length||L.length===1&&L[0].toLowerCase()===q){b.hidden=true;return}
+ b.innerHTML=L.map(p=>'<button data-pn="'+esc(p)+'">'+esc(p)+'</button>').join('')+'<button class="sgx" id="impNmX">Close</button>';b.hidden=false;
+ b.querySelectorAll('[data-pn]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('impNm').value=x.dataset.pn;b.hidden=true;drawImport();$('impCat').focus()});
+ $('impNmX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
+$('impNm').oninput=()=>{drawImport();impNmSug()};
+$('impNm').onblur=()=>setTimeout(()=>{$('impNmSug').hidden=true},150);
+$('impNm').addEventListener('keydown',e=>{const b=$('impNmSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
+ else if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-pn]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}});
 /* 0.4.19: the payee list under Find payee closes when you go to another box, so it can't cover Change payee name to and Change category to */
 ['impNm','impCat','impQA'].forEach(id=>$(id).addEventListener('focus',()=>{$('impSug').hidden=true}));
 /* 0.3.56: the category box fills in as you type, like everywhere else: a short list of categories whose name
