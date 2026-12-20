@@ -487,6 +487,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .pl-g{background:#eaf3de;color:#27500a!important}.pl-a{background:#faeeda;color:#633806!important}.pl-b{background:#e6f1fb;color:#0c447c!important}.pl-t{background:#e1f5ee;color:#085041!important}.pl-c{background:#faece7;color:#712b13!important}.pl-k{background:#fbeaf0;color:#72243e!important}.pl-o{background:#f1efe8;color:#4a4a42!important}.pl-x{background:#efefef;color:#444!important}.pl-p{background:#eeedfe;color:#3c3489!important}
 .cact .pill{font-weight:600}
 /* 0.4.42: room for the whole account name in the top row */.regbar{gap:8px!important}.regbar .impbtn{padding:0 10px!important;font-size:14px!important}.regbar .moncombo{width:150px!important;flex:none}.regbar .gpick{gap:6px;flex-wrap:nowrap!important;align-items:center}.regbar .gpick .dd:first-child{flex:0 0 112px}.regbar .gpick .dd:nth-child(2){flex:0 1 230px;min-width:160px}@media(max-width:1420px){.regbar{flex-wrap:wrap!important}.regbar .rpick{flex:1 1 100%;margin-top:0}}.regbar .ddb{padding:7px 10px;gap:4px}
+.kic{width:18px;height:18px;vertical-align:-4px;margin:0 4px 0 -2px}
 </style>
 </head>
 <body>
@@ -729,8 +730,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.43';
+const VERSION='0.4.44';
 const HISTORY=[
+ {v:'0.4.44',d:'Dec 20, 2026',items:[['Pictures on Airdrop and Reward.','In the wallet lists, the Airdrop pill has a little parachute and the Reward pill has a hand catching a coin.']]},
  {v:'0.4.43',d:'Dec 20, 2026',items:[['Account box trimmed.','The Account box at the top of the register is about 40% narrower. It still fits the whole account name.']]},
  {v:'0.4.42',d:'Dec 20, 2026',items:[['The account name fits again.','The Account box at the top of the register is wider and the buttons beside it are a little tighter, so a name like NFCU-BC-3274 shows in full.']]},
  {v:'0.4.41',d:'Dec 20, 2026',items:[['Colored categories and tags in the register.','Each category shows as a colored pill under the payee: income is green, fuel is tan, repairs are blue, transfers are gray, and other groups get their own color. Tags like Kubota show as purple pills. The header row is a soft blue.'],['Crypto lists match.','The wallet lists have the same soft blue header, and what happened (Reward, Airdrop, Bought, Sold) shows as a colored pill.']]},
@@ -3011,6 +3013,8 @@ function coinPxLine(c){const p=coinLatest(c);if(p==null)return 'no price';const 
 function coinRowHtml(c,q,dc){const p=coinLatest(c);
  return '<div class="coinrow"'+(dc?' data-c="'+c+'"':'')+'><div><b>'+esc(COINNM[c]||c)+'</b>'+(c!=='USD'?'<small class="cpx">'+coinPxLine(c)+'</small>':'')+'</div><span>'+(c!=='USD'?'Tokens: ':'')+cq0(q,c)+(c!=='USD'?'<small class="cv">'+(p!=null?'Value: '+m0(q*p):'')+'</small>':'')+'</span></div>'}
 const kPill=k=>({reward:'pl-g',airdrop:'pl-a',buy:'pl-b',sell:'pl-c',sellsend:'pl-c',trade:'pl-t',money_in:'pl-g',money_out:'pl-o',fee:'pl-x',send:'pl-x',receive:'pl-x'}[k]||'pl-x');
+/* 0.4.44: a little parachute on Airdrop and a hand catching a coin on Reward */
+const kIcon=k=>k==='airdrop'?'<svg class="kic" viewBox="0 0 24 24" fill="none" stroke="#633806" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 8 0 0 1 18 0z" fill="#EF9F27"/><path d="M9 10a3 8 0 0 1 6 0"/><path d="M3 10l8 9M21 10l-8 9M9 10l2.5 9M15 10l-2.5 9"/><rect x="10" y="19" width="4" height="3.5" rx="0.6" fill="#633806"/></svg>':k==='reward'?'<svg class="kic" viewBox="0 0 24 24" fill="none" stroke="#27500A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="6.5" r="4" fill="#C0DD97"/><path d="M14 4.6v3.8"/><rect x="1.5" y="14" width="3.5" height="7" rx="0.6" fill="#27500A"/><path d="M5 15h3.5l3 1.5h3a1.4 1.4 0 0 1 0 2.8H11"/><path d="M5 20l6 1.5 9.5-4a1.5 1.5 0 0 0-1.2-2.7L15.8 16"/></svg>':'';
 const KLBL={money_in:'Money in',money_out:'Dollars out',buy:'Bought',sell:'Sold',sellsend:'Sold and sent',trade:'Traded',send:'Sent out',receive:'Received',reward:'Reward',airdrop:'Airdrop',fee:'Network fees'};
 function coinPx(sym,d){if(!sym)return null;if(STABLE.has(sym))return 1;const P=COIN.px[sym];if(!P)return null;
  if(P[d]!=null)return +P[d];const ks=Object.keys(P).sort();let best=null;for(const k of ks){if(k<=d)best=k;else break}return best&&(new Date(d)-new Date(best))/864e5<=7?+P[best]:null}
@@ -3081,7 +3085,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   const g=r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
   const tm=coinTime(r),dc=dol==null&&r.cost!=null&&Math.abs(r.cost)>=0.005&&/^(receive|send|fee|trade)$/.test(r.k)?'<span class="muted">'+(r.cest?'≈ ':'')+'cost '+money(r.cost)+'</span>':'';
   const ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric',timeZone:'UTC'}):isoToUS(r.d);
-  return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div><div class="cact"><span class="pill '+kPill(r.k)+'">'+(KLBL[r.k]||r.k)+'</span><small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
+  return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div><div class="cact"><span class="pill '+kPill(r.k)+'">'+kIcon(r.k)+(KLBL[r.k]||r.k)+'</span><small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
@@ -3144,7 +3148,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
   const g=r.mv?'':r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
   const cr=r.mv?r.mv:r,dc=dol==null&&cr.cost!=null&&Math.abs(cr.cost)>=0.005&&/^(receive|send|fee|trade)$/.test(cr.k)?'<span class="muted">'+(cr.cest?'≈ ':'')+'cost '+money(cr.cost)+'</span>':'';
   const wal=r.mv?'<div class="cwal"><b>'+esc(an(r.w))+'</b><br>→ <b>'+esc(an(r.mv.w))+'</b></div>':'<div class="cwal"><b>'+esc(an(r.w))+'</b></div>';
-  const what=r.mv?'<span class="pill pl-x">Moved</span><small>between your wallets'+(+r.oq-(+r.mv.iq)>1e-12?' · fee '+cq(+r.oq-(+r.mv.iq),r.os)+' '+r.os:'')+'</small>':'<span class="pill '+kPill(r.k)+'">'+(KLBL[r.k]||r.k)+'</span><small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small>';
+  const what=r.mv?'<span class="pill pl-x">Moved</span><small>between your wallets'+(+r.oq-(+r.mv.iq)>1e-12?' · fee '+cq(+r.oq-(+r.mv.iq),r.os)+' '+r.os:'')+'</small>':'<span class="pill '+kPill(r.k)+'">'+kIcon(r.k)+(KLBL[r.k]||r.k)+'</span><small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small>';
   return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div>'+wal+'<div class="cact">'+what+'</div>'+
   '<div class="r q">'+(r.mv?cq(r.mv.iq,r.mv.is)+' <span class="ctag">'+r.mv.is+'</span>':r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
