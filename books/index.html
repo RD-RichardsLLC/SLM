@@ -730,8 +730,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.45';
+const VERSION='0.4.46';
 const HISTORY=[
+ {v:'0.4.46',d:'Dec 20, 2026',items:[['Wallets show what they\'re worth in the Account list.','When you open the Account drop-down under Investments, each wallet now shows what it is worth today, not $0.00. It shows three dots for a second while it adds them up.']]},
  {v:'0.4.45',d:'Dec 20, 2026',items:[['Show just one kind of line in a wallet.','The wallet lists have a new Show box next to Coin and Year. Pick Airdrops, Rewards, Bought, Sold or any other kind, and the list shows only those. It lists only the kinds that wallet really has. Pick Everything to see it all again.']]},
  {v:'0.4.44',d:'Dec 20, 2026',items:[['Pictures on Airdrop and Reward.','In the wallet lists, the Airdrop pill has a little parachute and the Reward pill has a hand catching a coin.']]},
  {v:'0.4.43',d:'Dec 20, 2026',items:[['Account box trimmed.','The Account box at the top of the register is about 40% narrower. It still fits the whole account name.']]},
@@ -2578,7 +2579,7 @@ function bindAcctPills(){drawBadge();if(!$('grpBtn'))return;if($('acNewLink'))$(
  $('grpTxt').textContent=GRP;$('accTxt').textContent=mst?'All wallets: master ledger':cur&&grpOf(cur)===GRP?cur.name:'Pick an account';
  const head=t=>'<div class="ddh"><span>'+esc(t)+'</span><button class="ddx" type="button" aria-label="Close" data-ddx>✕</button></div>';
  const openG=()=>{$('grpPan').innerHTML=head('Pick a group')+GROUPS.map(g=>{const n=grpAccts(g).length;return '<button type="button" class="ddr'+(g===GRP?' cur':'')+'" data-grp="'+g+'"><span>'+g+'</span><span class="ddn">'+(n?n+(n===1?' account':' accounts'):'none yet')+'</span></button>'}).join('');$('grpPan').hidden=false};
- const openA=()=>{const L=grpAccts(GRP),inv=GRP==='Investments';$('accPan').innerHTML=head(GRP+' accounts')+(inv&&L.length?'<button type="button" class="ddr mst'+(mst?' cur':'')+'" data-acc="ALLCOIN"><span>All wallets: master ledger<small class="ddc">every wallet and exchange in one list</small></span><span></span></button>':'')+(L.length?L.map(a=>'<button type="button" class="ddr'+(a.id===REGACCT?' cur':'')+'" data-acc="'+a.id+'"><span>'+esc(a.name)+'<small class="ddc">'+tcount(isInv(a)?a.cn:a.n)+'</small></span><span class="'+(+a.bal<0?'neg':'')+'">'+money(+a.bal||0)+'</span></button>').join(''):'<div class="ddnone">No '+GRP.toLowerCase()+' accounts yet. Use File, then New account.</div>')+(inv?'<button type="button" class="ddr nw" data-newwal>＋ New wallet</button>':'');$('accPan').hidden=false};
+ const openA=()=>{const L=grpAccts(GRP),inv=GRP==='Investments';$('accPan').innerHTML=head(GRP+' accounts')+(inv&&L.length?'<button type="button" class="ddr mst'+(mst?' cur':'')+'" data-acc="ALLCOIN"><span>All wallets: master ledger<small class="ddc">every wallet and exchange in one list</small></span><span></span></button>':'')+(L.length?L.map(a=>'<button type="button" class="ddr'+(a.id===REGACCT?' cur':'')+'" data-acc="'+a.id+'"><span>'+esc(a.name)+'<small class="ddc">'+tcount(isInv(a)?a.cn:a.n)+'</small></span><span class="'+(+a.bal<0?'neg':'')+'">'+(isInv(a)&&!a.wv?'…':money(+a.bal||0))+'</span></button>').join(''):'<div class="ddnone">No '+GRP.toLowerCase()+' accounts yet. Use File, then New account.</div>')+(inv?'<button type="button" class="ddr nw" data-newwal>＋ New wallet</button>':'');$('accPan').hidden=false;if(inv&&L.some(a=>isInv(a)&&!a.wv)){WALV.at=0;walValAll().then(ok=>{if(ok&&$('accPan')&&!$('accPan').hidden&&GRP==='Investments')openA()})}};
  $('grpBtn').onclick=e=>{e.stopPropagation();const o=!$('grpPan').hidden;ddClose();if(!o)openG()};
  $('accBtn').onclick=e=>{e.stopPropagation();const o=!$('accPan').hidden;ddClose();if(!o)openA()};
  [$('grpPan'),$('accPan')].forEach(p=>p.onclick=e=>{e.stopPropagation();
@@ -3068,7 +3069,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  if(COIN.fa!==a.id){const o=cfGet(a.id);COIN.fc=o.c||'';COIN.fy=o.y||'';COIN.fk=o.k||'';COIN.fa=a.id}
  const C=coinCalc(COIN.lines);
  const coins=Object.keys(C.hold).filter(c=>Math.abs(C.hold[c])>1e-9).sort(coinByVal(C.hold));
- let val=0,unp=[];coins.forEach(c=>{const p=coinLatest(c);if(p==null)unp.push(c);else val+=C.hold[c]*p});a.bal=val;
+ let val=0,unp=[];coins.forEach(c=>{const p=coinLatest(c);if(p==null)unp.push(c);else val+=C.hold[c]*p});a.bal=val;a.wv=true;
  const left=coins.reduce((t,c)=>t+(c==='USD'?0:(C.costLeft[c]||0)),0)+(C.hold.USD||0);
  const gAll=Object.values(C.yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(C.yr).reduce((t,x)=>t+x.inc,0);
  const ys=Object.keys(C.yr).sort().reverse();
@@ -3225,6 +3226,14 @@ function xrplRows(T,A,have){const own={};Object.values(ACCTS).forEach(x=>{const 
  return rows.sort((a,b)=>a.ts<b.ts?-1:1)}
 async function xrplPull(a){const A=xrplAddr(a);const T=await xrplHistory(A);const rows=xrplRows(T,A,COIN.lines.map(l=>String(l.x||'')));return rows.length?await rpc('books_coin_import',{p_acct:a.id,p_rows:rows}):0}
 
+/* 0.4.46: the Account drop-down shows what each wallet is worth now, not $0. Worked out once when you open the Investments list, then kept. */
+let WALV={at:0,busy:false};
+async function walValAll(){if(WALV.busy||Date.now()-WALV.at<300000)return false;WALV.busy=true;
+ try{const A=Object.values(ACCTS).filter(isInv);const L=await Promise.all(A.map(a=>rpc('books_coin_lines',{p_acct:a.id}).catch(()=>[])));
+  const syms=[...new Set(L.flat().flatMap(l=>[l.is,l.os]).filter(c=>c&&!STABLE.has(c)))];const px=syms.length?(await rpc('books_coin_prices',{p_syms:syms})||{}):{};
+  const last=c=>{if(STABLE.has(c))return 1;if(LIVEPX.px[c]!=null)return LIVEPX.px[c];const P=px[c];if(!P)return null;const ks=Object.keys(P).sort();return ks.length?+P[ks[ks.length-1]]:null};
+  const keep=COIN.px;COIN.px=px;try{A.forEach((a,i)=>{const C=coinCalc(L[i]||[]);let v=0;for(const [c,q] of Object.entries(C.hold)){if(Math.abs(q)<1e-9)continue;const pr=last(c);if(pr!=null)v+=q*pr}a.bal=v;a.wv=true;a.cn=(L[i]||[]).length})}finally{COIN.px=keep}
+  WALV.at=Date.now();return true}catch(_){return false}finally{WALV.busy=false}}
 /* 0.3.73: Crypto portfolio — every coin register on one page, live prices */
 let PF={rows:null,open:new Set()};
 const isRoth=a=>!!(a&&a.dt&&a.dt.roth);
