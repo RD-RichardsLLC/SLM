@@ -757,8 +757,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.51';
+const VERSION='0.4.52';
 const HISTORY=[
+ {v:'0.4.52',d:'Dec 20, 2026',items:[['New categories from the register line.','Typing a new category name on a register line could get stuck when the name started with the same letter as one of your accounts. Books turned it into an account name in [brackets] and Tab did nothing. Now Tab asks to set up the new category, like it should.']]},
  {v:'0.4.51',d:'Dec 20, 2026',items:[['Review, Register and New entry buttons work again.','In 0.4.50 the three buttons at the top right stopped answering clicks. Fixed.']]},
  {v:'0.4.50',d:'Dec 20, 2026',items:[['Create a report.','Reports, then Create a report. Pick the dates, what to subtotal by (category, payee, tag, account or month) and how to sort. Check off the accounts, categories, payees and tags you want in it. Click the little arrow beside a category to pick just some of its subcategories. Amount from and Amount to work the way they do in Find.'],['My saved reports.','Type a report name and click Save report. It shows in the list on the left and under the Reports menu. Click it any time to run it again with fresh numbers.'],['Cleared, transfers and every line.','The Include line picks Cleared, Not cleared and Reconciled lines, adds Transfers, and Show each line lists every transaction under its total. Click any line to go to it in the register.'],['Print or Excel.','Print gives just the report. Export to Excel saves a file that opens in Excel or Google Sheets.'],['Menus fixed.','The first choices in the File, Edit, Tools and Reports menus were hiding behind the year and Account row on the register. They show again.']]},
  {v:'0.4.49',d:'Dec 20, 2026',items:[['Ending balance at the bottom of the register.','The bar at the bottom of each account register now shows the ending balance on the right, next to the number of transactions.']]},
@@ -2424,9 +2425,14 @@ function bindInline(r,focusId){
   items=items.slice(0,60);hi=0;
   drop.innerHTML=items.length?items.map((x,i)=>'<button data-i="'+i+'" class="'+(i===hi?'hi ':'')+(x.acc?'acc':'')+'">'+esc(x.label)+'</button>').join(''):'<div class="none">Not in your list. Press Tab and it asks to set it up.</div>';
   drop.style.display='block';placeDrop(ci,drop);drop.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pickCatI(items[+b.dataset.i]);$('iM').focus()});}
- function fillCat(){const typed=ci.value.slice(0,ci.selectionStart??ci.value.length),nt=catNorm(typed);if(!nt)return;const br=nt.startsWith('[');
-  const k=items.findIndex(x=>br?catNorm(x.label).startsWith(nt):catNorm(x.label).replace(/^\[/,'').startsWith(nt));if(k<0)return;const x=items[k];
-  const L=x.label,off=(!br&&L.startsWith('['))?1:0,at=off+catCut(L.slice(off),nt.length);ci.value=L;ci.setSelectionRange(at,L.length);hi=k;markHi()}
+ function fillCat(){let typed=ci.value.slice(0,ci.selectionStart??ci.value.length);
+  /* 0.4.52: a [ that Books put there itself (from filling in an account name) isn't something you typed. Without this, a new name starting with the same letter as an account got stuck as [Name and couldn't be set up */
+  const cut=autoBr&&typed.startsWith('[');if(cut)typed=typed.slice(1);autoBr=false;
+  const nt=catNorm(typed);if(!nt)return;const br=nt.startsWith('[');
+  const k=items.findIndex(x=>br?catNorm(x.label).startsWith(nt):catNorm(x.label).replace(/^\[/,'').startsWith(nt));
+  if(k<0){if(cut){const rest=ci.value.slice(ci.selectionEnd??ci.value.length);ci.value=typed+rest;ci.setSelectionRange(typed.length,typed.length)}return}const x=items[k];
+  const L=x.label,off=(!br&&L.startsWith('['))?1:0,at=off+catCut(L.slice(off),nt.length);autoBr=off===1;ci.value=L;ci.setSelectionRange(at,L.length);hi=k;markHi()}
+ let autoBr=false;
  function markHi(){drop.querySelectorAll('[data-i]').forEach((b,i)=>b.classList.toggle('hi',i===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})}
  function pickCatI(x){if(x){catVal=x.v;ci.value=x.label}drop.style.display='none';dirtyCat=false;updOdo()}
  let catBusy=false;
