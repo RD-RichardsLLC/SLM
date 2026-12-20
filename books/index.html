@@ -457,11 +457,15 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .topout{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;margin-left:6px;cursor:pointer;white-space:nowrap}.topout:hover{background:rgba(255,255,255,.15)}
 .imptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-start;margin-right:10px}.closebar .imptools button{background:#fff;color:var(--blue2);border:1px solid #c9d2e0;font-weight:500;padding:7px 12px;font-size:14px}.closebar .imptools #impAll{font-weight:700;border-color:#1471b3}.imptools:empty{display:none}.imptools .fbbtn{padding:5px 10px;font-size:13px}.imptools #impAll{font-weight:600;border-color:#1471b3}.impcnt{font-weight:700;color:var(--ink,#1d3557);margin-right:4px;white-space:nowrap}.impsum2{font-size:13px;color:var(--sub);margin:2px 0 6px}
 #impFoot{padding:0 16px!important;border:0!important}#impFoot .err:empty{display:none}.closebar #impGo{width:auto;margin:0 10px 0 0;height:auto;padding:9px 20px;font-size:15px;font-weight:700;border-radius:10px;background:#1471b3}.closebar #impGo:disabled{opacity:.5}
+.impaw{width:105px}.imptw{width:200px;flex:none}.imptw .inp{width:100%}.imptag{display:inline-block;margin-left:8px;font-size:12px;color:#7a4b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:10px;padding:1px 8px;font-weight:600}
+#undoBar{position:fixed;left:16px;bottom:16px;z-index:9999;background:#1d3557;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#undoBar[hidden]{display:none}#undoBar button{border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}#undoGo{background:#ffb020;color:#1d1d1d}#undoX{background:transparent;color:#fff;font-size:20px!important;padding:2px 8px!important}
+#ovImp .sheet{height:calc(100vh - 10px)!important;max-height:calc(100vh - 10px)!important}
 </style>
 </head>
 <body>
 <div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="frc">Find and replace category…</button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="pf">Crypto portfolio…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button><button class="topout" id="topOut" type="button">Sign out</button></div>
 <div id="dueBar" style="display:none"></div>
+<div id="undoBar" hidden><span id="undoT"></span><button id="undoGo" type="button">Undo</button><button id="undoX" type="button" aria-label="Close" title="Close">×</button></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
@@ -554,8 +558,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixClose" type="button">Close</button><button class="btn" id="fixGo" type="button" disabled>Change</button></div>
 </div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><div class="imptools" id="impTools"></div><button class="x" data-close="ovImp">×</button></div>
- <div id="impFind" class="impfind" hidden><div class="impfr"><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Type a payee, or double-click one in the list" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Find amount</label><input class="inp" id="impQA" inputmode="decimal" placeholder="707.03" autocomplete="off"></div></div>
-  <div class="impfr"><div class="implw impqw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"><div class="impsug" id="impNmSug" hidden></div></div><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
+ <div id="impFind" class="impfind" hidden><div class="impfr"><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Type or double-click a payee" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="implw impqw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"><div class="impsug" id="impNmSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Amount from</label><input class="inp" id="impQA" inputmode="decimal" placeholder="100.00" autocomplete="off"></div><div class="impaw"><label class="implab" for="impQB">Amount to</label><input class="inp" id="impQB" inputmode="decimal" placeholder="150.00" autocomplete="off"></div></div>
+  <div class="impfr"><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><div class="imptw"><label class="implab" for="impTag">Tag</label><input class="inp" id="impTag" placeholder="Like Toyota" autocomplete="off"></div><button class="fbbtn pri" id="impApply" disabled>Change</button></div></div>
  <div class="sb" id="impBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
 </div></div>
@@ -696,8 +700,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.25';
+const VERSION='0.4.26';
 const HISTORY=[
+ {v:'0.4.26',d:'Dec 20, 2026',items:[['Undo after Enter or Send.','Right after you enter or send bank lines, a bar at the bottom left says how many went in, with an Undo button. Undo takes that whole batch back out of the register and puts the lines back in the bank lines window. Click the X to close the bar.'],['Find amounts from and to.','Amount from and Amount to find every line in between, like 100 to 150. Fill in only Amount from and it works like before.'],['Tag lines from the bank lines window.','Type a tag, like Toyota, in the Tag box and click Change. The tag shows on the line and goes into the register with it.'],['New box layout and a taller window.','Top line: Find payee, Change payee name to, Amount from, Amount to. Second line: Change category to, Tag, and the Change button. The window now runs nearly the full height of the screen.']]},
  {v:'0.4.25',d:'Dec 20, 2026',items:[['Enter checked lines moved to the bottom line.','In the bank lines window, the Enter checked lines button now sits on the very bottom line, right beside Close, so the list gets more room.']]},
  {v:'0.4.24',d:'Dec 20, 2026',items:[['Uncheck all stays in sight.','In the bank lines window, the count of new lines and the Uncheck all, Check all, Show all lines and Uncheck the ones with no category buttons now sit on the bottom line next to the Close button. They stay put when you scroll, and the list has more room.']]},
  {v:'0.4.23',d:'Dec 20, 2026',items:[['Sign out is easy to find.','A Sign out button now sits at the top right, next to the gear. Point at it to see which email you\'re signed in with.']]},
@@ -2696,20 +2701,20 @@ function drawImport(){
  const nw=IMP.rows.filter(o=>!o.dup&&!o.match),dup=IMP.rows.filter(o=>o.dup).length,mt=IMP.rows.filter(o=>!o.dup&&o.match).length;
  let h='<div class="impsum2">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div>';
  if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
- const qa=($('impQA').value||'').trim(),q=((IMP.q||'').trim().toLowerCase())||(qa?' ':''),hit=impHit,sh=nw.filter(hit);
+ const qa=(($('impQA').value||'')+($('impQB').value||'')).trim(),q=((IMP.q||'').trim().toLowerCase())||(qa?' ':''),hit=impHit,sh=nw.filter(hit);
  $('impFind').hidden=nw.length<2&&!qa;if(!IMP.q)$('impQ').value='';
  if(!IMP.sel)IMP.sel=new Set();
- const tg=impTargets(),doN=$('impNm').value.trim();
+ const tg=impTargets(),doN=$('impNm').value.trim()||$('impTag').value.trim();
  /* 0.4.18: after Change, the same button turns into Send N to register, for just the lines you changed */
  if(IMP.ready)IMP.ready=IMP.ready.filter(o=>IMP.rows.includes(o));const rdy=IMP.ready&&IMP.ready.length&&!doN&&!IMP.fc;
  $('impApply').disabled=rdy?false:!(tg.length&&(doN||IMP.fc));$('impApply').classList.toggle('send',!!rdy);
  $('impApply').textContent=rdy?'Send '+IMP.ready.length+(IMP.ready.length===1?' line':' lines')+' to register':'Change '+tg.length+(IMP.sel.size?' selected':(tg.length===1?' line':' lines'));
  const qaSkip=qa?IMP.rows.filter(o=>(o.dup||o.match)&&impAmtHit(o)).length:0;
- if(q)h+='<div class="fbar impshow">Showing '+sh.length+' of '+nw.length+' lines'+(IMP.qs&&IMP.qs.size?' for '+IMP.qs.size+' payees':(IMP.q||'').trim()?' with “'+esc(IMP.q.trim())+'” in the payee':'')+(qa?' with an amount starting '+esc(qa):'')+'</div>';
+ if(q)h+='<div class="fbar impshow">Showing '+sh.length+' of '+nw.length+' lines'+(IMP.qs&&IMP.qs.size?' for '+IMP.qs.size+' payees':(IMP.q||'').trim()?' with “'+esc(IMP.q.trim())+'” in the payee':'')+esc(impAmtTxt())+'</div>';
  if(qaSkip)h+='<div class="impnote">'+qaSkip+(qaSkip===1?' line with that amount is':' lines with that amount are')+' already in this account, so '+(qaSkip===1?'it isn’t':'they aren’t')+' listed here.</div>';
  if(q&&!sh.length)h+='<div class="empty">No new lines match that.</div>';
  sh.forEach((o,i)=>{const c=catOrX(o.c);
-  h+='<div class="improw'+(o.off?' off':'')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
+  h+='<div class="improw'+(o.off?' off':'')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+(o.g?'<span class="imptag">'+esc(o.g)+'</span>':'')+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
  /* 0.4.24: the count and the Uncheck all / Show all buttons sit up on the title line, so they stay put when you scroll */
  let tb='<span class="impcnt">'+nw.length+' new</span>'+(q?'<button class="fbbtn" id="impShowAll">Show all lines</button>':'');
  if(sh.length){const allOff=sh.every(o=>o.off);
@@ -2717,7 +2722,7 @@ function drawImport(){
   tb+='<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck the '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'');
   h=h.replace('<div class="improw','<p class="impnote">Only checked lines go in. Unchecked lines aren’t entered and come back next time you get bank lines. Ctrl+click lines to pick just some of them; otherwise Change does every line showing.</p><div class="improw')}
  $('impBody').innerHTML=h;$('impTools').innerHTML=tb;
- const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impQA').value='';$('impSug').hidden=true};
+ const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impQA').value='';$('impQB').value='';$('impSug').hidden=true};
  if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
  /* 0.3.59: after unchecking the lines you found, the whole list comes back so you can see the rest */
  if($('impAll'))$('impAll').onclick=()=>{const off=!sh.every(o=>o.off);sh.forEach(o=>o.off=off);drawImport()};
@@ -2746,17 +2751,22 @@ function impSug(){const q=(IMP&&IMP.qs&&IMP.qs.size?IMP.qp:$('impQ').value).trim
    const v=[...IMP.qs].join(' + ');$('impQ').value=v;IMP.q=v||IMP.qp;if(!IMP.qs.size){$('impQ').value=IMP.qp}drawImport();impSug();return}
   IMP.qs=null;if(IMP.sel)IMP.sel.clear();$('impQ').value=p;IMP.q=p;b.hidden=true;drawImport();$('impNm').focus()});
  $('impSgX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
-$('impQA').oninput=()=>{IMP.ready=null;if(IMP.sel)IMP.sel.clear();drawImport()};
-function showAllImp(){IMP.q='';IMP.qs=null;if(IMP.sel)IMP.sel.clear();$('impQ').value='';$('impQA').value='';$('impSug').hidden=true}
+$('impTag').oninput=()=>{IMP.ready=null;drawImport()};$('impTag').onkeydown=e=>{if(e.key==='Enter'&&!$('impApply').disabled){e.preventDefault();$('impApply').click()}};
+$('impQA').oninput=$('impQB').oninput=()=>{IMP.ready=null;if(IMP.sel)IMP.sel.clear();drawImport()};
+function showAllImp(){IMP.q='';IMP.qs=null;if(IMP.sel)IMP.sel.clear();$('impQ').value='';$('impQA').value='';$('impQB').value='';$('impSug').hidden=true}
 $('impQ').oninput=()=>{IMP.ready=null;IMP.qs=null;if(IMP.sel)IMP.sel.clear();IMP.q=$('impQ').value;drawImport();impSug()};
 $('impQ').onfocus=impSug;$('impQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('impQ'))$('impSug').hidden=true},150);
 $('impQ').onkeydown=e=>{if(e.key==='Escape'&&!$('impSug').hidden){e.stopPropagation();$('impSug').hidden=true}};
-function impReset(){if($('impQA'))$('impQA').value='';['impQ','impNm','impCat'].forEach(k=>$(k).value='')}
+function impReset(){if($('impQA'))$('impQA').value='';['impQB','impTag','impQ','impNm','impCat'].forEach(k=>$(k).value='')}
 function impTargets(){const nw=IMP.rows.filter(o=>!o.dup&&!o.match);if(IMP.sel&&IMP.sel.size)return nw.filter(o=>IMP.sel.has(o));
  return (IMP.q||'').trim()?nw.filter(impHit):[]}
 /* 0.3.60: payees picked from the drop-down with Ctrl+click are all shown together */
 /* 0.4.4: Find amount. Typing 707 finds 707.03 and 707.63; typing 707.03 finds just that. Works with Find payee. */
-function impAmtHit(o){const t=($('impQA')&&$('impQA').value||'').replace(/[$,\s-]/g,'');if(!t)return true;return Math.abs(+o.a).toFixed(2).startsWith(t)}
+/* 0.4.26: Amount from and Amount to. Only From: amounts starting with it (like before). Both: every amount from one to the other. Only To: up to it. */
+function impAmtV(id){return ($(id)&&$(id).value||'').replace(/[$,\s-]/g,'')}
+function impAmtHit(o){const t=impAmtV('impQA'),u=impAmtV('impQB'),v=Math.abs(+o.a);if(!t&&!u)return true;
+ if(t&&!u)return v.toFixed(2).startsWith(t);const lo=t?+t:0,hi=+u;if(isNaN(lo)||isNaN(hi))return false;return v>=Math.min(lo,hi)-0.0001&&v<=Math.max(lo,hi)+0.0001}
+function impAmtTxt(){const t=impAmtV('impQA'),u=impAmtV('impQB');return t&&u?' with amounts from '+t+' to '+u:u?' with amounts up to '+u:t?' with an amount starting '+t:''}
 function impHit(o){if(!impAmtHit(o))return false;if(IMP.qs&&IMP.qs.size)return IMP.qs.has(o.p);const q=(IMP.q||'').trim().toLowerCase();return !q||(o.p||'').toLowerCase().includes(q)}
 /* 0.4.22: Change payee name to lists your payee names as you type, like Quicken */
 function impNmSug(){const q=$('impNm').value.trim().toLowerCase(),b=$('impNmSug');if(!q){b.hidden=true;return}
@@ -2770,7 +2780,7 @@ $('impNm').onblur=()=>setTimeout(()=>{$('impNmSug').hidden=true},150);
 $('impNm').addEventListener('keydown',e=>{const b=$('impNmSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
  else if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-pn]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}});
 /* 0.4.19: the payee list under Find payee closes when you go to another box, so it can't cover Change payee name to and Change category to */
-['impNm','impCat','impQA'].forEach(id=>$(id).addEventListener('focus',()=>{$('impSug').hidden=true}));
+['impNm','impCat','impQA','impQB','impTag'].forEach(id=>$(id).addEventListener('focus',()=>{$('impSug').hidden=true}));
 /* 0.3.56: the category box fills in as you type, like everywhere else: a short list of categories whose name
    (or any part of it, like Interest in Interest: Credit Card) starts with what you typed */
 /* 0.4.6: transfers in the category boxes of the bank lines window and Find and change. Type transfer, or any words
@@ -2878,24 +2888,24 @@ $('fixGo').onclick=async()=>{const L=fixRows().filter(r=>!FIX.off.has(r.id)),nm=
  fixGoTxt()};
 /* 0.3.53: change the name and/or the category of every found line. A new name also saves a renaming rule,
    so the next download with that bank name comes in with your name. */
-$('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc;
- if(!nm&&!fc&&IMP.ready&&IMP.ready.length){const R=IMP.ready.filter(o=>!o.dup);$('impApply').disabled=true;$('impErr').textContent='';
-  try{let n=0;for(let i=0;i<R.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:R.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
+$('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$('impTag').value.trim();
+ if(!nm&&!fc&&!tgv&&IMP.ready&&IMP.ready.length){const R=IMP.ready.filter(o=>!o.dup),bt=crypto.randomUUID();$('impApply').disabled=true;$('impErr').textContent='';
+  try{let n=0;for(let i=0;i<R.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:R.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x,g:o.g||''})),p_batch:bt});
    IMP.rows=IMP.rows.filter(o=>!R.includes(o));IMP.ready=null;
    /* 0.4.20: after Send, the find and change boxes keep what you typed (all but the amount), so the next batch is one amount away */
-   const ls=IMP.last;showAllImp();if(ls){IMP.q=ls.q||'';IMP.qs=ls.qs?new Set(ls.qs):null;$('impQ').value=ls.q||'';$('impNm').value=ls.nm||'';IMP.fc=ls.fc||null;$('impCat').value=ls.fc?catOrX(ls.fc):'';setTimeout(()=>{$('impQA').focus()},50)}toast(n+(n===1?' line':' lines')+' sent to the register. '+IMP.rows.filter(o=>!o.dup).length+' left here.');RDIRTY=true;drawImport();reloadQuiet()}
+   const ls=IMP.last;showAllImp();if(ls){IMP.q=ls.q||'';IMP.qs=ls.qs?new Set(ls.qs):null;$('impQ').value=ls.q||'';$('impNm').value=ls.nm||'';$('impTag').value=ls.tg||'';IMP.fc=ls.fc||null;$('impCat').value=ls.fc?catOrX(ls.fc):'';setTimeout(()=>{$('impQA').focus()},50)}undoOffer(bt,R,n+(n===1?' line':' lines')+' sent to the register');toast(n+(n===1?' line':' lines')+' sent to the register. '+IMP.rows.filter(o=>!o.dup).length+' left here.');RDIRTY=true;drawImport();reloadQuiet()}
   catch(e){$('impErr').textContent=e.message;$('impApply').disabled=false}return}
- if(!nm&&!fc)return;
+ if(!nm&&!fc&&!tgv)return;
  const L=impTargets();if(!L.length)return;
  if(nm){const bs=[...new Set(L.map(o=>(o.b||o.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
   for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}
- L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}o.off=false});IMP.ready=L.slice();
+ L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}if(tgv)o.g=tgv;o.off=false});IMP.ready=L.slice();
  toast(L.length+(L.length===1?' line':' lines')+' changed'+(nm?'. New ones named like this will come in as '+nm:''));
- IMP.last={nm,fc,q:$('impQ').value,qs:IMP.qs?[...IMP.qs]:null};if(nm){IMP.q=nm;IMP.qs=null;$('impQ').value=nm}IMP.fc=null;IMP.sel.clear();$('impSug').hidden=true;$('impNm').value='';$('impCat').value='';drawImport()};
+ IMP.last={nm,fc,tg:tgv,q:$('impQ').value,qs:IMP.qs?[...IMP.qs]:null};if(nm){IMP.q=nm;IMP.qs=null;$('impQ').value=nm}IMP.fc=null;IMP.sel.clear();$('impSug').hidden=true;$('impNm').value='';$('impCat').value='';$('impTag').value='';drawImport()};
 $('impGo').onclick=async()=>{
- const sk=[],wait=IMP.rows.filter(o=>!o.dup&&!o.match&&o.off).length,nw=IMP.rows.filter(o=>!o.dup&&!(o.off&&!o.match)),mt=nw.filter(o=>o.match).length;if(!nw.length)return;$('impGo').disabled=true;$('impErr').textContent='';
- try{let n=0;if(sk.length)await rpc('books_skip',{p_acct:IMP.acct,p_ext:sk});for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x}))});
-  $('ovImp').classList.remove('show');toast(n+(n===1?' line':' lines')+' added'+(nw.length-n>0?', '+(nw.length-n)+' checked off':'')+(wait?'. '+wait+' unchecked '+(wait===1?'line waits':'lines wait')+' for next time':''));REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
+ const sk=[],wait=IMP.rows.filter(o=>!o.dup&&!o.match&&o.off).length,nw=IMP.rows.filter(o=>!o.dup&&!(o.off&&!o.match)),mt=nw.filter(o=>o.match).length;if(!nw.length)return;const bt=crypto.randomUUID();$('impGo').disabled=true;$('impErr').textContent='';
+ try{let n=0;if(sk.length)await rpc('books_skip',{p_acct:IMP.acct,p_ext:sk});for(let i=0;i<nw.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:nw.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x,g:o.g||''})),p_batch:bt});
+  $('ovImp').classList.remove('show');undoOffer(bt,nw,n+(n===1?' line':' lines')+' entered');toast(n+(n===1?' line':' lines')+' added'+(nw.length-n>0?', '+(nw.length-n)+' checked off':'')+(wait?'. '+wait+' unchecked '+(wait===1?'line waits':'lines wait')+' for next time':''));REGACCT=IMP.acct;REGMON=null;await reloadQuiet()}
  catch(e){$('impErr').textContent=e.message}
  $('impGo').disabled=false;
 };
@@ -4611,6 +4621,16 @@ async function trkDel(u){if(!u)return;
  if(!(await ask('Stop tracking '+u.name+'?','Your lines keep the '+u.name+' tag and their hours. They just won\'t get the Hours box, and its fuel will count in miles per gallon again.','Stop tracking')))return;
  try{await rpc('books_tracked_delete',{p_id:u.id});await trkDraw();toast('Stopped tracking '+u.name+'.')}catch(e){$('trkErr').textContent=e.message}}
 /* 0.4.23: Sign out sits in the top bar, with who you're signed in as when you point at it */
+/* 0.4.26: Undo right after Enter or Send: takes that whole batch back out of the register and puts the lines back in the bank lines window */
+let UNDO=null;
+function undoOffer(bt,rows,msg){UNDO={bt,acct:IMP.acct,title:$('impTitle').textContent,rows:rows.map(o=>Object.assign({},o,{off:false}))};$('undoT').textContent=msg+'.';$('undoGo').disabled=false;$('undoGo').textContent='Undo';$('undoBar').hidden=false}
+$('undoX').onclick=()=>{$('undoBar').hidden=true;UNDO=null};
+$('undoGo').onclick=async()=>{const u=UNDO;if(!u)return;$('undoGo').disabled=true;$('undoGo').textContent='Undoing…';
+ try{await rpc('books_import_undo',{p_batch:u.bt});$('undoBar').hidden=true;UNDO=null;
+  if(IMP&&IMP.acct===u.acct&&IMP.rows){const back=new Set(u.rows.map(o=>o.x));IMP.rows=IMP.rows.filter(o=>!back.has(o.x)).concat(u.rows);IMP.rows.sort((a,b)=>b.d.localeCompare(a.d));IMP.ready=null;
+   if(!$('ovImp').classList.contains('show')){$('impTitle').textContent=u.title;$('ovImp').classList.add('show')}drawImport()}
+  toast(u.rows.length+(u.rows.length===1?' line':' lines')+' taken back out. They\'re back in the bank lines window.');RDIRTY=true;await reloadQuiet()}
+ catch(e){$('undoGo').disabled=false;$('undoGo').textContent='Undo';toast('Undo didn\'t work: '+e.message)}};
 /* 0.4.24: the bank-lines buttons go on the bottom line, next to Close */
 {const cb=$('ovImp').querySelector(':scope .sheet > .closebar');if(cb){cb.style.alignItems='center';cb.prepend($('impTools'));const g=$('impGo'),f=$('impFoot');cb.insertBefore(g,cb.lastElementChild);
  /* 0.4.25: Enter checked lines sits on the bottom line beside Close; it shows when the old footer would */
