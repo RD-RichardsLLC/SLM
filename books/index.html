@@ -706,8 +706,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.32';
+const VERSION='0.4.33';
 const HISTORY=[
+ {v:'0.4.33',d:'Dec 20, 2026',items:[['Tags are remembered.','Once a payee has a tag, like Ace Radiator with Kubota, the next bank lines from that payee come in with the same tag already on them. You can still change it before you send.']]},
  {v:'0.4.32',d:'Dec 20, 2026',items:[['Stretch any window taller.','Every pop-up window now has the little gray bar on its bottom edge. Drag it down to make the window taller, or up to make it shorter. The width stays the same, and Books remembers each window\'s height.'],['No more fake transfer categories.','Typing a name in [brackets], or one starting with Transfer, no longer makes a new category. Books tells you to pick the account from the list instead, because a category with an account name counts as an expense, not a transfer.']]},
  {v:'0.4.31',d:'Dec 20, 2026',items:[['A Find button in the register.','A 🔍 Find button now sits next to Find and change at the top of the register. Type part of a payee, an amount, a category or a tag, then click a line in the list and the register jumps right to it. Ctrl+F does the same.']]},
  {v:'0.4.30',d:'Dec 20, 2026',items:[['A way back out of Send.','When the button turns green to send lines to the register, a Cancel button shows right beside it. Click Cancel and nothing is sent; the lines stay in the window so you can change them again.']]},
@@ -2686,7 +2687,7 @@ async function readImport(f){
   cDr=col('debit'),cCr=col('credit');
  if(cD<0||cP<0||(cA<0&&cDr<0)){$('impBody').innerHTML='<div class="empty">I couldn’t find the date, description and amount columns in that file.</div>';return}
  const nfcuP=IMP.acct==='ac009618-d633-4629-a3bd-f761fde968ec'?'nfcu5453:':'imp'+IMP.acct.slice(0,8)+':';
- const pmem={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c});
+ const pmem={},ptag={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg});
  let PN={};try{PN=await rpc('books_payee_names')||{}}catch(e){}
  const PK=Object.keys(PN).map(b=>[payKey(b),PN[b]]).filter(x=>x[0]);
  const pnKey=p=>{const k=payKey(p);if(!k)return null;const f=PK.find(x=>sameKey(x[0],k));return f?f[1]:null};
@@ -2701,7 +2702,7 @@ async function readImport(f){
   if(/^(Transfers|Credit Card Payments)$/.test(nc)||/^transfer /i.test(raw)){c=null;m='Transfer'}
   else if(!c&&NFCAT[nc])c=catByPath(NFCAT[nc]);
   const num=(String(raw).match(/^Paid Check (\d+)/i)||[])[1]||(cN>=0&&/check/i.test(nc)?r[cN]:'');
-  out.push({d,a:Math.round(amt*100)/100,p,b:p0,c,m,n:num||'',x});
+  out.push({d,a:Math.round(amt*100)/100,p,b:p0,c,m,n:num||'',x,g:ptag[p.toLowerCase()]||''});
  });
  if(!out.length){$('impBody').innerHTML='<div class="empty">No lines with dates were found in that file.</div>';return}
  let have=[];try{for(let i=0;i<out.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:IMP.acct,p_ext:out.slice(i,i+400).map(o=>o.x)})||[])}catch(e){$('impBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
@@ -2911,7 +2912,7 @@ $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$
   try{let n=0;for(let i=0;i<R.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:R.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x,g:o.g||''})),p_batch:bt});
    IMP.rows=IMP.rows.filter(o=>!R.includes(o));IMP.ready=null;
    /* 0.4.20: after Send, the find and change boxes keep what you typed (all but the amount), so the next batch is one amount away */
-   /* 0.4.27: after Send, every box clears for the next batch */showAllImp();IMP.fc=null;['impNm','impCat','impTag'].forEach(k=>$(k).value='');setTimeout(()=>{$('impQ').focus()},50);undoOffer(bt,R,n+(n===1?' line':' lines')+' sent to the register');flash(n+(n===1?' line':' lines')+' sent to the register. '+IMP.rows.filter(o=>!o.dup).length+' left here.');RDIRTY=true;drawImport();reloadQuiet()}
+   rpc('books_payees').then(x=>{if(x)PAYEES=x}).catch(()=>{});/* 0.4.27: after Send, every box clears for the next batch */showAllImp();IMP.fc=null;['impNm','impCat','impTag'].forEach(k=>$(k).value='');setTimeout(()=>{$('impQ').focus()},50);undoOffer(bt,R,n+(n===1?' line':' lines')+' sent to the register');flash(n+(n===1?' line':' lines')+' sent to the register. '+IMP.rows.filter(o=>!o.dup).length+' left here.');RDIRTY=true;drawImport();reloadQuiet()}
   catch(e){$('impErr').textContent=e.message;$('impApply').disabled=false}return}
  if(!nm&&!fc&&!tgv)return;
  const L=impTargets();if(!L.length)return;
@@ -3460,12 +3461,12 @@ async function bkPull(){
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns(BK.st&&BK.st.link?'<button class="fbbtn pri" id="bkPull">Try again</button>':'');bkWire()}
 }
 async function bkRows(rows,pending){
- const pmem={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c});
+ const pmem={},ptag={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg});
  let PN={};try{PN=await rpc('books_payee_names')||{}}catch(e){}
  const PK=Object.keys(PN).map(b=>[payKey(b),PN[b]]).filter(x=>x[0]);
  const pnKey=p=>{const k=payKey(p);if(!k)return null;const f=PK.find(x=>sameKey(x[0],k));return f?f[1]:null};
  const out=rows.map(t=>{const raw=t.merchant||t.name,p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||pnKey(p0)||p0;
-  return {d:t.d,a:t.a,p,b:p0,c:pmem[p.toLowerCase()]||null,m:/^(online )?transfer|payment (thank you|received)/i.test(t.name)?'Transfer':'',n:t.check||'',x:'plaid:'+t.id}});
+  return {d:t.d,a:t.a,p,b:p0,c:pmem[p.toLowerCase()]||null,g:ptag[p.toLowerCase()]||'',m:/^(online )?transfer|payment (thank you|received)/i.test(t.name)?'Transfer':'',n:t.check||'',x:'plaid:'+t.id}});
  out.forEach(o=>{if(o.m)o.c=null});
  if(!out.length){$('impBody').innerHTML='<div class="empty">No posted lines at the bank yet'+(pending?' ('+pending+' still pending)':'')+'.</div>';return}
  let have=[];try{for(let i=0;i<out.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:IMP.acct,p_ext:out.slice(i,i+400).map(o=>o.x)})||[])}catch(e){$('impBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
