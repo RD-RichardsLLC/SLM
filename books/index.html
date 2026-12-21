@@ -768,8 +768,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.66';
+const VERSION='0.4.67';
 const HISTORY=[
+ {v:'0.4.67',d:'Dec 21, 2026',items:[['**The amount boxes in the split window show dollars and cents.**','Type 500 and tab out and it reads 500.00, the same as every other money box in Books, so the parts line up down the column instead of some showing cents and some not.']]},
  {v:'0.4.66',d:'Dec 21, 2026',items:[['**A split part can run the other way, and it stays that way.**','On a paycheck you can now put the salary in and take the per diem back out on the next line: type a minus in front of the amount. Opening the split again shows it exactly as you left it instead of turning the minus into a plus, so the parts no longer blow up when you save it a second time.'],['**A remembered split goes in the way you saved it.**','A split memorized with Ctrl+M used to come back flipped the next time it filled itself in, which made the last part absorb the difference and double. It now goes in the same way whichever way it was saved, for memorized payees, scheduled bills and bank downloads alike.']]},
  {v:'0.4.65',d:'Dec 20, 2026',items:[['The payee drop-down says which one is a split.','Type PAY and the list shows Paychex-Fees, Paychex-Salary and Paychex-Taxes, with the one that has a remembered split marked "split (2 parts)" so you can pick it straight off the list.']]},
  {v:'0.4.64',d:'Dec 20, 2026',items:[['A remembered split shows the moment you leave the payee.','Type a payee you memorized a split for, like Paychex-Salary, and tab out: the category reads Split (2) straight away and hovering it lists the parts. The parts themselves go in when you save the line. Changing the payee clears it again.']]},
@@ -2267,6 +2268,8 @@ function spRowEl(i){
 
  const ai=d.querySelector('[data-pa]');
  ai.oninput=()=>{if(SP.pct)row().p=ai.value;else row().a=ai.value;spTotals()};
+ /* 0.4.67: the amount boxes in the split window show dollars and cents once you leave them, like the rest of Books */
+ ai.onblur=()=>{if(SP.pct)return;const v=String(ai.value).trim();if(!v)return;const n=parseFloat(v.replace(/[$,\s]/g,''));if(isNaN(n))return;ai.value=n.toFixed(2);row().a=ai.value;spTotals()};
  ai.onchange=()=>spFillRem(+d.dataset.i);
  ai.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey){const i=+d.dataset.i;spFillRem(i);
   if(i===SP.rows.length-1&&!spBlank(SP.rows[i])){SP.rows.push({c:null,g:'',m:'',a:'',p:''});$('spRows').appendChild(spRowEl(SP.rows.length-1))}
@@ -2707,7 +2710,8 @@ function drawSplits(){
  const on=!!E.sp;$('eCatF').style.display=on?'none':'';$('eSplitF').style.display=on?'':'none';if(!on)return;
  $('eSplits').innerHTML=E.sp.map((x,i)=>'<div class="srow"><button class="pick" data-sc="'+i+'">'+esc(catName(x.c)||'Pick a category')+'</button><input class="inp" data-sa="'+i+'" inputmode="decimal" placeholder="0.00" value="'+esc(x.a)+'"><button class="sx" data-sx="'+i+'" aria-label="Remove line">×</button><input class="inp sm" data-sm="'+i+'" placeholder="Memo (optional)" value="'+esc(x.m)+'"></div>').join('');
  $('eSplits').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>pickCat($('eP').value.trim(),id=>{E.sp[+b.dataset.sc].c=id;drawSplits()}));
- $('eSplits').querySelectorAll('[data-sa]').forEach(b=>b.oninput=()=>{E.sp[+b.dataset.sa].a=b.value;drawSplitLeft()});
+ $('eSplits').querySelectorAll('[data-sa]').forEach(b=>{b.oninput=()=>{E.sp[+b.dataset.sa].a=b.value;drawSplitLeft()};
+  b.onblur=()=>{const v=String(b.value).trim();if(!v)return;const n=parseFloat(v.replace(/[$,\s]/g,''));if(isNaN(n))return;b.value=n.toFixed(2);E.sp[+b.dataset.sa].a=b.value;drawSplitLeft()}});
  $('eSplits').querySelectorAll('[data-sm]').forEach(b=>b.oninput=()=>{E.sp[+b.dataset.sm].m=b.value});
  $('eSplits').querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{E.sp.splice(+b.dataset.sx,1);if(!E.sp.length)E.sp=null;drawSplits()});
  drawSplitLeft();
