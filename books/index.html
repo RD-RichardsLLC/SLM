@@ -768,8 +768,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.63';
+const VERSION='0.4.64';
 const HISTORY=[
+ {v:'0.4.64',d:'Dec 20, 2026',items:[['A remembered split shows the moment you leave the payee.','Type a payee you memorized a split for, like Paychex-Salary, and tab out: the category reads Split (2) straight away and hovering it lists the parts. The parts themselves go in when you save the line. Changing the payee clears it again.']]},
  {v:'0.4.63',d:'Dec 20, 2026',items:[['Typing a payee leaves the drop-down open.','Typing PAY used to jump straight to the first name alphabetically, like Paychex-Fees, and the drop-down went away. Now the name only fills itself in when one name matches. With several, PAY stays as you typed it and the drop-down lists them all. Same in the ref box.']]},
  {v:'0.4.62',d:'Dec 20, 2026',items:[['Put the same split on a whole set of lines.','Find and change has a new box, Use the same split as. Pick a line that already has the split you want, check the lines you want it on, and press Change. Every part keeps its amount except the last one, which takes whatever is left, so each line still adds up. A line where that would not work is left alone and Books tells you.']]},
  {v:'0.4.61',d:'Dec 20, 2026',items:[['One note on a split, not two.','0.4.60 put a second plain gray box on top of the black note. The gray one is gone. The black note is the only one now, and it shows on the payee side of the line as well as the memo side.'],['The black note names transfer accounts and tags.','A split part that moves money to another account now reads like [NFCU-PC-5453] instead of being blank, and each part shows its tag.']]},
@@ -2486,7 +2487,7 @@ function bindInline(r,focusId){
  if(isSplit){ci.onclick=goSplit;ci.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();goSplit()}else if(e.key==='Escape'){e.stopPropagation();cancel()}}}
  else{
  ci.onfocus=()=>{ci.select()};
- ci.oninput=e=>{dirtyCat=true;showCats();if(e.inputType&&e.inputType.startsWith('insert'))fillCat()};
+ ci.oninput=e=>{if(ci.readOnly)return;dirtyCat=true;showCats();if(e.inputType&&e.inputType.startsWith('insert'))fillCat()};
  ci.onblur=()=>setTimeout(()=>{if(document.activeElement===ci||catBusy)return;drop.style.display='none';settleCat()},120);
  ci.onkeydown=e=>{
   if(e.key==='ArrowDown'){e.preventDefault();if(drop.style.display!=='block')showCats();else{hi=Math.min(hi+1,items.length-1);markHi();if(items[hi]){ci.value=items[hi].label;dirtyCat=true}}}
@@ -2499,11 +2500,17 @@ function bindInline(r,focusId){
  }
  // payee memory for new lines
  quickFill($('iP'),()=>PAYEES.map(x=>x.p));if($('iN'))quickFill($('iN'),refWords);
- $('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);if(!m)return;if(r&&(catVal||isSplit))return;
+ /* 0.4.64: tab out of the payee and a remembered split shows as Split (n) right away, the way Quicken does. The parts go in when the line is saved. */
+ const clearPend=()=>{if(ci.dataset.pend){delete ci.dataset.pend;ci.readOnly=false;ci.value='';ci.title='';const t=$('iT');t.readOnly=false;t.placeholder=''}};
+ $('iP').addEventListener('input',clearPend);
+ $('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);clearPend();if(!m)return;if(r&&(catVal||isSplit))return;
+  if(!isSplit&&m.s&&m.s.length>1){catVal='';ci.value='Split ('+m.s.length+')';ci.readOnly=true;ci.dataset.pend='1';dirtyCat=false;
+   ci.title=m.s.map(x=>{const k=String(x.c||'');return (k.startsWith('acct:')?'['+acctName(k.slice(5))+']':(catName(k)||'(no category)'))+'   '+money(Math.abs(+x.a||0))+(x.g?'   tag '+x.g:'')}).join('\n')+'\nIt goes in when you save the line.';
+   const t=$('iT');t.readOnly=true;t.placeholder='each part has its own tag';return}
   if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
   /* v0.3.39: the amount only fills in from a memorized payee, never from the last time you paid them */
   if(m.mem&&!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}
-  if(m.mm&&!$('iM').value)$('iM').value=m.mm;if(m.rf&&!$('iN').value)$('iN').value=m.rf;if(m.tg&&!$('iT').value)$('iT').value=m.tg});
+  if(m.mm&&!$('iM').value)$('iM').value=m.mm;if(m.rf&&!$('iN').value)$('iN').value=m.rf;if(m.tg&&!$('iT').value&&!ci.dataset.pend)$('iT').value=m.tg});
  // typing in one money box clears the other
  $('iOut').addEventListener('input',()=>{if($('iOut').value)$('iIn').value=''});
  $('iIn').addEventListener('input',()=>{if($('iIn').value)$('iOut').value=''});
