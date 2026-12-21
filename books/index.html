@@ -768,8 +768,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.67';
+const VERSION='0.4.68';
 const HISTORY=[
+ {v:'0.4.68',d:'Dec 21, 2026',items:[['**A memorized split fills in its amount again.**','Picking a payee with a split remembered used to stop at the Split (2) label: the amount, memo and reference it was memorized with never went in, so pressing Enter only answered "Type an amount". It now fills in everything it was memorized with, the same as a payee without a split. If you did not tick Amount when you memorized it, it still asks you for the amount, so the splits whose figure changes every time stay that way.'],['**Memorizing a split line no longer saves a junk tag.**','Ctrl+M on a split line used to memorize the words "Split (2)" as the tag and stamp them on the lines after it. The tag is left alone now, since each part of a split carries its own.']]},
  {v:'0.4.67',d:'Dec 21, 2026',items:[['**The amount boxes in the split window show dollars and cents.**','Type 500 and tab out and it reads 500.00, the same as every other money box in Books, so the parts line up down the column instead of some showing cents and some not.']]},
  {v:'0.4.66',d:'Dec 21, 2026',items:[['**A split part can run the other way, and it stays that way.**','On a paycheck you can now put the salary in and take the per diem back out on the next line: type a minus in front of the amount. Opening the split again shows it exactly as you left it instead of turning the minus into a plus, so the parts no longer blow up when you save it a second time.'],['**A remembered split goes in the way you saved it.**','A split memorized with Ctrl+M used to come back flipped the next time it filled itself in, which made the last part absorb the difference and double. It now goes in the same way whichever way it was saved, for memorized payees, scheduled bills and bank downloads alike.']]},
  {v:'0.4.65',d:'Dec 20, 2026',items:[['The payee drop-down says which one is a split.','Type PAY and the list shows Paychex-Fees, Paychex-Salary and Paychex-Taxes, with the one that has a remembered split marked "split (2 parts)" so you can pick it straight off the list.']]},
@@ -2454,7 +2455,7 @@ function bindInline(r,focusId){
  row._mem=async()=>{const p=$('iP').value.trim();if(!p){$('iErr').textContent='Type the payee first, then Ctrl+M to memorize it.';return}
   const num=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0,o=num($('iOut').value),n=num($('iIn').value),a=n||-o||null;
   const cat=String(catVal).startsWith('acct:')?null:(catVal||null),sp=isSplit?JSON.stringify(r.s):null;
-  const f=[];const ref=$('iN').value.trim(),tag=$('iT').value.trim(),memo=$('iM').value.trim();
+  const f=[];const ref=$('iN').value.trim(),tag=$('iT').readOnly?'':$('iT').value.trim(),memo=$('iM').value.trim();
   if(ref)f.push({k:'ref',l:'Ref #',v:ref});
   if(sp)f.push({k:'split',l:'Split',v:'Split ('+r.s.length+'): '+r.s.map(x=>catName(x.c)||'?').join(', ')});else if(cat)f.push({k:'cat',l:'Category',v:catName(cat)});
   if(tag)f.push({k:'tag',l:'Tag',v:tag});if(memo)f.push({k:'memo',l:'Memo',v:memo});if(a)f.push({k:'amt',l:'Amount',v:(a<0?'Out ':'In ')+money(Math.abs(a))});
@@ -2514,8 +2515,11 @@ function bindInline(r,focusId){
  $('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);clearPend();if(!m)return;if(r&&(catVal||isSplit))return;
   if(!isSplit&&m.s&&m.s.length>1){catVal='';ci.value='Split ('+m.s.length+')';ci.readOnly=true;ci.dataset.pend='1';dirtyCat=false;
    const mt=m.s.reduce((u,y)=>u+(+y.a||0),0);ci.title=m.s.map(x=>{const k=String(x.c||'');return (k.startsWith('acct:')?'['+acctName(k.slice(5))+']':(catName(k)||'(no category)'))+'   '+money(+spBox(x.a,mt))+(x.g?'   tag '+x.g:'')}).join('\n')+'\nIt goes in when you save the line.';
-   const t=$('iT');t.readOnly=true;t.placeholder='each part has its own tag';return}
-  if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
+   /* 0.4.68: this used to stop here, so a payee with a remembered split never filled in the amount, memo or
+      reference it was memorized with, and Enter just answered "Type an amount". Only the tag is skipped now,
+      because each part of a split carries its own. */
+   const t=$('iT');t.readOnly=true;t.placeholder='each part has its own tag'}
+  else if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
   /* v0.3.39: the amount only fills in from a memorized payee, never from the last time you paid them */
   if(m.mem&&!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}
   if(m.mm&&!$('iM').value)$('iM').value=m.mm;if(m.rf&&!$('iN').value)$('iN').value=m.rf;if(m.tg&&!$('iT').value&&!ci.dataset.pend)$('iT').value=m.tg});
