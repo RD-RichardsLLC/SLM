@@ -768,8 +768,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.60';
+const VERSION='0.4.61';
 const HISTORY=[
+ {v:'0.4.61',d:'Dec 20, 2026',items:[['One note on a split, not two.','0.4.60 put a second plain gray box on top of the black note. The gray one is gone. The black note is the only one now, and it shows on the payee side of the line as well as the memo side.'],['The black note names transfer accounts and tags.','A split part that moves money to another account now reads like [NFCU-PC-5453] instead of being blank, and each part shows its tag.']]},
  {v:'0.4.60',d:'Dec 20, 2026',items:[['Hover a split and see the whole thing.','Rest the pointer on where a register line says Split (2) and a note shows every part of it: the amount, the account or category, the tag and the memo, so you can check it without opening the split.']]},
  {v:'0.4.59',d:'Dec 20, 2026',items:[['Find and change works like Quicken now.','Instead of seven boxes stacked up top, there is one Look in drop-down, Payee, Category, Memo, Tag, Ref # or Amount, and one box to type in. Picking Amount gives you Amount from and Amount to. That leaves most of the window for the list of lines.'],['The Change boxes are on one line.','Change payee name, memo, category and tag now share a single row, so the list of lines gets about half the window instead of a thin strip.']]},
  {v:'0.4.58',d:'Dec 20, 2026',items:[['The Transfers box is gone.','Find and change no longer has the Transfers drop-down. Find ref # does that job for transfer lines that carry TRANSFER in the ref.'],['Enter runs the change.','In Find and change, pressing Enter in any box does the same as clicking Change.'],['Windows stay on the screen.','A window can no longer open taller than the screen, so its buttons are always reachable.'],['Find ref # suggests what is there.','Click in Find ref # and it lists the ref numbers in that register. Type tr and TRANSFER comes up.'],['The new boxes share the rows above.','Find ref # sits beside Find memo, and Amount from and Amount to beside Find tag, so the window stays the same height.']]},
@@ -2324,7 +2325,9 @@ $('spSave').onclick=async()=>{
 /* v0.3.35: a car on a statement is code INTER (interstate) or LOCAL (in-state) */
 const isCarCode=c=>['INTER','LOCAL'].includes(String(c||'').toUpperCase().trim());
 const vehN=m=>{const x=String(m||'').match(/(^|\W)(\d+)\s+vehicles?\b/i);return x?+x[2]:0};
-function memoTip(r){const L=[];if(r.m)L.push(r.m);if(r.s&&r.s.length){if(L.length)L.push('');r.s.forEach(x=>L.push((catName(x.c)||'(no category)')+'   '+money(Math.abs(+x.a||0))+(x.m?'   '+x.m:'')));
+/* 0.4.61: a split part that is a transfer shows the account in brackets, and each part shows its tag */
+function splitWhat(x){const k=String(x.c||'');return k.startsWith('acct:')?'['+acctName(k.slice(5))+']':(catName(k)||'(no category)')}
+function memoTip(r){const L=[];if(r.m)L.push(r.m);if(r.s&&r.s.length){if(L.length)L.push('');r.s.forEach(x=>L.push(splitWhat(x)+'   '+money(Math.abs(+x.a||0))+(x.g?'   tag '+x.g:'')+(x.m?'   '+x.m:'')));
   let n=0,t=0;r.s.forEach(x=>{const k=vehN(x.m);if(k){n+=k;t+=+x.a||0}});
   const all=r.s.reduce((u,x)=>u+(+x.a||0),0),hasEx=n&&r.s.some(x=>!vehN(x.m));if(hasEx){L.push('');L.push(n+(n===1?' vehicle':' vehicles')+'   '+money(Math.round(t*100)/100));L.push('Extras   '+money(Math.round((all-t)*100)/100));L.push('Total   '+money(Math.round(all*100)/100))}else if(n>1){L.push('');L.push(n+' vehicles   '+money(Math.round(t*100)/100))}}
  else if(r.g)L.push('Tag: '+r.g);return L.join('\n')}
@@ -2354,7 +2357,7 @@ function clickField(t,row){const cell=t.closest('.wl > div, .wl > .inb > div');i
 /* v0.2.0: memo pop-up shows at once when the mouse rests on a memo (the line on the register or the open line's memo box) */
 /* 0.3.20: splits show as columns, with the vehicle total bold under the amounts */
 function memoTipH(r){const e=esc;if((!r.s||!r.s.length)&&vehN(r.m)&&r.a!=null&&r.a!=='')return '<table><tr><td>'+e(catName(r.c)||'(no category)')+'</td><td class="a">'+money(Math.abs(+r.a||0))+'</td><td>'+e(r.m)+'</td></tr></table>';if(!r.s||!r.s.length)return null;let h=r.m?'<div style="margin-bottom:6px">'+e(r.m)+'</div>':'';
- h+='<table>'+r.s.map(x=>'<tr><td>'+e(catName(x.c)||'(no category)')+'</td><td class="a">'+money(Math.abs(+x.a||0))+'</td><td>'+e(x.m||'')+'</td></tr>').join('');
+ h+='<table>'+r.s.map(x=>'<tr><td>'+e(splitWhat(x))+'</td><td class="a">'+money(Math.abs(+x.a||0))+'</td><td>'+e([x.g?'tag '+x.g:'',x.m||''].filter(Boolean).join(' · '))+'</td></tr>').join('');
  let n=0,t=0;r.s.forEach(x=>{const k=vehN(x.m);if(k){n+=k;t+=+x.a||0}});
  const all=r.s.reduce((u,x)=>u+(+x.a||0),0),ex=all-t,hasEx=n&&r.s.some(x=>!vehN(x.m)),R2=v=>money(Math.round(v*100)/100);
  if(hasEx){h+='<tr class="sub"><td>'+n+(n===1?' vehicle':' vehicles')+'</td><td class="a">'+R2(t)+'</td><td></td></tr><tr><td>Extras</td><td class="a">'+R2(ex)+'</td><td></td></tr><tr class="tot"><td>Total</td><td class="a">'+R2(all)+'</td><td></td></tr>'}
@@ -2364,22 +2367,18 @@ let MTIP=null;function tipShow(el,text,html){if(!text&&!html)return;if(!MTIP){MT
  if(html)MTIP.innerHTML=html;else MTIP.textContent=text;const b=el.getBoundingClientRect();MTIP.style.display='block';
  const w=MTIP.offsetWidth,h=MTIP.offsetHeight;let x=Math.min(b.left,innerWidth-w-8),y=b.bottom+6;if(y+h>innerHeight-8)y=b.top-h-6;MTIP.style.left=Math.max(8,x)+'px';MTIP.style.top=Math.max(8,y)+'px'}
 function tipHide(){if(MTIP)MTIP.style.display='none'}
-document.addEventListener('mouseover',e=>{const m=e.target.closest&&e.target.closest('.wl .mt');if(m){const r=REGROWS.find(x=>x.id===m.closest('.wl').dataset.r);if(r)tipShow(m,memoTip(r),memoTipH(r));return}
+document.addEventListener('mouseover',e=>{const m=e.target.closest&&(e.target.closest('.wl .mt')||e.target.closest('.wl .pc'));if(m){const r=REGROWS.find(x=>x.id===m.closest('.wl').dataset.r);if(r)tipShow(m,memoTip(r),memoTipH(r));return}
  const im=e.target.id==='iM'?e.target:null;if(im){const r=REGROWS.find(x=>x.id===INL);{const q={...(r||{}),m:im.value};tipShow(im,memoTip(q),memoTipH(q))}}});
 document.addEventListener('mouseout',e=>{if(e.target.closest&&(e.target.closest('.wl .mt')||e.target.id==='iM'))tipHide()});
 document.addEventListener('mousedown',tipHide,true);
 /* 0.4.41: categories show as colored pills: income green, fuel tan, repairs blue, transfers gray; other groups get their own steady color */
 function pillCls(r){if(r.t)return 'pl-x';if(r.s&&r.s.length)return '';const c=CATS[r.c];if(!c)return '';if(c.kind==='income')return 'pl-g';const top=(c.path||'').split(':')[0].trim().toLowerCase();
  if(top.startsWith('fuel'))return 'pl-a';if(top.startsWith('maint'))return 'pl-b';let h=0;for(const ch of top)h=(h*31+ch.charCodeAt(0))>>>0;return ['pl-t','pl-c','pl-k','pl-a','pl-b','pl-o'][h%6]}
-/* 0.4.60: hover a split line and the whole split shows: every part with its account or category, tag, memo and amount */
-function splitTip(r){if(!r.s||!r.s.length)return '';
- return 'Split of '+money(Math.abs(+r.a))+':\n'+r.s.map(x=>{const k=String(x.c||''),c=k.startsWith('acct:')?'['+acctName(k.slice(5))+']':(catName(k)||'No category');
-  return '• '+money(+x.a)+'   '+c+(x.g?'   · tag '+x.g:'')+(x.m?'   · '+x.m:'')}).join('\n')+'\nClick the line to open the split.'}
 function wideLineHTML(r){
- const cl=catLabelOf(r),pc=pillCls(r),tip=splitTip(r),ti=tip?' title="'+esc(tip)+'"':'';
+ const cl=catLabelOf(r),pc=pillCls(r);
  return '<div class="wl line'+(SEL.has(r.id)?' sel':'')+'" data-r="'+r.id+'"><div class="s">'+isoToUS(r.d)+'</div><div class="s'+(r.n?'':' aref')+'">'+esc(r.n||autoRef(r))+'</div>'+
-  '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+(pc?' pill '+pc:'')+'"'+ti+'>'+esc(cl.t)+'</div></div>'+
-  '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub'+(r.s&&r.s.length?' sp':(r.g?' pill pl-p':''))+'"'+ti+'>'+esc(r.s&&r.s.length?'Split ('+r.s.length+')':(r.g||''))+'</div></div>'+
+  '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+(pc?' pill '+pc:'')+'">'+esc(cl.t)+'</div></div>'+
+  '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub'+(r.s&&r.s.length?' sp':(r.g?' pill pl-p':''))+'">'+esc(r.s&&r.s.length?'Split ('+r.s.length+')':(r.g||''))+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
   '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.hr!=null||r.f!=null&&fuelRow(r)?'<div class="sub" title="'+(hrsLine(r)?'Hour meter':'Odometer')+'" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(hrsLine(r)?(r.hr!=null?'Hrs '+Number(r.hr).toLocaleString('en-US',{maximumFractionDigits:1}):''):(r.o!=null?'Odo '+odoTxt(r.o):''))+(r.f!=null&&fuelRow(r)?((hrsLine(r)?r.hr!=null:r.o!=null)?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
   '<div class="inb"><div class="in">'+(r.a>0?money(+r.a):'&nbsp;')+'</div><div class="sub">'+money(r.bal)+'</div></div></div>';
