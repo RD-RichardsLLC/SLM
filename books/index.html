@@ -768,8 +768,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.65';
+const VERSION='0.4.66';
 const HISTORY=[
+ {v:'0.4.66',d:'Dec 21, 2026',items:[['**A split part can run the other way, and it stays that way.**','On a paycheck you can now put the salary in and take the per diem back out on the next line: type a minus in front of the amount. Opening the split again shows it exactly as you left it instead of turning the minus into a plus, so the parts no longer blow up when you save it a second time.'],['**A remembered split goes in the way you saved it.**','A split memorized with Ctrl+M used to come back flipped the next time it filled itself in, which made the last part absorb the difference and double. It now goes in the same way whichever way it was saved, for memorized payees, scheduled bills and bank downloads alike.']]},
  {v:'0.4.65',d:'Dec 20, 2026',items:[['The payee drop-down says which one is a split.','Type PAY and the list shows Paychex-Fees, Paychex-Salary and Paychex-Taxes, with the one that has a remembered split marked "split (2 parts)" so you can pick it straight off the list.']]},
  {v:'0.4.64',d:'Dec 20, 2026',items:[['A remembered split shows the moment you leave the payee.','Type a payee you memorized a split for, like Paychex-Salary, and tab out: the category reads Split (2) straight away and hovering it lists the parts. The parts themselves go in when you save the line. Changing the payee clears it again.']]},
  {v:'0.4.63',d:'Dec 20, 2026',items:[['Typing a payee leaves the drop-down open.','Typing PAY used to jump straight to the first name alphabetically, like Paychex-Fees, and the drop-down went away. Now the name only fills itself in when one name matches. With several, PAY stays as you typed it and the drop-down lists them all. Same in the ref box.']]},
@@ -1300,6 +1301,9 @@ const SB='https://hxaulplnagqzbgdxamww.supabase.co', KEY='sb_publishable_D8V4KYg
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(n,sign)=>{n=+n||0;const s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return (n<0?'-':(sign&&n>0?'+':''))+'$'+s};
+/* 0.4.66: a split part keeps its direction. In the boxes an amount is the size of the part going the same way as the line; a minus sign means it runs the other way, the way a deduction does on a paycheck. spBox turns a saved part back into what its box should show; saving turns it back again. */
+const spDir=t=>((+t||0)<0?-1:1);
+const spBox=(a,t)=>((+a||0)*spDir(t)).toFixed(2);
 const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fd=s=>{const[y,m,d]=s.split('-');return MON[+m-1]+' '+(+d)};
@@ -1948,7 +1952,7 @@ function projHTML(){const acc=(META.accounts||[]).filter(a=>a.kind==='bank'||a.k
 function schedOpenLine(){const row=$('iRow');const r=row&&INL&&INL!=='new'?REGROWS.find(x=>x.id===INL):null;if(!r){toast('Open a saved line first, then schedule it.');return}
  $('ovBills').classList.add('show');rpc('books_sched_list').then(l=>{SCH=l||[]}).catch(()=>{});
  const nd=new Date(r.d+'T12:00');nd.setMonth(nd.getMonth()+1);
- bilForm({acct:REGACCT,p:r.p,a:+r.a,c:r.c,m:r.m,s:r.s&&r.s.length?r.s.map(x=>({c:x.c,m:x.m||'',g:x.g||'',a:Math.abs(+x.a)})):null,f:'monthly',nd:nd.toLocaleDateString('en-CA'),mode:'remind',rd:3},r)}
+ bilForm({acct:REGACCT,p:r.p,a:+r.a,c:r.c,m:r.m,s:r.s&&r.s.length?r.s.map(x=>({c:x.c,m:x.m||'',g:x.g||'',a:+x.a})):null,f:'monthly',nd:nd.toLocaleDateString('en-CA'),mode:'remind',rd:3},r)}
 /* budget: a monthly amount per category against what came in or went out */
 let BUDM=null;
 async function openBudget(){$('ovBud').classList.add('show');BUDM=BUDM||today().slice(0,7);budDraw()}
@@ -2185,7 +2189,7 @@ let SP=null;
 const spNum=x=>parseFloat(String(x).replace(/[$,\s]/g,''))||0;
 function openSplit(ctx){
  SP=ctx;
- SP.rows=ctx.s&&ctx.s.length?ctx.s.map(x=>({c:x.c,g:x.g||'',m:x.m||'',a:Math.abs(x.a).toFixed(2),gl:x.gl??null,h:x.h??null,f:x.f??null})):[{c:ctx.first||null,g:'',m:'',a:Math.abs(ctx.a).toFixed(2)}];
+ SP.rows=ctx.s&&ctx.s.length?ctx.s.map(x=>({c:x.c,g:x.g||'',m:x.m||'',a:spBox(x.a,ctx.a),gl:x.gl??null,h:x.h??null,f:x.f??null})):[{c:ctx.first||null,g:'',m:'',a:Math.abs(ctx.a).toFixed(2)}];
  $('spErr').textContent='';SP.pct=false;SP.rows.forEach(x=>{x.p=''});$('spMem').checked=false;spModeBtns();
  $('spTitle').textContent='Split: '+(ctx.p||'(no payee)');
  $('ovSplit').classList.toggle('spout',ctx.a<0);$('ovSplit').classList.toggle('spin',ctx.a>0);$('spAmtH').textContent=ctx.a<0?'Amount (Out)':'Amount (In)';
@@ -2314,9 +2318,9 @@ $('spSave').onclick=async()=>{
  if(SP.pct){const r=spRem();if(r!==0)return err.textContent='The percents have to add up to 100% ('+(r>0?(r/100)+'% left over':'over by '+(-r/100)+'%')+').';spPctAmts()}
  const rows=SP.rows.filter(x=>!spBlank(x));
  if(rows.some(x=>!x.c))return err.textContent='Pick a category on every line.';
- if(rows.some(x=>!(spNum(SP.pct?x.p:x.a)>0)))return err.textContent=SP.pct?'Type a percent on every line.':'Type an amount on every line.';
+ if(rows.some(x=>spNum(SP.pct?x.p:x.a)===0))return err.textContent=SP.pct?'Type a percent on every line.':'Type an amount on every line.';
  if(rows.length&&!SP.pct){const r=spRem();if(r!==0)return err.textContent='The remainder has to be $0.00 ('+(r>0?money(r/100)+' left over':'over by '+money(-r/100))+').'}
- const mem=$('spMem').checked?rows.map(x=>SP.pct?{c:x.c,m:x.m.trim(),g:x.g.trim(),p:spNum(x.p)}:{c:x.c,m:x.m.trim(),g:x.g.trim(),a:Math.round(spNum(x.a)*100)/100}):null;
+ const mem=$('spMem').checked?rows.map(x=>SP.pct?{c:x.c,m:x.m.trim(),g:x.g.trim(),p:spNum(x.p)}:{c:x.c,m:x.m.trim(),g:x.g.trim(),a:Math.round(spNum(x.a)*100)/100*(SP.a<0?-1:1)}):null;
  if(mem&&rows.length<2)return err.textContent='A split needs two or more lines to remember.';
  const sg=SP.a<0?-1:1;$('spSave').disabled=true;
  try{if(rows.length<=1&&rows[0]&&String(rows[0].c).startsWith('acct:')){err.textContent='One line to an account is a plain transfer. Pick the account in the line\'s Category box instead.';$('spSave').disabled=false;return}
@@ -2333,7 +2337,7 @@ const isCarCode=c=>['INTER','LOCAL'].includes(String(c||'').toUpperCase().trim()
 const vehN=m=>{const x=String(m||'').match(/(^|\W)(\d+)\s+vehicles?\b/i);return x?+x[2]:0};
 /* 0.4.61: a split part that is a transfer shows the account in brackets, and each part shows its tag */
 function splitWhat(x){const k=String(x.c||'');return k.startsWith('acct:')?'['+acctName(k.slice(5))+']':(catName(k)||'(no category)')}
-function memoTip(r){const L=[];if(r.m)L.push(r.m);if(r.s&&r.s.length){if(L.length)L.push('');r.s.forEach(x=>L.push(splitWhat(x)+'   '+money(Math.abs(+x.a||0))+(x.g?'   tag '+x.g:'')+(x.m?'   '+x.m:'')));
+function memoTip(r){const L=[];if(r.m)L.push(r.m);if(r.s&&r.s.length){if(L.length)L.push('');r.s.forEach(x=>L.push(splitWhat(x)+'   '+money(+spBox(x.a,r.a))+(x.g?'   tag '+x.g:'')+(x.m?'   '+x.m:'')));
   let n=0,t=0;r.s.forEach(x=>{const k=vehN(x.m);if(k){n+=k;t+=+x.a||0}});
   const all=r.s.reduce((u,x)=>u+(+x.a||0),0),hasEx=n&&r.s.some(x=>!vehN(x.m));if(hasEx){L.push('');L.push(n+(n===1?' vehicle':' vehicles')+'   '+money(Math.round(t*100)/100));L.push('Extras   '+money(Math.round((all-t)*100)/100));L.push('Total   '+money(Math.round(all*100)/100))}else if(n>1){L.push('');L.push(n+' vehicles   '+money(Math.round(t*100)/100))}}
  else if(r.g)L.push('Tag: '+r.g);return L.join('\n')}
@@ -2506,7 +2510,7 @@ function bindInline(r,focusId){
  $('iP').addEventListener('input',clearPend);
  $('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);clearPend();if(!m)return;if(r&&(catVal||isSplit))return;
   if(!isSplit&&m.s&&m.s.length>1){catVal='';ci.value='Split ('+m.s.length+')';ci.readOnly=true;ci.dataset.pend='1';dirtyCat=false;
-   ci.title=m.s.map(x=>{const k=String(x.c||'');return (k.startsWith('acct:')?'['+acctName(k.slice(5))+']':(catName(k)||'(no category)'))+'   '+money(Math.abs(+x.a||0))+(x.g?'   tag '+x.g:'')}).join('\n')+'\nIt goes in when you save the line.';
+   const mt=m.s.reduce((u,y)=>u+(+y.a||0),0);ci.title=m.s.map(x=>{const k=String(x.c||'');return (k.startsWith('acct:')?'['+acctName(k.slice(5))+']':(catName(k)||'(no category)'))+'   '+money(+spBox(x.a,mt))+(x.g?'   tag '+x.g:'')}).join('\n')+'\nIt goes in when you save the line.';
    const t=$('iT');t.readOnly=true;t.placeholder='each part has its own tag';return}
   if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
   /* v0.3.39: the amount only fills in from a memorized payee, never from the last time you paid them */
@@ -2681,7 +2685,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')ddClose()});
 /* ---------- entry add / edit ---------- */
 let E=null;
 function openEntry(row){
- E=row?{cl0:row.cl,a0:row.a,d0:row.d,id:row.id,acct:row.acct||REGACCT,cat:row.c,xa:row.t||null,xa0:row.t||null,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:Math.abs(x.a).toFixed(2),m:x.m||'',g:x.g||'',gl:x.gl??null,h:x.h??null,f:x.f??null})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,xa:null,xa0:null,sign:-1,had:false,sp:null};
+ E=row?{cl0:row.cl,a0:row.a,d0:row.d,id:row.id,acct:row.acct||REGACCT,cat:row.c,xa:row.t||null,xa0:row.t||null,sign:row.a>0?1:-1,had:!!(row.s&&row.s.length),sp:row.s&&row.s.length?row.s.map(x=>({c:x.c,a:spBox(x.a,row.a),m:x.m||'',g:x.g||'',gl:x.gl??null,h:x.h??null,f:x.f??null})):null}:{id:null,acct:(TAB==='reg'&&REGACCT)||REGACCT,cat:null,xa:null,xa0:null,sign:-1,had:false,sp:null};
  $('entTitle').textContent=row?'Change entry':'New entry';
  $('eP').value=row?row.p:'';$('eA').value=row?Math.abs(row.a).toFixed(2):'';$('eD').value=row?row.d:today();$('eM').value=row?(row.m||''):'';
  $('eErr').textContent='';$('eSugg').style.display='none';$('eDel').style.display=row?'block':'none';$('eDel').textContent='Delete';$('eDel').dataset.arm='';
@@ -2737,7 +2741,7 @@ $('eSave').onclick=async()=>{
  let rows=null;
  if(E.sp){
   if(E.sp.some(x=>!x.c))return $('eErr').textContent='Pick a category on every split line.';
-  if(E.sp.some(x=>!(parseFloat(String(x.a).replace(/[$,\s]/g,''))>0)))return $('eErr').textContent='Type an amount on every split line.';
+  if(E.sp.some(x=>(parseFloat(String(x.a).replace(/[$,\s]/g,''))||0)===0))return $('eErr').textContent='Type an amount on every split line.';
   const l=splitLeft();if(l!==0)return $('eErr').textContent=(l>0?'There is still ':'The split is over by ')+money(Math.abs(l)/100)+(l>0?' left to assign.':'.');
   rows=E.sp.map(x=>({c:x.c,a:Math.round(parseFloat(String(x.a).replace(/[$,\s]/g,''))*100)/100*E.sign,m:x.m.trim(),g:x.g||'',gl:x.gl??null,h:x.h??null,f:x.f??null}));
  }
