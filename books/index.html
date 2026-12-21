@@ -768,8 +768,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.62';
+const VERSION='0.4.63';
 const HISTORY=[
+ {v:'0.4.63',d:'Dec 20, 2026',items:[['Typing a payee leaves the drop-down open.','Typing PAY used to jump straight to the first name alphabetically, like Paychex-Fees, and the drop-down went away. Now the name only fills itself in when one name matches. With several, PAY stays as you typed it and the drop-down lists them all. Same in the ref box.']]},
  {v:'0.4.62',d:'Dec 20, 2026',items:[['Put the same split on a whole set of lines.','Find and change has a new box, Use the same split as. Pick a line that already has the split you want, check the lines you want it on, and press Change. Every part keeps its amount except the last one, which takes whatever is left, so each line still adds up. A line where that would not work is left alone and Books tells you.']]},
  {v:'0.4.61',d:'Dec 20, 2026',items:[['One note on a split, not two.','0.4.60 put a second plain gray box on top of the black note. The gray one is gone. The black note is the only one now, and it shows on the payee side of the line as well as the memo side.'],['The black note names transfer accounts and tags.','A split part that moves money to another account now reads like [NFCU-PC-5453] instead of being blank, and each part shows its tag.']]},
  {v:'0.4.60',d:'Dec 20, 2026',items:[['Hover a split and see the whole thing.','Rest the pointer on where a register line says Split (2) and a note shows every part of it: the amount, the account or category, the tag and the memo, so you can check it without opening the split.']]},
@@ -1413,8 +1414,10 @@ function catCut(path,n){for(let i=0;i<=path.length;i++)if(catNorm(path.slice(0,i
 /* v0.1.99: QuickFill like Quicken for any box: as you type, the first name that starts with what you typed is filled in, the added part highlighted */
 function quickFill(inp,list){inp.addEventListener('input',e=>{if(!e.inputType||!e.inputType.startsWith('insert'))return;
  const typed=inp.value.slice(0,inp.selectionStart??inp.value.length),nt=catNorm(typed);if(!nt)return;
- const hit=list().filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).find(x=>catNorm(x).startsWith(nt));if(!hit)return;
- inp.value=hit;inp.setSelectionRange(catCut(hit,nt.length),hit.length)})}
+ const hits=list().filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).filter(x=>catNorm(x).startsWith(nt));
+ /* 0.4.63: only fill the name in when one name matches. With several, what you typed stays put so the drop-down can show them all */
+ if(hits.length!==1)return;
+ const hit=hits[0];inp.value=hit;inp.setSelectionRange(catCut(hit,nt.length),hit.length)})}
 /* "Parent:Sub" that isn't in the list: ask, then set up what's missing (the parent too if it's new) */
 function taxGuess(name,form,income){const n=' '+name.toLowerCase()+' ',h=r=>r.test(n);
  if(form==='schc'){if(income)return '1 Gross receipts or sales';
