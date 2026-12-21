@@ -768,8 +768,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.68';
+const VERSION='0.4.69';
 const HISTORY=[
+ {v:'0.4.69',d:'Dec 21, 2026',items:[['**The Split label stays put while you finish the line.**','Picking a payee with a split remembered put Split (2) in the category, and then tabbing on to the amount wiped it straight back out. The label now sits there until you save the line, the way it was meant to.'],['**Picking the same payee again brings its split back.**','If the label did get cleared, choosing the same name a second time did nothing at all, because nothing had changed in the box. It fills in again now.']]},
  {v:'0.4.68',d:'Dec 21, 2026',items:[['**A memorized split fills in its amount again.**','Picking a payee with a split remembered used to stop at the Split (2) label: the amount, memo and reference it was memorized with never went in, so pressing Enter only answered "Type an amount". It now fills in everything it was memorized with, the same as a payee without a split. If you did not tick Amount when you memorized it, it still asks you for the amount, so the splits whose figure changes every time stay that way.'],['**Memorizing a split line no longer saves a junk tag.**','Ctrl+M on a split line used to memorize the words "Split (2)" as the tag and stamp them on the lines after it. The tag is left alone now, since each part of a split carries its own.']]},
  {v:'0.4.67',d:'Dec 21, 2026',items:[['**The amount boxes in the split window show dollars and cents.**','Type 500 and tab out and it reads 500.00, the same as every other money box in Books, so the parts line up down the column instead of some showing cents and some not.']]},
  {v:'0.4.66',d:'Dec 21, 2026',items:[['**A split part can run the other way, and it stays that way.**','On a paycheck you can now put the salary in and take the per diem back out on the next line: type a minus in front of the amount. Opening the split again shows it exactly as you left it instead of turning the minus into a plus, so the parts no longer blow up when you save it a second time.'],['**A remembered split goes in the way you saved it.**','A split memorized with Ctrl+M used to come back flipped the next time it filled itself in, which made the last part absorb the difference and double. It now goes in the same way whichever way it was saved, for memorized payees, scheduled bills and bank downloads alike.']]},
@@ -2484,7 +2485,8 @@ function bindInline(r,focusId){
  function markHi(){drop.querySelectorAll('[data-i]').forEach((b,i)=>b.classList.toggle('hi',i===hi));const h=drop.querySelector('.hi');h&&h.scrollIntoView({block:'nearest'})}
  function pickCatI(x){if(x){catVal=x.v;ci.value=x.label}drop.style.display='none';dirtyCat=false;updOdo()}
  let catBusy=false;
- async function settleCat(){if(catBusy)return false;if(!dirtyCat){ci.value=inlCatLabel(catVal);return true}
+ /* 0.4.69: a Split (n) waiting to go in is not a category yet, so leaving the box must not rewrite it from catVal, which is empty. Without this the label vanished the moment you tabbed on to the amount. */
+ async function settleCat(){if(catBusy)return false;if(ci.dataset.pend)return true;if(!dirtyCat){ci.value=inlCatLabel(catVal);return true}
   const v=ci.value.trim();if(!v){catVal='';dirtyCat=false;updOdo();return true}
   const nv=catNorm(v),exact=allItems().find(x=>catNorm(x.label)===nv);if(exact){pickCatI(exact);return true}
   if(!v.includes(':')&&items.length){pickCatI(items[hi]);return true}
@@ -2512,7 +2514,10 @@ function bindInline(r,focusId){
  /* 0.4.64: tab out of the payee and a remembered split shows as Split (n) right away, the way Quicken does. The parts go in when the line is saved. */
  const clearPend=()=>{if(ci.dataset.pend){delete ci.dataset.pend;ci.readOnly=false;ci.value='';ci.title='';const t=$('iT');t.readOnly=false;t.placeholder=''}};
  $('iP').addEventListener('input',clearPend);
- $('iP').addEventListener('change',()=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);clearPend();if(!m)return;if(r&&(catVal||isSplit))return;
+ /* 0.4.69: picking the same payee a second time fires no change event, so the blur runs it too. On blur it only steps in when nothing has been filled in yet, so it never writes over a category you picked yourself. */
+ const payeeFill=onBlur=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);
+  if(onBlur&&(ci.dataset.pend||catVal||dirtyCat))return;
+  clearPend();if(!m)return;if(r&&(catVal||isSplit))return;
   if(!isSplit&&m.s&&m.s.length>1){catVal='';ci.value='Split ('+m.s.length+')';ci.readOnly=true;ci.dataset.pend='1';dirtyCat=false;
    const mt=m.s.reduce((u,y)=>u+(+y.a||0),0);ci.title=m.s.map(x=>{const k=String(x.c||'');return (k.startsWith('acct:')?'['+acctName(k.slice(5))+']':(catName(k)||'(no category)'))+'   '+money(+spBox(x.a,mt))+(x.g?'   tag '+x.g:'')}).join('\n')+'\nIt goes in when you save the line.';
    /* 0.4.68: this used to stop here, so a payee with a remembered split never filled in the amount, memo or
@@ -2522,7 +2527,9 @@ function bindInline(r,focusId){
   else if(!catVal&&m.c){catVal=m.c;ci.value=inlCatLabel(catVal);updOdo()}
   /* v0.3.39: the amount only fills in from a memorized payee, never from the last time you paid them */
   if(m.mem&&!$('iOut').value&&!$('iIn').value&&m.a){(m.a<0?$('iOut'):$('iIn')).value=Math.abs(m.a).toFixed(2)}
-  if(m.mm&&!$('iM').value)$('iM').value=m.mm;if(m.rf&&!$('iN').value)$('iN').value=m.rf;if(m.tg&&!$('iT').value&&!ci.dataset.pend)$('iT').value=m.tg});
+  if(m.mm&&!$('iM').value)$('iM').value=m.mm;if(m.rf&&!$('iN').value)$('iN').value=m.rf;if(m.tg&&!$('iT').value&&!ci.dataset.pend)$('iT').value=m.tg};
+ $('iP').addEventListener('change',()=>payeeFill(false));
+ $('iP').addEventListener('blur',()=>setTimeout(()=>payeeFill(true),80));
  // typing in one money box clears the other
  $('iOut').addEventListener('input',()=>{if($('iOut').value)$('iIn').value=''});
  $('iIn').addEventListener('input',()=>{if($('iIn').value)$('iOut').value=''});
