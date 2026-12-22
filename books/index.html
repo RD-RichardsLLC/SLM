@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.150';
+const VERSION='0.4.151';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.150';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.151',d:'Dec 22, 2026',items:[['<b>Each wallet keeps its own hidden coins.</b>','Picking which coins show, by double-clicking the Worth now figure, now applies to that wallet alone. Before this, one list was shared by every wallet, so unticking a coin in one place hid it in all of them — including a wallet you had just made, which is why a new wallet could open with its coin missing. Nothing starts out hidden.']]},
+ 
  {v:'0.4.150',d:'Dec 22, 2026',items:[['<b>The coin’s ticker on the left-hand panel.</b>','Each coin in a wallet’s left-hand panel now leads with its ticker — BTC, FLR, XRP — with the full name beside it, so you can see at a glance which coin a line is for. The price each and the up or down for the day sit under it as before. Cash stays as Cash (dollars).']]},
  
  {v:'0.4.149',d:'Dec 22, 2026',items:[['**New entry works on a crypto wallet now.**','The New entry button in the blue bar did nothing at all on a wallet. It was setting up a blank money line and redrawing the screen, which the wallet register pays no attention to, so the button looked dead. It now opens the same window as Add a line, so either one gets you there.']]},
@@ -3913,12 +3915,16 @@ const cq=(v,c)=>c==='USD'?money(v):(+v).toLocaleString('en-US',{maximumFractionD
 const m0=(n,sign)=>{n=+n||0;return Math.abs(n)>=500?(n<0?'-':(sign&&n>0?'+':''))+'$'+Math.round(Math.abs(n)).toLocaleString('en-US'):money(n,sign)};
 /* 0.3.88: double-click the big total to pick which coins show on the left; each wallet keeps its own picks */
 /* 0.3.89: one shared list for every wallet and the master ledger (older per-wallet picks are merged in) */
-function hidGet(){try{const m=JSON.parse(localStorage.getItem('books_hide')||'{}');if(Array.isArray(m.all))return m.all;const u=[...new Set(Object.values(m).flat())];localStorage.setItem('books_hide',JSON.stringify({all:u}));return u}catch(_){return []}}
-function hidPut(L){try{localStorage.setItem('books_hide',JSON.stringify({all:L}))}catch(_){}}
-function showPick(id,coins,q,redraw){const H=new Set(hidGet());
+/* 0.4.151: each wallet keeps its own list of coins to hide. Before this, one list was
+   shared by every wallet, so hiding a coin anywhere hid it everywhere, a brand new
+   wallet included. Nothing starts out hidden; the old shared list is left where it is. */
+function hidAll(){try{return JSON.parse(localStorage.getItem('books_hide2')||'{}')||{}}catch(_){return {}}}
+function hidGet(k){const m=hidAll(),L=m[k||'ALLCOIN'];return Array.isArray(L)?L:[]}
+function hidPut(k,L){try{const m=hidAll();m[k||'ALLCOIN']=L;localStorage.setItem('books_hide2',JSON.stringify(m))}catch(_){}}
+function showPick(id,coins,q,redraw){const H=new Set(hidGet(id));
  $('showList').innerHTML=coins.map(c=>{const p=coinLatest(c);return '<label><input type="checkbox" data-sc="'+c+'"'+(H.has(c)?'':' checked')+'> '+esc(COINNM[c]||c)+'<small>'+(c==='USD'?m0(q[c]):p!=null?m0(q[c]*p):'no price')+'</small></label>'}).join('');
- $('showList').querySelectorAll('[data-sc]').forEach(b=>b.onchange=()=>{const S=new Set(hidGet());if(b.checked)S.delete(b.dataset.sc);else S.add(b.dataset.sc);hidPut([...S]);redraw()});
- $('showAll').onclick=()=>{hidPut([]);$('showList').querySelectorAll('[data-sc]').forEach(x=>x.checked=true);redraw()};$('showClose').onclick=()=>$('ovShow').classList.remove('show');$('ovShow').classList.add('show')}
+ $('showList').querySelectorAll('[data-sc]').forEach(b=>b.onchange=()=>{const S=new Set(hidGet(id));if(b.checked)S.delete(b.dataset.sc);else S.add(b.dataset.sc);hidPut(id,[...S]);redraw()});
+ $('showAll').onclick=()=>{hidPut(id,[]);$('showList').querySelectorAll('[data-sc]').forEach(x=>x.checked=true);redraw()};$('showClose').onclick=()=>$('ovShow').classList.remove('show');$('ovShow').classList.add('show')}
 /* 0.3.92: two clicks or taps on the total open the panel, even a slow touchpad double-tap (up to 0.75 s apart) */
 let DBL2=0;function dbl2(el,fn){if(!el)return;[el.previousElementSibling,el.nextElementSibling].forEach(x=>{if(x&&!x.querySelector('button,a,input')){x.style.cursor='pointer';x.style.userSelect='none';x.onclick=()=>el.onclick()}});el.onclick=()=>{const t=Date.now();if(t-DBL2<750&&!$('ovShow').classList.contains('show')){DBL2=0;fn()}else DBL2=t}}
 /* 0.3.87: biggest dollar value first; no price at the bottom; cash last */
@@ -3992,7 +3998,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  const ys=Object.keys(C.yr).sort().reverse();
  COIN.calc={C,coins,left};
  side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(a.name)+' — worth now</div><div class="big" id="cwNow" data-dbl title="Double-click to pick which coins show">'+m0(val)+'</div><div class="cpxt" id="cwT">'+livePxLabel()+'</div>'+
-  (()=>{const H=new Set(hidGet());return coins.filter(c=>!H.has(c)).map(c=>coinRowHtml(c,C.hold[c],true)).join('')})()+
+  (()=>{const H=new Set(hidGet(a.id));return coins.filter(c=>!H.has(c)).map(c=>coinRowHtml(c,C.hold[c],true)).join('')})()+
   '<div class="coinrow"><b>Not sold yet: gain or loss</b><span id="cwUnr" class="'+(val-left>=0?'pos':'neg')+'">'+m0(val-left)+'</span></div></div></div>'+
   '<div class="card coinsum"><div class="kv"><span>Put in from bank and cards</span><b>'+m0(C.cashIn)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+m0(C.cashOut)+'</b></div>'+
   '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+m0(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+m0(iAll)+'</b></div>'+
@@ -4136,7 +4142,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  const yr={};let cin=0,cout=0;A.forEach(a=>{const C=per[a.id];if(!C)return;cin+=C.cashIn;cout+=C.cashOut;for(const y in C.yr){const Y=yr[y]||(yr[y]={gain:0,inc:0});Y.gain+=C.yr[y].gain;Y.inc+=C.yr[y].inc}});
  const gAll=Object.values(yr).reduce((t,x)=>t+x.gain,0),iAll=Object.values(yr).reduce((t,x)=>t+x.inc,0),ys=Object.keys(yr).sort().reverse();
  side+='<div class="card sum"><div style="flex:1"><div class="lbl">All wallets — worth now</div><div class="big" id="mstNow" data-dbl title="Double-click to pick which coins show">'+m0(val)+'</div><div class="cpxt">'+livePxLabel()+'</div>'+
-  (()=>{const H=new Set(hidGet());return coins.filter(c=>!H.has(c)).map(c=>coinRowHtml(c,tot[c],false)).join('')})()+'</div></div>'+
+  (()=>{const H=new Set(hidGet('ALLCOIN'));return coins.filter(c=>!H.has(c)).map(c=>coinRowHtml(c,tot[c],false)).join('')})()+'</div></div>'+
   '<div class="card coinsum"><div class="kv"><span>Wallets and exchanges</span><b>'+A.length+'</b></div><div class="kv"><span>Put in from bank and cards</span><b>'+m0(cin)+'</b></div><div class="kv"><span>Dollars taken out</span><b>'+m0(cout)+'</b></div>'+
   '<div class="kv"><span>Gain on sales and trades (all years)</span><b class="'+(gAll>=0?'pos':'neg')+'">'+m0(gAll)+'</b></div><div class="kv"><span>Rewards and airdrops (income)</span><b>'+m0(iAll)+'</b></div>'+
   '<details class="coinyrs"><summary>By year</summary>'+ys.map(y=>'<div class="kv"><span>'+y+'</span><span>gain <b class="'+(yr[y].gain>=0?'pos':'neg')+'">'+m0(yr[y].gain)+'</b> · income <b>'+m0(yr[y].inc)+'</b></span></div>').join('')+'</details>'+
