@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.118';
+const VERSION='0.4.119';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.118';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.119',d:'Dec 22, 2026',items:[['**No second pop-up after Make changes.**','The window asked you first and showed exactly what would change, so a Done message afterwards was just another box to close. The window now shuts itself once the changes are made, and the green tick line in the bottom corner says what was done. Anything left alone, like a split line, is said there too.']]},
  {v:'0.4.118',d:'Dec 22, 2026',items:[['**Replace now asks before it changes anything.**','Pressing Replace brings up a window first saying how many transactions will change and showing each change, old on the left and new on the right. Nothing is written until you press Make changes. Cancel, or the X, backs out and nothing is touched. Once the changes are made the same window turns into the Done message.'],['**The New payee box suggests names from every account.**','It was only offering names from the account you were searching, so a payee you use elsewhere would not come up. It now reads every account, and matches from the first letter you type.']]},
  {v:'0.4.117',d:'Dec 22, 2026',items:[['**The Done window now shows what changed, old to new.**','Under the count it lists the field and the change itself, like Amount $75 to $25, or Memo Toyota to Marauder. If a lot of different old values went the same way it shows the first five and then says how many more.'],['**A single line of a split can now be changed on its own.**','With Show matches within splits ticked, each SPLIT line has its own tick box. Tick one, change its amount, category, memo or tag, and only that line changes. The transaction total adds itself back up from the lines, so changing Cargo from 300 to 325 lifts the whole bill by 25. Quicken will not do this.'],['**Just this account is remembered.**','It stays ticked the way you left it instead of having to be ticked again every time.']]},
  {v:'0.4.116',d:'Dec 22, 2026',items:[['**Replace now tells you what it did and clears itself out.**','Pressing Replace used to leave you guessing. A small Done window now comes up saying how many transactions changed out of how many were found, and which field was changed, with a Got it button and an X. The boxes you typed in are emptied afterwards, so nothing is left sitting there loaded and ready to go again.']]},
@@ -3507,16 +3508,14 @@ $('fixOkGo').onclick=async()=>{
   toast(msg);
   $('fixErr').className='err ok';$('fixErr').textContent='\u2713 '+msg;
   /* 0.4.116: say plainly what changed, then empty the boxes so nothing is left loaded */
-  {const found=FIXHIT.length,what=FIXWHAT(k);
-   $('fixOkTitle').textContent='Done';$('fixOkGo').textContent='Got it';$('fixOkNo').hidden=true;
-   $('fixOkMsg').textContent=n===0?'Nothing changed.'
-    :(n+(n===1?' transaction':' transactions')+' changed, out of '+found+' found.');
-   /* 0.4.117: show what actually changed, old on the left, new on the right */
-   let sub=n?fixChangeLines(k).replace('What changes','What changed'):'';
-   if(kept)sub+='<div class="okmore">'+kept+' split '+(kept===1?'line was':'lines were')+' left alone \u2014 a split total comes from its own lines.</div>';
-   if(partsSkipped)sub+='<div class="okmore">'+partsSkipped+' split '+(partsSkipped===1?'line':'lines')+' left alone \u2014 '+esc(what.toLowerCase())+' belongs to the whole transaction, not one split line.</div>';
-   $('fixOkSub').innerHTML=sub;
-   $('ovFixOk').classList.add('show')}
+  /* 0.4.119: you already saw what would change before pressing Make changes, so there is no
+     second pop-up. The window shuts and the green line in the corner carries the result. */
+  {const what=FIXWHAT(k);
+   $('ovFixOk').classList.remove('show');
+   let extra='';
+   if(kept)extra+='. '+kept+' split '+(kept===1?'line':'lines')+' left alone';
+   if(partsSkipped)extra+='. '+partsSkipped+' split '+(partsSkipped===1?'line':'lines')+' left alone, '+what.toLowerCase()+' belongs to the whole transaction';
+   if(extra){$('fixErr').className='err ok';$('fixErr').textContent='\u2713 '+msg+extra}}
   Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
   FIX.fc=null;
   clearTimeout(FIXOKT);FIXOKT=setTimeout(()=>{if($('fixErr').classList.contains('ok')){$('fixErr').className='err';$('fixErr').textContent=''}},8000);
