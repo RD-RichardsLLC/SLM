@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.162';
+const VERSION='0.4.163';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.162';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.163',d:'Dec 22, 2026',items:[['<b>The 2024 Schedule D is in.</b>','That was the last one missing. Every year from 2020 through 2025 now fills both its own 8949 and its own Schedule D.']]},
+
  {v:'0.4.162',d:'Dec 22, 2026',items:[['<b>Schedule D for 2020 through 2023.</b>','The blank Schedule D for those years is now on the site too, so the Schedule D button fills that year’s own form instead of reaching for the 2025 one. 2024 isn’t in yet.'],['<b>The Schedule D button reads the form instead of assuming.</b>','It now finds the short-term and long-term total lines by reading the form itself, the same way the 8949 button does, so a year whose layout differs still lands on lines 3 and 10.']]},
 
  {v:'0.4.161',d:'Dec 22, 2026',items:[['<b>Tax forms for 2020 through 2025.</b>','The blank 8949 for every year from 2020 to 2025 is now on the site, so picking an older year fills that year’s own form instead of a 2025 one.'],['<b>Books reads each year’s form instead of assuming.</b>','The IRS moved things around over the years — 2020 to 2024 take 14 sales to a page and 2025 takes 11, and the boxes aren’t the same either. Books now looks at the blank form it loads and works out where the rows, the name, the totals and the tick box actually are. Before 2025 it ticks box C and box F; from 2025 on, box I and box L, which are the ones the IRS added for coins. One less thing to get wrong when a new year comes out.']]},
