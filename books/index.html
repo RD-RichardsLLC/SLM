@@ -236,7 +236,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .sheet.small .fixfoot .fbbtn{min-height:30px;padding:0 14px;font-size:14px}
 #ovFix .sheet.big{width:min(1240px,96vw);height:min(760px,90vh);min-width:660px;min-height:380px;resize:both}
 #ovFix .sheet.small .fixfnd,#ovFix .sheet.small #fixBody,#ovFix .sheet.small .fixrep{display:none!important}
-#ovFix .sheet.small .fixtop{border-bottom:0}.imphd{display:flex;align-items:center;gap:10px;padding:2px 4px 4px 34px;border-bottom:1px solid var(--line);margin-bottom:2px;flex-wrap:wrap}.impfl{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.impflb{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}.impflb:hover{background:#e2e8f0}.impflb.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.imphd button{background:none;border:0;padding:4px 6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--sub);cursor:pointer;border-radius:5px;text-transform:uppercase}.imphd button:hover{background:#eef2f7;color:#1f2937}#ovFix .fixfoot .err.ok{color:#15803d;font-weight:700}#ovFix input[type=date]{width:auto!important;max-width:190px;flex:0 0 auto}#ovFix .fxvin:has(input[type=date]){display:flex}#ovFix .fixrf input[type=date]{width:auto!important;max-width:190px}#ovFix .sheet.small .fixtop{flex-wrap:wrap}#ovFix .sheet.small .fxval{flex:1 1 200px!important;min-width:150px}#ovFix .sheet.small .fxsel{min-width:108px!important;max-width:200px}#ovFix .sheet.small .fixtop>*:not(.fxticks){flex-shrink:1;min-width:0}#ovFix .sheet.small .fxticks{flex:0 0 100%}
+#ovFix .sheet.small .fixtop{border-bottom:0}.imphd{display:flex;align-items:center;gap:10px;padding:2px 4px 4px 34px;border-bottom:1px solid var(--line);margin-bottom:2px;flex-wrap:wrap}.impfl{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.impflb{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}.impflb:hover{background:#e2e8f0}.impflb.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.imphd button{background:none;border:0;padding:4px 6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--sub);cursor:pointer;border-radius:5px;text-transform:uppercase}.imphd button:hover{background:#eef2f7;color:#1f2937}#ovFix .fixfoot .err.ok{color:#15803d;font-weight:700}.okwhat{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--sub);margin:14px 0 6px}.okrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;padding:4px 0;border-bottom:1px solid #eef1f5}.okrow b{min-width:72px;font-size:13px;color:#334}.okrow .oko{color:#9aa4b2;text-decoration:line-through}.okrow .okar{color:#1d4ed8;font-weight:800}.okrow .okn{color:#15803d;font-weight:700}.okmore{font-size:13px;color:var(--sub);margin-top:8px}#ovFix input[type=date]{width:auto!important;max-width:190px;flex:0 0 auto}#ovFix .fxvin:has(input[type=date]){display:flex}#ovFix .fixrf input[type=date]{width:auto!important;max-width:190px}#ovFix .sheet.small .fixtop{flex-wrap:wrap}#ovFix .sheet.small .fxval{flex:1 1 200px!important;min-width:150px}#ovFix .sheet.small .fxsel{min-width:108px!important;max-width:200px}#ovFix .sheet.small .fixtop>*:not(.fxticks){flex-shrink:1;min-width:0}#ovFix .sheet.small .fxticks{flex:0 0 100%}
 #ovFix .sheet.small .fixpanes{overflow:visible}
 #ovFix .sh{cursor:move;user-select:none}#ovFix .sh button{cursor:pointer}
 @media(max-width:900px){#ovFix .fixtop,#ovFix .fixrep{flex-direction:column;align-items:stretch}#ovFix .fxsel{width:100%!important}#ovFix .sheet{resize:none;min-width:0}#ovFix .fixtab td,#ovFix .fixtab th{padding:6px 5px;font-size:13px}}
@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.116';
+const VERSION='0.4.117';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.116';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.117',d:'Dec 22, 2026',items:[['**The Done window now shows what changed, old to new.**','Under the count it lists the field and the change itself, like Amount $75 to $25, or Memo Toyota to Marauder. If a lot of different old values went the same way it shows the first five and then says how many more.'],['**A single line of a split can now be changed on its own.**','With Show matches within splits ticked, each SPLIT line has its own tick box. Tick one, change its amount, category, memo or tag, and only that line changes. The transaction total adds itself back up from the lines, so changing Cargo from 300 to 325 lifts the whole bill by 25. Quicken will not do this.'],['**Just this account is remembered.**','It stays ticked the way you left it instead of having to be ticked again every time.']]},
  {v:'0.4.116',d:'Dec 22, 2026',items:[['**Replace now tells you what it did and clears itself out.**','Pressing Replace used to leave you guessing. A small Done window now comes up saying how many transactions changed out of how many were found, and which field was changed, with a Got it button and an X. The boxes you typed in are emptied afterwards, so nothing is left sitting there loaded and ready to go again.']]},
  {v:'0.4.115',d:'Dec 22, 2026',items:[['**Lines no longer tick themselves back on after a Replace.**','After changing one line, every line in the list came back ticked and the button read Replace in 2 lines, so another click would have changed the lot. Nothing is ticked after a Replace now, and the button goes back to plain Replace until you tick something yourself.']]},
  {v:'0.4.114',d:'Dec 22, 2026',items:[['**Changing the total of a split now opens the split.**','A split total is only the sum of its lines, so typing a new total used to do nothing at all. Now the split window opens with the new total showing, and you put the lines right so they add up to it. Save keeps it, Cancel leaves the whole thing exactly as it was.'],['**There is a Cancel button in the Transaction results window.**','It sits to the left of Reset. It shuts the window and throws away whatever you had typed in the Replace boxes, without changing a thing.']]},
@@ -3234,7 +3235,7 @@ function fixClear(){FIXHIT=[];FIX.off=new Set();FIXLAST=-1;FIXCUR=-1;$('fixErr')
 function fixFindAll(){const k=$('fixLook').value;FIXCUR=-1;
  if(FIXKIND[k]!=='one'&&!fixVal()){$('fixErr').textContent='Type what to look for first.';$(FIXIN[k]).focus();return}
  $('fixErr').className='err';$('fixErr').textContent='';FIXTERM=fixTermTxt();FIXQ={k:$('fixLook').value,op:$('fixOp').value,v:fixVal()};FIXHIT=fixRows();
- FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;
+ FIX.off=fixAllKeys();FIXLAST=-1;
  if(FIXREPIN[k]){$('fixRepF').value=k;selRefresh('fixRepF');fixRepLook()}
  fixMode(false);drawFix()}
 function fixTermTxt(){const k=$('fixLook').value;
@@ -3256,8 +3257,8 @@ function drawFix(){const L=FIXHIT;
  let h='';
  if(!L.length)h='<p class="fixhint">Nothing matched. Try "Has in it" instead of "Is exactly", or a shorter word.</p>';
  else h='<table class="fixtab"><thead><tr><th class="fxck"></th><th class="dsk" data-dsk="fix" title="Click to flip the order">Date'+dar('fix')+'</th><th>Account</th><th>Ref</th><th>Payee</th><th>Category</th><th>Tag</th><th>Memo</th><th class="fxc">Clr</th><th class="fxr">Amount</th></tr></thead><tbody>'
-  +fixDisp().map(d=>{const r=d.r,pt=d.pt,ck=FIX.off.has(r.id)?'':' checked';
-   return '<tr data-i="'+d.i+'"'+(pt?' class="fxsp"':'')+'><td class="fxck"><input type="checkbox" data-fx="'+r.id+'"'+ck+'></td>'
+  +fixDisp().map(d=>{const r=d.r,pt=d.pt,key=pt&&pt.si?r.id+'#'+pt.si:r.id,ck=FIX.off.has(key)?'':' checked';
+   return '<tr data-i="'+d.i+'"'+(pt?' class="fxsp"':'')+'><td class="fxck"><input type="checkbox" data-fx="'+key+'"'+ck+'></td>'
     +'<td class="fxnw">'+esc(isoToUS(r.d))+'</td><td>'+esc(acctName(r.ac))+'</td><td>'+esc(pt?'':(r.n||''))+'</td>'
     +'<td'+(pt?' class="fxspn"':'')+'>'+esc(pt?'SPLIT # '+d.s:(r.p||''))+'</td>'
     +'<td>'+esc(pt?fixCatOf(pt):fixCatOf(r))+'</td>'
@@ -3278,7 +3279,17 @@ function fixRepVal(){const k=$('fixRepF').value;
  if(k==='c')return FIX.fc||null;
  if(k==='l')return $('fixRl').value;
  const e=$(FIXREPIN[k]);const v=e?e.value.trim():'';return v||null}
-function fixGoTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,v=fixRepVal();
+/* 0.4.117: a split line can be ticked on its own, so the picked list holds whole
+   transactions and single split lines side by side */
+function fixAllKeys(){const s=new Set(FIXHIT.map(r=>r.id));
+ FIXHIT.forEach(r=>{if(r._split)(FIXBY[r.id]||[]).forEach(pt=>{if(pt.si)s.add(r.id+'#'+pt.si)})});return s}
+function fixPicked(){const T=FIXHIT.filter(r=>!FIX.off.has(r.id)),P=[];
+ const sp=$('fixSplits')&&$('fixSplits').checked,q=FIXQ;
+ if(sp&&q)FIXHIT.forEach(r=>{if(!r._split)return;
+  (FIXBY[r.id]||[]).forEach(pt=>{if(!pt.si)return;if(!fixHit(pt,q.k,q.op,q.v))return;
+   if(!FIX.off.has(r.id+'#'+pt.si))P.push({si:pt.si,pt:pt,r:r})})});
+ return {txns:T,parts:P,n:T.length+P.length}}
+function fixGoTxt(){const n=fixPicked().n,v=fixRepVal();
  const ok=n&&(v!==null&&v!==undefined);
  $('fixGo').disabled=!ok;
  $('fixGo').textContent=ok?'Replace in '+n+(n===1?' line':' lines'):'Replace';
@@ -3288,6 +3299,7 @@ function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new 
  $('fixTitle').textContent='Transaction results';
  let anyDef=true;try{anyDef=localStorage.getItem('bkFixAnyDef')!=='0'}catch(_){}
  $('fixAnyDef').checked=anyDef;if(anyDef)$('fixLook').value='x';selRefresh('fixLook');
+ try{$('fixOneAcc').checked=localStorage.getItem('bkFixOneAcc')==='1'}catch(_){}
  $('fixRepF').value='p';selRefresh('fixRepF');fixRepLook();
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  fixLook();fixMode(true);setTimeout(fixAlign,0);$('fixSheet').classList.remove('rolled','full');$('fixMin').textContent='\u2013';$('fixBody').innerHTML='<p class="fixhint">Loading every account\u2026</p>';
@@ -3338,6 +3350,7 @@ $('fixLook').onchange=fixLook;$('fixOp').onchange=()=>{fixBetween();fixClear()};
 $('fixOneAcc').onchange=()=>{if(FIXHIT.length)fixFindAll()};
 $('fixSplits').onchange=()=>{if(FIXHIT.length)fixFindAll()};
 $('fixOkGo').onclick=()=>$('ovFixOk').classList.remove('show');
+$('fixOneAcc').addEventListener('change',()=>{try{localStorage.setItem('bkFixOneAcc',$('fixOneAcc').checked?'1':'0')}catch(_){}});
 $('fixCancel').onclick=()=>{
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  FIX.fc=null;fixGoTxt();
@@ -3349,7 +3362,7 @@ $('fixNew').onclick=()=>{const k=$('fixLook').value;
  setTimeout(fixAlign,0);const e=$(FIXIN[k]);if(e)e.focus()};
 $('fixClose').onclick=()=>{$('ovFix').classList.remove('show');$('fixSheet').classList.remove('rolled','full')};
 $('fixAllOn').onclick=()=>{FIX.off=new Set();FIXLAST=-1;drawFix()};
-$('fixAllOff').onclick=()=>{FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;drawFix()};
+$('fixAllOff').onclick=()=>{FIX.off=fixAllKeys();FIXLAST=-1;drawFix()};
 /* 0.4.100: our own menu for the two pickers. The <select> stays in place and keeps
    its value, so everything that reads it carries on working; it is just never opened. */
 /* a menu that would hang off the bottom of the screen opens upward instead */
@@ -3409,7 +3422,7 @@ $('ovFix').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=
  e.preventDefault();
  if(e.target.closest('.fixrep')){if(!$('fixGo').disabled)$('fixGo').click()}
  else fixFindAll()});
-let FIXOKT=null,FIXSPQ=[],FIXSPAMT=0;
+let FIXOKT=null,FIXSPQ=[],FIXSPAMT=0,FIXWAS=[],FIXNEW='',partsSkipped=0;
 /* 0.4.114: changing the total of a split opens the split window so the parts can be made to match */
 function fixSplitNext(){
  if(!FIXSPQ.length)return;
@@ -3421,9 +3434,14 @@ function fixSplitNext(){
   s:parts.map(x=>({c:x.c,g:x.g||'',m:x.m||'',a:Math.abs(+x.a)}))});
  const e=$('spErr');if(e){e.textContent='New total '+money(Math.abs(tot))+'. Put the lines right so they add up to it, then Save. Cancel leaves it as it was.';e.className='err'}}
 
-$('fixGo').onclick=async()=>{const L=FIXHIT.filter(r=>!FIX.off.has(r.id)),k=$('fixRepF').value,v=fixRepVal();
- if(!L.length||v===null||v===undefined)return;
+$('fixGo').onclick=async()=>{const PICK=fixPicked(),k=$('fixRepF').value,v=fixRepVal();
+ const L=PICK.txns,PARTS=PICK.parts;
+ if(!PICK.n||v===null||v===undefined)return;
  const ids=L.map(r=>r.id);
+ /* 0.4.117: note what each picked line said before, so the Done window can show old to new */
+ const WAS=(r)=>({p:r.p,c:fixCatOf(r),m:r.m,g:r.g,n:r.n,l:r.cl,d:isoToUS(r.d),a:money(+r.a)})[k];
+ FIXWAS=L.map(r=>WAS(r)).concat(PARTS.map(x=>WAS(x.pt))).filter(x=>x!==null&&x!==undefined);
+ FIXNEW=(k==='d')?isoToUS(v):(k==='a')?money(Math.abs(parseFloat(v)||0)):(k==='c')?(catName(v)||String(v)):String(v);
  $('fixGo').disabled=true;$('fixErr').textContent='';
  try{let n=0,kept=0;
   if(k==='p'){const bs=[...new Set(L.map(r=>(r.p||'').trim()).filter(x=>x&&x.toLowerCase()!==v.toLowerCase()))];
@@ -3434,7 +3452,13 @@ $('fixGo').onclick=async()=>{const L=FIXHIT.filter(r=>!FIX.off.has(r.id)),k=$('f
   else if(k==='n')n=await rpc('books_set_ref',{p_ids:ids,p_ref:v});
   else if(k==='l')n=await rpc('books_set_cleared',{p_ids:ids,p_val:v});
   else if(k==='d')n=await rpc('books_set_date',{p_ids:ids,p_date:v});
-  else if(k==='a'){const ok=L.filter(r=>!r.sp&&!r._split),sp=L.filter(r=>r.sp||r._split);
+  if(PARTS.length&&['a','c','m','g'].includes(k)){
+   const sids=PARTS.map(x=>x.si);
+   n+=await rpc('books_set_split_part',{p_ids:sids,p_field:k,
+     p_num:k==='a'?Math.abs(parseFloat(v)||0):null,
+     p_txt:(k==='m'||k==='g')?v:null, p_cat:k==='c'?(String(v).startsWith('acct:')?null:v):null})}
+  else if(PARTS.length)partsSkipped=PARTS.length;
+  if(k==='a'&&L.length){const ok=L.filter(r=>!r.sp&&!r._split),sp=L.filter(r=>r.sp||r._split);
    n=ok.length?await rpc('books_set_amount',{p_ids:ok.map(r=>r.id),p_amount:Math.abs(parseFloat(v)||0)}):0;
    if(sp.length){FIXSPQ=sp.map(r=>r.id);FIXSPAMT=Math.abs(parseFloat(v)||0);setTimeout(fixSplitNext,250)}}
   else if(k==='c'){const ok=L.filter(r=>!r.sp);kept=L.length-ok.length;
@@ -3446,11 +3470,20 @@ $('fixGo').onclick=async()=>{const L=FIXHIT.filter(r=>!FIX.off.has(r.id)),k=$('f
   toast(msg);
   $('fixErr').className='err ok';$('fixErr').textContent='\u2713 '+msg;
   /* 0.4.116: say plainly what changed, then empty the boxes so nothing is left loaded */
-  {const found=FIXHIT.length,what=({p:'payee',c:'category',m:'memo',g:'tag',n:'ref',l:'cleared mark',d:'date',a:'amount'})[k]||'field';
-   $('fixOkMsg').textContent=n===0?('Nothing changed.')
-    :(n+(n===1?' transaction':' transactions')+' changed, out of '+found+(found===1?' found.':' found.'));
-   $('fixOkSub').textContent=(n?'The '+what+' was changed.':'')
-    +(kept?(n?' ':'')+kept+' split '+(kept===1?'line was':'lines were')+' left alone, because a split total comes from its own lines.':'');
+  {const found=FIXHIT.length,what=({p:'Payee',c:'Category',m:'Memo',g:'Tag',n:'Ref',l:'Cleared',d:'Date',a:'Amount'})[k]||'Field';
+   $('fixOkMsg').textContent=n===0?'Nothing changed.'
+    :(n+(n===1?' transaction':' transactions')+' changed, out of '+found+' found.');
+   /* 0.4.117: show what actually changed, old on the left, new on the right */
+   let sub='';
+   if(n){const seen=[],SH=5;
+    FIXWAS.forEach(w=>{const t=(w===''||w===null||w===undefined)?'(blank)':String(w);if(!seen.includes(t))seen.push(t)});
+    const nw=FIXNEW===''?'(blank)':FIXNEW;
+    sub='<div class="okwhat">What changed</div>'
+     +seen.slice(0,SH).map(t=>'<div class="okrow"><b>'+esc(what)+'</b> <span class="oko">'+esc(t)+'</span> <span class="okar">\u2192</span> <span class="okn">'+esc(nw)+'</span></div>').join('')
+     +(seen.length>SH?'<div class="okmore">and '+(seen.length-SH)+' more</div>':'')}
+   if(kept)sub+='<div class="okmore">'+kept+' split '+(kept===1?'line was':'lines were')+' left alone \u2014 a split total comes from its own lines.</div>';
+   if(partsSkipped)sub+='<div class="okmore">'+partsSkipped+' split '+(partsSkipped===1?'line':'lines')+' left alone \u2014 '+esc(what.toLowerCase())+' belongs to the whole transaction, not one split line.</div>';
+   $('fixOkSub').innerHTML=sub;
    $('ovFixOk').classList.add('show');setTimeout(()=>{const b=$('fixOkGo');b&&b.focus()},40)}
   Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
   FIX.fc=null;
