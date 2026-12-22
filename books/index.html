@@ -203,7 +203,6 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .selmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font-size:14px;border-radius:6px;cursor:pointer;white-space:nowrap}
 #ovFix .selmenu button:hover,#ovFix .selmenu button.on{background:#eef4fb}
 #ovFix .selmenu button.on{font-weight:700}
-#ovFix select.fxsel{display:none!important}
 #ovFix .winb{margin-left:auto;display:flex;gap:2px}
 #ovFix .winb button{border:0;background:none;color:var(--sub);font-size:15px;line-height:1;cursor:pointer;padding:3px 8px;border-radius:5px}
 #ovFix .winb button:hover{background:#e3ebf5;color:#17324f}
@@ -865,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.103';
+const VERSION='0.4.104';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -874,6 +873,7 @@ const VERSION='0.4.103';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.104',d:'Dec 22, 2026',items:[['**The find window is back to the way it was.**','The two pickers were swapped for home-made ones a few builds ago, which changed a window that was working fine. The real drop-downs are back. The window is the same size and layout you signed off on, 1000 by 235, even gaps, tick box square under the field.'],['**The fixes that were about how it works are still in.**','Searching inside splits, picking a parent category to get everything under it, changing the Date, and a transfer moving both its sides together.']]},
  {v:'0.4.103',d:'Dec 22, 2026',items:[['**The Replace list opens where you can see it.**','It dropped downward into the footer bar and got painted behind it, so picking Date looked like it did nothing. A list with no room below it now opens upward instead, and sits above everything.'],['**Opening a list no longer shoves the page about.**','It was scrolling the whole panel to bring the current choice into view, which pushed the top line up under the header. It now scrolls inside the list only.']]},
  {v:'0.4.102',d:'Dec 22, 2026',items:[['**You can change the date in Find and replace now.**','Date was missing from the Replace list, so picking it gave you no box to type in and the Replace button did nothing. Pick Date, choose the new one, and it changes on every line you have ticked.'],['**Changing the date on a transfer moves both sides.**','A transfer is two lines, one in each account. Changing the date on one now moves its other half with it, so the pair never drifts apart.']]},
  {v:'0.4.101',d:'Dec 21, 2026',items:[['**Picking a parent category brings in everything under it.**','Category, Is exactly, Insurance (Business) used to find only the handful filed against the parent itself, and miss Bobtail, Cargo, Physical Damage and the rest. It now brings in the parent and all of its children together.']]},
@@ -3336,7 +3336,6 @@ function selRefresh(id){const s=$(id);if(!s||!s._relabel)return;s._relabel();
  const b=s.parentNode.querySelector('.selbtn');if(b){s.disabled?b.setAttribute('disabled',''):b.removeAttribute('disabled');
   b.style.opacity=s.disabled?'.5':''}}
 document.addEventListener('click',()=>document.querySelectorAll('#ovFix .selmenu').forEach(m=>m.hidden=true));
-selSkin('fixLook');selSkin('fixOp');selSkin('fixRepF');
 function fixAlign(){const s=$('fixSheet'),tk=document.querySelector('#ovFix .fxticks'),tr=document.querySelector('#ovFix .fxtr');
  if(!tk||!tr)return;tk.style.paddingLeft='0px';tr.style.marginRight='0px';
  if(!s.classList.contains('small'))return;
