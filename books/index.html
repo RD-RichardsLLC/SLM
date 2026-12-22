@@ -705,7 +705,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <datalist id="fixTags"></datalist><datalist id="fixRefs"></datalist>
   
   <div class="sb" id="fixBody"></div><div class="fixbot"><span class="fxba"><button type="button" id="fixAllOn">Select all</button><button type="button" id="fixAllOff">Clear all</button></span><label class="fixnc"><input type="checkbox" id="fixSplits"> Show matches within splits</label><span class="fxfound" id="fixFoundLab">Found</span></div><div class="fixtip">To select a range, click the first item, hold 'shift', and select the last item.</div>
-  <div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option></select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div></div>
+  <div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option></select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"></div><div class="fixrf" data-rf="d" hidden><input class="inp" id="fixRepD" type="date" aria-label="New date"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div></div>
  </div>
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixReset" type="button" hidden>Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button><button class="btn" id="fixGo" type="button" hidden disabled>Replace</button></div></div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button type="button" class="imphq" id="impHq" aria-label="How this window works" title="How this window works">?</button><div class="imptools" id="impTools"></div><button type="button" class="mnb" data-min="ovImp" aria-label="Shrink this window down to the bottom of the screen" title="Shrink this window down to the bottom of the screen. Click it there to bring it back.">–</button><button class="x" data-close="ovImp">×</button></div>
@@ -858,7 +858,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.101';
+const VERSION='0.4.102';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -867,6 +867,7 @@ const VERSION='0.4.101';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.102',d:'Dec 22, 2026',items:[['**You can change the date in Find and replace now.**','Date was missing from the Replace list, so picking it gave you no box to type in and the Replace button did nothing. Pick Date, choose the new one, and it changes on every line you have ticked.'],['**Changing the date on a transfer moves both sides.**','A transfer is two lines, one in each account. Changing the date on one now moves its other half with it, so the pair never drifts apart.']]},
  {v:'0.4.101',d:'Dec 21, 2026',items:[['**Picking a parent category brings in everything under it.**','Category, Is exactly, Insurance (Business) used to find only the handful filed against the parent itself, and miss Bobtail, Cargo, Physical Damage and the rest. It now brings in the parent and all of its children together.']]},
  {v:'0.4.100',d:'Dec 21, 2026',items:[['**The two pickers use our own menu now.**','Windows was cutting the list off, so with Is exactly chosen you could not see Has in it sitting above it, and on Amount you could only see three of the six. The menu is ours now, it always shows every choice, and it scrolls if it needs to.']]},
  {v:'0.4.99',d:'Dec 21, 2026',items:[['**Searching always looks inside splits now.**','The name list would offer you something like Insurance (Business): Bobtail, and then Find would say no match, because the search only looked inside splits when the tick was on. It looks inside them every time now, so if a name is offered to you it can be found.'],['**The splits tick now only decides what you see.**','Tick Show matches within splits and you also get a row for each split line that matched, in green. Leave it off and you just get the transaction. Either way the search finds it.']]},
@@ -3120,7 +3121,7 @@ function dcolRev(sel){const box=document.querySelector(sel);if(!box)return;
 /* 0.4.81: Find and replace in one window - search on top, what it found in the middle, replace underneath */
 const FIXNAME={p:'Payee',c:'Category',m:'Memo',g:'Tag',n:'Ref',a:'Amount',d:'Date',l:'Cleared',x:'Any field'};
 const FIXIN={p:'fixQ',c:'fixQC',m:'fixQM',g:'fixQT',n:'fixQN',a:'fixQA',d:'fixQD',l:'fixQL',x:'fixQX'};
-const FIXREPIN={p:'fixNm',c:'fixCat',m:'fixMm',g:'fixTg',n:'fixRn',l:'fixRl'};
+const FIXREPIN={p:'fixNm',c:'fixCat',m:'fixMm',g:'fixTg',n:'fixRn',l:'fixRl',d:'fixRepD'};
 const FIXKIND={p:'txt',c:'txt',m:'txt',g:'txt',n:'txt',x:'txt',a:'num',d:'num',l:'one'};
 const FIXOPS={txt:[['c','Has in it'],['e','Is exactly'],['s','Starts with'],['n','Ends with']],
  num:[['eq','Is exactly'],['bt','Is between'],['ge','Is at least'],['gt','More than'],['le','Is at most'],['lt','Less than']],
@@ -3337,7 +3338,7 @@ $('fixMax').onclick=()=>{const s=$('fixSheet');s.classList.remove('rolled');
 $('fixRepF').onchange=fixRepLook;
 $('fixFind').onclick=fixFindAll;
 $('fixFind1').onclick=fixStepOne;
-['fixNm','fixMm','fixTg','fixRn'].forEach(i=>{const e=$(i);if(e)e.oninput=fixGoTxt});
+['fixNm','fixMm','fixTg','fixRn','fixRepD'].forEach(i=>{const e=$(i);if(e){e.oninput=fixGoTxt;e.onchange=fixGoTxt}});
 $('fixRl').onchange=fixGoTxt;
 $('fixAnyDef').onchange=()=>{try{localStorage.setItem('bkFixAnyDef',$('fixAnyDef').checked?'1':'0')}catch(_){}};
 $('fixReset').onclick=()=>{Object.values(FIXIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
@@ -3359,6 +3360,7 @@ $('fixGo').onclick=async()=>{const L=FIXHIT.filter(r=>!FIX.off.has(r.id)),k=$('f
   else if(k==='g')n=await rpc('books_set_memo_tag',{p_ids:ids,p_memo:null,p_tag:v});
   else if(k==='n')n=await rpc('books_set_ref',{p_ids:ids,p_ref:v});
   else if(k==='l')n=await rpc('books_set_cleared',{p_ids:ids,p_val:v});
+  else if(k==='d')n=await rpc('books_set_date',{p_ids:ids,p_date:v});
   else if(k==='c'){const ok=L.filter(r=>!r.sp);kept=L.length-ok.length;
    if(String(v).startsWith('acct:')){const to=String(v).slice(5);for(const r of ok){if(r.xa===to){n++;continue}if(r.x)await rpc('books_link',{p_id:r.id,p_to:null});await rpc('books_link',{p_id:r.id,p_to:to});n++}}
    else{for(const r of ok)if(r.x)await rpc('books_link',{p_id:r.id,p_to:null});n=ok.length?await rpc('books_set_cat',{p_ids:ok.map(r=>r.id),p_cat:v}):0}}
