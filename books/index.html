@@ -158,8 +158,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .sheet.big .fxval{flex:1 1 240px}#ovFix .fxvin{position:relative}
 #ovFix .fxvin .inp{width:100%;margin:0}
 #ovFix .fixtop .impbtn,#ovFix .fixfoot .impbtn{flex:0 0 auto!important;width:auto!important;height:auto;min-height:42px;margin:0;padding:0 16px;white-space:nowrap}
-#ovFix .sheet.small .fixtop .impbtn{min-height:26px!important;padding:0 12px!important;font-size:13px!important;border-radius:6px}
-#ovFix .sheet.small .fixtop select,#ovFix .sheet.small .fixtop input:not([type=checkbox]){height:26px!important;min-height:0!important;line-height:26px!important;padding:0 8px!important;font-size:13px!important;border-radius:5px!important;border-width:1px!important;box-shadow:none!important}
+#ovFix .sheet.small .fixtop .impbtn{min-height:36px!important;padding:0 14px!important;font-size:14px!important;border-radius:7px}
+#ovFix .sheet.small .fixtop select,#ovFix .sheet.small .fixtop input:not([type=checkbox]){height:36px!important;min-height:0!important;line-height:36px!important;padding:0 10px!important;font-size:14px!important;border-radius:6px!important;border-width:1px!important;box-shadow:none!important}
 #ovFix .sheet.small .fxlead{font-size:13px;min-width:40px}
 #ovFix .sheet.small .fixtop{gap:7px}
 #ovFix .sheet.small .fixnc input[type=checkbox]{width:14px;height:14px;margin:0}
@@ -188,13 +188,13 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fixhint{color:var(--sub);font-size:15px;padding:16px 4px}
 #ovFix .sheet{overflow:hidden;flex:none;max-width:99vw;max-height:96vh;transition:width .12s,height .12s}
 #ovFix .sheet.small{width:min(1000px,94vw);height:auto;min-width:0;resize:none}
-#ovFix .sheet.small .sh{padding:6px 14px 5px}
+#ovFix .sheet.small .sh{padding:9px 14px 8px}
 #ovFix .sheet.small .sh b{font-size:15px}
-#ovFix .sheet.small .fixtop{padding:7px 14px 3px}
-#ovFix .sheet.small .fxticks{padding:0 0 3px 0;gap:14px}
+#ovFix .sheet.small .fixtop{padding:11px 14px 5px}
+#ovFix .sheet.small .fxticks{padding:3px 0 8px 0;gap:14px}
 #ovFix .sheet.small .fixtop .fixnc{font-size:12.5px}
-#ovFix .sheet.small .fixfoot{padding:4px 12px;border-top:1px solid var(--line)}
-#ovFix .sheet.small .fixfoot .fbbtn{min-height:26px;padding:0 13px;font-size:13px}
+#ovFix .sheet.small .fixfoot{padding:7px 12px;border-top:1px solid var(--line)}
+#ovFix .sheet.small .fixfoot .fbbtn{min-height:30px;padding:0 14px;font-size:14px}
 #ovFix .sheet.big{width:min(1240px,96vw);height:min(760px,90vh);min-width:660px;min-height:380px;resize:both}
 #ovFix .sheet.small .fixfnd,#ovFix .sheet.small #fixBody,#ovFix .sheet.small .fixrep{display:none!important}
 #ovFix .sheet.small .fixtop{border-bottom:0}
@@ -824,8 +824,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.86';
+const VERSION='0.4.87';
 const HISTORY=[
+ {v:'0.4.87',d:'Dec 21, 2026',items:[['**The boxes you type in are bigger again.**','Shrinking the window in the last build squashed the fields down with it. They are back up to a normal size, which makes the window about half an inch taller. The window stays the same width.']]},
  {v:'0.4.86',d:'Dec 21, 2026',items:[['**Transaction find is shorter and wider.**','The boxes and buttons inside it were about twice the size they needed to be, which is what kept making the window tall. They are now the size Quicken uses, so the window is a thin strip. Search backward sits just to the left of the Find button.'],['**Typing a payee or category only brings up names that start with what you typed.**','Typing HU for Hungry Howie\u0027s was bringing up GitHub, because GitHub has HU in the middle of it. Now it matches from the first letter, so H only gives you names beginning with H. This is fixed in the register, the payee list and the find window.']]},
  {v:'0.4.85',d:'Dec 21, 2026',items:[['**Transaction find is laid out like the screenshot now.**','The box you type in no longer stretches across the whole window. It is a set width, with Find and Find all right beside it and empty space after, so the whole box sits narrower on the screen. Nothing about the way it works changed, only the size and where things sit.']]},
  {v:'0.4.84',d:'Dec 21, 2026',items:[['**Ctrl+F opens Transaction find now.**','It was still bringing up the old Find in this account box, which is why the new one never showed up when you pressed it. Ctrl+F goes to Transaction find from here on. The old box is still on its own Find button if you want it.'],['**The small box is wider and shorter.**','It was too tall for what little is in it. The bar along the bottom is now the same height as the strip at the top, and the box is wider so the drop-downs and the typing box have proper room.'],['**The ticks moved.**','Find in any field by default sits all the way over on the left. Search backward sits under Find and Find all. Just this account is in between.']]},
