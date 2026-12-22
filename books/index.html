@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.156';
+const VERSION='0.4.157';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.156';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.157',d:'Dec 22, 2026',items:[['<b>Three fixes to the tax forms.</b>','The lettering in the first column was coming out far too big — it now matches the rest of the row. On the 8949 it was ticking box C and box F; for coins with no 1099‑DA the right ones are box I and box L, and those are ticked now. And Schedule D was putting the totals on lines 2 and 9, which are the box B and box E lines. They go on line 3 and line 10, the box C or I and box F or L lines, to match what the 8949 ticks.']]},
+ 
  {v:'0.4.156',d:'Dec 22, 2026',items:[['<b>Books fills in the IRS forms itself.</b>','Under All wallets, Tax forms now has three buttons beside the spreadsheet ones. Schedule D puts your crypto totals on lines 3 and 10 and leaves the rest of the form alone for your other income. 8949 consolidated fills the totals only, to send with the spreadsheet as the detail. 8949 detail writes in every single sale, eleven to a sheet, across as many sheets as it takes, with each sheet totalled at the bottom. Type the name for the return in the box first; the social security number is left for you to write in by hand.'],['<b>No help needed from anywhere else.</b>','The blank forms sit on the site next to Books, so the filling happens right in your browser. Nothing is fetched from the IRS and nobody needs anything beyond Books itself. When a new year’s form comes out, it gets added once and everyone has it.']]},
  
  {v:'0.4.155',d:'Dec 22, 2026',items:[['<b>The tax report follows the IRS per-wallet rule.</b>','Since January 1 2025 the IRS wants the cost of a coin followed wallet by wallet instead of pooling everything you own together (Rev. Proc. 2024-28). The tax report now does that: 2025 and later are worked out one wallet at a time, so selling out of a wallet uses that wallet’s own coins, and 2024 and earlier stay pooled the way they were filed. Coins you moved between your own wallets carry their cost into the new wallet and still aren’t a sale. The report says at the top which way the year was done.']]},
@@ -4293,12 +4295,21 @@ async function g8Tpl(n){const r=await fetch('forms/'+n);
 function g8Tot(R){return {p:R.reduce((t,x)=>t+x.proceeds,0),c:R.reduce((t,x)=>t+x.cost,0),g:R.reduce((t,x)=>t+x.gain,0)}}
 async function g8Sheet(PDFLib,bytes,part,rows,name,tot){
  const doc=await PDFLib.PDFDocument.load(bytes),F=doc.getForm(),one=part==='I';
+ const HELV=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
  const sf='topmostSubform'+(one?1:3)+'[0].Page'+(one?1:2)+'[0]',p=one?'f1_':'f2_';
- const set=(n,v)=>{try{F.getTextField(n).setText(v==null?'':String(v))}catch(e){}};
- set(sf+'.'+p+'01[0]',name||'');
- try{F.getCheckBox(sf+'.c'+(one?1:2)+'_1[2]').check()}catch(e){}
+ /* the form's boxes are drawn for 8 point type. The size has to be written onto the
+    field itself, or the text comes out far too big. A long coin amount drops to 6. */
+ const set=(n,v,sz)=>{try{const t=F.getTextField(n);
+  try{t.acroField.setDefaultAppearance('/Helv '+(sz||8)+' Tf 0 g')}catch(e2){}
+  t.setText(v==null?'':String(v));
+  try{t.setFontSize(sz||8)}catch(e3){}
+  try{t.updateAppearances(HELV)}catch(e4){}}catch(e){}};
+ set(sf+'.'+p+'01[0]',name||'',9);
+ /* box (I) short-term and (L) long-term: digital assets with no 1099-DA.
+    (C) and (F) are for everything other than digital assets. */
+ try{F.getCheckBox(sf+'.c'+(one?1:2)+'_1[5]').check()}catch(e){}
  rows.forEach((x,i)=>{const b=3+8*i,fl=k=>sf+'.Table_Line1_Part'+(one?1:2)+'[0].Row'+(i+1)+'[0].'+p+String(b+k).padStart(2,'0')+'[0]';
-  set(fl(0),x.desc);set(fl(1),x.acq?g8Date(x.acq):'VARIOUS');set(fl(2),g8Date(x.sold));
+  set(fl(0),x.desc,String(x.desc||'').length>24?6:8);set(fl(1),x.acq?g8Date(x.acq):'VARIOUS');set(fl(2),g8Date(x.sold));
   set(fl(3),g8Money(x.proceeds));set(fl(4),g8Money(x.cost));set(fl(7),g8Money(x.gain))});
  set(sf+'.'+p+'91[0]',g8Money(tot.p));set(sf+'.'+p+'92[0]',g8Money(tot.c));set(sf+'.'+p+'95[0]',g8Money(tot.g));
  try{F.flatten()}catch(e){}
@@ -4330,14 +4341,20 @@ async function g8SchedD(){
  const nm=($('g8Nm').value||'').trim(),btn=$('g8SD'),was=btn.textContent;btn.disabled=true;btn.textContent='Filling\u2026';
  try{const PDFLib=await g8Lib(),bytes=await g8Tpl('schedD-'+y+'.pdf');
   const doc=await PDFLib.PDFDocument.load(bytes),F=doc.getForm();
-  const set=(n,v)=>{try{F.getTextField(n).setText(v==null?'':String(v))}catch(e){}};
+  const HELV=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const set=(n,v,sz)=>{try{const t=F.getTextField(n);
+   try{t.acroField.setDefaultAppearance('/Helv '+(sz||8)+' Tf 0 g')}catch(e2){}
+   t.setText(v==null?'':String(v));
+   try{t.setFontSize(sz||8)}catch(e3){}
+   try{t.updateAppearances(HELV)}catch(e4){}}catch(e){}};
   const st=g8Tot(R.filter(x=>!x.lt)),lt=g8Tot(R.filter(x=>x.lt));
   const P='topmostSubform[0].Page1[0].';
-  set(P+'f1_1[0]',nm);
-  /* line 3 is the Box C row (short-term, nothing reported to the IRS) and line 10 is Box F */
-  const S3=P+'Table_PartI[0].Row2[0].',L10=P+'Table_PartII[0].Row9[0].';
-  set(S3+'f1_11[0]',g8Money(st.p));set(S3+'f1_12[0]',g8Money(st.c));set(S3+'f1_14[0]',g8Money(st.g));
-  set(L10+'f1_31[0]',g8Money(lt.p));set(L10+'f1_32[0]',g8Money(lt.c));set(L10+'f1_34[0]',g8Money(lt.g));
+  set(P+'f1_1[0]',nm,9);
+  /* line 3 takes the Box C or Box I totals and line 10 the Box F or Box L totals,
+     which are the lines the 8949 above checks for coins with no 1099-DA */
+  const S3=P+'Table_PartI[0].Row3[0].',L10=P+'Table_PartII[0].Row10[0].';
+  set(S3+'f1_15[0]',g8Money(st.p));set(S3+'f1_16[0]',g8Money(st.c));set(S3+'f1_18[0]',g8Money(st.g));
+  set(L10+'f1_35[0]',g8Money(lt.p));set(L10+'f1_36[0]',g8Money(lt.c));set(L10+'f1_38[0]',g8Money(lt.g));
   try{F.flatten()}catch(e){}
   saveBlob(new Blob([await doc.save()],{type:'application/pdf'}),'Schedule D '+y+'.pdf');
   toast('Schedule D filled in on lines 3 and 10. The other lines are left blank for the rest of your return.');
