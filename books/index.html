@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.148';
+const VERSION='0.4.149';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,7 @@ const VERSION='0.4.148';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.149',d:'Dec 22, 2026',items:[['**New entry works on a crypto wallet now.**','The New entry button in the blue bar did nothing at all on a wallet. It was setting up a blank money line and redrawing the screen, which the wallet register pays no attention to, so the button looked dead. It now opens the same window as Add a line, so either one gets you there.']]},
  {v:'0.4.148',d:'Dec 22, 2026',items:[['**You can type a coin line in by hand at last.**','A new Add a line button sits in the wallet register beside New wallet. Until now a line could only arrive from an imported activity file or a wallet read straight off its network, so there was no way to put a coin in yourself or try anything out.'],['**It only asks for what that kind of move needs.**','Pick what happened \u2014 bought, sold, traded, received, sent out, reward, airdrop, money in, dollars out, network fee \u2014 and the boxes change to suit. A buy asks the coin, how many and the dollars paid. Only a trade ever asks about two coins. The coin box offers every coin already in your books.'],['**Every line now has a pencil to change or delete it.**','It sits next to what happened on each line, and works on imported lines too. Delete asks you to press it twice. The holdings, the gains and the worth-now figure all work themselves out again the moment you save.']]},
  {v:'0.4.147',d:'Dec 22, 2026',items:[['**Any coin you buy gets a price now, not just the fifteen Books knew.**','The moment a wallet meets a ticker it has not priced before \u2014 a brand new wallet or one you have had for years \u2014 it looks that ticker up on CoinGecko and starts pricing it. Nothing to set up.'],['**When a ticker belongs to more than one coin, Books asks which one.**','A small box lists the coins that share the ticker, most traded first, with its market value ranking under each name. Pick yours and it is remembered for good, so it only ever asks once. Not now leaves it be and it asks again next time.'],['**The fifteen built-in coins are untouched.**','FLR, XRP, BTC and the rest still price exactly as they did, and a coin CoinGecko has never heard of still falls back to Coinbase.']]},
  {v:'0.4.146',d:'Dec 22, 2026',items:[['**The red add-a-line button moved up.**','It now sits directly under the last split line, above Clear all and the totals, instead of down below the Transaction Total.']]},
@@ -3054,7 +3055,12 @@ async function reloadQuiet(){
  META=m;ACCTS={};setCats(m.cats);m.accounts.forEach(a=>ACCTS[a.id]=a);await loadTracked();REVIEW=r||[];PAYEES=p||[];OPEN={};bellRefresh();
  setTab(TAB,true);
 }
-$('fab').onclick=()=>{if(WIDE()&&TAB==='reg'&&REGACCT){INL='new';INLDATE=INLDATE||today();INLFOCUS='iD';drawReg(false);window.scrollTo(0,0)}else openEntry(null)};
+$('fab').onclick=()=>{
+ /* 0.4.149: on a crypto wallet, New entry opens the coin line window. It used to set up a
+    blank money line and redraw, which the wallet register takes no notice of, so the button
+    sat there in the blue bar doing nothing at all. */
+ {const a=ACCTS[REGACCT];if(TAB==='reg'&&a&&isInv(a)){openCln(null);return}}
+ if(WIDE()&&TAB==='reg'&&REGACCT){INL='new';INLDATE=INLDATE||today();INLFOCUS='iD';drawReg(false);window.scrollTo(0,0)}else openEntry(null)};
 
 
 /* ---------- import ---------- */
