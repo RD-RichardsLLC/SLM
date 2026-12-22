@@ -588,6 +588,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .isptot .tt{border-top:1px solid var(--line);margin-top:3px;padding-top:4px}
 .isptot .tt span,.isptot .tt b{color:var(--ink);font-weight:700}
 .isptot b.off{color:#b4232a}
+.cgkrow{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:15px}
+.cgkrow:hover{background:#eef5fc;border-color:#9cc4dd}
+.cgkrow b{display:block;font-size:16px}
+.cgkrow small{color:var(--sub)}
 .isprow.needcat .inp[data-ic2]{border-color:#b4232a;box-shadow:inset 0 0 0 1px #b4232a}
 #ispGo:disabled{background:#d7dbe0;color:#6b7280;cursor:not-allowed}
 #ispGo:not(:disabled){background:#1f8a3a;cursor:pointer}
@@ -732,7 +736,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="a">Amount</option></select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p" style="position:relative"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"><div class="impsug" id="fixNmSug" hidden></div></div><div class="fixrf" data-rf="d" hidden><input class="inp" id="fixRepD" type="date" aria-label="New date"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden style="position:relative"><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"><div class="impsug" id="fixMmSug" hidden></div></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="a" hidden><input class="inp" id="fixRepA" type="number" step="0.01" min="0" placeholder="New amount" autocomplete="off" aria-label="New amount"></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div></div>
  </div>
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixCancel" type="button" hidden>Cancel</button><button class="fbbtn" id="fixReset" type="button" hidden>Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button><button class="btn" id="fixGo" type="button" hidden disabled>Replace</button></div></div></div>
-<div class="ov" id="ovFixOk" style="z-index:70"><div class="sheet" id="fixOkSheet" style="max-width:430px"><div class="sh"><h2 id="fixOkTitle">Make these changes?</h2><button class="x" data-close="ovFixOk" aria-label="Close">×</button></div><div class="sb"><p id="fixOkMsg" style="font-size:16px;line-height:1.5;margin:4px 0 2px"></p><p id="fixOkSub" style="font-size:14px;color:var(--sub);margin:6px 0 0"></p></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="fixOkNo" type="button">Cancel</button><button class="btn" id="fixOkGo" type="button">Make changes</button></div></div></div><div class="ov" id="ovIsp" style="z-index:72"><div class="sheet" id="ispSheet" style="max-width:min(1180px,96vw);width:min(1180px,96vw)"><div class="sh"><h2 id="ispTitle">Split this line</h2><button class="x" data-close="ovIsp" aria-label="Close">&times;</button></div>
+<div class="ov" id="ovFixOk" style="z-index:70"><div class="sheet" id="fixOkSheet" style="max-width:430px"><div class="sh"><h2 id="fixOkTitle">Make these changes?</h2><button class="x" data-close="ovFixOk" aria-label="Close">×</button></div><div class="sb"><p id="fixOkMsg" style="font-size:16px;line-height:1.5;margin:4px 0 2px"></p><p id="fixOkSub" style="font-size:14px;color:var(--sub);margin:6px 0 0"></p></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="fixOkNo" type="button">Cancel</button><button class="btn" id="fixOkGo" type="button">Make changes</button></div></div></div><div class="ov" id="ovCgk" style="z-index:74"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="cgkTitle">Which coin is this?</h2><button class="x" data-close="ovCgk" aria-label="Close">&times;</button></div>
+ <div class="sb"><p class="rbp" id="cgkMsg" style="margin-top:0"></p><div id="cgkList"></div><div class="err" id="cgkErr"></div></div>
+ <div class="closebar" style="justify-content:flex-end"><button class="fbbtn" id="cgkNo" type="button">Not now</button></div></div></div>
+<div class="ov" id="ovIsp" style="z-index:72"><div class="sheet" id="ispSheet" style="max-width:min(1180px,96vw);width:min(1180px,96vw)"><div class="sh"><h2 id="ispTitle">Split this line</h2><button class="x" data-close="ovIsp" aria-label="Close">&times;</button></div>
  <div class="sb"><p class="rbp" id="ispHead" style="margin-top:0"></p>
   <div class="isphd"><span>Category</span><span>Memo</span><span>Tag</span><span>Amount</span><span></span></div>
   <div id="ispRows"></div>
@@ -895,7 +902,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.146';
+const VERSION='0.4.147';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -904,6 +911,7 @@ const VERSION='0.4.146';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.147',d:'Dec 22, 2026',items:[['**Any coin you buy gets a price now, not just the fifteen Books knew.**','The moment a wallet meets a ticker it has not priced before \u2014 a brand new wallet or one you have had for years \u2014 it looks that ticker up on CoinGecko and starts pricing it. Nothing to set up.'],['**When a ticker belongs to more than one coin, Books asks which one.**','A small box lists the coins that share the ticker, most traded first, with its market value ranking under each name. Pick yours and it is remembered for good, so it only ever asks once. Not now leaves it be and it asks again next time.'],['**The fifteen built-in coins are untouched.**','FLR, XRP, BTC and the rest still price exactly as they did, and a coin CoinGecko has never heard of still falls back to Coinbase.']]},
  {v:'0.4.146',d:'Dec 22, 2026',items:[['**The red add-a-line button moved up.**','It now sits directly under the last split line, above Clear all and the totals, instead of down below the Transaction Total.']]},
  {v:'0.4.145',d:'Dec 22, 2026',items:[['**The remainder waits until you tab out before it goes red.**','Typing the 4 of 400 used to turn it red straight away and throw the add-a-line button up, when you were only part way through the figure. The totals still keep up with every keystroke; it is the red and the button that now hold off until you leave the box.']]},
  {v:'0.4.144',d:'Dec 22, 2026',items:[['**The red add-a-line button no longer shows the moment the window opens.**','It was meant to keep itself out of sight until the remainder goes red, and the code said so, but a styling rule was overriding that and holding it on screen the whole time. It now only appears when the remainder is actually red.'],['**It is only as wide as its words, over on the right under the Amount column.**','It used to stretch the whole way across the window.']]},
@@ -3803,6 +3811,7 @@ $('ispClr').onclick=()=>{ISP.noauto=false;ISP.parts=[{t:'',a:Math.abs(ISP.amt).t
  setTimeout(()=>{const f=$('ispRows').querySelector('[data-ic2]');if(f)f.focus()},30)};
 $('ispMem').onchange=ispSum;
 $('ispNo').onclick=()=>$('ovIsp').classList.remove('show');
+$('cgkNo').onclick=()=>{$('ovCgk').classList.remove('show');CGKQ.shift();setTimeout(cgkNext,300)};
 $('ispGo').onclick=async()=>{
  if(ispSum()!==0)return;
  const sgn=ISP.amt<0?-1:1,tot=Math.abs(ISP.amt);
@@ -4188,16 +4197,53 @@ const GECKO={FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'o
 /* 0.3.71: tokens no price site lists are priced from their own market on the XRP network (what a buyer there pays now, in XRP) */
 const XRPLTOK={XCORE:{c:'58434F5245000000000000000000000000000000',i:'r3dVizzUAS3U29WKaaSALqkieytA2LCoRe'}};
 async function xrplPx(c){const t=XRPLTOK[c];const r=await fetch('https://xrplcluster.com/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'book_offers',params:[{taker_gets:{currency:'XRP'},taker_pays:{currency:t.c,issuer:t.i},limit:1}]})});if(!r.ok)return null;const j=await r.json(),o=j.result&&j.result.offers&&j.result.offers[0];if(!o)return null;const x=(+o.TakerGets)/1e6,q=+(o.TakerPays.value);return q>0?x/q:null}
+/* ---------- 0.4.147: any coin gets a price ----------
+   GECKO above is a fixed list. Anything not on it is looked up on CoinGecko by its ticker
+   the first time the wallet meets it. One match is saved on its own; several and you pick,
+   since a ticker can belong to more than one coin. The pick is kept for good. */
+let COINID={},CGKASKED={},CGKQ=[];
+async function coinIdLoad(){try{COINID=await rpc('books_coin_ids')||{}}catch(_){COINID={}}}
+function geckoId(c){return GECKO[c]||COINID[String(c||'').toUpperCase()]||null}
+async function cgkSearch(sym){
+ const r=await fetch('https://api.coingecko.com/api/v3/search?query='+encodeURIComponent(sym));
+ if(!r.ok)throw new Error('CoinGecko did not answer');
+ const j=await r.json(),s=String(sym).toUpperCase();
+ return (j.coins||[]).filter(c=>String(c.symbol||'').toUpperCase()===s)
+  .sort((a,b)=>(a.market_cap_rank==null?1e9:a.market_cap_rank)-(b.market_cap_rank==null?1e9:b.market_cap_rank))}
+async function coinIdFind(syms){
+ const want=syms.filter(c=>c&&!STABLE.has(c)&&!XRPLTOK[c]&&!geckoId(c)&&!CGKASKED[c]);
+ for(const c of want){
+  CGKASKED[c]=true;
+  let hits=[];try{hits=await cgkSearch(c)}catch(_){continue}
+  if(!hits.length)continue;
+  if(hits.length===1){try{await rpc('books_coin_id_set',{p_sym:c,p_id:hits[0].id,p_name:hits[0].name});COINID[c]=hits[0].id;livePxFetch()}catch(_){}}
+  else{CGKQ.push({sym:c,hits:hits.slice(0,8)});cgkNext()}}}
+function cgkNext(){
+ if($('ovCgk').classList.contains('show')||!CGKQ.length)return;
+ const q=CGKQ[0];
+ $('cgkTitle').textContent='Which coin is '+q.sym+'?';
+ $('cgkMsg').textContent='More than one coin goes by '+q.sym+'. Pick the one in your wallet and Books will remember it. The most traded one is first.';
+ $('cgkErr').textContent='';
+ $('cgkList').innerHTML=q.hits.map((x,i)=>'<button type="button" class="cgkrow" data-cg="'+i+'"><b>'+esc(x.name)+'</b><small>'+esc(x.symbol.toUpperCase())+(x.market_cap_rank!=null?' \u00b7 ranked #'+x.market_cap_rank+' by market value':' \u00b7 unranked')+'</small></button>').join('');
+ $('cgkList').querySelectorAll('[data-cg]').forEach(b=>b.onclick=async()=>{
+  const x=q.hits[+b.dataset.cg];
+  try{await rpc('books_coin_id_set',{p_sym:q.sym,p_id:x.id,p_name:x.name});COINID[q.sym]=x.id;
+   $('ovCgk').classList.remove('show');CGKQ.shift();livePxFetch();toast(q.sym+' set to '+x.name);setTimeout(cgkNext,300)}
+  catch(e){$('cgkErr').textContent=e.message}});
+ $('ovCgk').classList.add('show')}
 let LIVEPX={px:{},chg:{},t:null,syms:[],timer:null,last:0};
 function livePxLabel(){return LIVEPX.t?'Prices as of '+LIVEPX.t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · update every 5 minutes':'Prices from the last daily close'}
 function livePxStart(syms){LIVEPX.syms=syms;if(!syms.length)return;
+ /* any ticker Books has not priced before gets looked up right here, so it does not
+    matter whether the coin went into a brand new wallet or one you already had */
+ (async()=>{if(!COINID||!Object.keys(COINID).length)await coinIdLoad();coinIdFind(syms)})();
  if(Date.now()-LIVEPX.last>60000||syms.some(c=>LIVEPX.px[c]==null))livePxFetch();
  if(!LIVEPX.timer)LIVEPX.timer=setInterval(()=>{if(!document.hidden)livePxFetch()},5*60*1000)}
 async function livePxFetch(){const syms=LIVEPX.syms.slice();if(!syms.length)return;LIVEPX.last=Date.now();let got=false;
- const xt=syms.filter(c=>XRPLTOK[c]);const ids=[...new Set(syms.filter(c=>GECKO[c]).map(c=>GECKO[c]).concat(xt.length?['ripple']:[]))];
- if(ids.length)try{const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids.join(',')+'&vs_currencies=usd&include_24hr_change=true');if(r.ok){const j=await r.json();syms.forEach(c=>{const v=GECKO[c]&&j[GECKO[c]];if(v&&v.usd!=null){LIVEPX.px[c]=+v.usd;if(v.usd_24h_change!=null)LIVEPX.chg[c]=+v.usd_24h_change;got=true}});if(j.ripple&&j.ripple.usd!=null){LIVEPX.px.XRP=+j.ripple.usd;if(j.ripple.usd_24h_change!=null)LIVEPX.chg.XRP=+j.ripple.usd_24h_change}}}catch(e){}
+ const xt=syms.filter(c=>XRPLTOK[c]);const ids=[...new Set(syms.filter(c=>geckoId(c)).map(c=>geckoId(c)).concat(xt.length?['ripple']:[]))];
+ if(ids.length)try{const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids.join(',')+'&vs_currencies=usd&include_24hr_change=true');if(r.ok){const j=await r.json();syms.forEach(c=>{const v=geckoId(c)&&j[geckoId(c)];if(v&&v.usd!=null){LIVEPX.px[c]=+v.usd;if(v.usd_24h_change!=null)LIVEPX.chg[c]=+v.usd_24h_change;got=true}});if(j.ripple&&j.ripple.usd!=null){LIVEPX.px.XRP=+j.ripple.usd;if(j.ripple.usd_24h_change!=null)LIVEPX.chg.XRP=+j.ripple.usd_24h_change}}}catch(e){}
  for(const c of xt)try{const x=await xrplPx(c),u=coinLatest('XRP');if(x!=null&&u!=null){LIVEPX.px[c]=x*u;got=true}}catch(e){}
- for(const c of syms)if(!XRPLTOK[c]&&(!GECKO[c]||!got))try{const r=await fetch('https://api.coinbase.com/v2/prices/'+c+'-USD/spot');if(r.ok){const j=await r.json();if(j.data&&j.data.amount){LIVEPX.px[c]=+j.data.amount;got=true}}}catch(e){}
+ for(const c of syms)if(!XRPLTOK[c]&&(!geckoId(c)||!got))try{const r=await fetch('https://api.coinbase.com/v2/prices/'+c+'-USD/spot');if(r.ok){const j=await r.json();if(j.data&&j.data.amount){LIVEPX.px[c]=+j.data.amount;got=true}}}catch(e){}
  if(got){LIVEPX.t=new Date();livePxPaint();pfPaint()}}
 function livePxPaint(){const K=COIN.calc,a=ACCTS[REGACCT];if(!K||!$('cwNow')||!isInv(a))return;const {C,coins,left}=K;let val=0;
  coins.forEach(c=>{const p=coinLatest(c);if(p!=null)val+=C.hold[c]*p;const row=document.querySelector('.coinrow[data-c="'+c+'"]');if(row&&c!=='USD'){const v=row.querySelector('.cv'),x=row.querySelector('.cpx');if(v)v.textContent=p!=null?'Value: '+m0(C.hold[c]*p):'';if(x)x.innerHTML=coinPxLine(c)}});
