@@ -187,6 +187,16 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fixtab .fxck{width:30px;padding-left:4px}#ovFix .fixtab .fxck input{width:17px;height:17px;margin:0}
 #ovFix .fixtab .fxr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #ovFix .fixtab .fxc{text-align:center;width:40px}#ovFix .fixtab .fxnw{white-space:nowrap}
+#ovFix .selwrap{position:relative;display:inline-flex}
+#ovFix .selbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:#fff;border:1px solid #c9d2e0;border-radius:6px;font:inherit;color:inherit;cursor:pointer;padding:0 10px;white-space:nowrap;text-align:left}
+#ovFix .selbtn:after{content:'';border:5px solid transparent;border-top-color:#5b6b80;margin-top:4px;flex:0 0 auto}
+#ovFix .selbtn:focus{outline:2px solid var(--blue,#1471b3);outline-offset:1px}
+#ovFix .selmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:60;min-width:100%;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;max-height:min(320px,50vh);overflow:auto}
+#ovFix .selmenu[hidden]{display:none}
+#ovFix .selmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font-size:14px;border-radius:6px;cursor:pointer;white-space:nowrap}
+#ovFix .selmenu button:hover,#ovFix .selmenu button.on{background:#eef4fb}
+#ovFix .selmenu button.on{font-weight:700}
+#ovFix select.fxsel{display:none!important}
 #ovFix .winb{margin-left:auto;display:flex;gap:2px}
 #ovFix .winb button{border:0;background:none;color:var(--sub);font-size:15px;line-height:1;cursor:pointer;padding:3px 8px;border-radius:5px}
 #ovFix .winb button:hover{background:#e3ebf5;color:#17324f}
@@ -848,7 +858,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.99';
+const VERSION='0.4.100';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -857,6 +867,7 @@ const VERSION='0.4.99';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.100',d:'Dec 21, 2026',items:[['**The two pickers use our own menu now.**','Windows was cutting the list off, so with Is exactly chosen you could not see Has in it sitting above it, and on Amount you could only see three of the six. The menu is ours now, it always shows every choice, and it scrolls if it needs to.']]},
  {v:'0.4.99',d:'Dec 21, 2026',items:[['**Searching always looks inside splits now.**','The name list would offer you something like Insurance (Business): Bobtail, and then Find would say no match, because the search only looked inside splits when the tick was on. It looks inside them every time now, so if a name is offered to you it can be found.'],['**The splits tick now only decides what you see.**','Tick Show matches within splits and you also get a row for each split line that matched, in green. Leave it off and you just get the transaction. Either way the search finds it.']]},
  {v:'0.4.98',d:'Dec 21, 2026',items:[['**The tick box lines up with the field above it.**','Find in any field by default was lining up with the word Find rather than the left edge of the first box. It now sits square under that box.']]},
  {v:'0.4.97',d:'Dec 21, 2026',items:[['**Books now picks up a new version by itself.**','Your browser was holding on to the page for about ten minutes, so a fix could be live and you would still be looking at the old one. Books now checks on opening and loads the newer build if there is one.'],['**The category list knows about categories inside splits.**','Typing INS or Cargo said nothing like that, because the list was only built from the top line of each transaction, and on a split that line just says Split. It now reads every split line too.'],['**Typing part of a category name finds it.**','Categories read like Insurance (Business): Cargo, so typing cargo matched nothing. It now matches the start of any part of the name, so cargo finds it and ins still finds Insurance.']]},
@@ -3157,8 +3168,8 @@ function fixRows(){const k=$('fixLook').value,op=$('fixOp').value,v=fixVal();
  const hit=r=>fixHit(r,k,op,v)||(FIXBY[r.id]||[]).some(x=>fixHit(x,k,op,v));
  return FIXALL.filter(r=>(!one||!ac||r.ac===ac)&&hit(r)).sort((a,b)=>b.d.localeCompare(a.d))}
 function fixFillOps(){const k=$('fixLook').value,o=$('fixOp'),L=FIXOPS[FIXKIND[k]];
- o.innerHTML=L.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');o.disabled=L.length<2;fixBetween()}
-function fixBetween(){const k=$('fixLook').value,bt=$('fixOp').value==='bt';
+ o.innerHTML=L.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');o.disabled=L.length<2;selRefresh('fixOp');selRefresh('fixLook');fixBetween()}
+function fixBetween(){selRefresh('fixOp');selRefresh('fixLook');selRefresh('fixRepF');const k=$('fixLook').value,bt=$('fixOp').value==='bt';
  [['a','fixAnd1','fixQA2'],['d','fixAnd2','fixQD2']].forEach(([kk,lab,inp])=>{
   const on=bt&&k===kk;$(lab).hidden=!on;$(inp).hidden=!on;if(!on)$(inp).value=''});
  setTimeout(fixAlign,0)}
@@ -3177,7 +3188,7 @@ function fixFindAll(){const k=$('fixLook').value;FIXCUR=-1;
  if(FIXKIND[k]!=='one'&&!fixVal()){$('fixErr').textContent='Type what to look for first.';$(FIXIN[k]).focus();return}
  $('fixErr').textContent='';FIXTERM=fixTermTxt();FIXQ={k:$('fixLook').value,op:$('fixOp').value,v:fixVal()};FIXHIT=fixRows();
  FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;
- if(FIXREPIN[k])$('fixRepF').value=k,fixRepLook();
+ if(FIXREPIN[k]){$('fixRepF').value=k;selRefresh('fixRepF');fixRepLook()}
  fixMode(false);drawFix()}
 function fixTermTxt(){const k=$('fixLook').value;
  if(FIXKIND[k]==='one'){const s=$(FIXIN[k]);return s&&s.selectedIndex>=0?s.options[s.selectedIndex].text:''}
@@ -3229,8 +3240,8 @@ function fixGoTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,v=fixRep
 function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new Set()};
  $('fixTitle').textContent='Transaction results';
  let anyDef=true;try{anyDef=localStorage.getItem('bkFixAnyDef')!=='0'}catch(_){}
- $('fixAnyDef').checked=anyDef;if(anyDef)$('fixLook').value='x';
- $('fixRepF').value='p';fixRepLook();
+ $('fixAnyDef').checked=anyDef;if(anyDef)$('fixLook').value='x';selRefresh('fixLook');
+ $('fixRepF').value='p';selRefresh('fixRepF');fixRepLook();
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  fixLook();fixMode(true);setTimeout(fixAlign,0);$('fixSheet').classList.remove('rolled','full');$('fixMin').textContent='\u2013';$('fixBody').innerHTML='<p class="fixhint">Loading every account\u2026</p>';
  $('ovFix').classList.add('show');
@@ -3282,6 +3293,31 @@ $('fixSplits').onchange=()=>{if(FIXHIT.length)fixFindAll()};
 $('fixClose').onclick=()=>{$('ovFix').classList.remove('show');$('fixSheet').classList.remove('rolled','full')};
 $('fixAllOn').onclick=()=>{FIX.off=new Set();FIXLAST=-1;drawFix()};
 $('fixAllOff').onclick=()=>{FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;drawFix()};
+/* 0.4.100: our own menu for the two pickers. The <select> stays in place and keeps
+   its value, so everything that reads it carries on working; it is just never opened. */
+function selSkin(id){const s=$(id);if(!s||s._skinned)return;s._skinned=1;
+ const w=document.createElement('span');w.className='selwrap';
+ s.parentNode.insertBefore(w,s);w.appendChild(s);
+ const b=document.createElement('button');b.type='button';b.className='selbtn';
+ const m=document.createElement('div');m.className='selmenu';m.hidden=true;
+ w.appendChild(b);w.appendChild(m);
+ const label=()=>{const o=s.options[s.selectedIndex];b.firstChild?b.firstChild.remove():0;
+  b.insertBefore(document.createTextNode(o?o.text:''),b.firstChild)};
+ const build=()=>{m.innerHTML='';[...s.options].forEach((o,i)=>{const x=document.createElement('button');
+   x.type='button';x.textContent=o.text;if(i===s.selectedIndex)x.className='on';
+   x.onclick=e=>{e.stopPropagation();s.selectedIndex=i;m.hidden=true;label();
+    s.dispatchEvent(new Event('change',{bubbles:true}))};m.appendChild(x)})};
+ b.onclick=e=>{e.stopPropagation();if(!m.hidden){m.hidden=true;return}
+  document.querySelectorAll('#ovFix .selmenu').forEach(o=>o.hidden=true);
+  build();m.hidden=false;const on=m.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})};
+ b.onkeydown=e=>{if(e.key==='Escape')m.hidden=true};
+ s._relabel=label;s.disabled?b.setAttribute('disabled',''):b.removeAttribute('disabled');
+ label()}
+function selRefresh(id){const s=$(id);if(!s||!s._relabel)return;s._relabel();
+ const b=s.parentNode.querySelector('.selbtn');if(b){s.disabled?b.setAttribute('disabled',''):b.removeAttribute('disabled');
+  b.style.opacity=s.disabled?'.5':''}}
+document.addEventListener('click',()=>document.querySelectorAll('#ovFix .selmenu').forEach(m=>m.hidden=true));
+selSkin('fixLook');selSkin('fixOp');selSkin('fixRepF');
 function fixAlign(){const s=$('fixSheet'),tk=document.querySelector('#ovFix .fxticks'),tr=document.querySelector('#ovFix .fxtr');
  if(!tk||!tr)return;tk.style.paddingLeft='0px';tr.style.marginRight='0px';
  if(!s.classList.contains('small'))return;
