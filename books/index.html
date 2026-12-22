@@ -236,7 +236,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .sheet.small .fixfoot .fbbtn{min-height:30px;padding:0 14px;font-size:14px}
 #ovFix .sheet.big{width:min(1240px,96vw);height:min(760px,90vh);min-width:660px;min-height:380px;resize:both}
 #ovFix .sheet.small .fixfnd,#ovFix .sheet.small #fixBody,#ovFix .sheet.small .fixrep{display:none!important}
-#ovFix .sheet.small .fixtop{border-bottom:0}#ovFix input[type=date]{width:auto!important;max-width:190px;flex:0 0 auto}#ovFix .fxvin:has(input[type=date]){display:flex}#ovFix .fixrf input[type=date]{width:auto!important;max-width:190px}#ovFix .sheet.small .fixtop{flex-wrap:wrap}#ovFix .sheet.small .fxval{flex:1 1 200px!important;min-width:150px}#ovFix .sheet.small .fxsel{min-width:108px!important;max-width:200px}#ovFix .sheet.small .fixtop>*:not(.fxticks){flex-shrink:1;min-width:0}#ovFix .sheet.small .fxticks{flex:0 0 100%}
+#ovFix .sheet.small .fixtop{border-bottom:0}#ovFix .fixfoot .err.ok{color:#15803d;font-weight:700}#ovFix input[type=date]{width:auto!important;max-width:190px;flex:0 0 auto}#ovFix .fxvin:has(input[type=date]){display:flex}#ovFix .fixrf input[type=date]{width:auto!important;max-width:190px}#ovFix .sheet.small .fixtop{flex-wrap:wrap}#ovFix .sheet.small .fxval{flex:1 1 200px!important;min-width:150px}#ovFix .sheet.small .fxsel{min-width:108px!important;max-width:200px}#ovFix .sheet.small .fixtop>*:not(.fxticks){flex-shrink:1;min-width:0}#ovFix .sheet.small .fxticks{flex:0 0 100%}
 #ovFix .sheet.small .fixpanes{overflow:visible}
 #ovFix .sh{cursor:move;user-select:none}#ovFix .sh button{cursor:pointer}
 @media(max-width:900px){#ovFix .fixtop,#ovFix .fixrep{flex-direction:column;align-items:stretch}#ovFix .fxsel{width:100%!important}#ovFix .sheet{resize:none;min-width:0}#ovFix .fixtab td,#ovFix .fixtab th{padding:6px 5px;font-size:13px}}
@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.107';
+const VERSION='0.4.108';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.107';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.108',d:'Dec 22, 2026',items:[['**Replace now tells you it worked.**','Pressing Replace changed the lines but said nothing you could see from inside the window, so there was no way to tell it had done anything. It now puts a green tick and a count down in the bottom corner of the window, like 2 lines changed, and clears itself when you start the next search.'],['**The date box is now the size of a date.**','It was stretching the full width of the field, which threw the little calendar button away over at the far end. The box now sits at the start of the field with the calendar button right beside it. (This one went in with 0.4.107 and missed its note.)']]},
  {v:'0.4.107',d:'Dec 22, 2026',items:[['**A New find button takes you back to the small find box.**','Once you pressed Find all there was no way back to the short Transaction find box without closing the whole thing and starting again. The Transaction results window now has a New find button beside Find all. It empties what you searched for and puts the short box back, the way Quicken does it.']]},
  {v:'0.4.106',d:'Dec 22, 2026',items:[['**Bank lines now show the year.**','The date on every line waiting to come in read Dec 4 with no year, so there was no way to tell last December from this one. It now reads Dec 4, 2026.']]},
  {v:'0.4.105',d:'Dec 22, 2026',items:[['**The Transaction find box can no longer grow tall.**','The row of controls was free to wrap onto a second and third line, and every line it wrapped onto made the box taller. The boxes now shrink to fit instead of wrapping, so the whole thing stays one short row with the tick line under it, whatever size screen or text you are on.']]},
@@ -3200,7 +3201,7 @@ function fixClear(){FIXHIT=[];FIX.off=new Set();FIXLAST=-1;FIXCUR=-1;$('fixErr')
  fixGoTxt()}
 function fixFindAll(){const k=$('fixLook').value;FIXCUR=-1;
  if(FIXKIND[k]!=='one'&&!fixVal()){$('fixErr').textContent='Type what to look for first.';$(FIXIN[k]).focus();return}
- $('fixErr').textContent='';FIXTERM=fixTermTxt();FIXQ={k:$('fixLook').value,op:$('fixOp').value,v:fixVal()};FIXHIT=fixRows();
+ $('fixErr').className='err';$('fixErr').textContent='';FIXTERM=fixTermTxt();FIXQ={k:$('fixLook').value,op:$('fixOp').value,v:fixVal()};FIXHIT=fixRows();
  FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;
  if(FIXREPIN[k]){$('fixRepF').value=k;selRefresh('fixRepF');fixRepLook()}
  fixMode(false);drawFix()}
@@ -3371,6 +3372,7 @@ $('ovFix').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=
  e.preventDefault();
  if(e.target.closest('.fixrep')){if(!$('fixGo').disabled)$('fixGo').click()}
  else fixFindAll()});
+let FIXOKT=null;
 $('fixGo').onclick=async()=>{const L=FIXHIT.filter(r=>!FIX.off.has(r.id)),k=$('fixRepF').value,v=fixRepVal();
  if(!L.length||v===null||v===undefined)return;
  const ids=L.map(r=>r.id);
@@ -3387,7 +3389,10 @@ $('fixGo').onclick=async()=>{const L=FIXHIT.filter(r=>!FIX.off.has(r.id)),k=$('f
   else if(k==='c'){const ok=L.filter(r=>!r.sp);kept=L.length-ok.length;
    if(String(v).startsWith('acct:')){const to=String(v).slice(5);for(const r of ok){if(r.xa===to){n++;continue}if(r.x)await rpc('books_link',{p_id:r.id,p_to:null});await rpc('books_link',{p_id:r.id,p_to:to});n++}}
    else{for(const r of ok)if(r.x)await rpc('books_link',{p_id:r.id,p_to:null});n=ok.length?await rpc('books_set_cat',{p_ids:ok.map(r=>r.id),p_cat:v}):0}}
-  toast(n+(n===1?' line changed':' lines changed')+(kept?'. '+kept+' split '+(kept===1?'line':'lines')+' left alone':''));
+  const msg=n+(n===1?' line changed':' lines changed')+(kept?'. '+kept+' split '+(kept===1?'line':'lines')+' left alone':'');
+  toast(msg);
+  $('fixErr').className='err ok';$('fixErr').textContent='\u2713 '+msg;
+  clearTimeout(FIXOKT);FIXOKT=setTimeout(()=>{if($('fixErr').classList.contains('ok')){$('fixErr').className='err';$('fixErr').textContent=''}},8000);
   const seen={},out=[];
   (await rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'})||[]).forEach(r=>{if(!seen[r.id]){seen[r.id]=1;out.push(r)}});
   FIXALL=out;if(FIX.acct){REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];drawReg(false)}
