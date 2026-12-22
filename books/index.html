@@ -591,7 +591,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .isprow.needcat .inp[data-ic2]{border-color:#b4232a;box-shadow:inset 0 0 0 1px #b4232a}
 #ispGo:disabled{background:#d7dbe0;color:#6b7280;cursor:not-allowed}
 #ispGo:not(:disabled){background:#1f8a3a;cursor:pointer}
-.ispaddw{text-align:right;margin:10px 0 2px;padding-right:44px}
+.ispaddw{text-align:right;margin:8px 0 2px;padding-right:44px}
 .ispadd{display:inline-block;width:auto;max-width:100%;padding:10px 14px;text-align:left;font-size:15px;font-weight:600;
  background:#fdeceb;border:1px solid #e3a7a3;border-radius:10px;color:#8f1d23;cursor:pointer;line-height:1.35}
 /* the hidden attribute has to win over the display above, or it shows from the moment
@@ -736,9 +736,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="sb"><p class="rbp" id="ispHead" style="margin-top:0"></p>
   <div class="isphd"><span>Category</span><span>Memo</span><span>Tag</span><span>Amount</span><span></span></div>
   <div id="ispRows"></div>
+  <div class="ispaddw"><button type="button" class="ispadd" id="ispAddL" hidden>Amounts don’t add up. Either change one of the amounts or click here to add a new line.</button></div>
   <button class="fbbtn" id="ispClr" type="button" style="margin-top:8px">Clear all</button>
   <div class="isptot"><div><span>Split Total</span><b id="ispTS"></b></div><div><span>Remainder</span><b id="ispTR"></b></div><div class="tt"><span>Transaction Total</span><b id="ispTT"></b></div></div>
-  <div class="ispaddw"><button type="button" class="ispadd" id="ispAddL" hidden>Amounts don’t add up. Either change one of the amounts or click here to add a new line.</button></div>
   <p class="ispsum" id="ispSum"></p>
   <label class="fixnc"><input type="checkbox" id="ispMem"> Remember this split for <b id="ispWho">this payee</b></label>
   <label class="fixnc" id="ispPctW" hidden><input type="checkbox" id="ispPct"> Remember it as percentages, not these exact amounts</label>
@@ -895,7 +895,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.145';
+const VERSION='0.4.146';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -904,6 +904,7 @@ const VERSION='0.4.145';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.146',d:'Dec 22, 2026',items:[['**The red add-a-line button moved up.**','It now sits directly under the last split line, above Clear all and the totals, instead of down below the Transaction Total.']]},
  {v:'0.4.145',d:'Dec 22, 2026',items:[['**The remainder waits until you tab out before it goes red.**','Typing the 4 of 400 used to turn it red straight away and throw the add-a-line button up, when you were only part way through the figure. The totals still keep up with every keystroke; it is the red and the button that now hold off until you leave the box.']]},
  {v:'0.4.144',d:'Dec 22, 2026',items:[['**The red add-a-line button no longer shows the moment the window opens.**','It was meant to keep itself out of sight until the remainder goes red, and the code said so, but a styling rule was overriding that and holding it on screen the whole time. It now only appears when the remainder is actually red.'],['**It is only as wide as its words, over on the right under the Amount column.**','It used to stretch the whole way across the window.']]},
  {v:'0.4.143',d:'Dec 22, 2026',items:[['**When money is left over with nowhere to put it, a button says so and fixes it.**','It reads: Amounts don\u2019t add up. Either change one of the amounts or click here to add a new line. One press puts a fresh line in with the leftover already on it, and the cursor lands in its category box.'],['**It only turns up when you are actually stuck.**','Delete the line that was carrying the leftover and there it is. Sort the figures out another way instead \u2014 change an amount on a line you already have \u2014 and it disappears by itself. While there is still an open line holding the remainder it never shows at all, because nothing is wrong.']]},
