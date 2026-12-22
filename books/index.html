@@ -737,7 +737,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="a">Amount</option></select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p" style="position:relative"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"><div class="impsug" id="fixNmSug" hidden></div></div><div class="fixrf" data-rf="d" hidden><input class="inp" id="fixRepD" type="date" aria-label="New date"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden style="position:relative"><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"><div class="impsug" id="fixMmSug" hidden></div></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="a" hidden><input class="inp" id="fixRepA" type="number" step="0.01" min="0" placeholder="New amount" autocomplete="off" aria-label="New amount"></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div></div>
  </div>
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixCancel" type="button" hidden>Cancel</button><button class="fbbtn" id="fixReset" type="button" hidden>Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button><button class="btn" id="fixGo" type="button" hidden disabled>Replace</button></div></div></div>
-<div class="ov" id="ovFixOk" style="z-index:70"><div class="sheet" id="fixOkSheet" style="max-width:430px"><div class="sh"><h2 id="fixOkTitle">Make these changes?</h2><button class="x" data-close="ovFixOk" aria-label="Close">×</button></div><div class="sb"><p id="fixOkMsg" style="font-size:16px;line-height:1.5;margin:4px 0 2px"></p><p id="fixOkSub" style="font-size:14px;color:var(--sub);margin:6px 0 0"></p></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="fixOkNo" type="button">Cancel</button><button class="btn" id="fixOkGo" type="button">Make changes</button></div></div></div><div class="ov" id="ovTax" style="z-index:75"><div class="sheet" style="max-width:860px"><div class="sh"><h2>Tax report — Form 8949</h2><button class="x" data-close="ovTax" aria-label="Close">&times;</button></div><div class="sb"><div class="cfilt" style="margin:0 0 10px"><label for="taxY">Tax year</label><select id="taxY"></select><button class="fbbtn" id="taxCsv" type="button">⇩ CSV</button><button class="fbbtn" id="taxXls" type="button">⇩ Excel</button></div><p class="showhint" id="taxNote"></p><div id="taxBody"></div></div><div class="closebar" style="justify-content:flex-end"><button class="fbbtn" data-close="ovTax" type="button">Close</button></div></div></div><div class="ov" id="ovNew" style="z-index:74"><div class="sheet" style="max-width:720px"><div class="sh"><h2 id="nwqTitle">New lines found</h2><button class="x" data-close="ovNew" aria-label="Close">&times;</button></div><div class="sb"><p class="showhint" id="nwqHint"></p><div style="margin:0 0 8px;display:flex;gap:8px"><button class="fbbtn" id="nwqAll" type="button">Tick all</button><button class="fbbtn" id="nwqNone" type="button">Untick all</button></div><div id="nwqList" class="nwqlist"></div></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="nwqNo" type="button">Close without adding</button><button class="btn" id="nwqGo" type="button" style="width:auto;padding:0 18px">Bring in</button></div></div></div><div class="ov" id="ovCln" style="z-index:73"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="clnTitle">Add a line</h2><button class="x" data-close="ovCln" aria-label="Close">&times;</button></div>
+<div class="ov" id="ovFixOk" style="z-index:70"><div class="sheet" id="fixOkSheet" style="max-width:430px"><div class="sh"><h2 id="fixOkTitle">Make these changes?</h2><button class="x" data-close="ovFixOk" aria-label="Close">×</button></div><div class="sb"><p id="fixOkMsg" style="font-size:16px;line-height:1.5;margin:4px 0 2px"></p><p id="fixOkSub" style="font-size:14px;color:var(--sub);margin:6px 0 0"></p></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="fixOkNo" type="button">Cancel</button><button class="btn" id="fixOkGo" type="button">Make changes</button></div></div></div><div class="ov" id="ov8949" style="z-index:75"><div class="sheet" style="max-width:860px"><div class="sh"><h2>Tax report — Form 8949</h2><button class="x" data-close="ov8949" aria-label="Close">&times;</button></div><div class="sb"><div class="cfilt" style="margin:0 0 10px"><label for="g8Y">Tax year</label><select id="g8Y"></select><button class="fbbtn" id="g8Csv" type="button">⇩ CSV</button><button class="fbbtn" id="g8Xls" type="button">⇩ Excel</button></div><div class="cfilt" style="margin:0 0 10px"><label for="g8Nm">Name on the return</label><input class="inp" id="g8Nm" style="max-width:220px" placeholder="Your name" autocomplete="off"><button class="fbbtn" id="g8SD" type="button" title="Schedule D with the crypto totals on lines 3 and 10">⇩ Schedule D</button><button class="fbbtn" id="g8Con" type="button" title="Form 8949 with the totals only — send the spreadsheet with it as the detail">⇩ 8949 consolidated</button><button class="fbbtn" id="g8Det" type="button" title="Form 8949 with every sale written in, as many sheets as it takes">⇩ 8949 detail</button></div><p class="showhint" id="g8Note"></p><div id="g8Body"></div></div><div class="closebar" style="justify-content:flex-end"><button class="fbbtn" data-close="ov8949" type="button">Close</button></div></div></div><div class="ov" id="ovNew" style="z-index:74"><div class="sheet" style="max-width:720px"><div class="sh"><h2 id="nwqTitle">New lines found</h2><button class="x" data-close="ovNew" aria-label="Close">&times;</button></div><div class="sb"><p class="showhint" id="nwqHint"></p><div style="margin:0 0 8px;display:flex;gap:8px"><button class="fbbtn" id="nwqAll" type="button">Tick all</button><button class="fbbtn" id="nwqNone" type="button">Untick all</button></div><div id="nwqList" class="nwqlist"></div></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="nwqNo" type="button">Close without adding</button><button class="btn" id="nwqGo" type="button" style="width:auto;padding:0 18px">Bring in</button></div></div></div><div class="ov" id="ovCln" style="z-index:73"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="clnTitle">Add a line</h2><button class="x" data-close="ovCln" aria-label="Close">&times;</button></div>
  <div class="sb">
   <div class="fld"><label for="clnD">Date</label><input class="inp" id="clnD" type="date"></div>
   <div class="fld"><label for="clnK">What happened</label><select class="inp" id="clnK">
@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.155';
+const VERSION='0.4.156';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.155';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.156',d:'Dec 22, 2026',items:[['<b>Books fills in the IRS forms itself.</b>','Under All wallets, Tax forms now has three buttons beside the spreadsheet ones. Schedule D puts your crypto totals on lines 3 and 10 and leaves the rest of the form alone for your other income. 8949 consolidated fills the totals only, to send with the spreadsheet as the detail. 8949 detail writes in every single sale, eleven to a sheet, across as many sheets as it takes, with each sheet totalled at the bottom. Type the name for the return in the box first; the social security number is left for you to write in by hand.'],['<b>No help needed from anywhere else.</b>','The blank forms sit on the site next to Books, so the filling happens right in your browser. Nothing is fetched from the IRS and nobody needs anything beyond Books itself. When a new year’s form comes out, it gets added once and everyone has it.']]},
+ 
  {v:'0.4.155',d:'Dec 22, 2026',items:[['<b>The tax report follows the IRS per-wallet rule.</b>','Since January 1 2025 the IRS wants the cost of a coin followed wallet by wallet instead of pooling everything you own together (Rev. Proc. 2024-28). The tax report now does that: 2025 and later are worked out one wallet at a time, so selling out of a wallet uses that wallet’s own coins, and 2024 and earlier stay pooled the way they were filed. Coins you moved between your own wallets carry their cost into the new wallet and still aren’t a sale. The report says at the top which way the year was done.']]},
  
  {v:'0.4.154',d:'Dec 22, 2026',items:[['<b>Tax report — Form 8949.</b>','On All wallets there’s a new Tax report button. Pick a tax year and it lays out every sale and trade the way the IRS form wants it: Part I short-term for anything held a year or less, Part II long-term for the rest, with what was sold, the date you got it, the date you sold it, the proceeds, the cost and the gain or loss, and totals on each part. Download it as CSV or Excel for your accountant.'],['<b>Costed across all your wallets as one pile.</b>','The report follows first in, first out over everything you own, not one wallet at a time. Moves between your own wallets are left out of it and carry their cost along, so moving coins doesn’t look like a sale. Any line whose cost came from a market price rather than what you actually paid is marked with ≈ and counted at the top, so you know what to check.']]},
@@ -4161,7 +4163,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  const yrs=[...new Set(all.filter(inW).map(r=>r.d.slice(0,4)))].sort().reverse();if(MST.fy&&!yrs.includes(MST.fy))MST.fy='';
  const bar='<div class="cfilt"><label for="mfW">Wallet</label><select id="mfW"><option value="">All wallets</option>'+A.map(a=>'<option value="'+a.id+'"'+(MST.fw===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(MST.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(MST.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select>'+((MST.fk&&!all.filter(inW).some(r=>kKey(r)===MST.fk)?(MST.fk=''):0),kSel(all.filter(inW),MST.fk))+'</div>';
  const L=mstShown().slice().reverse();
- const btns='<button class="impbtn" id="mChk" title="Reads every wallet that has an address straight off its network and adds anything that isn’t here yet">↻ Check for new</button><button class="impbtn" id="mCsv" title="Download the lines you see, oldest first, as a CSV file">⇩ Export CSV</button><button class="impbtn" id="mXls" title="Download the lines you see, oldest first, as an Excel file">⇩ Export Excel</button><button class="impbtn" id="mTax" title="Every sale and trade for a tax year, laid out the way Form 8949 wants it">⚖ Tax report</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>';
+ const btns='<button class="impbtn" id="mChk" title="Reads every wallet that has an address straight off its network and adds anything that isn’t here yet">↻ Check for new</button><button class="impbtn" id="mCsv" title="Download the lines you see, oldest first, as a CSV file">⇩ Export CSV</button><button class="impbtn" id="mXls" title="Download the lines you see, oldest first, as an Excel file">⇩ Export Excel</button><button class="impbtn" id="mTax" title="Every sale and trade for a tax year, laid out the way Form 8949 wants it">⚖ Tax forms</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>';
  const vsel='<div><select class="vsel" id="mstV" title="One line per wallet, or every transaction">'+[['tx','Wallet'],['sum','Summary']].map(o=>'<option value="'+o[0]+'"'+(MST.v===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';
  if(MST.v==='sum'){
   const W=mstAccts();let tv=0,tl=0;
@@ -4177,7 +4179,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
   const tg=tv-tl;
   sl+='<div class="cln tot"><div>All wallets</div><div></div><div class="r q">'+m0(tv)+'</div><div class="r q">'+m0(tl)+'</div><div class="r q '+(tg>=0?'pos':'neg')+'">'+m0(tg)+'</div></div></div>';
   $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="fixBtn">✎ Find and change</button>','').replace('<button class="impbtn" id="impBtn">⇪ Import statement</button>','').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',btns)+'</div>'+sl);
-  pinVars();bindAcctPills();$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');if($('mTax'))$('mTax').onclick=openTax;
+  pinVars();bindAcctPills();$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');if($('mTax'))$('mTax').onclick=open8949;
   $('mstV').onchange=e=>{MST.v=e.target.value;cfPut('ALLCOIN',{w:MST.fw,c:MST.fc,y:MST.fy,k:MST.fk,v:MST.v});drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK)};
   $('main').querySelectorAll('[data-ms]').forEach(x=>x.onclick=()=>{REGACCT=x.dataset.ms;REGMON=null;INL=null;saveUI();drawReg(true)});
   livePxStart(coins.filter(c=>!STABLE.has(c)));return}
@@ -4193,7 +4195,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.th[hc]!=null?cq(Math.max(0,r.th[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="fixBtn">✎ Find and change</button>','').replace('<button class="impbtn" id="impBtn">⇪ Import statement</button>','').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',btns)+'</div>'+bar+list+(all.length?regCount(L.length,all.length):''));
- pinVars();bindAcctPills();dbl2($('mstNow'),()=>showPick('ALLCOIN',coins,tot,()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK)));$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');if($('mTax'))$('mTax').onclick=openTax;
+ pinVars();bindAcctPills();dbl2($('mstNow'),()=>showPick('ALLCOIN',coins,tot,()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK)));$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');if($('mTax'))$('mTax').onclick=open8949;
  livePxStart(coins.filter(c=>!STABLE.has(c)));
  const re=()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK);
  const sv=()=>cfPut('ALLCOIN',{w:MST.fw,c:MST.fc,y:MST.fy,k:MST.fk,v:MST.v});$('mstV').onchange=e=>{MST.v=e.target.value;sv();re()};$('cfK').onchange=e=>{MST.fk=e.target.value;sv();re()};$('mfW').onchange=e=>{MST.fw=e.target.value;sv();re()};$('cfC').onchange=e=>{MST.fc=e.target.value;sv();re()};$('cfY').onchange=e=>{MST.fy=e.target.value;sv();re()};
@@ -4224,16 +4226,16 @@ async function mstCheck(btn){const W=mstAccts().filter(a=>Object.keys(walletOf(a
    form splits them: Part I short-term (held a year or less), Part II long-term. Transfers
    between your own wallets are left out and their cost carries across, so the whole
    portfolio is costed first in, first out as one pool, the way CoinLedger does it. */
-function taxLongTerm(acq,sold){if(!acq)return false;const a=new Date(acq+'T00:00:00Z');a.setUTCFullYear(a.getUTCFullYear()+1);return new Date(sold+'T00:00:00Z')>a}
-function taxLines(){mstBuild();
+function g8LongTerm(acq,sold){if(!acq)return false;const a=new Date(acq+'T00:00:00Z');a.setUTCFullYear(a.getUTCFullYear()+1);return new Date(sold+'T00:00:00Z')>a}
+function g8Lines(){mstBuild();
  return MST.rows.filter(r=>!r.mv).map(r=>({id:r.id,x:r.x,ts:r.ts,k:r.k,src:r.src,is:r.is,iq:r.iq,os:r.os,oq:r.oq,fs:r.fs,fq:r.fq,usd:r.usd,pi:r.pi,po:r.po,n:r.n,w:r.w}))
   .sort((a,b)=>a.ts<b.ts?-1:a.ts>b.ts?1:0)}
 /* 0.4.155: the IRS per-wallet rule. From January 1 2025 cost has to be followed wallet by
    wallet (Rev. Proc. 2024-28) instead of pooling everything together, so 2025 and later are
    worked out one wallet at a time and 2024 and earlier stay pooled, the way they were filed.
    Coins moved between your own wallets carry their cost with them into the new wallet. */
-function taxPerWallet(y){return +String(y).slice(0,4)>=2025}
-function taxWalletLines(){mstBuild();const carry={};
+function g8PerWallet(y){return +String(y).slice(0,4)>=2025}
+function g8WalletLines(){mstBuild();const carry={};
  MST.rows.forEach(r=>{if(r.mv){const k=String(r.mv.id||r.mv.x||'');if(k)carry[k]=+r.cost||0}});
  const out={};
  mstAccts().forEach(a=>{out[a.id]=(MST.lines[a.id]||[]).map(l=>{const k=String(l.id||l.x||'');
@@ -4245,25 +4247,25 @@ function f8949(year){const out=[];
   const q=+r.oq||0,pr=+r.pr||0;
   r.parts.forEach(pt=>{const share=q>0?pt.q/q:0,proceeds=pr*share;
    out.push({desc:cq(pt.q,r.os)+' '+r.os,acq:pt.d||'',sold:r.d,proceeds,cost:pt.cost,gain:proceeds-pt.cost,
-    lt:taxLongTerm(pt.d,r.d),est:!!(pt.est||r.est||r.np),w:w!=null?w:r.w,k:r.k})})})};
- if(taxPerWallet(year)){const W=taxWalletLines();mstAccts().forEach(a=>eat(coinCalc(W[a.id]||[]),a.id))}
- else eat(coinCalc(taxLines()),null);
+    lt:g8LongTerm(pt.d,r.d),est:!!(pt.est||r.est||r.np),w:w!=null?w:r.w,k:r.k})})})};
+ if(g8PerWallet(year)){const W=g8WalletLines();mstAccts().forEach(a=>eat(coinCalc(W[a.id]||[]),a.id))}
+ else eat(coinCalc(g8Lines()),null);
  out.sort((a,b)=>a.sold<b.sold?-1:a.sold>b.sold?1:0);return out}
-function taxYears(){const C=coinCalc(taxLines()),s=new Set();
+function g8Years(){const C=coinCalc(g8Lines()),s=new Set();
  C.rows.forEach(r=>{if(r.g!=null&&r.parts&&r.parts.length)s.add(r.d.slice(0,4))});
  return [...s].sort().reverse()}
-function taxTable(ttl,R){
+function g8Table(ttl,R){
  if(!R.length)return '<div class="taxh">'+ttl+'</div><p class="showhint" style="margin:0 0 12px">Nothing in this part for this year.</p>';
  const n=v=>m0(v),tp=R.reduce((t,x)=>t+x.proceeds,0),tc=R.reduce((t,x)=>t+x.cost,0),tg=R.reduce((t,x)=>t+x.gain,0);
  return '<div class="taxh">'+ttl+'</div><div class="taxbox"><div class="taxrow h"><div>(a) What was sold</div><div>(b) Acquired</div><div>(c) Sold</div><div class="r">(d) Proceeds</div><div class="r">(e) Cost</div><div class="r">(h) Gain or loss</div></div>'+
   R.map(x=>'<div class="taxrow"><div>'+esc(x.desc)+(x.est?' <span class="muted" title="The cost here is a market-price estimate">\u2248</span>':'')+'</div><div>'+esc(x.acq||'Various')+'</div><div>'+esc(x.sold)+'</div>'+
    '<div class="r">'+n(x.proceeds)+'</div><div class="r">'+n(x.cost)+'</div><div class="r '+(x.gain>=0?'pos':'neg')+'">'+n(x.gain)+'</div></div>').join('')+
   '<div class="taxrow t"><div>Totals \u2014 '+R.length+(R.length===1?' line':' lines')+'</div><div></div><div></div><div class="r">'+n(tp)+'</div><div class="r">'+n(tc)+'</div><div class="r '+(tg>=0?'pos':'neg')+'">'+n(tg)+'</div></div></div>'}
-function taxDraw(){const y=$('taxY').value,R=f8949(y),st=R.filter(x=>!x.lt),lt=R.filter(x=>x.lt);
- $('taxBody').innerHTML=taxTable('Part I \u2014 Short-term (held one year or less)',st)+taxTable('Part II \u2014 Long-term (held more than one year)',lt);
+function g8Draw(){const y=$('g8Y').value,R=f8949(y),st=R.filter(x=>!x.lt),lt=R.filter(x=>x.lt);
+ $('g8Body').innerHTML=g8Table('Part I \u2014 Short-term (held one year or less)',st)+g8Table('Part II \u2014 Long-term (held more than one year)',lt);
  const est=R.filter(x=>x.est).length;
- $('taxNote').textContent=R.length?('Every sale and trade in '+y+', first in, first out, '+(taxPerWallet(y)?'followed wallet by wallet the way the IRS has wanted it since January 1 2025. Coins moved between your own wallets carry their cost into the new wallet and aren\u2019t a sale.':'pooled across all your wallets, the way 2024 and earlier were filed.')+(est?' '+est+(est===1?' line is':' lines are')+' marked \u2248, meaning the cost came from a market price rather than what you actually paid \u2014 worth checking before this goes on a return.':'')):('No sales or trades in '+y+'.')}
-function taxExport(kind){const y=$('taxY').value,R=f8949(y);if(!R.length){toast('Nothing to export');return}
+ $('g8Note').textContent=R.length?('Every sale and trade in '+y+', first in, first out, '+(g8PerWallet(y)?'followed wallet by wallet the way the IRS has wanted it since January 1 2025. Coins moved between your own wallets carry their cost into the new wallet and aren\u2019t a sale.':'pooled across all your wallets, the way 2024 and earlier were filed.')+(est?' '+est+(est===1?' line is':' lines are')+' marked \u2248, meaning the cost came from a market price rather than what you actually paid \u2014 worth checking before this goes on a return.':'')):('No sales or trades in '+y+'.')}
+function g8Export(kind){const y=$('g8Y').value,R=f8949(y);if(!R.length){toast('Nothing to export');return}
  const head=['Part','(a) Description of property','(b) Date acquired','(c) Date sold','(d) Proceeds','(e) Cost or other basis','(h) Gain or loss','Wallet','Cost is an estimate'];
  const an=id=>(ACCTS[id]||{}).name||'',num=v=>Math.round((+v||0)*100)/100;
  const body=R.map(x=>[x.lt?'II Long-term':'I Short-term',x.desc,x.acq||'Various',x.sold,num(x.proceeds),num(x.cost),num(x.gain),an(x.w),x.est?'yes':'']);
@@ -4275,11 +4277,78 @@ function taxExport(kind){const y=$('taxY').value,R=f8949(y);if(!R.length){toast(
  const go=()=>{const ws=XLSX.utils.aoa_to_sheet([head].concat(rows));ws['!cols']=head.map((x,i)=>({wch:[15,30,13,13,14,16,14,24,9][i]}));ws['!freeze']={xSplit:0,ySplit:1};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Form 8949');XLSX.writeFile(wb,name+'.xlsx');toast(R.length+' lines exported')};
  if(window.XLSX)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=go;s.onerror=()=>toast('Could not load the Excel maker. Try CSV; Excel opens that too.');document.head.appendChild(s)}
-function openTax(){const ys=taxYears();
+/* 0.4.156: Books fills the IRS forms itself, in the browser. The blank forms sit beside
+   Books on the site, so nothing has to be fetched from the IRS and no outside help is
+   needed. Three buttons: Schedule D with the totals, Form 8949 consolidated (totals only,
+   with the spreadsheet as the attached detail), and Form 8949 detail with every sale
+   written in, eleven to a sheet, across as many sheets as it takes. */
+function g8Money(v){const n=Math.round((+v||0)*100)/100,s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return n<0?'('+s+')':s}
+function g8Date(d){if(!d)return '';const a=String(d).split('-');return a.length===3?a[1]+'/'+a[2]+'/'+a[0]:String(d)}
+function g8Lib(){return new Promise((ok,no)=>{if(window.PDFLib)return ok(window.PDFLib);
+ const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+ s.onload=()=>window.PDFLib?ok(window.PDFLib):no(new Error('The PDF maker did not load. Try again in a moment.'));
+ s.onerror=()=>no(new Error('Could not load the PDF maker. Check your connection and try again.'));document.head.appendChild(s)})}
+async function g8Tpl(n){const r=await fetch('forms/'+n);
+ if(!r.ok)throw new Error('The blank form for that year isn\u2019t on the site yet ('+n+').');return await r.arrayBuffer()}
+function g8Tot(R){return {p:R.reduce((t,x)=>t+x.proceeds,0),c:R.reduce((t,x)=>t+x.cost,0),g:R.reduce((t,x)=>t+x.gain,0)}}
+async function g8Sheet(PDFLib,bytes,part,rows,name,tot){
+ const doc=await PDFLib.PDFDocument.load(bytes),F=doc.getForm(),one=part==='I';
+ const sf='topmostSubform'+(one?1:3)+'[0].Page'+(one?1:2)+'[0]',p=one?'f1_':'f2_';
+ const set=(n,v)=>{try{F.getTextField(n).setText(v==null?'':String(v))}catch(e){}};
+ set(sf+'.'+p+'01[0]',name||'');
+ try{F.getCheckBox(sf+'.c'+(one?1:2)+'_1[2]').check()}catch(e){}
+ rows.forEach((x,i)=>{const b=3+8*i,fl=k=>sf+'.Table_Line1_Part'+(one?1:2)+'[0].Row'+(i+1)+'[0].'+p+String(b+k).padStart(2,'0')+'[0]';
+  set(fl(0),x.desc);set(fl(1),x.acq?g8Date(x.acq):'VARIOUS');set(fl(2),g8Date(x.sold));
+  set(fl(3),g8Money(x.proceeds));set(fl(4),g8Money(x.cost));set(fl(7),g8Money(x.gain))});
+ set(sf+'.'+p+'91[0]',g8Money(tot.p));set(sf+'.'+p+'92[0]',g8Money(tot.c));set(sf+'.'+p+'95[0]',g8Money(tot.g));
+ try{F.flatten()}catch(e){}
+ return doc}
+async function g8Make(every){
+ const y=$('g8Y').value,R=f8949(y);if(!R.length){toast('Nothing to report for '+y);return}
+ const nm=($('g8Nm').value||'').trim(),btn=every?$('g8Det'):$('g8Con'),was=btn.textContent;
+ btn.disabled=true;btn.textContent='Filling\u2026';
+ try{const PDFLib=await g8Lib();
+  const [b1,b2]=await Promise.all([g8Tpl('f8949-'+y+'-partI.pdf'),g8Tpl('f8949-'+y+'-partII.pdf')]);
+  const out=await PDFLib.PDFDocument.create();
+  for(const pair of [['I',b1],['II',b2]]){
+   const part=pair[0],bytes=pair[1],S=R.filter(x=>part==='I'?!x.lt:x.lt);
+   if(!S.length)continue;
+   const chunks=[];
+   if(every){for(let i=0;i<S.length;i+=11)chunks.push(S.slice(i,i+11))}else chunks.push([]);
+   for(let i=0;i<chunks.length;i++){
+    const doc=await g8Sheet(PDFLib,bytes,part,chunks[i],nm,every?g8Tot(chunks[i]):g8Tot(S));
+    const pgs=await out.copyPages(doc,[0]);out.addPage(pgs[0])}}
+  if(!out.getPageCount()){toast('Nothing to report for '+y);return}
+  const n=out.getPageCount();
+  saveBlob(new Blob([await out.save()],{type:'application/pdf'}),'Form 8949 '+y+(every?' detail':' consolidated')+'.pdf');
+  toast(every?('Form 8949 detail filled in \u2014 '+R.length+(R.length===1?' sale':' sales')+' over '+n+(n===1?' sheet':' sheets')+', each sheet totalled at the bottom')
+             :'Form 8949 consolidated filled in \u2014 send the spreadsheet with it as the detail');
+ }catch(e){toast(e.message)}
+ finally{btn.disabled=false;btn.textContent=was}}
+async function g8SchedD(){
+ const y=$('g8Y').value,R=f8949(y);if(!R.length){toast('Nothing to report for '+y);return}
+ const nm=($('g8Nm').value||'').trim(),btn=$('g8SD'),was=btn.textContent;btn.disabled=true;btn.textContent='Filling\u2026';
+ try{const PDFLib=await g8Lib(),bytes=await g8Tpl('schedD-'+y+'.pdf');
+  const doc=await PDFLib.PDFDocument.load(bytes),F=doc.getForm();
+  const set=(n,v)=>{try{F.getTextField(n).setText(v==null?'':String(v))}catch(e){}};
+  const st=g8Tot(R.filter(x=>!x.lt)),lt=g8Tot(R.filter(x=>x.lt));
+  const P='topmostSubform[0].Page1[0].';
+  set(P+'f1_1[0]',nm);
+  /* line 3 is the Box C row (short-term, nothing reported to the IRS) and line 10 is Box F */
+  const S3=P+'Table_PartI[0].Row2[0].',L10=P+'Table_PartII[0].Row9[0].';
+  set(S3+'f1_11[0]',g8Money(st.p));set(S3+'f1_12[0]',g8Money(st.c));set(S3+'f1_14[0]',g8Money(st.g));
+  set(L10+'f1_31[0]',g8Money(lt.p));set(L10+'f1_32[0]',g8Money(lt.c));set(L10+'f1_34[0]',g8Money(lt.g));
+  try{F.flatten()}catch(e){}
+  saveBlob(new Blob([await doc.save()],{type:'application/pdf'}),'Schedule D '+y+'.pdf');
+  toast('Schedule D filled in on lines 3 and 10. The other lines are left blank for the rest of your return.');
+ }catch(e){toast(e.message)}
+ finally{btn.disabled=false;btn.textContent=was}}
+function open8949(){const ys=g8Years();
  if(!ys.length){toast('No sales or trades to report yet');return}
- $('taxY').innerHTML=ys.map(y=>'<option>'+y+'</option>').join('');
- $('taxY').onchange=taxDraw;$('taxCsv').onclick=()=>taxExport('csv');$('taxXls').onclick=()=>taxExport('xlsx');
- taxDraw();$('ovTax').classList.add('show')}
+ $('g8Y').innerHTML=ys.map(y=>'<option>'+y+'</option>').join('');
+ $('g8Y').onchange=g8Draw;$('g8Csv').onclick=()=>g8Export('csv');$('g8Xls').onclick=()=>g8Export('xlsx');
+ $('g8SD').onclick=g8SchedD;$('g8Con').onclick=()=>g8Make(false);$('g8Det').onclick=()=>g8Make(true);
+ g8Draw();$('ov8949').classList.add('show')}
 function mstExport(kind){const an=id=>(ACCTS[id]||{}).name||'',R=mstShown();if(!R.length){toast('Nothing to export');return}
  const head=['Date (UTC)','Time (UTC)','Wallet','Type','From wallet','To wallet','Coin in','Amount in','Coin out','Amount out','Fee coin','Fee amount','Price (USD)','Dollars','Cost basis (USD)','Cost is an estimate','Gain or loss (USD)','Income (USD)','Note','Line ID'];
  const num=v=>v==null||v===''||!isFinite(+v)?'':Math.round(+v*1e8)/1e8;
