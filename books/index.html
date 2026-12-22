@@ -581,7 +581,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .topout{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;margin-left:6px;cursor:pointer;white-space:nowrap}.topout:hover{background:rgba(255,255,255,.15)}
 .imptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-start;margin-right:10px}.closebar .imptools button{background:#fff;color:var(--blue2);border:1px solid #c9d2e0;font-weight:500;padding:7px 12px;font-size:14px}.closebar .imptools #impAll{font-weight:700;border-color:#1471b3}.imptools:empty{display:none}.imptools .fbbtn{padding:5px 10px;font-size:13px}.imptools #impAll{font-weight:600;border-color:#1471b3}.impcnt{font-weight:700;color:var(--ink,#1d3557);margin-right:4px;white-space:nowrap}.impsum2{font-size:13px;color:var(--sub);margin:2px 0 6px}
 #impFoot{padding:0 16px!important;border:0!important}#impFoot .err:empty{display:none}.closebar #impGo{width:auto;margin:0 10px 0 0;height:auto;padding:9px 20px;font-size:15px;font-weight:700;border-radius:10px;background:#1471b3}.closebar #impGo:disabled{opacity:.5}
-.impaw{width:105px}.imptw{width:200px;flex:none}.isphd,.isprow{display:grid;grid-template-columns:1fr 120px 1fr 36px;gap:8px;align-items:center}.isphd{font-size:13px;font-weight:600;color:var(--sub);margin:2px 0 4px 2px}.isprow{margin-bottom:6px}.isprow .xrow{background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--sub);height:32px}.ispsum{font-size:15px;margin:10px 0 6px;font-weight:600}.ispsum .left{color:#b4232a}.ispsum .ok{color:#1f8a3a}.impmw{flex:1;min-width:150px}.imprw{width:118px;flex:none}@media (max-width:1100px){.impfr{flex-wrap:wrap}}.imptw .inp{width:100%}.imptag{display:inline-block;margin-left:8px;font-size:12px;color:#7a4b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:10px;padding:1px 8px;font-weight:600}
+.impaw{width:105px}.imptw{width:200px;flex:none}.isphd,.isprow{display:grid;grid-template-columns:1fr 1fr 150px 120px 36px;gap:8px;align-items:center}.isphd{font-size:13px;font-weight:600;color:var(--sub);margin:2px 0 4px 2px}.isprow{margin-bottom:6px}.isprow .xrow{background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--sub);height:32px}.ispsum{font-size:15px;margin:10px 0 6px;font-weight:600}.ispsum .left{color:#b4232a}.ispsum .ok{color:#1f8a3a}.impmw{flex:1;min-width:150px}.imprw{width:118px;flex:none}@media (max-width:1100px){.impfr{flex-wrap:wrap}}.imptw .inp{width:100%}.imptag{display:inline-block;margin-left:8px;font-size:12px;color:#7a4b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:10px;padding:1px 8px;font-weight:600}
 #undoBar{position:fixed;left:16px;bottom:16px;z-index:9999;background:#1d3557;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#undoBar[hidden]{display:none}#undoBar button{border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}#undoGo{background:#d62828;color:#fff}#undoX{background:transparent;color:#fff;font-size:20px!important;padding:2px 8px!important}
 #ovImp .sheet{height:var(--imph,calc(100vh - 10px))!important;max-height:calc(100vh - 10px)!important;position:relative}#impGrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}#impGrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}#impGrip:hover:before{background:#1471b3}
 .closebar #impUndo{background:#d62828;color:#fff;margin-right:auto}.closebar .imptools{flex:none}.closebar #impGo{margin-left:auto}.closebar #impUndo:not([hidden])~#impGo{margin-left:0}.closebar #impUndo[hidden]{display:none}
@@ -716,7 +716,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixCancel" type="button" hidden>Cancel</button><button class="fbbtn" id="fixReset" type="button" hidden>Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button><button class="btn" id="fixGo" type="button" hidden disabled>Replace</button></div></div></div>
 <div class="ov" id="ovFixOk" style="z-index:70"><div class="sheet" id="fixOkSheet" style="max-width:430px"><div class="sh"><h2 id="fixOkTitle">Make these changes?</h2><button class="x" data-close="ovFixOk" aria-label="Close">×</button></div><div class="sb"><p id="fixOkMsg" style="font-size:16px;line-height:1.5;margin:4px 0 2px"></p><p id="fixOkSub" style="font-size:14px;color:var(--sub);margin:6px 0 0"></p></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="fixOkNo" type="button">Cancel</button><button class="btn" id="fixOkGo" type="button">Make changes</button></div></div></div><div class="ov" id="ovIsp" style="z-index:72"><div class="sheet" id="ispSheet" style="max-width:760px"><div class="sh"><h2 id="ispTitle">Split this line</h2><button class="x" data-close="ovIsp" aria-label="Close">&times;</button></div>
  <div class="sb"><p class="rbp" id="ispHead" style="margin-top:0"></p>
-  <div class="isphd"><span>Category</span><span>Amount</span><span>Memo</span><span></span></div>
+  <div class="isphd"><span>Category</span><span>Memo</span><span>Tag</span><span>Amount</span><span></span></div>
   <div id="ispRows"></div>
   <button class="fbbtn" id="ispAdd" type="button" style="margin-top:8px">Add another line</button>
   <p class="ispsum" id="ispSum"></p>
@@ -726,8 +726,8 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="ispNo" type="button">Cancel</button><button class="btn" id="ispGo" type="button">Save split</button></div></div></div>
 <datalist id="ispCatL"></datalist>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:min(1240px,96vw);width:min(1240px,96vw);height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><svg id="impFlow" class="impflow" viewBox="0 0 210 46" aria-hidden="true"><g class="ifL"><rect x="2" y="9" width="42" height="28" rx="3"/><rect class="ifScr" x="6" y="13" width="34" height="20" rx="1"/><rect class="ifLn1" x="10" y="18" width="20" height="2" rx="1"/><rect class="ifLn2" x="10" y="23" width="26" height="2" rx="1"/><rect class="ifLn2" x="10" y="28" width="14" height="2" rx="1"/><rect class="ifBase" x="-4" y="37" width="54" height="5" rx="2"/></g><line class="ifWire" x1="58" y1="23" x2="158" y2="23"/><g class="ifDots"><circle class="ifD1" cy="23" r="3.5"/><circle class="ifD2" cy="23" r="3.5"/><circle class="ifD3" cy="23" r="3.5"/></g><g class="ifR"><rect x="166" y="17" width="34" height="22" rx="2"/><polygon class="ifRoof" points="183,3 167,15 199,15"/><rect class="ifCol" x="171" y="21" width="4" height="14"/><rect class="ifCol" x="181" y="21" width="4" height="14"/><rect class="ifCol" x="191" y="21" width="4" height="14"/><rect class="ifCol" x="166" y="39" width="34" height="4" rx="1"/></g></svg><button type="button" class="imphq" id="impHq" aria-label="How this window works" title="How this window works">?</button><div class="imptools" id="impTools"></div><button type="button" class="mnb" data-min="ovImp" aria-label="Shrink this window down to the bottom of the screen" title="Shrink this window down to the bottom of the screen. Click it there to bring it back.">–</button><button class="x" data-close="ovImp">×</button></div>
- <div id="impFind" class="impfind" hidden><div class="impfr"><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Type or double-click a payee" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="implw impqw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"><div class="impsug" id="impNmSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Amount from</label><input class="inp" id="impQA" inputmode="decimal" placeholder="100.00" autocomplete="off"></div><div class="impaw"><label class="implab" for="impQB">Amount to</label><input class="inp" id="impQB" inputmode="decimal" placeholder="150.00" autocomplete="off"></div></div>
-  <div class="impfr"><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><div class="impmw impqw"><label class="implab" for="impMemo">Memo</label><input class="inp" id="impMemo" list="impMemoL" placeholder="Leave blank to keep the memo" autocomplete="off"><datalist id="impMemoL"></datalist></div><div class="imptw"><label class="implab" for="impTag">Tag</label><input class="inp" id="impTag" list="impTagL" placeholder="Like Toyota" autocomplete="off"><datalist id="impTagL"></datalist></div><div class="imprw"><label class="implab" for="impRef">Ref</label><input class="inp" id="impRef" list="impRefL" placeholder="ATM, check no." autocomplete="off"></div><datalist id="impRefL"></datalist><button class="fbbtn" id="impSplit" type="button" disabled title="Split this line into more than one category">Split</button><button class="fbbtn pri" id="impApply" disabled>Change</button><button class="fbbtn" id="impReadyX" type="button" hidden title="Don't send them; go back to Change">Cancel</button></div></div>
+ <div id="impFind" class="impfind" hidden><div class="impfr"><div class="imprw"><label class="implab" for="impRef">Ref</label><input class="inp" id="impRef" list="impRefL" placeholder="ATM, check no." autocomplete="off"></div><datalist id="impRefL"></datalist><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Type or double-click a payee" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="implw impqw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"><div class="impsug" id="impNmSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Amount from</label><input class="inp" id="impQA" inputmode="decimal" placeholder="100.00" autocomplete="off"></div><div class="impaw"><label class="implab" for="impQB">Amount to</label><input class="inp" id="impQB" inputmode="decimal" placeholder="150.00" autocomplete="off"></div></div>
+  <div class="impfr"><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><div class="impmw impqw"><label class="implab" for="impMemo">Memo</label><input class="inp" id="impMemo" list="impMemoL" placeholder="Leave blank to keep the memo" autocomplete="off"><datalist id="impMemoL"></datalist></div><div class="imptw"><label class="implab" for="impTag">Tag</label><input class="inp" id="impTag" list="impTagL" placeholder="Like Toyota" autocomplete="off"><datalist id="impTagL"></datalist></div><button class="fbbtn" id="impSplit" type="button" disabled title="Split this line into more than one category">Split</button><button class="fbbtn pri" id="impApply" disabled>Change</button><button class="fbbtn" id="impReadyX" type="button" hidden title="Don't send them; go back to Change">Cancel</button></div></div>
  <div class="imphelp" id="impHelp" hidden><span>Only checked lines go in. Unchecked lines aren’t entered and come back next time you get bank lines. Ctrl+click lines to pick just some of them; otherwise Change does every checked line showing.</span><button type="button" id="impHelpX" aria-label="Close" title="Close">×</button></div>
  <div class="sb" id="impBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
@@ -875,7 +875,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.134';
+const VERSION='0.4.135';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -884,6 +884,7 @@ const VERSION='0.4.134';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.135',d:'Dec 22, 2026',items:[['**Ref sits at the front of the edit row now, in front of Find payee.**','Same place Quicken keeps it, just after the date.'],['**The split lines read category, memo, tag, amount.**','Tag is new on a split line \u2014 each part can carry its own, with the same drop-down as the Tag box up top.'],['**The split opens with the whole amount on the first line.**','Type 1,200 of a 1,685 line and the next line shows 485 by itself. Whatever is not spoken for always lands on the one open line, so the parts add up to the line without any arithmetic. Add another line and that new one becomes the open one.']]},
  {v:'0.4.134',d:'Dec 22, 2026',items:[['**You can split a bank line before it goes in.**','Pick the line in Live bank transactions and press the new Split button next to Change. A box opens with the payee, the date and the amount at the top, and lines underneath for category, amount and memo. It keeps a running count of what is left to put, and will not save until the parts add up to the line exactly. The split goes into the register with the line.'],['**Tick remember and it is kept for that payee.**','The next line from the bank for that payee comes in already split, with no work at all. Tick percentages as well and it is remembered as shares rather than fixed amounts, so a bill that changes every month still splits right.'],['**A split line shows Split and the number of parts** where its category would be.','Setting a category on that line afterwards clears the split again.']]},
  {v:'0.4.133',d:'Dec 22, 2026',items:[['**Live bank transactions has a Memo box.**','It sits between Change category to and Tag. Leave it blank and the memo on the line is left alone. Type one and it goes on every line you change \u2014 and it sticks even when you pick a category at the same time, which on its own clears the memo.'],['**Memo, Tag and Ref all have a drop-down.**','Each one offers what you have used before \u2014 what is already on the lines in the window plus whatever the payee memory holds \u2014 and Ref also offers ATM, Deposit, Transfer, EFT, Check and Fee. You can still type anything you like in any of them.'],['**And a Ref box, after Tag.**','Click it for ATM, Deposit, Transfer, EFT, Check and Fee, or type anything you like in it, such as a check number.'],['**Both work like Tag.**','Type in either one and the button reads Change, and Enter changes the lines without reaching for the mouse.']]},
  {v:'0.4.132',d:'Dec 22, 2026',items:[['**Renaming a payee now sticks for every wording the bank uses.**','Type Amazon in Find payee, change the name to Amazon Prime, and from then on any line with Amazon in it comes in as Amazon Prime \u2014 the same way Quicken does it. Before this, the rule was tied to the bank\u2019s exact wording, so each slightly different Amazon line had to be renamed on its own.'],['**The rule is saved from what you typed, not from the bank\u2019s wording.**','One search, one rule. If instead you pick lines by hand without typing anything in Find payee, it still saves a rule for each exact wording, as it always did.'],['**The rules list says which kind each rule is.**','Under the bank name it now reads either anything with this in it, or this exact wording. Every rule saved before today is an exact one and has not changed.']]},
@@ -3670,47 +3671,71 @@ function ispFind(t){t=String(t||'').trim();if(!t)return null;
  if(mx){const a=Object.values(ACCTS).find(x=>x&&x.name===mx[1]);return a?'acct:'+a.id:null}
  const q=catNorm(t),c=Object.values(CATS).find(x=>catNorm(x.path)===q);return c?c.id:null}
 function ispDraw(){
- $('ispRows').innerHTML=ISP.parts.map((pt,i)=>'<div class="isprow"><input class="inp" list="ispCatL" data-ic2="'+i+'" placeholder="Category" autocomplete="off" value="'+esc(pt.t||'')+'"><input class="inp" data-ia="'+i+'" inputmode="decimal" placeholder="0.00" autocomplete="off" value="'+esc(pt.a||'')+'"><input class="inp" data-im="'+i+'" placeholder="Memo" autocomplete="off" value="'+esc(pt.m||'')+'"><button type="button" class="xrow" data-ix="'+i+'" title="Take this line out" aria-label="Take this line out">&times;</button></div>').join('');
+ $('ispRows').innerHTML=ISP.parts.map((pt,i)=>'<div class="isprow"><input class="inp" list="ispCatL" data-ic2="'+i+'" placeholder="Category" autocomplete="off" value="'+esc(pt.t||'')+'"><input class="inp" data-im="'+i+'" placeholder="Memo" autocomplete="off" value="'+esc(pt.m||'')+'"><input class="inp" list="impTagL" data-ig="'+i+'" placeholder="Tag" autocomplete="off" value="'+esc(pt.g||'')+'"><input class="inp" data-ia="'+i+'" inputmode="decimal" placeholder="0.00" autocomplete="off" value="'+esc(pt.a||'')+'"><button type="button" class="xrow" data-ix="'+i+'" title="Take this line out" aria-label="Take this line out">&times;</button></div>').join('');
  $('ispRows').querySelectorAll('[data-ic2]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.ic2].t=e.value;ispSum()});
- $('ispRows').querySelectorAll('[data-ia]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.ia].a=e.value;ispSum()});
+ $('ispRows').querySelectorAll('[data-ia]').forEach(e=>e.oninput=()=>{const pt=ISP.parts[+e.dataset.ia];pt.a=e.value;pt.auto=false;ispBal();ispSum()});
  $('ispRows').querySelectorAll('[data-im]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.im].m=e.value});
- $('ispRows').querySelectorAll('[data-ix]').forEach(e=>e.onclick=()=>{if(ISP.parts.length<=2)return;ISP.parts.splice(+e.dataset.ix,1);ispDraw()});
+ $('ispRows').querySelectorAll('[data-ig]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.ig].g=e.value});
+ $('ispRows').querySelectorAll('[data-ix]').forEach(e=>e.onclick=()=>{if(ISP.parts.length<=2)return;ISP.parts.splice(+e.dataset.ix,1);if(!ISP.parts.some(pt=>pt.auto))ISP.parts[ISP.parts.length-1].auto=true;ispBal();ispDraw()});
  ispSum()}
+/* whatever is not spoken for lands on the one open line, so the parts always add up to
+   the line - type 1200 of 1685 on the first line and the next one shows 485 by itself */
+function ispBal(){
+ const tot=Math.abs(ISP.amt);let ai=-1;
+ for(let i=0;i<ISP.parts.length;i++)if(ISP.parts[i].auto)ai=i;
+ if(ai<0)return;
+ let used=0;ISP.parts.forEach((pt,i)=>{if(i!==ai)used+=Math.abs(ispNum(pt.a))});
+ const left=Math.round((tot-used)*100)/100;
+ ISP.parts[ai].a=left>0?left.toFixed(2):'';
+ const e=$('ispRows')&&$('ispRows').querySelector('[data-ia="'+ai+'"]');
+ if(e&&document.activeElement!==e)e.value=ISP.parts[ai].a}
 function ispNum(v){const n=parseFloat(String(v==null?'':v).replace(/[$,\s]/g,''));return isFinite(n)?n:0}
 function ispSum(){
- const tot=Math.abs(ISP.amt),used=ISP.parts.reduce((s,pt)=>s+Math.abs(ispNum(pt.a)),0),left=Math.round((tot-used)*100)/100;
- const typed=ISP.parts.filter(pt=>String(pt.t||'').trim()),named=typed.filter(pt=>ispFind(pt.t)).length;
- $('ispSum').innerHTML='Line total '+money(Math.abs(ISP.amt))+' \u00b7 put so far '+money(used)+
-  ' \u00b7 <span class="'+(left===0?'ok':'left')+'">'+(left===0?'nothing left to put':money(Math.abs(left))+(left>0?' still to put':' too much'))+'</span>';
+ const tot=Math.abs(ISP.amt);
+ /* a part only counts once it has a category Books knows AND an amount */
+ const typed=ISP.parts.filter(pt=>String(pt.t||'').trim());
+ const real=ISP.parts.filter(pt=>ispFind(pt.t)&&Math.abs(ispNum(pt.a))>0);
+ const used=ISP.parts.reduce((s,pt)=>s+Math.abs(ispNum(pt.a)),0);
+ const fixed=ISP.parts.reduce((s,pt)=>s+(pt.auto?0:Math.abs(ispNum(pt.a))),0);
+ const over=Math.round((fixed-tot)*100)/100;
+ const left=Math.round((tot-used)*100)/100;
+ const bad=typed.length-typed.filter(pt=>ispFind(pt.t)).length;
+ let tail;
+ if(over>0)tail='<span class="left">'+money(over)+' too much</span>';
+ else if(left>0)tail='<span class="left">'+money(left)+' still to put</span>';
+ else if(bad)tail='<span class="left">'+bad+(bad===1?' line has':' lines have')+' a category Books doesn\u2019t know</span>';
+ else if(real.length<2)tail='<span class="left">a split needs two lines with an amount</span>';
+ else tail='<span class="ok">it all adds up</span>';
+ $('ispSum').innerHTML='Line total '+money(tot)+' \u00b7 split total '+money(used)+' \u00b7 '+tail;
  $('ispPctW').hidden=!$('ispMem').checked;
- $('ispGo').disabled=!(named>=2&&named===typed.length&&left===0);
+ $('ispGo').disabled=!(real.length>=2&&!bad&&over<=0&&left<=0);
  return left}
 function openIsp(){
  const L=impTargets();
  if(L.length!==1){$('impErr').textContent=L.length?'Pick one line to split \u2014 '+L.length+' are picked right now.':'Pick the line you want to split first.';return}
  const o=L[0];$('impErr').textContent='';
- ISP={row:o,amt:o.a,parts:(o.s&&o.s.length?o.s.map(pt=>({t:catOrX(pt.c)||'',a:Math.abs(pt.a||0).toFixed(2),m:pt.m||''})):[{t:catOrX(o.c)||'',a:'',m:''},{t:'',a:'',m:''}])};
- ispCatList();
+ ISP={row:o,amt:o.a,parts:(o.s&&o.s.length?o.s.map(pt=>({t:catOrX(pt.c)||'',a:Math.abs(pt.a||0).toFixed(2),m:pt.m||'',g:pt.g||'',auto:false})):[{t:catOrX(o.c)||'',a:Math.abs(o.a).toFixed(2),m:'',g:'',auto:false},{t:'',a:'',m:'',g:'',auto:true}])};
+ ispCatList();impLists();ispBal();
  $('ispHead').textContent=o.p+' \u00b7 '+fd(o.d)+', '+o.d.slice(0,4)+' \u00b7 '+money(o.a);
  $('ispWho').textContent=o.p;$('ispMem').checked=false;$('ispPct').checked=false;$('ispErr').textContent='';
  ispDraw();$('ovIsp').classList.add('show');
  setTimeout(()=>{const f=$('ispRows').querySelector('[data-ic2]');if(f)f.focus()},50)}
 $('impSplit').onclick=openIsp;
-$('ispAdd').onclick=()=>{ISP.parts.push({t:'',a:'',m:''});ispDraw();
+$('ispAdd').onclick=()=>{ISP.parts.forEach(pt=>{pt.auto=false});ISP.parts.push({t:'',a:'',m:'',g:'',auto:true});ispBal();ispDraw();
  setTimeout(()=>{const r=$('ispRows').querySelectorAll('[data-ic2]');if(r.length)r[r.length-1].focus()},30)};
 $('ispMem').onchange=ispSum;
 $('ispNo').onclick=()=>$('ovIsp').classList.remove('show');
 $('ispGo').onclick=async()=>{
  if(ispSum()!==0)return;
  const sgn=ISP.amt<0?-1:1,tot=Math.abs(ISP.amt);
- const parts=ISP.parts.filter(pt=>String(pt.t||'').trim()).map(pt=>({c:ispFind(pt.t),a:Math.round(Math.abs(ispNum(pt.a))*100)/100*sgn,m:String(pt.m||'').trim()}));
- if(parts.some(pt=>!pt.c)){$('ispErr').textContent='Every line needs a category Books knows. Pick one from the list.';return}
+ const parts=ISP.parts.filter(pt=>String(pt.t||'').trim()&&Math.abs(ispNum(pt.a))>0).map(pt=>({c:ispFind(pt.t),a:Math.round(Math.abs(ispNum(pt.a))*100)/100*sgn,m:String(pt.m||'').trim(),g:String(pt.g||'').trim()}));
+ if(parts.length<2||parts.some(pt=>!pt.c)){$('ispErr').textContent='Every line needs a category Books knows and an amount. Pick the category from the list.';return}
  $('ispGo').disabled=true;$('ispErr').textContent='';
  try{
   if($('ispMem').checked){
    const mem=$('ispPct').checked
-     ? parts.map(pt=>({c:pt.c,p:Math.round(Math.abs(pt.a)/tot*10000)/100,m:pt.m}))
-     : parts.map(pt=>({c:pt.c,a:pt.a,m:pt.m}));
+     ? parts.map(pt=>({c:pt.c,p:Math.round(Math.abs(pt.a)/tot*10000)/100,m:pt.m,g:pt.g}))
+     : parts.map(pt=>({c:pt.c,a:pt.a,m:pt.m,g:pt.g}));
    await rpc('books_payee_split_set',{p_payee:ISP.row.p,p_parts:mem});
    rpc('books_payees').then(x=>{if(x)PAYEES=x}).catch(()=>{});}
   ISP.row.s=parts;ISP.row.c='';ISP.row.off=false;
