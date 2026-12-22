@@ -264,7 +264,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .cact{font-weight:600}.cact small{display:block;font-weight:400;color:var(--sub);font-size:12px}.creg .r{text-align:right}.creg .q{font-variant-numeric:tabular-nums}.ctag{font-size:11px;padding:1px 5px;border-radius:6px;background:#eef4fb;color:var(--blue2)}.creg .muted,.coinsum .muted{color:var(--sub);font-size:12px}.creg .pos,.coinrow .pos,.coinsum .pos{color:var(--green,#12804a)}.creg .neg,.coinrow .neg,.coinsum .neg{color:var(--red,#b42318)}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
 .improw{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #eef0f4}
-.improw .d{width:54px;font-size:13px;color:var(--sub);flex:none}
+.improw .d{width:92px;font-size:13px;color:var(--sub);flex:none;white-space:nowrap}
 .improw .l{flex:1;min-width:0}.improw .p{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .improw .chip{flex:none;max-width:46%;font-size:13px;padding:5px 10px}
 .improw.dup{opacity:.45}
@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.105';
+const VERSION='0.4.106';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.105';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.106',d:'Dec 22, 2026',items:[['**Bank lines now show the year.**','The date on every line waiting to come in read Dec 4 with no year, so there was no way to tell last December from this one. It now reads Dec 4, 2026.']]},
  {v:'0.4.105',d:'Dec 22, 2026',items:[['**The Transaction find box can no longer grow tall.**','The row of controls was free to wrap onto a second and third line, and every line it wrapped onto made the box taller. The boxes now shrink to fit instead of wrapping, so the whole thing stays one short row with the tick line under it, whatever size screen or text you are on.']]},
  {v:'0.4.104',d:'Dec 22, 2026',items:[['**The find window is back to the way it was.**','The two pickers were swapped for home-made ones a few builds ago, which changed a window that was working fine. The real drop-downs are back. The window is the same size and layout you signed off on, 1000 by 235, even gaps, tick box square under the field.'],['**The fixes that were about how it works are still in.**','Searching inside splits, picking a parent category to get everything under it, changing the Date, and a transfer moving both its sides together.']]},
  {v:'0.4.103',d:'Dec 22, 2026',items:[['**The Replace list opens where you can see it.**','It dropped downward into the footer bar and got painted behind it, so picking Date looked like it did nothing. A list with no room below it now opens upward instead, and sits above everything.'],['**Opening a list no longer shoves the page about.**','It was scrolling the whole panel to bring the current choice into view, which pushed the top line up under the header. It now scrolls inside the list only.']]},
@@ -3019,7 +3020,7 @@ function drawImport(){
  if(qaSkip)h+='<div class="impnote">'+qaSkip+(qaSkip===1?' line with that amount is':' lines with that amount are')+' already in this account, so '+(qaSkip===1?'it isn’t':'they aren’t')+' listed here.</div>';
  if(q&&!sh.length)h+='<div class="empty">No new lines match that.</div>';
  sh.forEach((o,i)=>{const c=catOrX(o.c);
-  h+='<div class="improw'+(o.off?' off':'')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+'</div><div class="l"><div class="p">'+esc(o.p)+(o.g?'<span class="imptag">'+esc(o.g)+'</span>':'')+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
+  h+='<div class="improw'+(o.off?' off':'')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+', '+o.d.slice(0,4)+'</div><div class="l"><div class="p">'+esc(o.p)+(o.g?'<span class="imptag">'+esc(o.g)+'</span>':'')+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
  /* 0.4.24: the count and the Uncheck all / Show all buttons sit up on the title line, so they stay put when you scroll */
  let tb='<span class="impcnt">'+nw.length+' new</span>'+(q?'<button class="fbbtn" id="impShowAll">Show all lines</button>':'');
  if(sh.length){const allOff=sh.every(o=>o.off);
