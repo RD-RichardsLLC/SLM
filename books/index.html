@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.154';
+const VERSION='0.4.155';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.154';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.155',d:'Dec 22, 2026',items:[['<b>The tax report follows the IRS per-wallet rule.</b>','Since January 1 2025 the IRS wants the cost of a coin followed wallet by wallet instead of pooling everything you own together (Rev. Proc. 2024-28). The tax report now does that: 2025 and later are worked out one wallet at a time, so selling out of a wallet uses that wallet’s own coins, and 2024 and earlier stay pooled the way they were filed. Coins you moved between your own wallets carry their cost into the new wallet and still aren’t a sale. The report says at the top which way the year was done.']]},
+ 
  {v:'0.4.154',d:'Dec 22, 2026',items:[['<b>Tax report — Form 8949.</b>','On All wallets there’s a new Tax report button. Pick a tax year and it lays out every sale and trade the way the IRS form wants it: Part I short-term for anything held a year or less, Part II long-term for the rest, with what was sold, the date you got it, the date you sold it, the proceeds, the cost and the gain or loss, and totals on each part. Download it as CSV or Excel for your accountant.'],['<b>Costed across all your wallets as one pile.</b>','The report follows first in, first out over everything you own, not one wallet at a time. Moves between your own wallets are left out of it and carry their cost along, so moving coins doesn’t look like a sale. Any line whose cost came from a market price rather than what you actually paid is marked with ≈ and counted at the top, so you know what to check.']]},
  
  {v:'0.4.153',d:'Dec 22, 2026',items:[['<b>Summary of all your wallets.</b>','On All wallets, the blue Wallet heading is now a drop-down with two choices. Wallet gives you every transaction, the way it always has. Summary gives you one line per wallet — the coins it holds, what it’s worth now, what you paid for what you still hold, and the gain or loss not sold yet — with a total for all of them at the bottom. Click any wallet on that list to open it. Books remembers which one you were on.']]},
@@ -4226,13 +4228,26 @@ function taxLongTerm(acq,sold){if(!acq)return false;const a=new Date(acq+'T00:00
 function taxLines(){mstBuild();
  return MST.rows.filter(r=>!r.mv).map(r=>({id:r.id,x:r.x,ts:r.ts,k:r.k,src:r.src,is:r.is,iq:r.iq,os:r.os,oq:r.oq,fs:r.fs,fq:r.fq,usd:r.usd,pi:r.pi,po:r.po,n:r.n,w:r.w}))
   .sort((a,b)=>a.ts<b.ts?-1:a.ts>b.ts?1:0)}
-function f8949(year){const C=coinCalc(taxLines()),out=[];
- C.rows.forEach(r=>{if(r.g==null||!r.parts||!r.parts.length||!r.os)return;
+/* 0.4.155: the IRS per-wallet rule. From January 1 2025 cost has to be followed wallet by
+   wallet (Rev. Proc. 2024-28) instead of pooling everything together, so 2025 and later are
+   worked out one wallet at a time and 2024 and earlier stay pooled, the way they were filed.
+   Coins moved between your own wallets carry their cost with them into the new wallet. */
+function taxPerWallet(y){return +String(y).slice(0,4)>=2025}
+function taxWalletLines(){mstBuild();const carry={};
+ MST.rows.forEach(r=>{if(r.mv){const k=String(r.mv.id||r.mv.x||'');if(k)carry[k]=+r.cost||0}});
+ const out={};
+ mstAccts().forEach(a=>{out[a.id]=(MST.lines[a.id]||[]).map(l=>{const k=String(l.id||l.x||'');
+  return (l.k==='receive'&&carry[k]!=null)?Object.assign({},l,{usd:carry[k]}):l})});
+ return out}
+function f8949(year){const out=[];
+ const eat=(C,w)=>{C.rows.forEach(r=>{if(r.g==null||!r.parts||!r.parts.length||!r.os)return;
   if(year&&r.d.slice(0,4)!==String(year))return;
   const q=+r.oq||0,pr=+r.pr||0;
   r.parts.forEach(pt=>{const share=q>0?pt.q/q:0,proceeds=pr*share;
    out.push({desc:cq(pt.q,r.os)+' '+r.os,acq:pt.d||'',sold:r.d,proceeds,cost:pt.cost,gain:proceeds-pt.cost,
-    lt:taxLongTerm(pt.d,r.d),est:!!(pt.est||r.est||r.np),w:r.w,k:r.k})})});
+    lt:taxLongTerm(pt.d,r.d),est:!!(pt.est||r.est||r.np),w:w!=null?w:r.w,k:r.k})})})};
+ if(taxPerWallet(year)){const W=taxWalletLines();mstAccts().forEach(a=>eat(coinCalc(W[a.id]||[]),a.id))}
+ else eat(coinCalc(taxLines()),null);
  out.sort((a,b)=>a.sold<b.sold?-1:a.sold>b.sold?1:0);return out}
 function taxYears(){const C=coinCalc(taxLines()),s=new Set();
  C.rows.forEach(r=>{if(r.g!=null&&r.parts&&r.parts.length)s.add(r.d.slice(0,4))});
@@ -4247,7 +4262,7 @@ function taxTable(ttl,R){
 function taxDraw(){const y=$('taxY').value,R=f8949(y),st=R.filter(x=>!x.lt),lt=R.filter(x=>x.lt);
  $('taxBody').innerHTML=taxTable('Part I \u2014 Short-term (held one year or less)',st)+taxTable('Part II \u2014 Long-term (held more than one year)',lt);
  const est=R.filter(x=>x.est).length;
- $('taxNote').textContent=R.length?('Every sale and trade in '+y+', costed first in, first out across all your wallets. Moves between your own wallets are left out and their cost carries over.'+(est?' '+est+(est===1?' line is':' lines are')+' marked \u2248, meaning the cost came from a market price rather than what you actually paid \u2014 worth checking before this goes on a return.':'')):('No sales or trades in '+y+'.')}
+ $('taxNote').textContent=R.length?('Every sale and trade in '+y+', first in, first out, '+(taxPerWallet(y)?'followed wallet by wallet the way the IRS has wanted it since January 1 2025. Coins moved between your own wallets carry their cost into the new wallet and aren\u2019t a sale.':'pooled across all your wallets, the way 2024 and earlier were filed.')+(est?' '+est+(est===1?' line is':' lines are')+' marked \u2248, meaning the cost came from a market price rather than what you actually paid \u2014 worth checking before this goes on a return.':'')):('No sales or trades in '+y+'.')}
 function taxExport(kind){const y=$('taxY').value,R=f8949(y);if(!R.length){toast('Nothing to export');return}
  const head=['Part','(a) Description of property','(b) Date acquired','(c) Date sold','(d) Proceeds','(e) Cost or other basis','(h) Gain or loss','Wallet','Cost is an estimate'];
  const an=id=>(ACCTS[id]||{}).name||'',num=v=>Math.round((+v||0)*100)/100;
