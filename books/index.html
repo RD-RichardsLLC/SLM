@@ -158,22 +158,22 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .sheet.big .fxval{flex:1 1 240px}#ovFix .fxvin{position:relative}
 #ovFix .fxvin .inp{width:100%;margin:0}
 #ovFix .fixtop .impbtn,#ovFix .fixfoot .impbtn{flex:0 0 auto!important;width:auto!important;height:auto;min-height:42px;margin:0;padding:0 16px;white-space:nowrap}
-#ovFix .sheet.small .fixtop .impbtn{min-height:36px!important;padding:0 14px!important;font-size:14px!important;border-radius:7px}
-#ovFix .sheet.small .fixtop select,#ovFix .sheet.small .fixtop input:not([type=checkbox]){height:36px!important;min-height:0!important;line-height:36px!important;padding:0 10px!important;font-size:14px!important;border-radius:6px!important;border-width:1px!important;box-shadow:none!important}
+#ovFix .sheet.small .fixtop .impbtn{min-height:40px!important;padding:0 14px!important;font-size:14px!important;border-radius:7px}
+#ovFix .sheet.small .fixtop select,#ovFix .sheet.small .fixtop input:not([type=checkbox]){height:40px!important;min-height:0!important;line-height:40px!important;padding:0 10px!important;font-size:14px!important;border-radius:6px!important;border-width:1px!important;box-shadow:none!important}
 #ovFix .sheet.small .fxlead{font-size:13px;min-width:40px}
 #ovFix .sheet.small .fixtop{gap:7px}
 #ovFix .sheet.small .fixnc input[type=checkbox]{width:14px;height:14px;margin:0}
 #ovFix .fixtop .fixnc{margin:0;white-space:nowrap;font-size:13px}
 #ovFix .fxticks{display:flex;gap:18px;align-items:center;flex-wrap:wrap;flex:1 1 100%;padding-left:0}
 #ovFix .fxtr{margin-left:auto;margin-right:0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-#ovFix .sheet.small .fxtr{margin-right:156px}
-@media(max-width:1060px){#ovFix .sheet.small .fxtr{margin-right:0}#ovFix .sheet.small .fxticks{padding-left:0}#ovFix .sheet.small .fixtop{justify-content:flex-start}}
+@media(max-width:1060px){#ovFix .sheet.small .fixtop{justify-content:flex-start}}
 #ovFix .sheet.small .fxticks{justify-content:flex-start}
 #ovFix .fixfnd{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px 4px}
 #ovFix .fxba{margin-left:auto}
 #ovFix .impsug button i{font-style:normal;color:var(--sub);font-size:11px;margin-left:5px}
 #ovFix .fxba button{border:1px solid #c9d6e6;background:#f1f6fc;color:var(--blue2,#1471b3);border-radius:8px;padding:4px 11px;font-size:13px;font-weight:600;cursor:pointer;margin-left:6px}
 #ovFix .fxba button:disabled{opacity:.45;cursor:default}
+#ovFix .fixpanes{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 #ovFix .fixpanes>#fixBody{flex:1 1 auto;min-height:90px;overflow:auto;padding:0 16px 10px}
 #ovFix .fixtab{width:100%;border-collapse:collapse;font-size:14px}
 #ovFix .fixtab th{position:sticky;top:0;background:#f5f7fb;text-align:left;font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;padding:7px 8px;border-bottom:1px solid #c3ccda;white-space:nowrap;z-index:1}
@@ -206,12 +206,12 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fixhint{color:var(--sub);font-size:15px;padding:16px 4px}
 #ovFix .sheet{overflow:hidden;flex:none;max-width:99vw;max-height:96vh;transition:width .12s,height .12s}
 #ovFix .sheet.small{width:min(1000px,94vw);height:auto;min-width:0;resize:none}
-#ovFix .sheet.small .sh{padding:9px 14px 8px}
+#ovFix .sheet.small .sh{padding:13px 14px 12px}
 #ovFix .sheet.small .sh b{font-size:15px}
-#ovFix .sheet.small .fixtop{padding:16px 14px 8px;justify-content:center}
-#ovFix .sheet.small .fxticks{padding:4px 0 12px 69px;gap:14px;justify-content:flex-start}
+#ovFix .sheet.small .fixtop{padding:24px 14px 14px;justify-content:center}
+#ovFix .sheet.small .fxticks{padding:8px 0 18px 0;gap:14px;justify-content:flex-start}
 #ovFix .sheet.small .fixtop .fixnc{font-size:12.5px}
-#ovFix .sheet.small .fixfoot{padding:7px 12px;border-top:1px solid var(--line)}
+#ovFix .sheet.small .fixfoot{padding:12px 12px;border-top:1px solid var(--line)}
 #ovFix .sheet.small .fixfoot .fbbtn{min-height:30px;padding:0 14px;font-size:14px}
 #ovFix .sheet.big{width:min(1240px,96vw);height:min(760px,90vh);min-width:660px;min-height:380px;resize:both}
 #ovFix .sheet.small .fixfnd,#ovFix .sheet.small #fixBody,#ovFix .sheet.small .fixrep{display:none!important}
@@ -843,8 +843,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.92';
+const VERSION='0.4.93';
 const HISTORY=[
+ {v:'0.4.93',d:'Dec 21, 2026',items:[['**Select all and Clear all actually work now.**','Neither button had ever been wired up to anything. They do what they say.'],['**The found list arrives with nothing ticked.**','It used to tick everything, which made a careless Replace dangerous. Now you tick what you want, or press Select all.'],['**The Replace box follows what you searched for.**','Search a category and it offers to replace the category, not the payee. You can still change it to anything.'],
+ ['**You can scroll the found list.**','The panel holding the list had no height limit, so with a lot of results it ran off the bottom of the window and got cut off instead of scrolling. You could only tick what happened to be on screen. It scrolls now.'],['**The find box is about half an inch taller again.**','More room around the boxes you type in.'],['**The two tick boxes line up under the fields properly.**','They were set with a fixed measurement that stopped matching when the field sizes changed. They now measure themselves every time the box opens or the window is resized, so Find in any field by default always sits under Find, and Search backward always sits under the Find button.']]},
  {v:'0.4.92',d:'Dec 21, 2026',items:[['**Split transactions now show their pieces.**','Tick Show matches within splits and each split line that matched appears under its transaction as SPLIT # 2, SPLIT # 3 and so on, in green, with that piece\u0027s own category, tag, memo and amount.'],['**A split transaction used to show the wrong amount.**','In the found list it was showing only the first split line\u0027s amount instead of the whole transaction, and the first line\u0027s category instead of --Split--. Both fixed.'],['**Select all, Clear all and the count moved under the list.**','They sit on one line below the list with the splits tick, and the count is over on the right, the way Quicken lays it out.']]},
  {v:'0.4.91',d:'Dec 21, 2026',items:[['**The Books icon is on every pop-up now.**','Every window and box in Books carries the little blue ledger icon beside its name.'],['**Shrink and full size buttons on the results window.**','Up in the right corner, next to the X. One rolls the window up to just its title bar, the other blows it up to fill the screen. Press either again to put it back.'],
  ['**The found line says what you searched for.**','It read \u0022Found in 13 transactions\u0022 with no mention of what you were looking for. It now reads \u0022Fuel:Diesel\u0022 found in 13 transactions, the way Quicken puts it.'],['**Two bits of wording matched to Quicken.**','Show matches within splits, and the line about picking a range now reads the same as Quicken\u0027s.']]},
@@ -3110,7 +3112,7 @@ function fixHit(r,k,op,v){
 
 /* 0.4.82: the small Transaction find box opens first; Find or Find all opens the big window */
 let FIXCUR=-1,FIXBY={},FIXTERM='',FIXQ=null;
-function fixMode(small){const s=$('fixSheet');
+function fixMode(small){const s=$('fixSheet');setTimeout(fixAlign,0);
  s.classList.toggle('small',!!small);s.classList.toggle('big',!small);
  $('fixTitle').textContent=small?'Transaction find':'Transaction results';
  $('fixReset').hidden=!!small;$('fixGo').hidden=!!small;
@@ -3147,14 +3149,17 @@ function fixClear(){FIXHIT=[];FIX.off=new Set();FIXLAST=-1;FIXCUR=-1;$('fixErr')
  fixGoTxt()}
 function fixFindAll(){const k=$('fixLook').value;FIXCUR=-1;
  if(FIXKIND[k]!=='one'&&!fixVal()){$('fixErr').textContent='Type what to look for first.';$(FIXIN[k]).focus();return}
- $('fixErr').textContent='';FIXTERM=fixTermTxt();FIXQ={k:$('fixLook').value,op:$('fixOp').value,v:fixVal()};FIXHIT=fixRows();FIX.off=new Set();FIXLAST=-1;fixMode(false);drawFix()}
+ $('fixErr').textContent='';FIXTERM=fixTermTxt();FIXQ={k:$('fixLook').value,op:$('fixOp').value,v:fixVal()};FIXHIT=fixRows();
+ FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;
+ if(FIXREPIN[k])$('fixRepF').value=k,fixRepLook();
+ fixMode(false);drawFix()}
 function fixTermTxt(){const k=$('fixLook').value;
  if(FIXKIND[k]==='one'){const s=$(FIXIN[k]);return s&&s.selectedIndex>=0?s.options[s.selectedIndex].text:''}
  const v=fixVal();return k==='d'?isoToUS(v):k==='a'?money(Math.abs(parseFloat(v)||0)):String(v||'')}
 function fixFoundTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,t=FIXHIT.length;
  const q=FIXTERM?'"'+FIXTERM+'" ':'';
  $('fixFoundLab').textContent=!t?(q?q+'found nothing':'Found nothing')
-  :q+'found in '+t.toLocaleString()+(t===1?' transaction':' transactions')+(n!==t?', '+n+' ticked':'')}
+  :q+'found in '+t.toLocaleString()+(t===1?' transaction':' transactions')+(n&&n!==t?', '+n+' ticked':'')}
 function fixDisp(){const sp=$('fixSplits').checked,q=FIXQ,out=[];
  FIXHIT.slice(0,3000).forEach((r,i)=>{out.push({r:r,i:i,s:0,pt:null});
   if(!sp||!r._split||!q)return;
@@ -3198,7 +3203,7 @@ function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new 
  $('fixAnyDef').checked=anyDef;if(anyDef)$('fixLook').value='x';
  $('fixRepF').value='p';fixRepLook();
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
- fixLook();fixMode(true);$('fixSheet').classList.remove('rolled','full');$('fixMin').textContent='\u2013';$('fixBody').innerHTML='<p class="fixhint">Loading every account\u2026</p>';
+ fixLook();fixMode(true);setTimeout(fixAlign,0);$('fixSheet').classList.remove('rolled','full');$('fixMin').textContent='\u2013';$('fixBody').innerHTML='<p class="fixhint">Loading every account\u2026</p>';
  $('ovFix').classList.add('show');
  rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}).then(rows=>{
   FIXBY={};(rows||[]).forEach(r=>{(FIXBY[r.id]=FIXBY[r.id]||[]).push(r)});
@@ -3242,6 +3247,17 @@ $('fixQC').oninput=fixQCSug;$('fixQC').onblur=()=>setTimeout(()=>$('fixQCSug').h
 $('fixLook').onchange=fixLook;$('fixOp').onchange=fixClear;
 $('fixOneAcc').onchange=()=>{if(FIXHIT.length)fixFindAll()};
 $('fixSplits').onchange=()=>{if(FIXHIT.length)fixFindAll()};
+$('fixAllOn').onclick=()=>{FIX.off=new Set();FIXLAST=-1;drawFix()};
+$('fixAllOff').onclick=()=>{FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;drawFix()};
+function fixAlign(){const s=$('fixSheet'),tk=document.querySelector('#ovFix .fxticks'),tr=document.querySelector('#ovFix .fxtr');
+ if(!tk||!tr)return;tk.style.paddingLeft='0px';tr.style.marginRight='0px';
+ if(!s.classList.contains('small'))return;
+ const lead=document.querySelector('#ovFix .fxlead'),fb=$('fixFind1'),bk=$('fixBack');
+ if(!lead||!fb||!bk)return;
+ const R=e=>e.getBoundingClientRect();
+ const pad=R(lead).left-R(tk).left;if(pad>0)tk.style.paddingLeft=Math.round(pad)+'px';
+ const want=R(fb).left-26,off=R(tr).left-want;if(off>0)tr.style.marginRight=Math.round(off)+'px'}
+addEventListener('resize',()=>{if($('ovFix').classList.contains('show'))fixAlign()});
 $('fixMin').onclick=()=>{const s=$('fixSheet');s.classList.toggle('rolled');
  $('fixMin').textContent=s.classList.contains('rolled')?'\u25A1':'\u2013';
  $('fixMin').title=s.classList.contains('rolled')?'Open it back up':'Shrink to the title bar'};
