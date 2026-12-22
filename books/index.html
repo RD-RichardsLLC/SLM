@@ -191,8 +191,15 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .selbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:#fff;border:1px solid #c9d2e0;border-radius:6px;font:inherit;color:inherit;cursor:pointer;padding:0 10px;white-space:nowrap;text-align:left}
 #ovFix .selbtn:after{content:'';border:5px solid transparent;border-top-color:#5b6b80;margin-top:4px;flex:0 0 auto}
 #ovFix .selbtn:focus{outline:2px solid var(--blue,#1471b3);outline-offset:1px}
-#ovFix .selmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:60;min-width:100%;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;max-height:min(320px,50vh);overflow:auto}
+#ovFix .selmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:400;min-width:100%;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;max-height:min(320px,50vh);overflow:auto}
 #ovFix .selmenu[hidden]{display:none}
+#ovFix .selmenu.up{top:auto;bottom:calc(100% + 4px)}
+#ovFix .impsug.up{top:auto;bottom:calc(100% + 4px)}
+#ovFix .impsug{z-index:400}
+#ovFix .fixrep,#ovFix .fixrep .fxval,#ovFix .fixrep .fxvin,#ovFix .fixrf,#ovFix .impqw{overflow:visible}
+#ovFix .fixrep{position:relative;z-index:30}
+#ovFix .fixtop{position:relative;z-index:20}
+#ovFix .fixfoot{position:relative;z-index:5}
 #ovFix .selmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font-size:14px;border-radius:6px;cursor:pointer;white-space:nowrap}
 #ovFix .selmenu button:hover,#ovFix .selmenu button.on{background:#eef4fb}
 #ovFix .selmenu button.on{font-weight:700}
@@ -858,7 +865,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.102';
+const VERSION='0.4.103';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -867,6 +874,7 @@ const VERSION='0.4.102';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.103',d:'Dec 22, 2026',items:[['**The Replace list opens where you can see it.**','It dropped downward into the footer bar and got painted behind it, so picking Date looked like it did nothing. A list with no room below it now opens upward instead, and sits above everything.'],['**Opening a list no longer shoves the page about.**','It was scrolling the whole panel to bring the current choice into view, which pushed the top line up under the header. It now scrolls inside the list only.']]},
  {v:'0.4.102',d:'Dec 22, 2026',items:[['**You can change the date in Find and replace now.**','Date was missing from the Replace list, so picking it gave you no box to type in and the Replace button did nothing. Pick Date, choose the new one, and it changes on every line you have ticked.'],['**Changing the date on a transfer moves both sides.**','A transfer is two lines, one in each account. Changing the date on one now moves its other half with it, so the pair never drifts apart.']]},
  {v:'0.4.101',d:'Dec 21, 2026',items:[['**Picking a parent category brings in everything under it.**','Category, Is exactly, Insurance (Business) used to find only the handful filed against the parent itself, and miss Bobtail, Cargo, Physical Damage and the rest. It now brings in the parent and all of its children together.']]},
  {v:'0.4.100',d:'Dec 21, 2026',items:[['**The two pickers use our own menu now.**','Windows was cutting the list off, so with Is exactly chosen you could not see Has in it sitting above it, and on Amount you could only see three of the six. The menu is ours now, it always shows every choice, and it scrolls if it needs to.']]},
@@ -3272,9 +3280,9 @@ function fixXSug(){const q=$('fixQX').value.trim().toLowerCase(),b=$('fixQXSug')
   if(t&&(tl.startsWith(q)||tl.split(':').some(x=>x.trim().startsWith(q))))C[t]=(C[t]||0)+1});
  const pl=Object.keys(P).sort().slice(0,40),cl=Object.keys(C).sort().slice(0,20);
  if(!pl.length&&!cl.length){b.hidden=true;return}
- b.innerHTML=pl.map(x=>'<button data-sgx="'+esc(x)+'">'+esc(x)+'<span>'+P[x]+'</span></button>').join('')
+ b.classList.remove('up');b.innerHTML=pl.map(x=>'<button data-sgx="'+esc(x)+'">'+esc(x)+'<span>'+P[x]+'</span></button>').join('')
   +cl.map(x=>'<button data-sgx="'+esc(x)+'">'+esc(x)+' <i>category</i><span>'+C[x]+'</span></button>').join('')
-  +'<button class="sgx" id="fixQXX">Close</button>';b.hidden=false;
+  +'<button class="sgx" id="fixQXX">Close</button>';b.hidden=false;fixDrop($('fixQX'),b);
  b.querySelectorAll('[data-sgx]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('fixQX').value=x.dataset.sgx;b.hidden=true});
  $('fixQXX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
 $('fixQX').oninput=fixXSug;$('fixQX').onfocus=()=>{if(FIX)fixXSug()};
@@ -3298,6 +3306,12 @@ $('fixAllOn').onclick=()=>{FIX.off=new Set();FIXLAST=-1;drawFix()};
 $('fixAllOff').onclick=()=>{FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;drawFix()};
 /* 0.4.100: our own menu for the two pickers. The <select> stays in place and keeps
    its value, so everything that reads it carries on working; it is just never opened. */
+/* a menu that would hang off the bottom of the screen opens upward instead */
+function fixDrop(btn,menu){if(!btn||!menu||menu.hidden)return;
+ menu.classList.remove('up');
+ const b=btn.getBoundingClientRect(),h=menu.offsetHeight||menu.scrollHeight;
+ const room=innerHeight-b.bottom-10;
+ if(h>room&&b.top-10>room)menu.classList.add('up')}
 function selSkin(id){const s=$(id);if(!s||s._skinned)return;s._skinned=1;
  const w=document.createElement('span');w.className='selwrap';
  s.parentNode.insertBefore(w,s);w.appendChild(s);
@@ -3312,7 +3326,9 @@ function selSkin(id){const s=$(id);if(!s||s._skinned)return;s._skinned=1;
     s.dispatchEvent(new Event('change',{bubbles:true}))};m.appendChild(x)})};
  b.onclick=e=>{e.stopPropagation();if(!m.hidden){m.hidden=true;return}
   document.querySelectorAll('#ovFix .selmenu').forEach(o=>o.hidden=true);
-  build();m.hidden=false;const on=m.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})};
+  build();m.classList.remove('up');m.hidden=false;fixDrop(b,m);
+  const on=m.querySelector('.on');
+  if(on)m.scrollTop=Math.max(0,on.offsetTop-m.clientHeight/2+on.offsetHeight/2)};
  b.onkeydown=e=>{if(e.key==='Escape')m.hidden=true};
  s._relabel=label;s.disabled?b.setAttribute('disabled',''):b.removeAttribute('disabled');
  label()}
