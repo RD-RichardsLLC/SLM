@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.160';
+const VERSION='0.4.161';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.160';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.161',d:'Dec 22, 2026',items:[['<b>Tax forms for 2020 through 2025.</b>','The blank 8949 for every year from 2020 to 2025 is now on the site, so picking an older year fills that year’s own form instead of a 2025 one.'],['<b>Books reads each year’s form instead of assuming.</b>','The IRS moved things around over the years — 2020 to 2024 take 14 sales to a page and 2025 takes 11, and the boxes aren’t the same either. Books now looks at the blank form it loads and works out where the rows, the name, the totals and the tick box actually are. Before 2025 it ticks box C and box F; from 2025 on, box I and box L, which are the ones the IRS added for coins. One less thing to get wrong when a new year comes out.']]},
+ 
  {v:'0.4.160',d:'Dec 22, 2026',items:[['<b>Every new crypto account asks whether it’s a retirement account.</b>','When you add or edit an Investments account there’s now a tick box for Roth IRA, traditional IRA, SEP or 401(k), with a line explaining that trades inside one aren’t taxed. Tick it and Books keeps that account off Form 8949 and Schedule D. It only shows for Investments accounts, and it starts unticked, so nobody has to know to go looking for it.']]},
  
  {v:'0.4.159',d:'Dec 22, 2026',items:[['<b>Moving coins between your own wallets no longer restarts the clock.</b>','Books carried the cost across a transfer but treated the coins as bought on the day they moved, so something you had held for years came out short-term and taxed at the higher rate. The day you actually bought them now travels with the coins, lot by lot. On your 2025 figures this put a 185,500 XLM sale back where it belonged, long-term, bought in April 2021.'],['<b>Retirement accounts stay off the tax forms.</b>','Buying and selling inside a Roth IRA isn’t taxed, but those trades were being counted on the 8949 and Schedule D anyway. Any account marked as a Roth is now left out of the tax report and the forms entirely.']]},
@@ -4309,28 +4311,50 @@ function g8Lib(){return new Promise((ok,no)=>{if(window.PDFLib)return ok(window.
 async function g8Tpl(n){const r=await fetch('forms/'+n);
  if(!r.ok)throw new Error('The blank form for that year isn\u2019t on the site yet ('+n+').');return await r.arrayBuffer()}
 function g8Tot(R){return {p:R.reduce((t,x)=>t+x.proceeds,0),c:R.reduce((t,x)=>t+x.cost,0),g:R.reduce((t,x)=>t+x.gain,0)}}
+/* 0.4.161: the forms are not laid out the same from year to year. The 2025 form has 11
+   rows to a page and its own field names; 2020 to 2024 have 14 and different names again.
+   So rather than assume, Books reads the blank form and works out where everything is:
+   the rows and their columns, the name box, the totals line, and the box to tick. */
+function g8Map(PDFLib,F){
+ const txt=[],btn=[],out={rows:[],name:null,tot:[],box:null};
+ F.getFields().forEach(f=>{const n=f.getName();
+  if(f instanceof PDFLib.PDFTextField)txt.push(n);
+  else if(f instanceof PDFLib.PDFCheckBox)btn.push(n)});
+ const cell=/\.Row(\d+)\[0\]\.f\d+_(\d+)\[0\]$/;
+ const byRow={};
+ txt.forEach(n=>{const m=n.match(cell);if(m){(byRow[+m[1]]=byRow[+m[1]]||[]).push([+m[2],n])}});
+ Object.keys(byRow).map(Number).sort((a,b)=>a-b)
+  .forEach(k=>out.rows.push(byRow[k].sort((a,b)=>a[0]-b[0]).map(x=>x[1])));
+ const page=txt.filter(n=>!cell.test(n))
+  .map(n=>{const m=n.match(/_(\d+)\[0\]$/);return [m?+m[1]:0,n]}).sort((a,b)=>a[0]-b[0]);
+ if(page.length){out.name=page[0][1];out.tot=page.slice(-5).map(x=>x[1])}
+ /* the last box in each part is always the one for things with no 1099 on them:
+    box C before 2025, box I or L from 2025 on, once the IRS added the coin boxes */
+ if(btn.length)out.box=btn.sort()[btn.length-1];
+ return out}
+async function g8Rows(PDFLib,bytes){
+ try{const d=await PDFLib.PDFDocument.load(bytes);return g8Map(PDFLib,d.getForm()).rows.length||11}
+ catch(e){return 11}}
 async function g8Sheet(PDFLib,bytes,part,rows,name,tot){
- const doc=await PDFLib.PDFDocument.load(bytes),F=doc.getForm(),one=part==='I';
+ const doc=await PDFLib.PDFDocument.load(bytes),F=doc.getForm();
  const HELV=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
- const sf='topmostSubform'+(one?1:3)+'[0].Page'+(one?1:2)+'[0]',p=one?'f1_':'f2_';
+ const M=g8Map(PDFLib,F);
  /* the form's boxes are drawn for 8 point type. The size has to be written onto the
     field itself, or the text comes out far too big. A long coin amount drops to 6. */
- const set=(n,v,sz)=>{try{const t=F.getTextField(n);
+ const set=(n,v,sz)=>{if(!n)return;try{const t=F.getTextField(n);
   try{t.acroField.setDefaultAppearance('/Helv '+(sz||8)+' Tf 0 g')}catch(e2){}
   t.setText(v==null?'':String(v));
   try{t.setFontSize(sz||8)}catch(e3){}
   try{t.updateAppearances(HELV)}catch(e4){}}catch(e){}};
- set(sf+'.'+p+'01[0]',name||'',9);
- /* box (I) short-term and (L) long-term: digital assets with no 1099-DA.
-    (C) and (F) are for everything other than digital assets. */
- try{F.getCheckBox(sf+'.c'+(one?1:2)+'_1[5]').check()}catch(e){}
- rows.forEach((x,i)=>{const b=3+8*i,fl=k=>sf+'.Table_Line1_Part'+(one?1:2)+'[0].Row'+(i+1)+'[0].'+p+String(b+k).padStart(2,'0')+'[0]';
-  set(fl(0),x.desc,String(x.desc||'').length>24?6:8);
-  set(fl(1),x.sum?'':(x.acq?g8Date(x.acq):'VARIOUS'));set(fl(2),x.sum?'':g8Date(x.sold));
-  set(fl(3),g8Money(x.proceeds));set(fl(4),g8Money(x.cost));
-  if(x.code)set(fl(5),x.code);
-  set(fl(7),g8Money(x.gain))});
- set(sf+'.'+p+'91[0]',g8Money(tot.p));set(sf+'.'+p+'92[0]',g8Money(tot.c));set(sf+'.'+p+'95[0]',g8Money(tot.g));
+ set(M.name,name||'',9);
+ try{if(M.box)F.getCheckBox(M.box).check()}catch(e){}
+ rows.forEach((x,i)=>{const c=M.rows[i];if(!c||c.length<8)return;
+  set(c[0],x.desc,String(x.desc||'').length>24?6:8);
+  set(c[1],x.sum?'':(x.acq?g8Date(x.acq):'VARIOUS'));set(c[2],x.sum?'':g8Date(x.sold));
+  set(c[3],g8Money(x.proceeds));set(c[4],g8Money(x.cost));
+  if(x.code)set(c[5],x.code);
+  set(c[7],g8Money(x.gain))});
+ if(M.tot.length>=5){set(M.tot[0],g8Money(tot.p));set(M.tot[1],g8Money(tot.c));set(M.tot[4],g8Money(tot.g))}
  try{F.flatten()}catch(e){}
  return doc}
 async function g8Make(every){
@@ -4343,8 +4367,9 @@ async function g8Make(every){
   for(const pair of [['I',b1],['II',b2]]){
    const part=pair[0],bytes=pair[1],S=R.filter(x=>part==='I'?!x.lt:x.lt);
    if(!S.length)continue;
+   const cap=await g8Rows(PDFLib,bytes);
    const chunks=[];
-   if(every){for(let i=0;i<S.length;i+=11)chunks.push(S.slice(i,i+11))}
+   if(every){for(let i=0;i<S.length;i+=cap)chunks.push(S.slice(i,i+cap))}
    else{/* the IRS lets you put the combined totals on one row and send the full list as
           an attached statement. That row has to say so in column (a) and carry code M
           in column (f), or the form doesn't stand on its own. */
