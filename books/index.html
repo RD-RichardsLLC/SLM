@@ -152,12 +152,13 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .fixpanes{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
 #ovFix [hidden]{display:none!important}
 #ovFix .fxlead{font-size:14px;font-weight:700;color:#334;min-width:62px}
-#ovFix .fixtop{flex:0 0 auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#eef2f8;border-bottom:1px solid #c3ccda}
+#ovFix .fixtop{flex:0 0 auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:11px 16px;background:#eef2f8;border-bottom:1px solid #c3ccda}
 #ovFix .fxsel{width:auto!important;min-width:140px;margin:0!important;flex:0 0 auto}
 #ovFix .fxval{flex:1 1 200px;min-width:170px}#ovFix .fxvin{position:relative}
 #ovFix .fxvin .inp{width:100%;margin:0}
 #ovFix .fixtop .impbtn,#ovFix .fixfoot .impbtn{flex:0 0 auto!important;width:auto!important;height:auto;min-height:42px;margin:0;padding:0 16px;white-space:nowrap}
-#ovFix .fixtop .fixnc{margin:0;white-space:nowrap}
+#ovFix .fixtop .fixnc{margin:0;white-space:nowrap;font-size:13px}
+#ovFix .fxticks{display:flex;gap:14px;align-items:center;flex-wrap:wrap;flex:1 1 100%;padding-left:62px}
 #ovFix .fixfnd{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px 4px}
 #ovFix .fxba{margin-left:auto}
 #ovFix .fxba button{border:1px solid #c9d6e6;background:#f1f6fc;color:var(--blue2,#1471b3);border-radius:8px;padding:4px 11px;font-size:13px;font-weight:600;cursor:pointer;margin-left:6px}
@@ -167,13 +168,19 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fixtab th{position:sticky;top:0;background:#f5f7fb;text-align:left;font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;padding:7px 8px;border-bottom:1px solid #c3ccda;white-space:nowrap;z-index:1}
 #ovFix .fixtab td{padding:6px 8px;border-bottom:1px solid #eef1f5;vertical-align:top;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ovFix .fixtab tr:hover td{background:#f7faff}
+#ovFix .fixtab tr.fxnow td{background:#dcebfa;font-weight:600}
 #ovFix .fixtab .fxck{width:30px;padding-left:4px}#ovFix .fixtab .fxck input{width:17px;height:17px;margin:0}
 #ovFix .fixtab .fxr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #ovFix .fixtab .fxc{text-align:center;width:40px}#ovFix .fixtab .fxnw{white-space:nowrap}
 #ovFix .fixrep{flex:0 0 auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#e3edf8;border-top:1px solid #c3ccda}
 #ovFix .fxwith{color:var(--sub);font-size:14px}
 #ovFix .fixhint{color:var(--sub);font-size:15px;padding:16px 4px}
-#ovFix .sheet{overflow:hidden;resize:both;flex:none;min-width:720px;min-height:380px;max-width:99vw;max-height:96vh}
+#ovFix .sheet{overflow:hidden;flex:none;max-width:99vw;max-height:96vh;transition:width .12s,height .12s}
+#ovFix .sheet.small{width:min(840px,94vw);height:auto;min-width:0;resize:none}
+#ovFix .sheet.big{width:min(1200px,96vw);height:min(760px,90vh);min-width:660px;min-height:380px;resize:both}
+#ovFix .sheet.small .fixfnd,#ovFix .sheet.small #fixBody,#ovFix .sheet.small .fixrep{display:none!important}
+#ovFix .sheet.small .fixtop{border-bottom:0}
+#ovFix .sheet.small .fixpanes{overflow:visible}
 #ovFix .sh{cursor:move;user-select:none}#ovFix .sh button{cursor:pointer}
 @media(max-width:900px){#ovFix .fixtop,#ovFix .fixrep{flex-direction:column;align-items:stretch}#ovFix .fxsel{width:100%!important}#ovFix .sheet{resize:none;min-width:0}#ovFix .fixtab td,#ovFix .fixtab th{padding:6px 5px;font-size:13px}}
 .fixfoot{padding:10px 16px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:flex-end}.fixfoot .err{flex:1;margin:0}.fixrow{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.fixrow input{width:18px;height:18px;flex:none}.fixrow .fd{width:88px;flex:none;color:var(--sub)}.fixrow .fp{flex:1;min-width:0}.fixrow .fp small{display:block;color:var(--sub)}.fixrow .fa{white-space:nowrap;text-align:right}.fixbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 4px 10px;font-size:14px;color:var(--sub)}
@@ -639,16 +646,16 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div>
 <div id="rcMenu" class="rcmenu" hidden><button id="rcAll">Do all like this…</button><button id="rcX">Close</button></div>
 <div class="ov" id="ovBank"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="bkTitle">Bank</h2><button class="x" data-close="ovBank">×</button></div><div class="sb" id="bkBody"></div></div></div>
-<div class="ov" id="ovFix"><div class="sheet" style="max-width:none;width:98vw;height:92vh"><div class="sh"><h2 id="fixTitle">Find and replace</h2><button class="x" data-close="ovFix" aria-label="Close">×</button></div>
+<div class="ov" id="ovFix"><div class="sheet" id="fixSheet" style="max-width:none"><div class="sh"><h2 id="fixTitle">Transaction find</h2><button class="x" data-close="ovFix" aria-label="Close">×</button></div>
 
  <div class="fixpanes">
-  <div class="fixtop"><span class="fxlead">Find</span><select class="inp fxsel" id="fixLook" aria-label="Which field to look in"><option value="x" selected>Any field</option><option value="a">Amount</option><option value="c">Category</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="m">Memo</option><option value="p">Payee</option><option value="g">Tag</option></select><select class="inp fxsel" id="fixOp" aria-label="How it should match"></select><div class="fxval"><div class="fxvin"><div class="fixfld" data-lk="x"><input class="inp" id="fixQX" placeholder="Anything in the line" autocomplete="off"></div><div class="fixfld" data-lk="p" hidden><div class="impqw"><input class="inp" id="fixQ" placeholder="Start typing a payee" autocomplete="off"><div class="impsug" id="fixSug" hidden></div></div></div><div class="fixfld" data-lk="c" hidden><div class="impqw"><input class="inp" id="fixQC" placeholder="Start typing a category" autocomplete="off"><div class="impsug" id="fixQCSug" hidden></div></div></div><div class="fixfld" data-lk="m" hidden><input class="inp" id="fixQM" placeholder="Any word in the memo" autocomplete="off"></div><div class="fixfld" data-lk="g" hidden><input class="inp" id="fixQT" list="fixTags" placeholder="Any tag" autocomplete="off"></div><div class="fixfld" data-lk="n" hidden><input class="inp" id="fixQN" list="fixRefs" placeholder="Like 1042 or TRANSFER" autocomplete="off"></div><div class="fixfld" data-lk="a" hidden><input class="inp" id="fixQA" inputmode="decimal" placeholder="100.00" autocomplete="off"></div><div class="fixfld" data-lk="d" hidden><input class="inp" id="fixQD" type="date"></div><div class="fixfld" data-lk="l" hidden><select class="inp" id="fixQL"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div><button class="impbtn" id="fixFind">🔍 Find all</button><label class="fixnc" title="Normally every account is searched"><input type="checkbox" id="fixOneAcc"> Just this account</label></div>
+  <div class="fixtop"><span class="fxlead">Find</span><select class="inp fxsel" id="fixLook" aria-label="Which field to look in"><option value="x" selected>Any field</option><option value="a">Amount</option><option value="c">Category</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="m">Memo</option><option value="p">Payee</option><option value="g">Tag</option></select><select class="inp fxsel" id="fixOp" aria-label="How it should match"></select><div class="fxval"><div class="fxvin"><div class="fixfld" data-lk="x"><input class="inp" id="fixQX" placeholder="Anything in the line" autocomplete="off"></div><div class="fixfld" data-lk="p" hidden><div class="impqw"><input class="inp" id="fixQ" placeholder="Start typing a payee" autocomplete="off"><div class="impsug" id="fixSug" hidden></div></div></div><div class="fixfld" data-lk="c" hidden><div class="impqw"><input class="inp" id="fixQC" placeholder="Start typing a category" autocomplete="off"><div class="impsug" id="fixQCSug" hidden></div></div></div><div class="fixfld" data-lk="m" hidden><input class="inp" id="fixQM" placeholder="Any word in the memo" autocomplete="off"></div><div class="fixfld" data-lk="g" hidden><input class="inp" id="fixQT" list="fixTags" placeholder="Any tag" autocomplete="off"></div><div class="fixfld" data-lk="n" hidden><input class="inp" id="fixQN" list="fixRefs" placeholder="Like 1042 or TRANSFER" autocomplete="off"></div><div class="fixfld" data-lk="a" hidden><input class="inp" id="fixQA" inputmode="decimal" placeholder="100.00" autocomplete="off"></div><div class="fixfld" data-lk="d" hidden><input class="inp" id="fixQD" type="date"></div><div class="fixfld" data-lk="l" hidden><select class="inp" id="fixQL"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div><button class="impbtn" id="fixFind1" title="Step to the next match, one at a time">🔎 Find</button><button class="impbtn" id="fixFind">🔍 Find all</button><div class="fxticks"><label class="fixnc" title="Step backwards through the matches instead of forwards"><input type="checkbox" id="fixBack"> Search backward</label><label class="fixnc" title="Normally every account is searched"><input type="checkbox" id="fixOneAcc"> Just this account</label><label class="fixnc" title="Open this window on Any field every time"><input type="checkbox" id="fixAnyDef"> Find in any field by default</label></div></div>
   <datalist id="fixTags"></datalist><datalist id="fixRefs"></datalist>
   <div class="fixfnd"><span class="fxlead" id="fixFoundLab">Found</span><span class="fxba"><button type="button" id="fixAllOn">Select all</button><button type="button" id="fixAllOff">Clear all</button></span></div>
   <div class="sb" id="fixBody"></div>
   <div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option></select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div></div>
  </div>
- <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixReset" type="button">Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button><button class="btn" id="fixGo" type="button" disabled>Replace</button></div></div></div>
+ <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixReset" type="button" hidden>Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button><button class="btn" id="fixGo" type="button" hidden disabled>Replace</button></div></div></div>
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:820px;height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><button type="button" class="imphq" id="impHq" aria-label="How this window works" title="How this window works">?</button><div class="imptools" id="impTools"></div><button type="button" class="mnb" data-min="ovImp" aria-label="Shrink this window down to the bottom of the screen" title="Shrink this window down to the bottom of the screen. Click it there to bring it back.">–</button><button class="x" data-close="ovImp">×</button></div>
  <div id="impFind" class="impfind" hidden><div class="impfr"><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Type or double-click a payee" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="implw impqw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"><div class="impsug" id="impNmSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Amount from</label><input class="inp" id="impQA" inputmode="decimal" placeholder="100.00" autocomplete="off"></div><div class="impaw"><label class="implab" for="impQB">Amount to</label><input class="inp" id="impQB" inputmode="decimal" placeholder="150.00" autocomplete="off"></div></div>
   <div class="impfr"><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><div class="imptw"><label class="implab" for="impTag">Tag</label><input class="inp" id="impTag" placeholder="Like Toyota" autocomplete="off"></div><button class="fbbtn pri" id="impApply" disabled>Change</button><button class="fbbtn" id="impReadyX" type="button" hidden title="Don't send them; go back to Change">Cancel</button></div></div>
@@ -799,8 +806,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.81';
+const VERSION='0.4.82';
 const HISTORY=[
+ {v:'0.4.82',d:'Dec 21, 2026',items:[['**Transaction find opens first, as a small box.**','Ctrl+F now brings up a short box called Transaction find with nothing in it but the search row - what to look in, how it should match, and what to look for. No list, no Replace. You are only looking at this point. Press Find or Find all and it opens out into the big window with everything in it. Reset leaves you in the big one.'],['**A Find button beside Find all.**','Find all lists every match at once, the way it did. Find walks you through them one at a time, lighting up the line it is on and telling you Match 2 of 7 above the list. Keep pressing it and it goes round again from the top.'],['**Search backward.**','A tick beside the buttons. With it on, Find steps back up through the matches instead of down.'],['**Find in any field by default.**','A tick under the field list. Leave it on and the box opens on Any field every time, which is what it does now. Turn it off and it opens on whatever field you had last.'],['**The window is smaller.**','The big one came in wider than it needed to be. It is about a third narrower now, and the small Transaction find box is only a couple of inches tall.']]},
  {v:'0.4.81',d:'Dec 21, 2026',items:[['**Find and replace is all in one window now.**','Search row across the top, what it found in the middle, and Replace underneath it, top to bottom in one panel. No more stepping through screens. Reset empties the lot and leaves the window open so you can run the next search, and Done closes it.'],['**It tells you what it found, in ten columns.**','A tick box, then Date, Account, Ref, Payee, Category, Tag, Memo, Clr and Amount, so you can see the whole line without going and looking it up. The label above reads Found in 3 transactions, and tells you how many you have ticked. Select all and Clear all sit on the right, and you can hold Shift and click to tick a run of lines at once.'],['**Every account gets searched unless you say otherwise.**','Handy when you are not sure whether you already put a figure in - type the amount and it shows you everywhere it turns up. There is a Just this account tick beside Find all for when you want to stay put.'],['**Plainer wording.**','Ref instead of Check number, and the match list reads Has in it, Is exactly, Starts with and Ends with for words, or Is exactly, Is at least, More than, Is at most and Less than for amounts and dates. Any field is what it starts on, and it looks through the payee, memo, tag, ref, category and amount together.']]},
  {v:'0.4.80',d:'Dec 21, 2026',items:[['**Find and change is now Find and replace, and it works like Quicken.**','It goes in three steps instead of throwing every box at you at once. First a search bar across the top: pick the field, pick how it matches, type what you are after, press Find all. Then the lines that matched, with a tick box on each, Select all and Clear all. Then Edit transactions brings up one line at the bottom - Replace, the field, and a box - so the only box in front of you is the one you are changing. Reset clears the search and leaves the window open so you can run the next one.'],['**You can search every account at once.**','There is a Search all accounts tick next to Reset. Leave it off and it looks only in the account you are in, which is how it worked before. Tick it and it searches the lot, and each line in the results tells you which account it came from. It starts off unticked so a replace cannot sweep every account by accident.'],['**More to search on, and how it matches.**','The field list now has Payee, Category, Memo, Tag, Check number, Amount, Date, Cleared status and Any field. Next to it you pick Contains, Exact, Starts with or Ends with for words, or Equals, Greater than, Greater than or equal, Less than and Less than or equal for amounts and dates. Any field looks through the payee, memo, tag, check number, category and amount together.'],['**What you can replace.**','Payee, Category, Memo, Tag, Check number and Cleared status. Searching on Amount or Date still finds the lines, you just pick which field to replace afterwards. Split lines are left alone when you replace a category, same as before, and it tells you how many it skipped.']]},
  {v:'0.4.79',d:'Dec 21, 2026',items:[['**The Group button shows the whole word.**','Assets and loans was being cut off on the Group button, so it read Assets and the loans part slid off the end. The button is wider now and Account sits a little further right, which leaves room for all four group names to read in full. The account names still fit the way they did.']]},
@@ -3043,6 +3051,25 @@ function fixHit(r,k,op,v){
  const s=fixTxtOf(r,k).toLowerCase(),q=v.toLowerCase(),parts=s.split('\u0001');
  const one=t=>op==='e'?t===q:op==='s'?t.startsWith(q):op==='n'?t.endsWith(q):t.includes(q);
  return k==='x'?parts.some(one):one(s)}
+
+/* 0.4.82: the small Transaction find box opens first; Find or Find all opens the big window */
+let FIXCUR=-1;
+function fixMode(small){const s=$('fixSheet');
+ s.classList.toggle('small',!!small);s.classList.toggle('big',!small);
+ $('fixTitle').textContent=small?'Transaction find':'Find and replace';
+ $('fixReset').hidden=!!small;$('fixGo').hidden=!!small;
+ $('fixClose').textContent=small?'Close':'Done'}
+function fixStepOne(){const back=$('fixBack').checked;
+ if(!FIXHIT.length){const k=$('fixLook').value;
+  if(FIXKIND[k]!=='one'&&!fixVal()){$('fixErr').textContent='Type what to look for first.';$(FIXIN[k]).focus();return}
+  FIXHIT=fixRows();FIXCUR=back?FIXHIT.length:-1}
+ if(!FIXHIT.length){fixMode(false);drawFix();return}
+ FIXCUR=back?(FIXCUR<=0?FIXHIT.length-1:FIXCUR-1):(FIXCUR>=FIXHIT.length-1?0:FIXCUR+1);
+ FIX.off=new Set(FIXHIT.filter((r,i)=>i!==FIXCUR).map(r=>r.id));
+ $('fixErr').textContent='';fixMode(false);drawFix();
+ const row=$('fixBody').querySelector('tr[data-i="'+FIXCUR+'"]');
+ if(row){row.classList.add('fxnow');row.scrollIntoView({block:'center'})}
+ $('fixFoundLab').textContent='Match '+(FIXCUR+1)+' of '+FIXHIT.length}
 function fixVal(){const k=$('fixLook').value,el=$(FIXIN[k]);return el?el.value.trim():''}
 function fixRows(){const k=$('fixLook').value,op=$('fixOp').value,v=fixVal();
  if(FIXKIND[k]!=='one'&&!v)return [];
@@ -3057,13 +3084,13 @@ function fixLook(){const k=$('fixLook').value;
  fixFillOps();fixClear();const e=$(FIXIN[k]);if(e)e.focus()}
 function fixRepLook(){const k=$('fixRepF').value;
  document.querySelectorAll('#ovFix .fixrf').forEach(d=>d.hidden=d.dataset.rf!==k);fixGoTxt()}
-function fixClear(){FIXHIT=[];FIX.off=new Set();FIXLAST=-1;$('fixErr').textContent='';
+function fixClear(){FIXHIT=[];FIX.off=new Set();FIXLAST=-1;FIXCUR=-1;$('fixErr').textContent='';
  $('fixFoundLab').textContent='Found';
  $('fixBody').innerHTML='<p class="fixhint">Pick what to look in, how it should match, and what to look for, then press Find all.</p>';
  fixGoTxt()}
-function fixFindAll(){const k=$('fixLook').value;
+function fixFindAll(){const k=$('fixLook').value;FIXCUR=-1;
  if(FIXKIND[k]!=='one'&&!fixVal()){$('fixErr').textContent='Type what to look for first.';$(FIXIN[k]).focus();return}
- $('fixErr').textContent='';FIXHIT=fixRows();FIX.off=new Set();FIXLAST=-1;drawFix()}
+ $('fixErr').textContent='';FIXHIT=fixRows();FIX.off=new Set();FIXLAST=-1;fixMode(false);drawFix()}
 function fixFoundTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,t=FIXHIT.length;
  $('fixFoundLab').textContent=!t?'Found nothing':'Found in '+t.toLocaleString()+(t===1?' transaction':' transactions')+(n!==t?', '+n+' ticked':'')}
 function drawFix(){const L=FIXHIT;
@@ -3095,9 +3122,11 @@ function fixGoTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,v=fixRep
  if($('fixAllOff'))$('fixAllOff').disabled=!FIXHIT.length}
 function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new Set()};
  $('fixTitle').textContent='Find and replace';
- $('fixLook').value='x';$('fixRepF').value='p';fixRepLook();
+ let anyDef=true;try{anyDef=localStorage.getItem('bkFixAnyDef')!=='0'}catch(_){}
+ $('fixAnyDef').checked=anyDef;if(anyDef)$('fixLook').value='x';
+ $('fixRepF').value='p';fixRepLook();
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
- fixLook();$('fixBody').innerHTML='<p class="fixhint">Loading every account\u2026</p>';
+ fixLook();fixMode(true);$('fixBody').innerHTML='<p class="fixhint">Loading every account\u2026</p>';
  $('ovFix').classList.add('show');
  rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}).then(rows=>{
   const seen={},out=[];(rows||[]).forEach(r=>{if(!seen[r.id]){seen[r.id]=1;out.push(r)}});
@@ -3125,8 +3154,10 @@ $('fixLook').onchange=fixLook;$('fixOp').onchange=fixClear;
 $('fixOneAcc').onchange=()=>{if(FIXHIT.length)fixFindAll()};
 $('fixRepF').onchange=fixRepLook;
 $('fixFind').onclick=fixFindAll;
+$('fixFind1').onclick=fixStepOne;
 ['fixNm','fixMm','fixTg','fixRn'].forEach(i=>{const e=$(i);if(e)e.oninput=fixGoTxt});
 $('fixRl').onchange=fixGoTxt;
+$('fixAnyDef').onchange=()=>{try{localStorage.setItem('bkFixAnyDef',$('fixAnyDef').checked?'1':'0')}catch(_){}};
 $('fixReset').onclick=()=>{Object.values(FIXIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  FIX.fc=null;fixClear();const e=$(FIXIN[$('fixLook').value]);if(e)e.focus()};
