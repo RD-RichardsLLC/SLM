@@ -588,6 +588,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .isptot .tt{border-top:1px solid var(--line);margin-top:3px;padding-top:4px}
 .isptot .tt span,.isptot .tt b{color:var(--ink);font-weight:700}
 .isptot b.off{color:#b4232a}
+.isprow.needcat .inp[data-ic2]{border-color:#b4232a;box-shadow:inset 0 0 0 1px #b4232a}
 #ispGo:disabled{background:#d7dbe0;color:#6b7280;cursor:not-allowed}
 #ispGo:not(:disabled){background:#1f8a3a;cursor:pointer}
 .ispsum{font-size:14px;margin:8px 0 6px;font-weight:600;display:inline-block;background:#f1f3f6;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:#2a2f36}
@@ -886,7 +887,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.138';
+const VERSION='0.4.139';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -895,6 +896,7 @@ const VERSION='0.4.138';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.139',d:'Dec 22, 2026',items:[['**A split line with money on it and no category is named outright.**','It now reads Line 2 needs a category, instead of the roundabout amount still to put on a line with a category. More than one and it names them all. The category box on that line gets a red ring so you can see which one it means.'],['**It only speaks up once you have left the line.**','Tab out of the amount or out of the category box and then it tells you, so it is not nagging while you are still filling the line in. Nothing stops you leaving a line half done.'],['**Only the category is ever wanted.**','A memo and a tag on a split line stay entirely up to you.']]},
  {v:'0.4.138',d:'Dec 22, 2026',items:[['**Save split is grey until the split is finished, then it turns green.**','It used to sit there blue and looking ready from the moment the window opened. Now it is grey and dead until there are two lines with amounts, every category is one Books knows, and the remainder is nothing. Then it goes green, and that is the only sign you need that it is ready to save.'],['**The red note about needing two lines no longer shows up the moment the window opens.**','With one line on screen there is nothing to complain about yet. It stays quiet until there is a second line.'],['**An amount parked on a line with no category now holds the save back.**','It used to let the split save and quietly drop that money, leaving the parts short of the line. The note tells you how much is still to put on a line with a category.']]},
  {v:'0.4.137',d:'Dec 22, 2026',items:[['**Memo, Tag and Ref drop-downs only offer what starts with what you typed.**','Typing ALI was pulling up Salinas and TO was pulling up Boston, because the browser\u2019s own list matches anywhere inside a word. They now match from the front of the word only. Category is untouched, since matching part way through is how you find a subcategory when you cannot remember the main one.'],['**The split adds its own lines.**','Type an amount and tab out, and if there is anything left over a new line appears below it holding the leftover. Make the figures add up and the spare line goes away. The Add another line button is gone, and in its place there is Clear all, which empties the lines and puts the whole amount back on the first one.'],['**The split opens with one line, not two.**','Just the amount on line one. A second line only turns up once you need it.'],['**The it all adds up message is gone.**','The Remainder sitting at nothing says the same thing. The message box only speaks up now when something is actually stopping the save.']]},
  {v:'0.4.136',d:'Dec 22, 2026',items:[['**The split totals sit under the Amount column now, the way Quicken stacks them.**','Split Total, Remainder, then Transaction Total under a rule, right above Save split, with the figures lined up under the amounts instead of written across the bottom as a sentence. A remainder that is not yet nothing shows red.'],['**Books remembers the memos you use.**','Every memo already in your books \u2014 on a line, on a split part, or held against a payee \u2014 now fills the Memo drop-down, both the box up top and the one on each split line. It matches from the first letter you type, so the one-off memos stay out of the way.'],['**The message under the totals is readable.**','It sits in its own pale grey box with dark text, instead of pale green that disappeared against the button behind it.']]},
@@ -3698,10 +3700,11 @@ function ispFind(t){t=String(t||'').trim();if(!t)return null;
  const q=catNorm(t),c=Object.values(CATS).find(x=>catNorm(x.path)===q);return c?c.id:null}
 function ispDraw(){
  $('ispRows').innerHTML=ISP.parts.map((pt,i)=>'<div class="isprow"><input class="inp" list="ispCatL" data-ic2="'+i+'" placeholder="Category" autocomplete="off" value="'+esc(pt.t||'')+'"><input class="inp" list="impMemoL" data-im="'+i+'" placeholder="Memo" autocomplete="off" value="'+esc(pt.m||'')+'"><input class="inp" list="impTagL" data-ig="'+i+'" placeholder="Tag" autocomplete="off" value="'+esc(pt.g||'')+'"><input class="inp" data-ia="'+i+'" inputmode="decimal" placeholder="0.00" autocomplete="off" value="'+esc(pt.a||'')+'"><button type="button" class="xrow" data-ix="'+i+'" title="Take this line out" aria-label="Take this line out">&times;</button></div>').join('');
- $('ispRows').querySelectorAll('[data-ic2]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.ic2].t=e.value;ispSum()});
+ $('ispRows').querySelectorAll('[data-ic2]').forEach(e=>{e.oninput=()=>{ISP.parts[+e.dataset.ic2].t=e.value;ispSum()};
+  e.onblur=()=>{const pt=ISP.parts[+e.dataset.ic2];if(pt){pt.seen=true;ispSum()}}});
  $('ispRows').querySelectorAll('[data-ia]').forEach(e=>{
   e.oninput=()=>{const pt=ISP.parts[+e.dataset.ia];pt.a=e.value;pt.auto=false;ispSum()};
-  e.onchange=()=>{const n=ISP.parts.length;ispFit();if(ISP.parts.length!==n){ispDraw();
+  e.onchange=()=>{const pt=ISP.parts[+e.dataset.ia];if(pt)pt.seen=true;const n=ISP.parts.length;ispFit();if(ISP.parts.length!==n){ispDraw();
    const r=$('ispRows').querySelectorAll('.isprow');
    if(ISP.parts.length>n&&r.length)r[r.length-1].querySelector('[data-ic2]').focus()}else ispSum()}});
  $('ispRows').querySelectorAll('[data-im]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.im].m=e.value;poolFill('impMemoL',IMPPOOL.m,e.value)});
@@ -3739,11 +3742,18 @@ function ispSum(){
     a line with no category would be dropped on save and leave the split short */
  const kept=real.reduce((s,pt)=>s+Math.abs(ispNum(pt.a)),0);
  const short=Math.round((tot-kept)*100)/100;
+ /* 0.4.139: a line you have left, with money on it and no category, is named outright -
+    only the category is ever wanted, a memo and a tag stay up to you */
+ const miss=[];ISP.parts.forEach((pt,i)=>{if(pt.seen&&Math.abs(ispNum(pt.a))>0&&!ispFind(pt.t))miss.push(i+1)});
+ const lines=miss.length===1?'Line '+miss[0]+' needs a category'
+   :'Lines '+miss.slice(0,-1).join(', ')+' and '+miss[miss.length-1]+' need a category';
  if(over>0)tail='<span class="left">'+money(over)+' too much</span>';
+ else if(miss.length)tail='<span class="left">'+lines+'</span>';
  else if(bad)tail='<span class="left">'+bad+(bad===1?' line needs':' lines need')+' a category Books knows</span>';
- else if(short>0)tail='<span class="left">'+money(short)+' still to put on a line with a category</span>';
- else if(real.length<2&&ISP.parts.length>1)tail='<span class="left">a split needs two lines with an amount</span>';
+ else if(real.length<2&&ISP.parts.length>1&&short<=0)tail='<span class="left">a split needs two lines with an amount</span>';
  else tail='';
+ {const rs=$('ispRows')?$('ispRows').querySelectorAll('.isprow'):[];
+  [].forEach.call(rs,(r,i)=>r.classList.toggle('needcat',miss.indexOf(i+1)>=0))}
  $('ispTS').textContent=money(used*neg);
  $('ispTR').textContent=money((over>0?-over:left)*neg);
  $('ispTR').className=(over>0||left>0)?'off':'';
