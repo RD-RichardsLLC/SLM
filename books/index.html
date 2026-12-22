@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.129';
+const VERSION='0.4.130';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.129';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.130',d:'Dec 22, 2026',items:[['**The bank and laptop only show for an account connected to your bank.**','It used to go by the name on the window. Now it checks the account itself, so it stays hidden on any account that is not hooked up through Plaid.'],['**It turns grey when this machine has no internet.**','Same grey as when nothing is waiting, and the dots stop. It comes back to blue by itself the moment you are back online.']]},
  {v:'0.4.129',d:'Dec 22, 2026',items:[['**Signing in as someone else now opens the right books.**','Before this, the page kept showing whatever book was already on screen, so a second sign-in could leave another book\u2019s accounts and company name sitting there. Books now starts the page over the moment the email changes, and pulls the right book fresh. Nothing in either set of books is touched.'],['**The company name is read again every time your books load.**','It used to be read only once when the page opened, so it could stay stuck on the wrong name.'],['**Signing out starts the page over.**','Nothing from the old sign-in is left behind.'],['**The bank lines have a plain background with a faint line between the rows.**','The shaded every-other-row stripe is gone. A ticked line still turns pale blue.']]},
  {v:'0.4.128',d:'Dec 22, 2026',items:[['**A ticked bank line lights up the whole row again.**','The thin blue bar down the left edge is gone. A ticked line goes pale blue right across, the same as the Transaction results window, on top of the striped background.'],['**The bank and laptop sit another quarter further apart.**','The dots have a longer run between them.'],['**The bank and laptop only show on Live bank transactions.**','They were turning up on the import and statement pages too, where there is no bank feed to show. The window hides them by itself now unless it is showing live bank lines.']]},
  {v:'0.4.127',d:'Dec 22, 2026',items:[['**The bank and laptop moved over to the right of the header.**','They sit beside the question mark now instead of in front of the title, they are the same blue as the Books icon, and the two are set twice as far apart so the dots have a proper run between them.']]},
@@ -3073,7 +3074,7 @@ function drawImport(){
   const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
   tb+='<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')}
  $('impBody').innerHTML=h;$('impTools').innerHTML=tb;
- {const f=$('impFlow');if(f)f.classList.toggle('idle',!nw.length)}
+ IMPWAIT=nw.length;impFlowSync();
  if($('impSortD'))$('impSortD').onclick=()=>{IMP.desc=!IMP.desc;drawImport()};
  $('impBody').querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{IMP.catf=b.dataset.cf;drawImport()});
  const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impQA').value='';$('impQB').value='';$('impSug').hidden=true};
@@ -3546,11 +3547,17 @@ $('fixGo').onclick=()=>{const job=fixPreview();if(!job)return;FIXJOB=job;
  $('fixOkGo').textContent='Make changes';$('fixOkNo').hidden=false;
  $('ovFixOk').classList.add('show');setTimeout(()=>$('fixOkGo').focus(),40)};
 $('fixOkNo').onclick=()=>{FIXJOB=null;$('ovFixOk').classList.remove('show')};
-/* 0.4.128: the bank and laptop belong to Live bank transactions, so it hides itself
-   whenever this window is being used for an import or a statement instead */
-{const ttl=$('impTitle'),fl=$('impFlow');
- const sync=()=>{if(fl)fl.classList.toggle('show',/^Live bank transactions/.test(ttl.textContent||''))};
- sync();new MutationObserver(sync).observe(ttl,{childList:true,characterData:true,subtree:true});}
+/* 0.4.130: the bank and laptop show only on Live bank transactions for an account that
+   is actually hooked up to Plaid, and go grey when this machine has no internet */
+let IMPWAIT=0;
+function impFlowSync(){const f=$('impFlow');if(!f)return;
+ const live=!!(IMP&&IMP.bank&&BK&&BK.st&&BK.st.link);
+ f.classList.toggle('show',live);
+ if(live)f.classList.toggle('idle',!navigator.onLine||!IMPWAIT)}
+{const ttl=$('impTitle');
+ setTimeout(impFlowSync,0);
+ new MutationObserver(impFlowSync).observe(ttl,{childList:true,characterData:true,subtree:true});
+ addEventListener('online',impFlowSync);addEventListener('offline',impFlowSync);}
 $('fixOkGo').onclick=async()=>{
  if(!FIXJOB){$('ovFixOk').classList.remove('show');return}
  const job=FIXJOB;FIXJOB=null;
