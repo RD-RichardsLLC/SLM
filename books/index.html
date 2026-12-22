@@ -581,7 +581,15 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .topout{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;margin-left:6px;cursor:pointer;white-space:nowrap}.topout:hover{background:rgba(255,255,255,.15)}
 .imptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-start;margin-right:10px}.closebar .imptools button{background:#fff;color:var(--blue2);border:1px solid #c9d2e0;font-weight:500;padding:7px 12px;font-size:14px}.closebar .imptools #impAll{font-weight:700;border-color:#1471b3}.imptools:empty{display:none}.imptools .fbbtn{padding:5px 10px;font-size:13px}.imptools #impAll{font-weight:600;border-color:#1471b3}.impcnt{font-weight:700;color:var(--ink,#1d3557);margin-right:4px;white-space:nowrap}.impsum2{font-size:13px;color:var(--sub);margin:2px 0 6px}
 #impFoot{padding:0 16px!important;border:0!important}#impFoot .err:empty{display:none}.closebar #impGo{width:auto;margin:0 10px 0 0;height:auto;padding:9px 20px;font-size:15px;font-weight:700;border-radius:10px;background:#1471b3}.closebar #impGo:disabled{opacity:.5}
-.impaw{width:105px}.imptw{width:200px;flex:none}.isphd,.isprow{display:grid;grid-template-columns:1fr 1fr 150px 120px 36px;gap:8px;align-items:center}.isphd{font-size:13px;font-weight:600;color:var(--sub);margin:2px 0 4px 2px}.isprow{margin-bottom:6px}.isprow .xrow{background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--sub);height:32px}.ispsum{font-size:15px;margin:10px 0 6px;font-weight:600}.ispsum .left{color:#b4232a}.ispsum .ok{color:#1f8a3a}.impmw{flex:1;min-width:150px}.imprw{width:118px;flex:none}@media (max-width:1100px){.impfr{flex-wrap:wrap}}.imptw .inp{width:100%}.imptag{display:inline-block;margin-left:8px;font-size:12px;color:#7a4b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:10px;padding:1px 8px;font-weight:600}
+.impaw{width:105px}.imptw{width:200px;flex:none}.isphd,.isprow{display:grid;grid-template-columns:1fr 1fr 150px 120px 36px;gap:8px;align-items:center}.isphd{font-size:13px;font-weight:600;color:var(--sub);margin:2px 0 4px 2px}.isprow{margin-bottom:6px}.isprow .xrow{background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--sub);height:32px}.isptot{margin:12px 0 4px}
+.isptot>div{display:grid;grid-template-columns:1fr 1fr 150px 120px 36px;gap:8px;align-items:center}
+.isptot span{grid-column:3;text-align:right;font-size:14px;color:var(--sub)}
+.isptot b{grid-column:4;text-align:right;font-variant-numeric:tabular-nums;font-size:15px;padding:3px 6px}
+.isptot .tt{border-top:1px solid var(--line);margin-top:3px;padding-top:4px}
+.isptot .tt span,.isptot .tt b{color:var(--ink);font-weight:700}
+.isptot b.off{color:#b4232a}
+.ispsum{font-size:14px;margin:8px 0 6px;font-weight:600;display:inline-block;background:#f1f3f6;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:#2a2f36}
+.ispsum .left{color:#b4232a}.ispsum .ok{color:#15692f}.impmw{flex:1;min-width:150px}.imprw{width:118px;flex:none}@media (max-width:1100px){.impfr{flex-wrap:wrap}}.imptw .inp{width:100%}.imptag{display:inline-block;margin-left:8px;font-size:12px;color:#7a4b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:10px;padding:1px 8px;font-weight:600}
 #undoBar{position:fixed;left:16px;bottom:16px;z-index:9999;background:#1d3557;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.3)}#undoBar[hidden]{display:none}#undoBar button{border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}#undoGo{background:#d62828;color:#fff}#undoX{background:transparent;color:#fff;font-size:20px!important;padding:2px 8px!important}
 #ovImp .sheet{height:var(--imph,calc(100vh - 10px))!important;max-height:calc(100vh - 10px)!important;position:relative}#impGrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}#impGrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}#impGrip:hover:before{background:#1471b3}
 .closebar #impUndo{background:#d62828;color:#fff;margin-right:auto}.closebar .imptools{flex:none}.closebar #impGo{margin-left:auto}.closebar #impUndo:not([hidden])~#impGo{margin-left:0}.closebar #impUndo[hidden]{display:none}
@@ -719,6 +727,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div class="isphd"><span>Category</span><span>Memo</span><span>Tag</span><span>Amount</span><span></span></div>
   <div id="ispRows"></div>
   <button class="fbbtn" id="ispAdd" type="button" style="margin-top:8px">Add another line</button>
+  <div class="isptot"><div><span>Split Total</span><b id="ispTS"></b></div><div><span>Remainder</span><b id="ispTR"></b></div><div class="tt"><span>Transaction Total</span><b id="ispTT"></b></div></div>
   <p class="ispsum" id="ispSum"></p>
   <label class="fixnc"><input type="checkbox" id="ispMem"> Remember this split for <b id="ispWho">this payee</b></label>
   <label class="fixnc" id="ispPctW" hidden><input type="checkbox" id="ispPct"> Remember it as percentages, not these exact amounts</label>
@@ -875,7 +884,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.135';
+const VERSION='0.4.136';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -884,6 +893,7 @@ const VERSION='0.4.135';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.136',d:'Dec 22, 2026',items:[['**The split totals sit under the Amount column now, the way Quicken stacks them.**','Split Total, Remainder, then Transaction Total under a rule, right above Save split, with the figures lined up under the amounts instead of written across the bottom as a sentence. A remainder that is not yet nothing shows red.'],['**Books remembers the memos you use.**','Every memo already in your books \u2014 on a line, on a split part, or held against a payee \u2014 now fills the Memo drop-down, both the box up top and the one on each split line. It matches from the first letter you type, so the one-off memos stay out of the way.'],['**The message under the totals is readable.**','It sits in its own pale grey box with dark text, instead of pale green that disappeared against the button behind it.']]},
  {v:'0.4.135',d:'Dec 22, 2026',items:[['**Ref sits at the front of the edit row now, in front of Find payee.**','Same place Quicken keeps it, just after the date.'],['**The split lines read category, memo, tag, amount.**','Tag is new on a split line \u2014 each part can carry its own, with the same drop-down as the Tag box up top.'],['**The split opens with the whole amount on the first line.**','Type 1,200 of a 1,685 line and the next line shows 485 by itself. Whatever is not spoken for always lands on the one open line, so the parts add up to the line without any arithmetic. Add another line and that new one becomes the open one.']]},
  {v:'0.4.134',d:'Dec 22, 2026',items:[['**You can split a bank line before it goes in.**','Pick the line in Live bank transactions and press the new Split button next to Change. A box opens with the payee, the date and the amount at the top, and lines underneath for category, amount and memo. It keeps a running count of what is left to put, and will not save until the parts add up to the line exactly. The split goes into the register with the line.'],['**Tick remember and it is kept for that payee.**','The next line from the bank for that payee comes in already split, with no work at all. Tick percentages as well and it is remembered as shares rather than fixed amounts, so a bill that changes every month still splits right.'],['**A split line shows Split and the number of parts** where its category would be.','Setting a category on that line afterwards clears the split again.']]},
  {v:'0.4.133',d:'Dec 22, 2026',items:[['**Live bank transactions has a Memo box.**','It sits between Change category to and Tag. Leave it blank and the memo on the line is left alone. Type one and it goes on every line you change \u2014 and it sticks even when you pick a category at the same time, which on its own clears the memo.'],['**Memo, Tag and Ref all have a drop-down.**','Each one offers what you have used before \u2014 what is already on the lines in the window plus whatever the payee memory holds \u2014 and Ref also offers ATM, Deposit, Transfer, EFT, Check and Fee. You can still type anything you like in any of them.'],['**And a Ref box, after Tag.**','Click it for ATM, Deposit, Transfer, EFT, Check and Fee, or type anything you like in it, such as a check number.'],['**Both work like Tag.**','Type in either one and the button reads Change, and Enter changes the lines without reaching for the mouse.']]},
@@ -3066,15 +3076,17 @@ async function readImport(f){
 }
 /* 0.4.133: the Memo, Tag and Ref boxes each offer what you have used before -
    what is on the lines in this window, plus whatever the payee memory holds */
-let IMPTAGS=null;
+let IMPTAGS=null,IMPMEMOS=null;
 function impLists(){
  const opt=a=>[...new Set(a.filter(x=>x&&String(x).trim()))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true})).slice(0,300)
    .map(x=>'<option value="'+esc(x)+'"></option>').join('');
  const rows=(IMP&&IMP.rows)||[],pay=PAYEES||[];
- const ml=$('impMemoL');if(ml)ml.innerHTML=opt(rows.map(o=>o.m).concat(pay.map(x=>x.mm)));
+ const ml=$('impMemoL');if(ml)ml.innerHTML=opt(rows.map(o=>o.m).concat(pay.map(x=>x.mm),IMPMEMOS||[]).filter(x=>x!=='Transfer'));
  const tl=$('impTagL');if(tl)tl.innerHTML=opt(rows.map(o=>o.g).concat(pay.map(x=>x.tg),IMPTAGS||[]));
  const rl=$('impRefL');if(rl)rl.innerHTML=opt(['ATM','Deposit','Transfer','EFT','Check','Fee'].concat(rows.map(o=>o.n),pay.map(x=>x.rf)));
  if(IMPTAGS===null){IMPTAGS=[];rpc('books_tags').then(t=>{IMPTAGS=t||[];impLists()}).catch(()=>{})}
+ /* 0.4.136: the memos already used, so the Memo boxes have something to offer */
+ if(IMPMEMOS===null){IMPMEMOS=[];rpc('books_memos').then(t=>{IMPMEMOS=t||[];impLists()}).catch(()=>{})}
 }
 function drawImport(){
  if(IMP.desc===undefined)IMP.desc=true;
@@ -3671,7 +3683,7 @@ function ispFind(t){t=String(t||'').trim();if(!t)return null;
  if(mx){const a=Object.values(ACCTS).find(x=>x&&x.name===mx[1]);return a?'acct:'+a.id:null}
  const q=catNorm(t),c=Object.values(CATS).find(x=>catNorm(x.path)===q);return c?c.id:null}
 function ispDraw(){
- $('ispRows').innerHTML=ISP.parts.map((pt,i)=>'<div class="isprow"><input class="inp" list="ispCatL" data-ic2="'+i+'" placeholder="Category" autocomplete="off" value="'+esc(pt.t||'')+'"><input class="inp" data-im="'+i+'" placeholder="Memo" autocomplete="off" value="'+esc(pt.m||'')+'"><input class="inp" list="impTagL" data-ig="'+i+'" placeholder="Tag" autocomplete="off" value="'+esc(pt.g||'')+'"><input class="inp" data-ia="'+i+'" inputmode="decimal" placeholder="0.00" autocomplete="off" value="'+esc(pt.a||'')+'"><button type="button" class="xrow" data-ix="'+i+'" title="Take this line out" aria-label="Take this line out">&times;</button></div>').join('');
+ $('ispRows').innerHTML=ISP.parts.map((pt,i)=>'<div class="isprow"><input class="inp" list="ispCatL" data-ic2="'+i+'" placeholder="Category" autocomplete="off" value="'+esc(pt.t||'')+'"><input class="inp" list="impMemoL" data-im="'+i+'" placeholder="Memo" autocomplete="off" value="'+esc(pt.m||'')+'"><input class="inp" list="impTagL" data-ig="'+i+'" placeholder="Tag" autocomplete="off" value="'+esc(pt.g||'')+'"><input class="inp" data-ia="'+i+'" inputmode="decimal" placeholder="0.00" autocomplete="off" value="'+esc(pt.a||'')+'"><button type="button" class="xrow" data-ix="'+i+'" title="Take this line out" aria-label="Take this line out">&times;</button></div>').join('');
  $('ispRows').querySelectorAll('[data-ic2]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.ic2].t=e.value;ispSum()});
  $('ispRows').querySelectorAll('[data-ia]').forEach(e=>e.oninput=()=>{const pt=ISP.parts[+e.dataset.ia];pt.a=e.value;pt.auto=false;ispBal();ispSum()});
  $('ispRows').querySelectorAll('[data-im]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.im].m=e.value});
@@ -3692,6 +3704,7 @@ function ispBal(){
 function ispNum(v){const n=parseFloat(String(v==null?'':v).replace(/[$,\s]/g,''));return isFinite(n)?n:0}
 function ispSum(){
  const tot=Math.abs(ISP.amt);
+ const neg=ISP.amt<0?-1:1;
  /* a part only counts once it has a category Books knows AND an amount */
  const typed=ISP.parts.filter(pt=>String(pt.t||'').trim());
  const real=ISP.parts.filter(pt=>ispFind(pt.t)&&Math.abs(ispNum(pt.a))>0);
@@ -3706,7 +3719,11 @@ function ispSum(){
  else if(bad)tail='<span class="left">'+bad+(bad===1?' line has':' lines have')+' a category Books doesn\u2019t know</span>';
  else if(real.length<2)tail='<span class="left">a split needs two lines with an amount</span>';
  else tail='<span class="ok">it all adds up</span>';
- $('ispSum').innerHTML='Line total '+money(tot)+' \u00b7 split total '+money(used)+' \u00b7 '+tail;
+ $('ispTS').textContent=money(used*neg);
+ $('ispTR').textContent=money((over>0?-over:left)*neg);
+ $('ispTR').className=(over>0||left>0)?'off':'';
+ $('ispTT').textContent=money(ISP.amt);
+ $('ispSum').innerHTML=tail;
  $('ispPctW').hidden=!$('ispMem').checked;
  $('ispGo').disabled=!(real.length>=2&&!bad&&over<=0&&left<=0);
  return left}
