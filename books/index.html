@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.157';
+const VERSION='0.4.158';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.157';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.158',d:'Dec 22, 2026',items:[['<b>The consolidated 8949 now stands on its own.</b>','It was coming out with nothing but a totals line, which the IRS wouldn’t accept by itself. The combined totals now sit on a line that reads “See attached statement” with code M beside it, which is how the instructions say to do it when the full list goes along as a separate statement — and the spreadsheet from the same window is that statement.']]},
+ 
  {v:'0.4.157',d:'Dec 22, 2026',items:[['<b>Three fixes to the tax forms.</b>','The lettering in the first column was coming out far too big — it now matches the rest of the row. On the 8949 it was ticking box C and box F; for coins with no 1099‑DA the right ones are box I and box L, and those are ticked now. And Schedule D was putting the totals on lines 2 and 9, which are the box B and box E lines. They go on line 3 and line 10, the box C or I and box F or L lines, to match what the 8949 ticks.']]},
  
  {v:'0.4.156',d:'Dec 22, 2026',items:[['<b>Books fills in the IRS forms itself.</b>','Under All wallets, Tax forms now has three buttons beside the spreadsheet ones. Schedule D puts your crypto totals on lines 3 and 10 and leaves the rest of the form alone for your other income. 8949 consolidated fills the totals only, to send with the spreadsheet as the detail. 8949 detail writes in every single sale, eleven to a sheet, across as many sheets as it takes, with each sheet totalled at the bottom. Type the name for the return in the box first; the social security number is left for you to write in by hand.'],['<b>No help needed from anywhere else.</b>','The blank forms sit on the site next to Books, so the filling happens right in your browser. Nothing is fetched from the IRS and nobody needs anything beyond Books itself. When a new year’s form comes out, it gets added once and everyone has it.']]},
@@ -4309,8 +4311,11 @@ async function g8Sheet(PDFLib,bytes,part,rows,name,tot){
     (C) and (F) are for everything other than digital assets. */
  try{F.getCheckBox(sf+'.c'+(one?1:2)+'_1[5]').check()}catch(e){}
  rows.forEach((x,i)=>{const b=3+8*i,fl=k=>sf+'.Table_Line1_Part'+(one?1:2)+'[0].Row'+(i+1)+'[0].'+p+String(b+k).padStart(2,'0')+'[0]';
-  set(fl(0),x.desc,String(x.desc||'').length>24?6:8);set(fl(1),x.acq?g8Date(x.acq):'VARIOUS');set(fl(2),g8Date(x.sold));
-  set(fl(3),g8Money(x.proceeds));set(fl(4),g8Money(x.cost));set(fl(7),g8Money(x.gain))});
+  set(fl(0),x.desc,String(x.desc||'').length>24?6:8);
+  set(fl(1),x.sum?'':(x.acq?g8Date(x.acq):'VARIOUS'));set(fl(2),x.sum?'':g8Date(x.sold));
+  set(fl(3),g8Money(x.proceeds));set(fl(4),g8Money(x.cost));
+  if(x.code)set(fl(5),x.code);
+  set(fl(7),g8Money(x.gain))});
  set(sf+'.'+p+'91[0]',g8Money(tot.p));set(sf+'.'+p+'92[0]',g8Money(tot.c));set(sf+'.'+p+'95[0]',g8Money(tot.g));
  try{F.flatten()}catch(e){}
  return doc}
@@ -4325,7 +4330,12 @@ async function g8Make(every){
    const part=pair[0],bytes=pair[1],S=R.filter(x=>part==='I'?!x.lt:x.lt);
    if(!S.length)continue;
    const chunks=[];
-   if(every){for(let i=0;i<S.length;i+=11)chunks.push(S.slice(i,i+11))}else chunks.push([]);
+   if(every){for(let i=0;i<S.length;i+=11)chunks.push(S.slice(i,i+11))}
+   else{/* the IRS lets you put the combined totals on one row and send the full list as
+          an attached statement. That row has to say so in column (a) and carry code M
+          in column (f), or the form doesn't stand on its own. */
+    const t=g8Tot(S);
+    chunks.push([{desc:'See attached statement',sum:true,code:'M',proceeds:t.p,cost:t.c,gain:t.g}])}
    for(let i=0;i<chunks.length;i++){
     const doc=await g8Sheet(PDFLib,bytes,part,chunks[i],nm,every?g8Tot(chunks[i]):g8Tot(S));
     const pgs=await out.copyPages(doc,[0]);out.addPage(pgs[0])}}
@@ -4333,7 +4343,7 @@ async function g8Make(every){
   const n=out.getPageCount();
   saveBlob(new Blob([await out.save()],{type:'application/pdf'}),'Form 8949 '+y+(every?' detail':' consolidated')+'.pdf');
   toast(every?('Form 8949 detail filled in \u2014 '+R.length+(R.length===1?' sale':' sales')+' over '+n+(n===1?' sheet':' sheets')+', each sheet totalled at the bottom')
-             :'Form 8949 consolidated filled in \u2014 send the spreadsheet with it as the detail');
+             :'Form 8949 consolidated filled in \u2014 it says \u201csee attached statement\u201d with code M, so send the spreadsheet along with it');
  }catch(e){toast(e.message)}
  finally{btn.disabled=false;btn.textContent=was}}
 async function g8SchedD(){
