@@ -858,7 +858,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.100';
+const VERSION='0.4.101';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -867,6 +867,7 @@ const VERSION='0.4.100';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.101',d:'Dec 21, 2026',items:[['**Picking a parent category brings in everything under it.**','Category, Is exactly, Insurance (Business) used to find only the handful filed against the parent itself, and miss Bobtail, Cargo, Physical Damage and the rest. It now brings in the parent and all of its children together.']]},
  {v:'0.4.100',d:'Dec 21, 2026',items:[['**The two pickers use our own menu now.**','Windows was cutting the list off, so with Is exactly chosen you could not see Has in it sitting above it, and on Amount you could only see three of the six. The menu is ours now, it always shows every choice, and it scrolls if it needs to.']]},
  {v:'0.4.99',d:'Dec 21, 2026',items:[['**Searching always looks inside splits now.**','The name list would offer you something like Insurance (Business): Bobtail, and then Find would say no match, because the search only looked inside splits when the tick was on. It looks inside them every time now, so if a name is offered to you it can be found.'],['**The splits tick now only decides what you see.**','Tick Show matches within splits and you also get a row for each split line that matched, in green. Leave it off and you just get the transaction. Either way the search finds it.']]},
  {v:'0.4.98',d:'Dec 21, 2026',items:[['**The tick box lines up with the field above it.**','Find in any field by default was lining up with the word Find rather than the left edge of the first box. It now sits square under that box.']]},
@@ -3140,7 +3141,8 @@ function fixHit(r,k,op,v){
    const lo=v<z?v:z,hi=v<z?z:v;return x>=lo&&x<=hi}
   return op==='eq'?x===v:op==='gt'?x>v:op==='ge'?x>=v:op==='lt'?x<v:x<=v}
  const s=fixTxtOf(r,k).toLowerCase(),q=v.toLowerCase(),parts=s.split('\u0001');
- const one=t=>op==='e'?t===q:op==='s'?t.startsWith(q):op==='n'?t.endsWith(q):t.includes(q);
+ const kid=t=>k==='c'&&t.startsWith(q+':');
+ const one=t=>op==='e'?(t===q||kid(t)):op==='s'?t.startsWith(q):op==='n'?t.endsWith(q):t.includes(q);
  return k==='x'?parts.some(one):one(s)}
 
 /* 0.4.82: the small Transaction find box opens first; Find or Find all opens the big window */
