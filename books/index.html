@@ -846,8 +846,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.94';
+const VERSION='0.4.95';
 const HISTORY=[
+ {v:'0.4.95',d:'Dec 21, 2026',items:[['**The Done button works.**','It had never been connected to anything, so clicking it did nothing and you had to use the X. Every other button in that window was checked at the same time and the rest were fine.']]},
  {v:'0.4.94',d:'Dec 21, 2026',items:[['**Is between, for amounts and dates.**','Pick Amount or Date and choose Is between, and a second box appears with the word and in the middle. Is between 100.00 and 500.00 gives you everything in that range. Dates work the same way.']]},
  {v:'0.4.93',d:'Dec 21, 2026',items:[['**Select all and Clear all actually work now.**','Neither button had ever been wired up to anything. They do what they say.'],['**The found list arrives with nothing ticked.**','It used to tick everything, which made a careless Replace dangerous. Now you tick what you want, or press Select all.'],['**The Replace box follows what you searched for.**','Search a category and it offers to replace the category, not the payee. You can still change it to anything.'],
  ['**You can scroll the found list.**','The panel holding the list had no height limit, so with a lot of results it ran off the bottom of the window and got cut off instead of scrolling. You could only tick what happened to be on screen. It scrolls now.'],['**The find box is about half an inch taller again.**','More room around the boxes you type in.'],['**The two tick boxes line up under the fields properly.**','They were set with a fixed measurement that stopped matching when the field sizes changed. They now measure themselves every time the box opens or the window is resized, so Find in any field by default always sits under Find, and Search backward always sits under the Find button.']]},
@@ -3262,6 +3263,7 @@ $('fixQC').oninput=fixQCSug;$('fixQC').onblur=()=>setTimeout(()=>$('fixQCSug').h
 $('fixLook').onchange=fixLook;$('fixOp').onchange=()=>{fixBetween();fixClear()};
 $('fixOneAcc').onchange=()=>{if(FIXHIT.length)fixFindAll()};
 $('fixSplits').onchange=()=>{if(FIXHIT.length)fixFindAll()};
+$('fixClose').onclick=()=>{$('ovFix').classList.remove('show');$('fixSheet').classList.remove('rolled','full')};
 $('fixAllOn').onclick=()=>{FIX.off=new Set();FIXLAST=-1;drawFix()};
 $('fixAllOff').onclick=()=>{FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;drawFix()};
 function fixAlign(){const s=$('fixSheet'),tk=document.querySelector('#ovFix .fxticks'),tr=document.querySelector('#ovFix .fxtr');
