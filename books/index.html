@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.114';
+const VERSION='0.4.115';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.114';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.115',d:'Dec 22, 2026',items:[['**Lines no longer tick themselves back on after a Replace.**','After changing one line, every line in the list came back ticked and the button read Replace in 2 lines, so another click would have changed the lot. Nothing is ticked after a Replace now, and the button goes back to plain Replace until you tick something yourself.']]},
  {v:'0.4.114',d:'Dec 22, 2026',items:[['**Changing the total of a split now opens the split.**','A split total is only the sum of its lines, so typing a new total used to do nothing at all. Now the split window opens with the new total showing, and you put the lines right so they add up to it. Save keeps it, Cancel leaves the whole thing exactly as it was.'],['**There is a Cancel button in the Transaction results window.**','It sits to the left of Reset. It shuts the window and throws away whatever you had typed in the Replace boxes, without changing a thing.']]},
  {v:'0.4.113',d:'Dec 22, 2026',items:[['**Amount is on the Replace list now.**','You can find lines and change what they are for. A payment keeps its minus and money in keeps its plus, so you only type the figure. Both halves of a transfer move together. A split is left alone, since its amount is the sum of its parts, and the count tells you if any were skipped.'],['**The arrow is off the New find button.**','It now just reads New find.']]},
  {v:'0.4.112',d:'Dec 22, 2026',items:[['**The arrow stuck on the screen is gone.**','Dragging a window taller or shorter by the grab handle at its bottom left the mouse still hooked on to that handle afterwards, so the resize arrow stayed burned on the page even after the window was closed. It lets go now the moment you let go of the button.'],['**The short find box and the big results list keep their own sizes.**','They were sharing one saved height, so a size set on one got forced on the other. Each keeps its own now.']]},
@@ -3446,7 +3447,7 @@ $('fixGo').onclick=async()=>{const L=FIXHIT.filter(r=>!FIX.off.has(r.id)),k=$('f
   const seen={},out=[];
   (await rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'})||[]).forEach(r=>{if(!seen[r.id]){seen[r.id]=1;out.push(r)}});
   FIXALL=out;if(FIX.acct){REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];drawReg(false)}
-  FIXHIT=fixRows();FIX.off=new Set();drawFix()}
+  FIXHIT=fixRows();FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;drawFix()}
  catch(e){$('fixErr').textContent=e.message}
  fixGoTxt()};
 
