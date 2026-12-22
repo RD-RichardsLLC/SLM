@@ -236,7 +236,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .sheet.small .fixfoot .fbbtn{min-height:30px;padding:0 14px;font-size:14px}
 #ovFix .sheet.big{width:min(1240px,96vw);height:min(760px,90vh);min-width:660px;min-height:380px;resize:both}
 #ovFix .sheet.small .fixfnd,#ovFix .sheet.small #fixBody,#ovFix .sheet.small .fixrep{display:none!important}
-#ovFix .sheet.small .fixtop{border-bottom:0}.imphd{display:flex;padding:2px 0 4px 34px;border-bottom:1px solid var(--line);margin-bottom:2px}.imphd button{background:none;border:0;padding:4px 6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--sub);cursor:pointer;border-radius:5px;text-transform:uppercase}.imphd button:hover{background:#eef2f7;color:#1f2937}#ovFix .fixfoot .err.ok{color:#15803d;font-weight:700}#ovFix input[type=date]{width:auto!important;max-width:190px;flex:0 0 auto}#ovFix .fxvin:has(input[type=date]){display:flex}#ovFix .fixrf input[type=date]{width:auto!important;max-width:190px}#ovFix .sheet.small .fixtop{flex-wrap:wrap}#ovFix .sheet.small .fxval{flex:1 1 200px!important;min-width:150px}#ovFix .sheet.small .fxsel{min-width:108px!important;max-width:200px}#ovFix .sheet.small .fixtop>*:not(.fxticks){flex-shrink:1;min-width:0}#ovFix .sheet.small .fxticks{flex:0 0 100%}
+#ovFix .sheet.small .fixtop{border-bottom:0}.imphd{display:flex;align-items:center;gap:10px;padding:2px 4px 4px 34px;border-bottom:1px solid var(--line);margin-bottom:2px;flex-wrap:wrap}.impfl{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.impflb{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}.impflb:hover{background:#e2e8f0}.impflb.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.imphd button{background:none;border:0;padding:4px 6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--sub);cursor:pointer;border-radius:5px;text-transform:uppercase}.imphd button:hover{background:#eef2f7;color:#1f2937}#ovFix .fixfoot .err.ok{color:#15803d;font-weight:700}#ovFix input[type=date]{width:auto!important;max-width:190px;flex:0 0 auto}#ovFix .fxvin:has(input[type=date]){display:flex}#ovFix .fixrf input[type=date]{width:auto!important;max-width:190px}#ovFix .sheet.small .fixtop{flex-wrap:wrap}#ovFix .sheet.small .fxval{flex:1 1 200px!important;min-width:150px}#ovFix .sheet.small .fxsel{min-width:108px!important;max-width:200px}#ovFix .sheet.small .fixtop>*:not(.fxticks){flex-shrink:1;min-width:0}#ovFix .sheet.small .fxticks{flex:0 0 100%}
 #ovFix .sheet.small .fixpanes{overflow:visible}
 #ovFix .sh{cursor:move;user-select:none}#ovFix .sh button{cursor:pointer}
 @media(max-width:900px){#ovFix .fixtop,#ovFix .fixrep{flex-direction:column;align-items:stretch}#ovFix .fxsel{width:100%!important}#ovFix .sheet{resize:none;min-width:0}#ovFix .fixtab td,#ovFix .fixtab th{padding:6px 5px;font-size:13px}}
@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.110';
+const VERSION='0.4.111';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,7 +873,7 @@ const VERSION='0.4.110';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
- {v:'0.4.110',d:'Dec 22, 2026',items:[['**Click Date in the bank lines to flip the order.**','There is now a Date heading at the top of the list of bank lines. Click it once and the oldest come first, click it again and the newest come back to the top. The little arrow shows which way it is sorted.']]},
+ {v:'0.4.111',d:'Dec 22, 2026',items:[['**You can now show only the bank lines that still need a category.**','Beside the Date heading there are three buttons: All, Need a category, and Already have one, each with its own count. Need a category shows only the orange ones, Already have one shows only the lines that came in with a category suggested.'],['**Click Date in the bank lines to flip the order.**','There is now a Date heading at the top of the list. Click it once and the oldest come first, click it again and the newest come back to the top. The arrow shows which way it is sorted. (Went in with 0.4.110.)']]},
  {v:'0.4.109',d:'Dec 22, 2026',items:[['**Control F always brings the find window back now.**','If the window was already open, including shrunk down to just its title bar, Control F did nothing at all, so a window that got out of sight could not be got back without reloading the page. It now unshrinks it and puts the cursor back in the box.']]},
  {v:'0.4.108',d:'Dec 22, 2026',items:[['**Replace now tells you it worked.**','Pressing Replace changed the lines but said nothing you could see from inside the window, so there was no way to tell it had done anything. It now puts a green tick and a count down in the bottom corner of the window, like 2 lines changed, and clears itself when you start the next search.'],['**The date box is now the size of a date.**','It was stretching the full width of the field, which threw the little calendar button away over at the far end. The box now sits at the start of the field with the calendar button right beside it. (This one went in with 0.4.107 and missed its note.)']]},
  {v:'0.4.107',d:'Dec 22, 2026',items:[['**A New find button takes you back to the small find box.**','Once you pressed Find all there was no way back to the short Transaction find box without closing the whole thing and starting again. The Transaction results window now has a New find button beside Find all. It empties what you searched for and puts the short box back, the way Quicken does it.']]},
@@ -3014,10 +3014,11 @@ async function readImport(f){
 }
 function drawImport(){
  if(IMP.desc===undefined)IMP.desc=true;
+ if(IMP.catf===undefined)IMP.catf='';
  const nw=IMP.rows.filter(o=>!o.dup&&!o.match),dup=IMP.rows.filter(o=>o.dup).length,mt=IMP.rows.filter(o=>!o.dup&&o.match).length;
  let h='<div class="impsum2">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div>';
  if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
- const qa=(($('impQA').value||'')+($('impQB').value||'')).trim(),q=((IMP.q||'').trim().toLowerCase())||(qa?' ':''),hit=impHit,sh=nw.filter(hit);
+ const qa=(($('impQA').value||'')+($('impQB').value||'')).trim(),q=((IMP.q||'').trim().toLowerCase())||(qa?' ':''),hit=impHit,sh=nw.filter(hit).filter(o=>IMP.catf==='none'?!o.c:IMP.catf==='has'?!!o.c:true);
  $('impFind').hidden=nw.length<2&&!qa;if(!IMP.q)$('impQ').value='';
  if(!IMP.sel)IMP.sel=new Set();
  const tg=impTargets(),doN=$('impNm').value.trim()||$('impTag').value.trim();
@@ -3032,7 +3033,12 @@ function drawImport(){
  if(qaSkip)h+='<div class="impnote">'+qaSkip+(qaSkip===1?' line with that amount is':' lines with that amount are')+' already in this account, so '+(qaSkip===1?'it isn’t':'they aren’t')+' listed here.</div>';
  if(q&&!sh.length)h+='<div class="empty">No new lines match that.</div>';
  sh.sort((x,y)=>IMP.desc?y.d.localeCompare(x.d):x.d.localeCompare(y.d));
- if(sh.length)h+='<div class="imphd"><button type="button" id="impSortD" title="Click to flip the order">Date '+(IMP.desc?'\u25bc':'\u25b2')+'</button></div>';
+ const nNo=nw.filter(hit).filter(o=>!o.c).length,nYes=nw.filter(hit).filter(o=>!!o.c).length;
+ if(sh.length||IMP.catf)h+='<div class="imphd"><button type="button" id="impSortD" title="Click to flip the order">Date '+(IMP.desc?'\u25bc':'\u25b2')+'</button>'
+  +'<span class="impfl"><button type="button" class="impflb'+(IMP.catf===''?' on':'')+'" data-cf="">All '+(nNo+nYes)+'</button>'
+  +'<button type="button" class="impflb'+(IMP.catf==='none'?' on':'')+'" data-cf="none">Need a category '+nNo+'</button>'
+  +'<button type="button" class="impflb'+(IMP.catf==='has'?' on':'')+'" data-cf="has">Already have one '+nYes+'</button></span></div>';
+ if(!sh.length&&IMP.catf)h+='<div class="empty">No lines in that group.</div>';
  sh.forEach((o,i)=>{const c=catOrX(o.c);
   h+='<div class="improw'+(o.off?' off':'')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+', '+o.d.slice(0,4)+'</div><div class="l"><div class="p">'+esc(o.p)+(o.g?'<span class="imptag">'+esc(o.g)+'</span>':'')+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(c||(o.m||'Pick a category'))+' ▾</button></div>'});
  /* 0.4.24: the count and the Uncheck all / Show all buttons sit up on the title line, so they stay put when you scroll */
@@ -3042,6 +3048,7 @@ function drawImport(){
   tb+='<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')}
  $('impBody').innerHTML=h;$('impTools').innerHTML=tb;
  if($('impSortD'))$('impSortD').onclick=()=>{IMP.desc=!IMP.desc;drawImport()};
+ $('impBody').querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{IMP.catf=b.dataset.cf;drawImport()});
  const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impQA').value='';$('impQB').value='';$('impSug').hidden=true};
  if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
  /* 0.3.59: after unchecking the lines you found, the whole list comes back so you can see the rest */
