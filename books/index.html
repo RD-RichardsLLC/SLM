@@ -157,6 +157,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fixpanes>.fixgrip:hover,#ovFix .fixpanes>.fixgrip.on{background:#9fb0c6}
 #ovFix .fixpanes>.impfind{order:3;flex:0 0 var(--fixw,50%);min-width:0;min-height:0;background:#eef2f8;border-left:1px solid #c3ccda;padding:12px 20px 16px;overflow-y:auto}
 #ovFix .sheet{overflow:hidden;resize:both;flex:none;min-width:760px;min-height:340px;max-width:99vw;max-height:96vh}
+/* 0.4.78: drag the title bar to move the window; the X and the buttons on it still work */
+#ovFix .sh{cursor:move;user-select:none}
+#ovFix .sh button{cursor:pointer}
+
 .fixpanes>.impfind .impfr{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;align-items:end}
 .fixpanes>.impfind .impfr>[hidden]{display:none}
 .fixpanes>.impfind .inp{width:100%;background:#fff}
@@ -781,8 +785,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.77';
+const VERSION='0.4.78';
 const HISTORY=[
+ {v:'0.4.78',d:'Dec 21, 2026',items:[['**Find and change can be moved where you want it.**','Drag the title bar at the top of the window to slide it anywhere on screen, so you can shift it off whatever you are trying to look at behind it. Double-click the title bar to put it back in the middle. Books remembers where you left it, along with its size and the divider.']]},
  {v:'0.4.77',d:'Dec 21, 2026',items:[['**The divider really slides now, and the window really sizes.**','In 0.4.76 the divider lit up when you hovered it but nothing moved, and the corner would not pull. An older styling rule for this window outranked the new one and was holding both sides at whatever width their contents wanted, so the size being set was thrown away. Dragging the divider and the bottom right corner both work now.']]},
  {v:'0.4.76',d:'Dec 21, 2026',items:[['**Find and change can be sized to suit your screen.**','Drag the divider between the two sides to give one of them more room, and drag the bottom right corner of the window to make the whole thing bigger or smaller. The boxes grow with their side, so widening it gives them room and the hint text inside them stops getting cut off. Double-click the divider to put it back to half and half. Books remembers both, so it opens the way you left it.']]},
  {v:'0.4.75',d:'Dec 21, 2026',items:[['**Finishing a reconcile marks its lines reconciled.**','It used to write down the statement date and the ending balance and stop there, so every line stayed at c and nothing in the register ever read as reconciled. Now the lines you ticked, up to the statement date, come back as R, the way Quicken does. Anything you left unticked stays blank.'],['**Your seven reconciled cards were set right.**','All 306 lines on Best Buy, Lowes, Chase, PenFed and the three Navy Federal Visas now show R instead of c. One Visa line dated after its last statement was left blank, because it has not been balanced yet. Two things follow from this: the reconcile window stops showing you months you already balanced, and changing or deleting one of those lines now asks you first.']]},
@@ -3068,6 +3073,26 @@ $('fixSp').onchange=fixGoTxt;
  try{new ResizeObserver(()=>{if(!sheet.style.width&&!sheet.style.height)return;
   try{localStorage.setItem('bkFixSize',JSON.stringify({w:sheet.style.width,h:sheet.style.height}))}catch(_){}}).observe(sheet)}catch(_){}
  g.ondblclick=()=>{pane.style.setProperty('--fixw','50%');try{localStorage.setItem('bkFixW','50%')}catch(_){}};
+
+ /* 0.4.78: drag the title bar to move the window where you want it. Double-click the title bar to put it back in the middle. */
+ const bar=ov.querySelector('.sh');let mx=0,my=0,ox=0,oy=0,moving=false;
+ const put=(x,y)=>{sheet.style.transform=(x||y)?'translate('+x+'px,'+y+'px)':'';
+   try{localStorage.setItem('bkFixPos',JSON.stringify({x:x,y:y}))}catch(_){}};
+ try{const q=JSON.parse(localStorage.getItem('bkFixPos')||'null');if(q&&(q.x||q.y)){ox=q.x;oy=q.y;sheet.style.transform='translate('+ox+'px,'+oy+'px)'}}catch(_){}
+ bar.addEventListener('mousedown',e=>{if(e.target.closest('button'))return;
+   moving=true;mx=e.clientX;my=e.clientY;document.body.style.userSelect='none';e.preventDefault()});
+ document.addEventListener('mousemove',e=>{if(!moving)return;
+   const r=sheet.getBoundingClientRect();
+   let x=ox+(e.clientX-mx),y=oy+(e.clientY-my);
+   /* keep the title bar reachable on screen */
+   const maxX=(innerWidth-120)-(r.left-ox),minX=(120-r.width)-(r.left-ox);
+   const maxY=(innerHeight-60)-(r.top-oy),minY=-(r.top-oy);
+   x=Math.max(minX,Math.min(maxX,x));y=Math.max(minY,Math.min(maxY,y));
+   sheet.style.transform='translate('+x+'px,'+y+'px)'});
+ document.addEventListener('mouseup',()=>{if(!moving)return;moving=false;document.body.style.userSelect='';
+   const m=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(sheet.style.transform||'');
+   ox=m?+m[1]:0;oy=m?+m[2]:0;put(ox,oy)});
+ bar.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;ox=0;oy=0;put(0,0)});
 })();
 /* 0.4.58: Enter in any box runs Change, the same as clicking the button */
 $('ovFix').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();
