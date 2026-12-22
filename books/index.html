@@ -895,7 +895,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.144';
+const VERSION='0.4.145';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -904,6 +904,7 @@ const VERSION='0.4.144';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.145',d:'Dec 22, 2026',items:[['**The remainder waits until you tab out before it goes red.**','Typing the 4 of 400 used to turn it red straight away and throw the add-a-line button up, when you were only part way through the figure. The totals still keep up with every keystroke; it is the red and the button that now hold off until you leave the box.']]},
  {v:'0.4.144',d:'Dec 22, 2026',items:[['**The red add-a-line button no longer shows the moment the window opens.**','It was meant to keep itself out of sight until the remainder goes red, and the code said so, but a styling rule was overriding that and holding it on screen the whole time. It now only appears when the remainder is actually red.'],['**It is only as wide as its words, over on the right under the Amount column.**','It used to stretch the whole way across the window.']]},
  {v:'0.4.143',d:'Dec 22, 2026',items:[['**When money is left over with nowhere to put it, a button says so and fixes it.**','It reads: Amounts don\u2019t add up. Either change one of the amounts or click here to add a new line. One press puts a fresh line in with the leftover already on it, and the cursor lands in its category box.'],['**It only turns up when you are actually stuck.**','Delete the line that was carrying the leftover and there it is. Sort the figures out another way instead \u2014 change an amount on a line you already have \u2014 and it disappears by itself. While there is still an open line holding the remainder it never shows at all, because nothing is wrong.']]},
  {v:'0.4.142',d:'Dec 22, 2026',items:[['**Any split line can be taken out now, the last one included.**','The bottom line was the one carrying the leftover, so the X on it looked as though it did nothing \u2014 the line was removed and put straight back. It now goes for good, and whatever was on it turns up as the Remainder in red. Books does not guess which other line should swallow it.'],['**Save stays grey until you have put that money somewhere.**','Type it onto a line, or add it to one you already have, and the moment the remainder is nothing again the button goes green. Tab out of any amount with money still loose and the open line comes back on its own, same as before.']]},
@@ -3716,8 +3717,12 @@ function ispDraw(){
  $('ispRows').querySelectorAll('[data-ic2]').forEach(e=>{e.oninput=()=>{ISP.parts[+e.dataset.ic2].t=e.value;ispSum()};
   e.onblur=()=>{const pt=ISP.parts[+e.dataset.ic2];if(pt){pt.seen=true;ispSum()}}});
  $('ispRows').querySelectorAll('[data-ia]').forEach(e=>{
+  /* 0.4.145: while you are still typing an amount the figures keep up, but the remainder
+     holds off going red and the add-a-line button stays away until you tab out */
+  e.onfocus=()=>{ISP.typing=true;ispSum()};
+  e.onblur=()=>{ISP.typing=false;ispSum()};
   e.oninput=()=>{const pt=ISP.parts[+e.dataset.ia];pt.a=e.value;pt.auto=false;ispSum()};
-  e.onchange=()=>{const pt=ISP.parts[+e.dataset.ia];if(pt)pt.seen=true;ISP.noauto=false;const n=ISP.parts.length;ispFit();if(ISP.parts.length!==n){ispDraw();
+  e.onchange=()=>{const pt=ISP.parts[+e.dataset.ia];if(pt)pt.seen=true;ISP.typing=false;ISP.noauto=false;const n=ISP.parts.length;ispFit();if(ISP.parts.length!==n){ispDraw();
    const r=$('ispRows').querySelectorAll('.isprow');
    if(ISP.parts.length>n&&r.length)r[r.length-1].querySelector('[data-ic2]').focus()}else ispSum()}});
  $('ispRows').querySelectorAll('[data-im]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.im].m=e.value;poolFill('impMemoL',IMPPOOL.m,e.value)});
@@ -3771,11 +3776,11 @@ function ispSum(){
   [].forEach.call(rs,(r,i)=>r.classList.toggle('needcat',miss.indexOf(i+1)>=0))}
  $('ispTS').textContent=money(used*neg);
  $('ispTR').textContent=money((over>0?-over:left)*neg);
- $('ispTR').className=(over>0||left>0)?'off':'';
+ $('ispTR').className=((over>0||left>0)&&!ISP.typing)?'off':'';
  $('ispTT').textContent=money(ISP.amt);
  $('ispSum').innerHTML=tail;$('ispSum').style.display=tail?'':'none';
  /* 0.4.143: money left over with no open line to put it on - one press makes that line */
- {const b=$('ispAddL');if(b)b.hidden=!(left>0.004&&!ISP.parts.some(pt=>pt.auto))}
+ {const b=$('ispAddL');if(b)b.hidden=!(left>0.004&&!ISP.typing&&!ISP.parts.some(pt=>pt.auto))}
  $('ispPctW').hidden=!$('ispMem').checked;
  $('ispGo').disabled=!(real.length>=2&&!bad&&over<=0&&short===0);
  return left}
