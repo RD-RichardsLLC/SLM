@@ -169,6 +169,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fixtab td{padding:6px 8px;border-bottom:1px solid #eef1f5;vertical-align:top;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ovFix .fixtab tr:hover td{background:#f7faff}
 #ovFix .fixtab tr.fxnow td{background:#dcebfa;font-weight:600}
+.dsk{cursor:pointer;user-select:none}.dsk:hover{color:var(--blue2,#1471b3)}.dsar{opacity:.65;font-size:11px;margin-left:3px}
 #ovFix .fixtab .fxck{width:30px;padding-left:4px}#ovFix .fixtab .fxck input{width:17px;height:17px;margin:0}
 #ovFix .fixtab .fxr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #ovFix .fixtab .fxc{text-align:center;width:40px}#ovFix .fixtab .fxnw{white-space:nowrap}
@@ -806,8 +807,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.82';
+const VERSION='0.4.83';
 const HISTORY=[
+ {v:'0.4.83',d:'Dec 21, 2026',items:[['**Click Date on any list to flip the order.**','The register already let you click Date to put it oldest first or newest first. The other lists of lines did not. Now the same click works on the found list in Find and replace, on the reconcile window, on the reimbursables table, and on both coin registers. A small arrow beside the word Date shows which way it is sorted, down for newest first and up for oldest first.']]},
  {v:'0.4.82',d:'Dec 21, 2026',items:[['**Transaction find opens first, as a small box.**','Ctrl+F now brings up a short box called Transaction find with nothing in it but the search row - what to look in, how it should match, and what to look for. No list, no Replace. You are only looking at this point. Press Find or Find all and it opens out into the big window with everything in it. Reset leaves you in the big one.'],['**A Find button beside Find all.**','Find all lists every match at once, the way it did. Find walks you through them one at a time, lighting up the line it is on and telling you Match 2 of 7 above the list. Keep pressing it and it goes round again from the top.'],['**Search backward.**','A tick beside the buttons. With it on, Find steps back up through the matches instead of down.'],['**Find in any field by default.**','A tick under the field list. Leave it on and the box opens on Any field every time, which is what it does now. Turn it off and it opens on whatever field you had last.'],['**The window is smaller.**','The big one came in wider than it needed to be. It is about a third narrower now, and the small Transaction find box is only a couple of inches tall.']]},
  {v:'0.4.81',d:'Dec 21, 2026',items:[['**Find and replace is all in one window now.**','Search row across the top, what it found in the middle, and Replace underneath it, top to bottom in one panel. No more stepping through screens. Reset empties the lot and leaves the window open so you can run the next search, and Done closes it.'],['**It tells you what it found, in ten columns.**','A tick box, then Date, Account, Ref, Payee, Category, Tag, Memo, Clr and Amount, so you can see the whole line without going and looking it up. The label above reads Found in 3 transactions, and tells you how many you have ticked. Select all and Clear all sit on the right, and you can hold Shift and click to tick a run of lines at once.'],['**Every account gets searched unless you say otherwise.**','Handy when you are not sure whether you already put a figure in - type the amount and it shows you everywhere it turns up. There is a Just this account tick beside Find all for when you want to stay put.'],['**Plainer wording.**','Ref instead of Check number, and the match list reads Has in it, Is exactly, Starts with and Ends with for words, or Is exactly, Is at least, More than, Is at most and Less than for amounts and dates. Any field is what it starts on, and it looks through the payee, memo, tag, ref, category and amount together.']]},
  {v:'0.4.80',d:'Dec 21, 2026',items:[['**Find and change is now Find and replace, and it works like Quicken.**','It goes in three steps instead of throwing every box at you at once. First a search bar across the top: pick the field, pick how it matches, type what you are after, press Find all. Then the lines that matched, with a tick box on each, Select all and Clear all. Then Edit transactions brings up one line at the bottom - Replace, the field, and a box - so the only box in front of you is the one you are changing. Reset clears the search and leaves the window open so you can run the next one.'],['**You can search every account at once.**','There is a Search all accounts tick next to Reset. Leave it off and it looks only in the account you are in, which is how it worked before. Tick it and it searches the lot, and each line in the results tells you which account it came from. It starts off unticked so a replace cannot sweep every account by accident.'],['**More to search on, and how it matches.**','The field list now has Payee, Category, Memo, Tag, Check number, Amount, Date, Cleared status and Any field. Next to it you pick Contains, Exact, Starts with or Ends with for words, or Equals, Greater than, Greater than or equal, Less than and Less than or equal for amounts and dates. Any field looks through the payee, memo, tag, check number, category and amount together.'],['**What you can replace.**','Payee, Category, Memo, Tag, Check number and Cleared status. Searching on Amount or Date still finds the lines, you just pick which field to replace afterwards. Split lines are left alone when you replace a category, same as before, and it tells you how many it skipped.']]},
@@ -3029,6 +3031,13 @@ $('impCat').onkeydown=e=>{const b=$('impCatSug');if(e.key==='Escape'&&!b.hidden)
 let FIX=null;
 /* 0.3.96: Find category narrows the list by category, transfer account or no category, along with Find payee */
 function fixCatHit(r,qc){if(!qc)return true;if(qc==='none')return !r.c&&!r.t&&!(r.s&&r.s.length);if(qc.startsWith('acct:'))return r.t===qc.slice(5);return r.c===qc||!!(r.s&&r.s.some(x=>x.c===qc))}
+
+/* 0.4.83: click Date on a list of rows to turn it oldest-first or newest-first */
+const DSORT={fix:false,rec:false,rb:false,coin:false,mst:false};
+const dar=k=>'<span class="dsar">'+(DSORT[k]?'\u25b2':'\u25bc')+'</span>';
+function dcolRev(sel){const box=document.querySelector(sel);if(!box)return;
+ const rows=[...box.children].filter(n=>!n.classList.contains('chead')&&!n.classList.contains('empty'));
+ rows.reverse().forEach(n=>box.appendChild(n))}
 /* 0.4.81: Find and replace in one window - search on top, what it found in the middle, replace underneath */
 const FIXNAME={p:'Payee',c:'Category',m:'Memo',g:'Tag',n:'Ref',a:'Amount',d:'Date',l:'Cleared',x:'Any field'};
 const FIXIN={p:'fixQ',c:'fixQC',m:'fixQM',g:'fixQT',n:'fixQN',a:'fixQA',d:'fixQD',l:'fixQL',x:'fixQX'};
@@ -3096,7 +3105,7 @@ function fixFoundTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,t=FIX
 function drawFix(){const L=FIXHIT;
  let h='';
  if(!L.length)h='<p class="fixhint">Nothing matched. Try "Has in it" instead of "Is exactly", or a shorter word.</p>';
- else h='<table class="fixtab"><thead><tr><th class="fxck"></th><th>Date</th><th>Account</th><th>Ref</th><th>Payee</th><th>Category</th><th>Tag</th><th>Memo</th><th class="fxc">Clr</th><th class="fxr">Amount</th></tr></thead><tbody>'
+ else h='<table class="fixtab"><thead><tr><th class="fxck"></th><th class="dsk" data-dsk="fix" title="Click to flip the order">Date'+dar('fix')+'</th><th>Account</th><th>Ref</th><th>Payee</th><th>Category</th><th>Tag</th><th>Memo</th><th class="fxc">Clr</th><th class="fxr">Amount</th></tr></thead><tbody>'
   +L.slice(0,3000).map((r,i)=>'<tr data-i="'+i+'"><td class="fxck"><input type="checkbox" data-fx="'+r.id+'"'+(FIX.off.has(r.id)?'':' checked')+'></td>'
    +'<td class="fxnw">'+esc(isoToUS(r.d))+'</td><td>'+esc(acctName(r.ac))+'</td><td>'+esc(r.n||'')+'</td>'
    +'<td>'+esc(r.p||'')+'</td><td>'+esc(fixCatOf(r))+'</td><td>'+esc(r.g||'')+'</td><td>'+esc(r.m||'')+'</td>'
@@ -3109,6 +3118,7 @@ function drawFix(){const L=FIXHIT;
    drawFix();return}
   FIXLAST=i;if(b.checked)FIX.off.delete(b.dataset.fx);else FIX.off.add(b.dataset.fx);
   fixFoundTxt();fixGoTxt()});
+ $('fixBody').querySelectorAll('[data-dsk]').forEach(x=>x.onclick=()=>{DSORT.fix=!DSORT.fix;FIXHIT.reverse();FIXCUR=-1;drawFix()});
  fixFoundTxt();fixGoTxt()}
 function fixRepVal(){const k=$('fixRepF').value;
  if(k==='c')return FIX.fc||null;
@@ -3324,7 +3334,7 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  const allc=[...new Set(COIN.lines.flatMap(l=>[l.is,l.os]).filter(Boolean))].sort(),yrs=[...new Set(COIN.lines.map(l=>String(l.ts).slice(0,4)))].sort().reverse();if(COIN.lines.length){if(COIN.fc&&!allc.includes(COIN.fc))COIN.fc='';if(COIN.fy&&!yrs.includes(COIN.fy))COIN.fy=''}
  const bar='<div class="cfilt"><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(COIN.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(COIN.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select>'+((COIN.fk&&!C.rows.some(r=>kKey(r)===COIN.fk)?(COIN.fk=''):0),kSel(C.rows,COIN.fk))+'</div>';
  const L=C.rows.filter(r=>(!COIN.fc||r.is===COIN.fc||r.os===COIN.fc)&&(!COIN.fy||r.d.startsWith(COIN.fy))&&(!COIN.fk||kKey(r)===COIN.fk)).reverse();
- let list='<div class="creg"><div class="chead"><div>Date</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">Coins held after</div></div>';
+ let list='<div class="creg"><div class="chead"><div class="dsk" data-dsk="coin" title="Click to flip the order">Date'+dar('coin')+'</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">Coins held after</div></div>';
  if(!COIN.lines.length)list+='<div class="empty">Nothing here yet. Tap Import file and pick the activity files you downloaded from your exchange (Uphold or Coinbase; you can pick several at once).</div>';
  list+=L.map(r=>{const hc=COIN.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='money_out'?-r.oq:r.k==='buy'?-(r.os==='USD'?+r.oq:+(r.usd||0)):(r.k==='sell'||r.k==='sellsend')?+(r.usd||0):null;
   const g=r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
@@ -3387,7 +3397,7 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  const yrs=[...new Set(all.filter(inW).map(r=>r.d.slice(0,4)))].sort().reverse();if(MST.fy&&!yrs.includes(MST.fy))MST.fy='';
  const bar='<div class="cfilt"><label for="mfW">Wallet</label><select id="mfW"><option value="">All wallets</option>'+A.map(a=>'<option value="'+a.id+'"'+(MST.fw===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(MST.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(MST.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select>'+((MST.fk&&!all.filter(inW).some(r=>kKey(r)===MST.fk)?(MST.fk=''):0),kSel(all.filter(inW),MST.fk))+'</div>';
  const L=mstShown().slice().reverse();
- let list='<div class="creg mst"><div class="chead"><div>Date</div><div>Wallet</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">All wallets hold after</div></div>';
+ let list='<div class="creg mst"><div class="chead"><div class="dsk" data-dsk="mst" title="Click to flip the order">Date'+dar('mst')+'</div><div>Wallet</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">All wallets hold after</div></div>';
  if(!all.length)list+='<div class="empty">No wallets yet. Tap New wallet to make one.</div>';
  list+=L.map(r=>{const hc=MST.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.mv?null:mstDol(r),tm=coinTime(r),ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric',timeZone:'UTC'}):isoToUS(r.d);
   const g=r.mv?'':r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
@@ -3847,9 +3857,10 @@ async function recLoad(also){
  REC.cur=Math.min(REC.cur||0,Math.max(0,REC.rows.length-1))}
 function recDraw(){
  const owe=REC.owe;
- $('recBody').innerHTML='<div class="rech"><div></div><div>Date</div><div>Ref #</div><div>Payee</div><div class="r">'+(owe?'Charge':'Payment')+'</div><div class="r">'+(owe?'Payment':'Deposit')+'</div></div>'+
+ $('recBody').innerHTML='<div class="rech"><div></div><div class="dsk" data-dsk="rec" title="Click to flip the order">Date'+dar('rec')+'</div><div>Ref #</div><div>Payee</div><div class="r">'+(owe?'Charge':'Payment')+'</div><div class="r">'+(owe?'Payment':'Deposit')+'</div></div>'+
   (REC.rows.length?REC.rows.map((r,i)=>'<div class="recr'+(REC.on.has(r.id)?' on':'')+(i===REC.cur?' cur':'')+'" data-rc="'+r.id+'" data-ri="'+i+'"><input type="checkbox" tabindex="-1"'+(REC.on.has(r.id)?' checked':'')+'><div>'+isoToUS(r.d)+'</div><div>'+esc(r.n||autoRef(r))+'</div><div>'+esc(r.p||'')+(r.m?'<span style="color:var(--sub);font-size:12px"> · '+esc(r.m)+'</span>':'')+'</div><div class="o">'+(r.a<0?money(-r.a):'')+'</div><div class="i">'+(r.a>0?money(+r.a):'')+'</div></div>').join(''):'<div class="empty">Nothing left to reconcile up to that date.</div>');
  $('recBody').querySelectorAll('[data-rc]').forEach(x=>{x.onclick=()=>{recCur(+x.dataset.ri);recFlip(+x.dataset.ri)};x.ondblclick=e=>{e.preventDefault();recCur(+x.dataset.ri);recEdit()}});
+ $('recBody').querySelectorAll('[data-dsk]').forEach(x=>x.onclick=e=>{e.stopPropagation();DSORT.rec=!DSORT.rec;REC.rows.reverse();REC.cur=0;recDraw()});
  recNums()}
 /* keyboard like Quicken. Space checks or unchecks the highlighted line and moves down. Arrows move. Enter edits. */
 function recRow(i){return $('recBody').querySelector('[data-ri="'+i+'"]')}
@@ -4665,12 +4676,12 @@ async function mpgSave(id){const r=MPG.find(x=>x.id===id);if(!r)return;
 async function openRbl(){$('ovRbl').classList.add('show');$('rblBody').innerHTML='<div class="loading">Loading…</div>';
  try{const [l]=await Promise.all([rpc('books_reimb_list'),loadForms()]);RBL=l||[]}catch(e){$('rblBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}RBSEL.clear();rblDraw()}
 const daysAgo=d=>Math.max(0,Math.round((new Date(today()+'T12:00')-new Date(d+'T12:00'))/864e5));
-function rblDraw(){const list=RBL.filter(x=>RBF==='all'||x.st===RBF),owed=RBL.filter(x=>x.st!=='paid'),ot=-owed.reduce((a,x)=>a+ +x.a,0),old=owed.length?Math.max(...owed.map(x=>daysAgo(x.d))):0;
+function rblDraw(){const list=RBL.filter(x=>RBF==='all'||x.st===RBF).sort((a,b)=>DSORT.rb?String(a.d).localeCompare(String(b.d)):String(b.d).localeCompare(String(a.d))),owed=RBL.filter(x=>x.st!=='paid'),ot=-owed.reduce((a,x)=>a+ +x.a,0),old=owed.length?Math.max(...owed.map(x=>daysAgo(x.d))):0;
  const cnt=k=>RBL.filter(x=>k==='all'||x.st===k).length,pill=(k,l)=>'<button class="rbpill'+(RBF===k?' on':'')+'" data-f="'+k+'">'+l+' ('+cnt(k)+')</button>';
  $('rblBody').innerHTML='<div class="rbtop">'+pill('unclaimed','Unclaimed')+pill('submitted','Submitted')+pill('paid','Paid')+pill('all','All')+'<span class="sp"></span><button class="fbbtn" id="rbFb">Form builder…</button></div>'+
   '<div class="rbsum">Still owed to you: <b>'+money(ot)+'</b> on '+owed.length+' item'+(owed.length===1?'':'s')+(owed.length?' · oldest '+old+' day'+(old===1?'':'s'):'')+'</div>'+
   '<div class="rbbtns"><button class="pri" id="rbFill">Fill a form…</button><button id="rbSub">Mark submitted</button><button id="rbPaid">Mark paid</button><button id="rbUn">Back to unclaimed</button><button id="rbRm">Not reimbursable</button></div>'+
-  (list.length?'<table class="rbt"><thead><tr><th><input type="checkbox" id="rbAll"></th><th>Ref</th><th>Date</th><th>Payee</th><th>Reg #</th><th class="r">Amount</th><th>Status</th><th class="r">Age</th></tr></thead><tbody>'+
+  (list.length?'<table class="rbt"><thead><tr><th><input type="checkbox" id="rbAll"></th><th>Ref</th><th class="dsk" data-dsk="rb" title="Click to flip the order">Date'+dar('rb')+'</th><th>Payee</th><th>Reg #</th><th class="r">Amount</th><th>Status</th><th class="r">Age</th></tr></thead><tbody>'+
    list.map(x=>'<tr><td><input type="checkbox" data-s="'+x.id+'"'+(RBSEL.has(x.id)?' checked':'')+'></td><td>'+esc(x.rid)+'</td><td>'+isoToUS(x.d)+'</td><td>'+esc(x.p||'')+(x.rc?' '+CLIPSVG:'')+(x.m?'<div style="font-size:12px;color:var(--sub)">'+esc(x.m)+'</div>':'')+'</td><td><input class="rg" data-rg="'+x.id+'" value="'+esc(x.reg||'')+'" placeholder="Add"></td><td class="r">'+money(-x.a)+'</td><td><span class="rbst '+x.st+'">'+x.st[0].toUpperCase()+x.st.slice(1)+'</span>'+(x.st==='submitted'&&x.sub?'<div style="font-size:11px;color:var(--sub)">'+isoToUS(x.sub)+'</div>':x.st==='paid'&&x.paid?'<div style="font-size:11px;color:var(--sub)">'+isoToUS(x.paid)+'</div>':'')+'</td><td class="r">'+(x.st==='paid'?'':daysAgo(x.d)+'d')+'</td></tr>').join('')+'</tbody></table>'
    :'<div class="empty">'+(RBL.length?'Nothing here.':'No reimbursables yet. In the register, pick the lines, then Edit, then Mark as reimbursable.')+'</div>')+
   '<p class="ffnote">Mark paid when the credit shows on your settlement statement. The paper clip means a receipt photo is clipped to it.</p>';
