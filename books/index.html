@@ -340,7 +340,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .spmode{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--sub)}.spmode button{border:1px solid #c9d2e0;background:#fff;color:var(--blue2);border-radius:6px;padding:4px 12px;font-weight:600;font-size:13px;cursor:pointer}.spmode button.on{background:var(--blue2);color:#fff;border-color:var(--blue2)}
 .spmem{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px;cursor:pointer}.spmem input{width:16px;height:16px}
 .docrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.docrow span{flex:1}.docrow button{border:1px solid #c9d2e0;border-radius:8px;background:#fff;color:var(--blue2);font-weight:600;padding:5px 12px;cursor:pointer}.docrow .rm{color:#b42318}
-.rlrow{display:grid;grid-template-columns:1fr 24px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.rlrow .bk{font-size:13px;color:var(--sub);word-break:break-all}.rlrow input{height:34px;border:1px solid #c9d2e0;border-radius:8px;padding:0 8px;font-size:14px;width:100%}.rlrow button{border:1px solid #c9d2e0;border-radius:8px;background:#fff;color:#b42318;font-weight:600;padding:5px 10px;cursor:pointer}
+.rlhow{display:block;font-style:normal;font-size:11px;color:var(--sub)}.rlrow{display:grid;grid-template-columns:1fr 24px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.rlrow .bk{font-size:13px;color:var(--sub);word-break:break-all}.rlrow input{height:34px;border:1px solid #c9d2e0;border-radius:8px;padding:0 8px;font-size:14px;width:100%}.rlrow button{border:1px solid #c9d2e0;border-radius:8px;background:#fff;color:#b42318;font-weight:600;padding:5px 10px;cursor:pointer}
 #dueBar{background:#fff7e0;border:1px solid #f0d58a;color:#6b4e00;border-radius:12px;padding:8px 14px;margin:10px 16px 0;font-size:14px;display:flex;align-items:center;gap:12px}#dueBar button{margin-left:auto;border:1px solid #d9b25a;background:#fff;border-radius:8px;padding:4px 12px;font-weight:600;cursor:pointer;color:#6b4e00}
 .bil{display:grid;grid-template-columns:92px minmax(0,1fr) 110px auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14px}.bil .s{color:var(--sub);font-size:12px}.bil .due{color:#b42318;font-weight:700}.bil .btns{display:flex;gap:6px}.bil .btns button{border:1px solid #c9d2e0;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--blue2);font-weight:600;font-size:13px}
 .bform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bform label{font-size:13px;font-weight:600;color:#374151;display:block;margin-bottom:4px}.bform .inp{height:40px;font-size:15px}
@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.131';
+const VERSION='0.4.132';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.131';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.132',d:'Dec 22, 2026',items:[['**Renaming a payee now sticks for every wording the bank uses.**','Type Amazon in Find payee, change the name to Amazon Prime, and from then on any line with Amazon in it comes in as Amazon Prime \u2014 the same way Quicken does it. Before this, the rule was tied to the bank\u2019s exact wording, so each slightly different Amazon line had to be renamed on its own.'],['**The rule is saved from what you typed, not from the bank\u2019s wording.**','One search, one rule. If instead you pick lines by hand without typing anything in Find payee, it still saves a rule for each exact wording, as it always did.'],['**The rules list says which kind each rule is.**','Under the bank name it now reads either anything with this in it, or this exact wording. Every rule saved before today is an exact one and has not changed.']]},
  {v:'0.4.131',d:'Dec 22, 2026',items:[['**A ticked bank line no longer turns blue.**','Every line arrives ticked, so the whole window was coming up blue. The lines are plain now, with the faint grey line between them, and the tick box itself shows which ones are going in.']]},
  {v:'0.4.130',d:'Dec 22, 2026',items:[['**The bank and laptop only show for an account connected to your bank.**','It used to go by the name on the window. Now it checks the account itself, so it stays hidden on any account that is not hooked up through Plaid.'],['**It turns grey when this machine has no internet.**','Same grey as when nothing is waiting, and the dots stop. It comes back to blue by itself the moment you are back online.']]},
  {v:'0.4.129',d:'Dec 22, 2026',items:[['**Signing in as someone else now opens the right books.**','Before this, the page kept showing whatever book was already on screen, so a second sign-in could leave another book\u2019s accounts and company name sitting there. Books now starts the page over the moment the email changes, and pulls the right book fresh. Nothing in either set of books is touched.'],['**The company name is read again every time your books load.**','It used to be read only once when the page opened, so it could stay stuck on the wrong name.'],['**Signing out starts the page over.**','Nothing from the old sign-in is left behind.'],['**The bank lines have a plain background with a faint line between the rows.**','The shaded every-other-row stripe is gone. A ticked line still turns pale blue.']]},
@@ -1698,6 +1699,14 @@ function payKey(s){
  return s.replace(/[^a-z]/g,'');
 }
 function sameKey(a,b){return !!a&&!!b&&(a===b||(Math.min(a.length,b.length)>=8&&a.slice(0,8)===b.slice(0,8)))}
+/* 0.4.132: rename rules that match by containing a word, the way Quicken does it.
+   One "amazon" rule catches every Amazon line however the bank words it. Longest
+   wording is tried first, so an "amazon prime" rule beats a plain "amazon" one. */
+let PLIKE=[];
+async function pnLoadLikes(){try{PLIKE=await rpc('books_payee_likes')||[]}catch(_){PLIKE=[]}}
+function pnLike(s){const t=String(s||'').toLowerCase();
+ for(let i=0;i<PLIKE.length;i++){if(PLIKE[i].b&&t.indexOf(PLIKE[i].b)>=0)return PLIKE[i].n}
+ return null}
 let RN=-1;
 async function renameGroup(i,nm){
  if(i<0||!REVIEW[i])return;
@@ -2322,7 +2331,7 @@ async function openRules(){$('ovRules').classList.add('show');$('rulesBody').inn
  let L=[];try{L=await rpc('books_rules')||[]}catch(e){$('rulesBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}
  $('rulesBody').innerHTML='<p style="color:var(--sub);font-size:14px;margin-top:0">When a bank download\'s payee looks like the left side, it comes in as the right side. Rules are made when you rename a payee on a line or on the Review tab. Rules only change future downloads, never lines already in your books.</p>'+
   '<div class="rlrow" style="border-bottom:2px solid var(--line)"><input id="rlNewB" placeholder="Bank name, like duke energy"><span>→</span><input id="rlNewN" placeholder="Your name, like Duke Energy"><button id="rlAdd" style="color:var(--blue2)">Add</button></div>'+
-  (L.length?L.map(x=>'<div class="rlrow"><span class="bk">'+esc(x.bank)+'</span><span>→</span><input data-rl="'+x.id+'" value="'+esc(x.name)+'"><button data-rld="'+x.id+'">Delete</button></div>').join(''):'<p style="color:var(--sub)">No rules yet.</p>')+'<p class="err" id="rlErr"></p>';
+  (L.length?L.map(x=>'<div class="rlrow"><span class="bk">'+esc(x.bank)+(x.how==='contains'?'<em class="rlhow">anything with this in it</em>':'<em class="rlhow">this exact wording</em>')+'</span><span>→</span><input data-rl="'+x.id+'" value="'+esc(x.name)+'"><button data-rld="'+x.id+'">Delete</button></div>').join(''):'<p style="color:var(--sub)">No rules yet.</p>')+'<p class="err" id="rlErr"></p>';
  $('rlAdd').onclick=async()=>{try{await rpc('books_rule_add',{p_bank:$('rlNewB').value,p_name:$('rlNewN').value});toast('Rule added');openRules()}catch(e){$('rlErr').textContent=e.message}};
  $('rulesBody').querySelectorAll('[data-rl]').forEach(i=>i.onchange=async()=>{try{await rpc('books_rule_set',{p_id:i.dataset.rl,p_name:i.value});toast('Rule saved')}catch(e){$('rlErr').textContent=e.message}});
  $('rulesBody').querySelectorAll('[data-rld]').forEach(b=>b.onclick=async()=>{if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sure?';return}
@@ -3017,6 +3026,7 @@ async function readImport(f){
  const nfcuP=IMP.acct==='ac009618-d633-4629-a3bd-f761fde968ec'?'nfcu5453:':'imp'+IMP.acct.slice(0,8)+':';
  const pmem={},ptag={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg});
  let PN={};try{PN=await rpc('books_payee_names')||{}}catch(e){}
+ await pnLoadLikes();
  const PK=Object.keys(PN).map(b=>[payKey(b),PN[b]]).filter(x=>x[0]);
  const pnKey=p=>{const k=payKey(p);if(!k)return null;const f=PK.find(x=>sameKey(x[0],k));return f?f[1]:null};
  const seen={},out=[];
@@ -3025,7 +3035,7 @@ async function readImport(f){
   let amt;if(cA>=0){amt=parseFloat(String(r[cA]).replace(/[$,\s]/g,''))||0;if(cI>=0)amt=Math.abs(amt)*(/credit/i.test(r[cI])?1:-1)}
   else{amt=(parseFloat(String(r[cCr]||'').replace(/[$,\s]/g,''))||0)-(parseFloat(String(r[cDr]||'').replace(/[$,\s]/g,''))||0)}
   const raw=r[cP]||'',key=r[cD]+'|'+(cA>=0?r[cA]:amt)+'|'+raw;seen[key]=(seen[key]||0)+1;
-  const x=nfcuP+md5(key+'|'+seen[key]).slice(0,16),p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||pnKey(p0)||p0,nc=cC>=0?r[cC]:'';
+  const x=nfcuP+md5(key+'|'+seen[key]).slice(0,16),p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||pnLike(p0)||pnKey(p0)||p0,nc=cC>=0?r[cC]:'';
   let c=pmem[p.toLowerCase()]||null,m='';
   if(/^(Transfers|Credit Card Payments)$/.test(nc)||/^transfer /i.test(raw)){c=null;m='Transfer'}
   else if(!c&&NFCAT[nc])c=catByPath(NFCAT[nc]);
@@ -3626,8 +3636,13 @@ $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$
   catch(e){$('impErr').textContent=e.message;$('impApply').disabled=false}return}
  if(!nm&&!fc&&!tgv)return;
  const L=impTargets();if(!L.length)return;
- if(nm){const bs=[...new Set(L.map(o=>(o.b||o.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
-  for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}
+ if(nm){/* 0.4.132: renaming off a Find payee search saves ONE rule on what was typed,
+   matching any bank wording that contains it. Picking lines by hand with nothing typed
+   still saves a rule per exact bank wording, as before. */
+  const typed=($('impQ').value||IMP.q||'').trim();
+  if(typed&&typed.toLowerCase()!==nm.toLowerCase()){try{await rpc('books_rule_add',{p_bank:typed,p_name:nm,p_how:'contains'});await pnLoadLikes()}catch(e){}}
+  else{const bs=[...new Set(L.map(o=>(o.b||o.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
+   for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}}
  L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m=''}if(tgv)o.g=tgv;o.off=false});IMP.ready=L.slice();
  
  IMP.last={nm,fc,tg:tgv,q:$('impQ').value,qs:IMP.qs?[...IMP.qs]:null};if(nm){IMP.q=nm;IMP.qs=null;$('impQ').value=nm}IMP.fc=null;IMP.sel.clear();$('impSug').hidden=true;$('impNm').value='';$('impCat').value='';$('impTag').value='';drawImport()};
@@ -4197,9 +4212,10 @@ async function bkPull(){
 async function bkRows(rows,pending,cnt){const A=cnt||IMP.acct;
  const pmem={},ptag={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg});
  let PN={};try{PN=await rpc('books_payee_names')||{}}catch(e){}
+ await pnLoadLikes();
  const PK=Object.keys(PN).map(b=>[payKey(b),PN[b]]).filter(x=>x[0]);
  const pnKey=p=>{const k=payKey(p);if(!k)return null;const f=PK.find(x=>sameKey(x[0],k));return f?f[1]:null};
- const out=rows.map(t=>{const raw=t.merchant||t.name,p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||pnKey(p0)||p0;
+ const out=rows.map(t=>{const raw=t.merchant||t.name,p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||pnLike(p0)||pnKey(p0)||p0;
   return {d:t.d,a:t.a,p,b:p0,c:pmem[p.toLowerCase()]||null,g:ptag[p.toLowerCase()]||'',m:/^(online )?transfer|payment (thank you|received)/i.test(t.name)?'Transfer':'',n:t.check||'',x:'plaid:'+t.id}});
  out.forEach(o=>{if(o.m)o.c=null});
  if(!out.length){if(cnt)return 0;$('impBody').innerHTML='<div class="empty">No posted lines at the bank yet'+(pending?' ('+pending+' still pending)':'')+'.</div>';return}
