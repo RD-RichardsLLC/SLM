@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.158';
+const VERSION='0.4.159';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.158';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.159',d:'Dec 22, 2026',items:[['<b>Moving coins between your own wallets no longer restarts the clock.</b>','Books carried the cost across a transfer but treated the coins as bought on the day they moved, so something you had held for years came out short-term and taxed at the higher rate. The day you actually bought them now travels with the coins, lot by lot. On your 2025 figures this put a 185,500 XLM sale back where it belonged, long-term, bought in April 2021.'],['<b>Retirement accounts stay off the tax forms.</b>','Buying and selling inside a Roth IRA isn’t taxed, but those trades were being counted on the 8949 and Schedule D anyway. Any account marked as a Roth is now left out of the tax report and the forms entirely.']]},
+ 
  {v:'0.4.158',d:'Dec 22, 2026',items:[['<b>The consolidated 8949 now stands on its own.</b>','It was coming out with nothing but a totals line, which the IRS wouldn’t accept by itself. The combined totals now sit on a line that reads “See attached statement” with code M beside it, which is how the instructions say to do it when the full list goes along as a separate statement — and the spreadsheet from the same window is that statement.']]},
  
  {v:'0.4.157',d:'Dec 22, 2026',items:[['<b>Three fixes to the tax forms.</b>','The lettering in the first column was coming out far too big — it now matches the rest of the row. On the 8949 it was ticking box C and box F; for coins with no 1099‑DA the right ones are box I and box L, and those are ticked now. And Schedule D was putting the totals on lines 2 and 9, which are the box B and box E lines. They go on line 3 and line 10, the box C or I and box F or L lines, to match what the 8949 ticks.']]},
@@ -3981,8 +3983,13 @@ function coinCalc(lines){
    case 'trade':{let pr=pin!=null?pin*iq:(pout!=null?pout*oq:null);const t=take(l.os,oq);
      if(pr==null){pr=t.cost;r.np=true}else{r.g=pr-t.cost;r.est=t.est;r.parts=t.parts;r.pr=pr;Y(y).gain+=r.g}add(l.is,iq,pr,r.np||t.est,d);r.cost=pr;r.cest=r.np||t.est;break}
    case 'reward':case 'airdrop':{const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.inc=v;Y(y).inc+=v;add(l.is,iq,v,pin==null,d);break}
-   case 'receive':{if(usd!=null){add(l.is,iq,usd,false,d);r.cost=usd;break}const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.est=true;add(l.is,iq,v,true,d);if(pin!=null){r.cost=v;r.cest=true}break}
-   case 'send':case 'fee':{if(l.os!=='USD'){const t=take(l.os,oq);r.cost=t.cost;r.cest=t.est}break}
+   case 'receive':{
+    /* coins moved in from another of your own wallets arrive as the very lots that left,
+       so they keep the day you first bought them. Without this a long-held coin looks
+       like it was bought the day it was moved, and a long-term sale shows as short-term. */
+    if(Array.isArray(l.lots)&&l.lots.length){let c=0;l.lots.forEach(pt=>{const q=+pt.q||0;if(q>1e-12){add(l.is,q,+pt.cost||0,!!pt.est,pt.d||d);c+=+pt.cost||0}});r.cost=c;break}
+    if(usd!=null){add(l.is,iq,usd,false,d);r.cost=usd;break}const v=pin!=null?pin*iq:0;if(pin==null)r.np=true;r.est=true;add(l.is,iq,v,true,d);if(pin!=null){r.cost=v;r.cest=true}break}
+   case 'send':case 'fee':{if(l.os!=='USD'){const t=take(l.os,oq);r.cost=t.cost;r.cest=t.est;r.parts=t.parts}break}
   }
   if(l.os==='USD'&&l.k==='buy'){} 
   r.hold={...hold};rows.push(r)}
@@ -4232,18 +4239,23 @@ async function mstCheck(btn){const W=mstAccts().filter(a=>Object.keys(walletOf(a
    portfolio is costed first in, first out as one pool, the way CoinLedger does it. */
 function g8LongTerm(acq,sold){if(!acq)return false;const a=new Date(acq+'T00:00:00Z');a.setUTCFullYear(a.getUTCFullYear()+1);return new Date(sold+'T00:00:00Z')>a}
 function g8Lines(){mstBuild();
- return MST.rows.filter(r=>!r.mv).map(r=>({id:r.id,x:r.x,ts:r.ts,k:r.k,src:r.src,is:r.is,iq:r.iq,os:r.os,oq:r.oq,fs:r.fs,fq:r.fq,usd:r.usd,pi:r.pi,po:r.po,n:r.n,w:r.w}))
+ return MST.rows.filter(r=>!r.mv&&g8Taxable(ACCTS[r.w])).map(r=>({id:r.id,x:r.x,ts:r.ts,k:r.k,src:r.src,is:r.is,iq:r.iq,os:r.os,oq:r.oq,fs:r.fs,fq:r.fq,usd:r.usd,pi:r.pi,po:r.po,n:r.n,w:r.w}))
   .sort((a,b)=>a.ts<b.ts?-1:a.ts>b.ts?1:0)}
 /* 0.4.155: the IRS per-wallet rule. From January 1 2025 cost has to be followed wallet by
    wallet (Rev. Proc. 2024-28) instead of pooling everything together, so 2025 and later are
    worked out one wallet at a time and 2024 and earlier stay pooled, the way they were filed.
    Coins moved between your own wallets carry their cost with them into the new wallet. */
 function g8PerWallet(y){return +String(y).slice(0,4)>=2025}
+/* Buying and selling inside a retirement account isn't taxed, so those wallets stay off
+   the 8949 and off Schedule D altogether. The account's own Roth mark is what decides it. */
+function g8Roth(a){return !!(a&&a.dt&&a.dt.roth)}
+function g8Taxable(a){return !!a&&!g8Roth(a)}
 function g8WalletLines(){mstBuild();const carry={};
- MST.rows.forEach(r=>{if(r.mv){const k=String(r.mv.id||r.mv.x||'');if(k)carry[k]=+r.cost||0}});
+ MST.rows.forEach(r=>{if(r.mv){const k=String(r.mv.id||r.mv.x||'');
+  if(k)carry[k]={cost:+r.cost||0,lots:(r.parts||[]).map(pt=>({q:pt.q,cost:pt.cost,d:pt.d,est:pt.est}))}}});
  const out={};
- mstAccts().forEach(a=>{out[a.id]=(MST.lines[a.id]||[]).map(l=>{const k=String(l.id||l.x||'');
-  return (l.k==='receive'&&carry[k]!=null)?Object.assign({},l,{usd:carry[k]}):l})});
+ mstAccts().filter(g8Taxable).forEach(a=>{out[a.id]=(MST.lines[a.id]||[]).map(l=>{const k=String(l.id||l.x||''),c=carry[k];
+  return (l.k==='receive'&&c)?Object.assign({},l,{usd:c.cost,lots:c.lots}):l})});
  return out}
 function f8949(year){const out=[];
  const eat=(C,w)=>{C.rows.forEach(r=>{if(r.g==null||!r.parts||!r.parts.length||!r.os)return;
@@ -4252,7 +4264,7 @@ function f8949(year){const out=[];
   r.parts.forEach(pt=>{const share=q>0?pt.q/q:0,proceeds=pr*share;
    out.push({desc:cq(pt.q,r.os)+' '+r.os,acq:pt.d||'',sold:r.d,proceeds,cost:pt.cost,gain:proceeds-pt.cost,
     lt:g8LongTerm(pt.d,r.d),est:!!(pt.est||r.est||r.np),w:w!=null?w:r.w,k:r.k})})})};
- if(g8PerWallet(year)){const W=g8WalletLines();mstAccts().forEach(a=>eat(coinCalc(W[a.id]||[]),a.id))}
+ if(g8PerWallet(year)){const W=g8WalletLines();mstAccts().filter(g8Taxable).forEach(a=>eat(coinCalc(W[a.id]||[]),a.id))}
  else eat(coinCalc(g8Lines()),null);
  out.sort((a,b)=>a.sold<b.sold?-1:a.sold>b.sold?1:0);return out}
 function g8Years(){const C=coinCalc(g8Lines()),s=new Set();
