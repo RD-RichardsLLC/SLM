@@ -182,7 +182,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fixtab th{position:sticky;top:0;background:#f5f7fb;text-align:left;font-size:12px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;padding:7px 8px;border-bottom:1px solid #c3ccda;white-space:nowrap;z-index:1}
 #ovFix .fixtab td{padding:6px 8px;border-bottom:1px solid #eef1f5;vertical-align:top;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ovFix .fixtab tr:hover td{background:#f7faff}
-#ovFix .fixtab tr.fxnow td{background:#dcebfa;font-weight:600}
+#ovFix .fixtab tr.fxnow td{background:#dcebfa;font-weight:600}#ovFix .fixtab tr.fxon td{background:#e8f0fe}#ovFix .fixtab tr.fxon td:first-child{box-shadow:inset 3px 0 0 #1d4ed8}#ovFix .fixtab tr.fxon.fxsp td{background:#e3f4f1}#ovFix .fixtab tr.fxon:hover td{background:#dbe7fd}
 .dsk{cursor:pointer;user-select:none}.dsk:hover{color:var(--blue2,#1471b3)}.dsar{opacity:.65;font-size:11px;margin-left:3px}
 #ovFix .fixtab .fxck{width:30px;padding-left:4px}#ovFix .fixtab .fxck input{width:17px;height:17px;margin:0}
 #ovFix .fixtab .fxr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.121';
+const VERSION='0.4.122';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.121';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.122',d:'Dec 22, 2026',items:[['**A ticked line lights up.**','Tick a line in the results and the whole row goes pale blue with a blue bar down its left edge, so you can see at a glance what is picked instead of hunting for the tick marks. Split lines keep their own green shade when picked.']]},
  {v:'0.4.121',d:'Dec 22, 2026',items:[['**The lines you change stay on the list.**','A line that no longer matched what you searched for used to disappear the moment you changed it, so you could not see what you had done. Everything stays where it is now, showing its new value, until you search again or press Done.'],['**The window now says what it is about to change.**','It reads 2 transactions will change. Changing the amount. so you know which field is going to move before you press Make changes.'],['**Show matches within splits starts ticked.**','The lines inside a split are shown from the off. Untick it and it stays unticked next time.']]},
  {v:'0.4.120',d:'Dec 22, 2026',items:[['**Split lines keep showing after a Replace.**','Once you had changed anything, the list was rebuilt in a way that threw the split lines away, so Show matches within splits turned up nothing and a split showed as an ordinary line with only its first part. It now rebuilds the same way it does when the window first opens, so the SPLIT lines and the right totals stay put.']]},
  {v:'0.4.119',d:'Dec 22, 2026',items:[['**No second pop-up after Make changes.**','The window asked you first and showed exactly what would change, so a Done message afterwards was just another box to close. The window now shuts itself once the changes are made, and the green tick line in the bottom corner says what was done. Anything left alone, like a split line, is said there too.']]},
@@ -3262,7 +3263,7 @@ function drawFix(){const L=FIXHIT;
  if(!L.length)h='<p class="fixhint">Nothing matched. Try "Has in it" instead of "Is exactly", or a shorter word.</p>';
  else h='<table class="fixtab"><thead><tr><th class="fxck"></th><th class="dsk" data-dsk="fix" title="Click to flip the order">Date'+dar('fix')+'</th><th>Account</th><th>Ref</th><th>Payee</th><th>Category</th><th>Tag</th><th>Memo</th><th class="fxc">Clr</th><th class="fxr">Amount</th></tr></thead><tbody>'
   +fixDisp().map(d=>{const r=d.r,pt=d.pt,key=pt&&pt.si?r.id+'#'+pt.si:r.id,ck=FIX.off.has(key)?'':' checked';
-   return '<tr data-i="'+d.i+'"'+(pt?' class="fxsp"':'')+'><td class="fxck"><input type="checkbox" data-fx="'+key+'"'+ck+'></td>'
+   return '<tr data-i="'+d.i+'" class="'+(pt?'fxsp':'')+(ck?' fxon':'')+'"><td class="fxck"><input type="checkbox" data-fx="'+key+'"'+ck+'></td>'
     +'<td class="fxnw">'+esc(isoToUS(r.d))+'</td><td>'+esc(acctName(r.ac))+'</td><td>'+esc(pt?'':(r.n||''))+'</td>'
     +'<td'+(pt?' class="fxspn"':'')+'>'+esc(pt?'SPLIT # '+d.s:(r.p||''))+'</td>'
     +'<td>'+esc(pt?fixCatOf(pt):fixCatOf(r))+'</td>'
@@ -3275,7 +3276,8 @@ function drawFix(){const L=FIXHIT;
    for(let j=a;j<=z;j++){const r=FIXHIT[j];if(!r)continue;if(on)FIX.off.delete(r.id);else FIX.off.add(r.id)}
    drawFix();return}
   FIXLAST=i;if(b.checked)FIX.off.delete(b.dataset.fx);else FIX.off.add(b.dataset.fx);
-  $('fixBody').querySelectorAll('[data-fx]').forEach(x=>{if(x.dataset.fx===b.dataset.fx)x.checked=b.checked});
+  $('fixBody').querySelectorAll('[data-fx]').forEach(x=>{if(x.dataset.fx===b.dataset.fx){x.checked=b.checked;
+   const tr=x.closest('tr');if(tr)tr.classList.toggle('fxon',b.checked)}});
   fixFoundTxt();fixGoTxt()});
  $('fixBody').querySelectorAll('[data-dsk]').forEach(x=>x.onclick=()=>{DSORT.fix=!DSORT.fix;FIXHIT.reverse();FIXCUR=-1;drawFix()});
  fixFoundTxt();fixGoTxt()}
