@@ -887,7 +887,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.141';
+const VERSION='0.4.142';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -896,6 +896,7 @@ const VERSION='0.4.141';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.142',d:'Dec 22, 2026',items:[['**Any split line can be taken out now, the last one included.**','The bottom line was the one carrying the leftover, so the X on it looked as though it did nothing \u2014 the line was removed and put straight back. It now goes for good, and whatever was on it turns up as the Remainder in red. Books does not guess which other line should swallow it.'],['**Save stays grey until you have put that money somewhere.**','Type it onto a line, or add it to one you already have, and the moment the remainder is nothing again the button goes green. Tab out of any amount with money still loose and the open line comes back on its own, same as before.']]},
  {v:'0.4.141',d:'Dec 22, 2026',items:[['**The split says Line 1 needs a category, plainly.**','It used to say one line needs a category Books knows, which read like gibberish. A line whose box is empty and a line holding something that is not one of your categories now get the same plain message, naming the line, with the red ring on the box. It still waits until you have left the line before saying anything.']]},
  {v:'0.4.140',d:'Dec 22, 2026',items:[['**The split window is wider.**','It runs to the same sort of width as Live bank transactions instead of sitting at a narrow 760, and the category column takes the lion\u2019s share of the extra room. A long one like Business Income with a subcategory under it now shows in full instead of running off the end of the box.']]},
  {v:'0.4.139',d:'Dec 22, 2026',items:[['**A split line with money on it and no category is named outright.**','It now reads Line 2 needs a category, instead of the roundabout amount still to put on a line with a category. More than one and it names them all. The category box on that line gets a red ring so you can see which one it means.'],['**It only speaks up once you have left the line.**','Tab out of the amount or out of the category box and then it tells you, so it is not nagging while you are still filling the line in. Nothing stops you leaving a line half done.'],['**Only the category is ever wanted.**','A memo and a tag on a split line stay entirely up to you.']]},
@@ -3706,12 +3707,12 @@ function ispDraw(){
   e.onblur=()=>{const pt=ISP.parts[+e.dataset.ic2];if(pt){pt.seen=true;ispSum()}}});
  $('ispRows').querySelectorAll('[data-ia]').forEach(e=>{
   e.oninput=()=>{const pt=ISP.parts[+e.dataset.ia];pt.a=e.value;pt.auto=false;ispSum()};
-  e.onchange=()=>{const pt=ISP.parts[+e.dataset.ia];if(pt)pt.seen=true;const n=ISP.parts.length;ispFit();if(ISP.parts.length!==n){ispDraw();
+  e.onchange=()=>{const pt=ISP.parts[+e.dataset.ia];if(pt)pt.seen=true;ISP.noauto=false;const n=ISP.parts.length;ispFit();if(ISP.parts.length!==n){ispDraw();
    const r=$('ispRows').querySelectorAll('.isprow');
    if(ISP.parts.length>n&&r.length)r[r.length-1].querySelector('[data-ic2]').focus()}else ispSum()}});
  $('ispRows').querySelectorAll('[data-im]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.im].m=e.value;poolFill('impMemoL',IMPPOOL.m,e.value)});
  $('ispRows').querySelectorAll('[data-ig]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.ig].g=e.value;poolFill('impTagL',IMPPOOL.g,e.value)});
- $('ispRows').querySelectorAll('[data-ix]').forEach(e=>e.onclick=()=>{ISP.parts.splice(+e.dataset.ix,1);ispFit();ispDraw()});
+ $('ispRows').querySelectorAll('[data-ix]').forEach(e=>e.onclick=()=>{ISP.parts.splice(+e.dataset.ix,1);ISP.noauto=true;ispFit();ispDraw()});
  ispSum()}
 /* 0.4.137: the window keeps itself tidy. Whatever is not spoken for drops onto one open
    line at the bottom, carrying the leftover. Make the figures add up and that line goes
@@ -3725,8 +3726,8 @@ function ispFit(){
   if(left>0.004)ISP.parts[ai].a=left.toFixed(2);
   else if(!String(ISP.parts[ai].t||'').trim()&&!String(ISP.parts[ai].m||'').trim()&&!String(ISP.parts[ai].g||'').trim())ISP.parts.splice(ai,1);
   else ISP.parts[ai].a=''}
- else if(left>0.004)ISP.parts.push({t:'',a:left.toFixed(2),m:'',g:'',auto:true});
- if(!ISP.parts.length)ISP.parts.push({t:'',a:tot.toFixed(2),m:'',g:'',auto:false})}
+ else if(left>0.004&&!ISP.noauto)ISP.parts.push({t:'',a:left.toFixed(2),m:'',g:'',auto:true});
+ if(!ISP.parts.length)ISP.parts.push({t:'',a:ISP.noauto?'':tot.toFixed(2),m:'',g:'',auto:false})}
 function ispNum(v){const n=parseFloat(String(v==null?'':v).replace(/[$,\s]/g,''));return isFinite(n)?n:0}
 function ispSum(){
  const tot=Math.abs(ISP.amt);
@@ -3777,7 +3778,7 @@ function openIsp(){
  ispDraw();$('ovIsp').classList.add('show');
  setTimeout(()=>{const f=$('ispRows').querySelector('[data-ic2]');if(f)f.focus()},50)}
 $('impSplit').onclick=openIsp;
-$('ispClr').onclick=()=>{ISP.parts=[{t:'',a:Math.abs(ISP.amt).toFixed(2),m:'',g:'',auto:false}];ispDraw();
+$('ispClr').onclick=()=>{ISP.noauto=false;ISP.parts=[{t:'',a:Math.abs(ISP.amt).toFixed(2),m:'',g:'',auto:false}];ispDraw();
  setTimeout(()=>{const f=$('ispRows').querySelector('[data-ic2]');if(f)f.focus()},30)};
 $('ispMem').onchange=ispSum;
 $('ispNo').onclick=()=>$('ovIsp').classList.remove('show');
