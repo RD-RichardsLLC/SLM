@@ -259,7 +259,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .creg{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:clip}
 /* 0.3.82: the Wallet / Coin / Year filters and the column names stay put while the list scrolls */
 .reglist .cfilt{position:sticky;top:calc(var(--tbh,61px) + var(--rbh,64px));z-index:4;background:var(--bg);margin:0;padding:0 0 10px}.creg .chead{position:sticky;top:calc(var(--tbh,61px) + var(--rbh,64px) + var(--cfh,50px));z-index:3}.chead,.cln{display:grid;grid-template-columns:96px 1.2fr 1.1fr 1.1fr 92px 110px 140px 1.2fr;gap:8px;align-items:center;padding:9px 14px}
-.creg.mst .chead,.creg.mst .cln{grid-template-columns:92px 1fr 1.2fr 1.05fr 1.05fr 86px 106px 120px 1.1fr}.cwal{font-size:13px;color:var(--sub)}.cwal b{color:var(--ink,#1f2937);font-weight:600}.ddr.mst{border-bottom:1px solid var(--line)}.ddr.nw{color:#2563eb;font-weight:600}
+.creg.mst .chead,.creg.mst .cln{grid-template-columns:92px 1fr 1.2fr 1.05fr 1.05fr 86px 106px 120px 1.1fr}.creg.msum .chead,.creg.msum .cln{grid-template-columns:1.5fr 1.5fr 128px 128px 150px}.creg.msum .cln{cursor:pointer}.creg.msum .tot{font-weight:700;background:#f4f8fd}.creg.msum .tot:hover{background:#f4f8fd;cursor:default}select.vsel{font:inherit;color:inherit;background:transparent;border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:1px 4px;max-width:100%;cursor:pointer}.cwal{font-size:13px;color:var(--sub)}.cwal b{color:var(--ink,#1f2937);font-weight:600}.ddr.mst{border-bottom:1px solid var(--line)}.ddr.nw{color:#2563eb;font-weight:600}
 .chead{background:#f7f9fc;font-size:12px;text-transform:uppercase;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line)}.cln{border-bottom:1px solid #eef0f4;font-size:14px}.cln:nth-child(odd){background:#fbfcfe}
 .cact{font-weight:600}.cact small{display:block;font-weight:400;color:var(--sub);font-size:12px}.creg .r{text-align:right}.creg .q{font-variant-numeric:tabular-nums}.ctag{font-size:11px;padding:1px 5px;border-radius:6px;background:#eef4fb;color:var(--blue2)}.creg .muted,.coinsum .muted{color:var(--sub);font-size:12px}.creg .pos,.coinrow .pos,.coinsum .pos{color:var(--green,#12804a)}.creg .neg,.coinrow .neg,.coinsum .neg{color:var(--red,#b42318)}
 .impbtn{width:100%;height:44px;margin:0 0 10px;border:1px dashed #9bbcd9;border-radius:10px;background:#f6faff;color:var(--blue);font-weight:600;font-size:15px}
@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.152';
+const VERSION='0.4.153';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.152';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.153',d:'Dec 22, 2026',items:[['<b>Summary of all your wallets.</b>','On All wallets, the blue Wallet heading is now a drop-down with two choices. Wallet gives you every transaction, the way it always has. Summary gives you one line per wallet — the coins it holds, what it’s worth now, what you paid for what you still hold, and the gain or loss not sold yet — with a total for all of them at the bottom. Click any wallet on that list to open it. Books remembers which one you were on.']]},
+ 
  {v:'0.4.152',d:'Dec 22, 2026',items:[['<b>Check for new asks before it adds anything.</b>','Check for new now reads the network and shows you what it found — the date, what it was and how much — with a tick box on every line. Untick anything you don’t want and press Bring in. Nothing goes into your books until you do. This works the same on one wallet, on All wallets, and on the monthly check Books runs on its own.']]},
  
  {v:'0.4.151',d:'Dec 22, 2026',items:[['<b>Each wallet keeps its own hidden coins.</b>','Picking which coins show, by double-clicking the Worth now figure, now applies to that wallet alone. Before this, one list was shared by every wallet, so unticking a coin in one place hid it in all of them — including a wallet you had just made, which is why a new wallet could open with its coin missing. Nothing starts out hidden.']]},
@@ -4136,7 +4138,7 @@ function mstDol(r){return r.k==='money_in'?+(r.usd!=null?r.usd:r.iq):r.k==='mone
 function mstShown(){return MST.rows.filter(r=>(!MST.fw||r.w===MST.fw||(r.mv&&r.mv.w===MST.fw))&&(!MST.fc||r.is===MST.fc||r.os===MST.fc)&&(!MST.fy||r.d.startsWith(MST.fy))&&(!MST.fk||kKey(r)===MST.fk))}
 async function drawMaster(fetchRows,wrap,side,PICK){
  if(fetchRows||COIN.acct!=='ALLCOIN'){$('main').innerHTML=wrap(side,'<div class="loading">Loading every wallet…</div>');bindAcctPills();try{await mstLoad()}catch(e){toast(e.message)}}
- if(!MST.got){const o=cfGet('ALLCOIN');MST.fw=o.w||'';MST.fc=o.c||'';MST.fy=o.y||'';MST.fk=o.k||'';MST.got=true}if(MST.fw&&!mstAccts().some(a=>a.id===MST.fw))MST.fw='';
+ if(!MST.got){const o=cfGet('ALLCOIN');MST.fw=o.w||'';MST.fc=o.c||'';MST.fy=o.y||'';MST.fk=o.k||'';MST.v=o.v||'tx';MST.got=true}if(MST.v!=='sum')MST.v='tx';if(MST.fw&&!mstAccts().some(a=>a.id===MST.fw))MST.fw='';
  const A=mstAccts(),{per,tot}=mstBuild(),an=id=>(ACCTS[id]||{}).name||'';
  const roth=a=>!!(a.dt&&a.dt.roth);
  const coins=Object.keys(tot).filter(c=>Math.abs(tot[c])>1e-9).sort(coinByVal(tot));
@@ -4155,7 +4157,27 @@ async function drawMaster(fetchRows,wrap,side,PICK){
  const yrs=[...new Set(all.filter(inW).map(r=>r.d.slice(0,4)))].sort().reverse();if(MST.fy&&!yrs.includes(MST.fy))MST.fy='';
  const bar='<div class="cfilt"><label for="mfW">Wallet</label><select id="mfW"><option value="">All wallets</option>'+A.map(a=>'<option value="'+a.id+'"'+(MST.fw===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select><label for="cfC">Coin</label><select id="cfC"><option value="">All coins</option>'+allc.map(c=>'<option value="'+c+'"'+(MST.fc===c?' selected':'')+'>'+esc(COINNM[c]||c)+'</option>').join('')+'</select><label for="cfY">Year</label><select id="cfY"><option value="">All years</option>'+yrs.map(y=>'<option'+(MST.fy===y?' selected':'')+'>'+y+'</option>').join('')+'</select>'+((MST.fk&&!all.filter(inW).some(r=>kKey(r)===MST.fk)?(MST.fk=''):0),kSel(all.filter(inW),MST.fk))+'</div>';
  const L=mstShown().slice().reverse();
- let list='<div class="creg mst"><div class="chead"><div class="dsk" data-dsk="mst" title="Click to flip the order">Date'+dar('mst')+'</div><div>Wallet</div><div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">All wallets hold after</div></div>';
+ const btns='<button class="impbtn" id="mChk" title="Reads every wallet that has an address straight off its network and adds anything that isn’t here yet">↻ Check for new</button><button class="impbtn" id="mCsv" title="Download the lines you see, oldest first, as a CSV file">⇩ Export CSV</button><button class="impbtn" id="mXls" title="Download the lines you see, oldest first, as an Excel file">⇩ Export Excel</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>';
+ const vsel='<div><select class="vsel" id="mstV" title="One line per wallet, or every transaction">'+[['tx','Wallet'],['sum','Summary']].map(o=>'<option value="'+o[0]+'"'+(MST.v===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';
+ if(MST.v==='sum'){
+  const W=mstAccts();let tv=0,tl=0;
+  let sl='<div class="creg msum"><div class="chead">'+vsel+'<div>Coins held</div><div class="r">Worth now</div><div class="r">What you paid</div><div class="r">Not sold yet: gain or loss</div></div>';
+  sl+=W.map(a=>{const C=per[a.id]||coinCalc([]);
+   const cs=Object.keys(C.hold).filter(c=>Math.abs(C.hold[c])>1e-9).sort(coinByVal(C.hold));
+   const val=cs.reduce((t,c)=>{const q=coinLatest(c);return q!=null?t+C.hold[c]*q:t},0);
+   const left=cs.reduce((t,c)=>t+(c==='USD'?0:(C.costLeft[c]||0)),0)+(C.hold.USD||0);
+   tv+=val;tl+=left;const g=val-left;
+   const held=cs.filter(c=>c!=='USD').map(c=>esc(c)+' <span class="muted">'+cq0(C.hold[c],c)+'</span>').join(', ')||'<span class="muted">nothing held</span>';
+   return '<div class="cln" data-ms="'+a.id+'" title="Open this wallet"><div><b>'+esc(a.name)+'</b><small class="muted" style="display:block">'+(C.rows.length||0)+(C.rows.length===1?' line':' lines')+'</small></div>'+
+    '<div>'+held+'</div><div class="r q">'+m0(val)+'</div><div class="r q">'+m0(left)+'</div><div class="r q '+(g>=0?'pos':'neg')+'">'+m0(g)+'</div></div>'}).join('');
+  const tg=tv-tl;
+  sl+='<div class="cln tot"><div>All wallets</div><div></div><div class="r q">'+m0(tv)+'</div><div class="r q">'+m0(tl)+'</div><div class="r q '+(tg>=0?'pos':'neg')+'">'+m0(tg)+'</div></div></div>';
+  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="fixBtn">✎ Find and change</button>','').replace('<button class="impbtn" id="impBtn">⇪ Import statement</button>','').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',btns)+'</div>'+sl);
+  pinVars();bindAcctPills();$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');
+  $('mstV').onchange=e=>{MST.v=e.target.value;cfPut('ALLCOIN',{w:MST.fw,c:MST.fc,y:MST.fy,k:MST.fk,v:MST.v});drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK)};
+  $('main').querySelectorAll('[data-ms]').forEach(x=>x.onclick=()=>{REGACCT=x.dataset.ms;REGMON=null;INL=null;saveUI();drawReg(true)});
+  livePxStart(coins.filter(c=>!STABLE.has(c)));return}
+ let list='<div class="creg mst"><div class="chead"><div class="dsk" data-dsk="mst" title="Click to flip the order">Date'+dar('mst')+'</div>'+vsel+'<div>What happened</div><div class="r">Coins in</div><div class="r">Coins out</div><div class="r">Price</div><div class="r">Dollars</div><div class="r">Gain / loss</div><div class="r">All wallets hold after</div></div>';
  if(!all.length)list+='<div class="empty">No wallets yet. Tap New wallet to make one.</div>';
  list+=L.map(r=>{const hc=MST.fc||(r.is&&r.is!=='USD'?r.is:r.os)||r.is,dol=r.mv?null:mstDol(r),tm=coinTime(r),ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric',timeZone:'UTC'}):isoToUS(r.d);
   const g=r.mv?'':r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
@@ -4166,12 +4188,11 @@ async function drawMaster(fetchRows,wrap,side,PICK){
   '<div class="r q">'+(r.mv?cq(r.mv.iq,r.mv.is)+' <span class="ctag">'+r.mv.is+'</span>':r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.th[hc]!=null?cq(Math.max(0,r.th[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
- const btns='<button class="impbtn" id="mChk" title="Reads every wallet that has an address straight off its network and adds anything that isn’t here yet">↻ Check for new</button><button class="impbtn" id="mCsv" title="Download the lines you see, oldest first, as a CSV file">⇩ Export CSV</button><button class="impbtn" id="mXls" title="Download the lines you see, oldest first, as an Excel file">⇩ Export Excel</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>';
  $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="fixBtn">✎ Find and change</button>','').replace('<button class="impbtn" id="impBtn">⇪ Import statement</button>','').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',btns)+'</div>'+bar+list+(all.length?regCount(L.length,all.length):''));
  pinVars();bindAcctPills();dbl2($('mstNow'),()=>showPick('ALLCOIN',coins,tot,()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK)));$('nwBtn').onclick=newWallet;$('mChk').onclick=e=>mstCheck(e.currentTarget);$('mCsv').onclick=()=>mstExport('csv');$('mXls').onclick=()=>mstExport('xlsx');
  livePxStart(coins.filter(c=>!STABLE.has(c)));
  const re=()=>drawMaster(false,wrap,'<div id="badgeBox"></div>',PICK);
- const sv=()=>cfPut('ALLCOIN',{w:MST.fw,c:MST.fc,y:MST.fy,k:MST.fk});$('cfK').onchange=e=>{MST.fk=e.target.value;sv();re()};$('mfW').onchange=e=>{MST.fw=e.target.value;sv();re()};$('cfC').onchange=e=>{MST.fc=e.target.value;sv();re()};$('cfY').onchange=e=>{MST.fy=e.target.value;sv();re()};
+ const sv=()=>cfPut('ALLCOIN',{w:MST.fw,c:MST.fc,y:MST.fy,k:MST.fk,v:MST.v});$('mstV').onchange=e=>{MST.v=e.target.value;sv();re()};$('cfK').onchange=e=>{MST.fk=e.target.value;sv();re()};$('mfW').onchange=e=>{MST.fw=e.target.value;sv();re()};$('cfC').onchange=e=>{MST.fc=e.target.value;sv();re()};$('cfY').onchange=e=>{MST.fy=e.target.value;sv();re()};
 }
 /* 0.3.91: once a month, Books checks every wallet that has an address on its own, the first time it's opened after the month is up */
 const AUTOCHK='books_autochk',AUTODAYS=30;
