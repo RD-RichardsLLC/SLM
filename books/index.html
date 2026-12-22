@@ -208,7 +208,9 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fxwith{color:var(--sub);font-size:14px}
 #ovFix .fixhint{color:var(--sub);font-size:15px;padding:16px 4px}
 #ovFix .sheet{overflow:hidden;flex:none;max-width:99vw;max-height:96vh;transition:width .12s,height .12s}
-#ovFix .sheet.small{width:min(1000px,94vw);height:auto;min-width:0;resize:none}
+#ovFix .sheet.small{width:min(1000px,94vw);height:auto;min-width:0;resize:none;overflow:visible}
+#ovFix .sheet.small .fixtop{overflow:visible}
+#ovFix .impsug{max-height:min(340px,52vh)}
 #ovFix .sheet.small .sh{padding:13px 14px 12px}
 #ovFix .sheet.small .sh b{font-size:15px}
 #ovFix .sheet.small .fixtop{padding:24px 14px 14px;justify-content:center}
@@ -846,8 +848,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.95';
+const VERSION='0.4.96';
 const HISTORY=[
+ {v:'0.4.96',d:'Dec 21, 2026',items:[['**The name list that drops down scrolls properly.**','The find box was clipping anything that hung below it, so the list got cut off at the edge of the window with no way to reach the rest. It now hangs over the edge and scrolls.'],['**It offers more names.**','It stopped at 15. It now offers up to 60, and you scroll the list.']]},
  {v:'0.4.95',d:'Dec 21, 2026',items:[['**The Done button works.**','It had never been connected to anything, so clicking it did nothing and you had to use the X. Every other button in that window was checked at the same time and the rest were fine.']]},
  {v:'0.4.94',d:'Dec 21, 2026',items:[['**Is between, for amounts and dates.**','Pick Amount or Date and choose Is between, and a second box appears with the word and in the middle. Is between 100.00 and 500.00 gives you everything in that range. Dates work the same way.']]},
  {v:'0.4.93',d:'Dec 21, 2026',items:[['**Select all and Clear all actually work now.**','Neither button had ever been wired up to anything. They do what they say.'],['**The found list arrives with nothing ticked.**','It used to tick everything, which made a careless Replace dangerous. Now you tick what you want, or press Select all.'],['**The Replace box follows what you searched for.**','Search a category and it offers to replace the category, not the payee. You can still change it to anything.'],
@@ -3234,7 +3237,7 @@ function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new 
  .catch(e=>{$('fixBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'})}
 function fixSug(){const q=$('fixQ').value.trim().toLowerCase(),b=$('fixSug');if(!q||!FIXALL.length){b.hidden=true;return}
  const C={};FIXALL.filter(r=>(r.p||'').toLowerCase().startsWith(q)).forEach(r=>C[r.p]=(C[r.p]||0)+1);
- const L=Object.keys(C).sort().slice(0,15);if(!L.length||(L.length===1&&L[0].toLowerCase()===q)){b.hidden=true;return}
+ const L=Object.keys(C).sort().slice(0,60);if(!L.length||(L.length===1&&L[0].toLowerCase()===q)){b.hidden=true;return}
  b.innerHTML=L.map(p=>'<button data-sg="'+esc(p)+'">'+esc(p)+'<span>'+C[p]+'</span></button>').join('')+'<button class="sgx" id="fixSgX">Close</button>';b.hidden=false;
  b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('fixQ').value=x.dataset.sg;b.hidden=true});
  $('fixSgX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
@@ -3242,7 +3245,7 @@ function fixXSug(){const q=$('fixQX').value.trim().toLowerCase(),b=$('fixQXSug')
  if(!q||!FIXALL.length){b.hidden=true;return}
  const P={},C={};FIXALL.forEach(r=>{const p=r.p||'';if(p.toLowerCase().startsWith(q))P[p]=(P[p]||0)+1;
   const t=fixCatOf(r);if(t&&t.toLowerCase().startsWith(q))C[t]=(C[t]||0)+1});
- const pl=Object.keys(P).sort().slice(0,10),cl=Object.keys(C).sort().slice(0,6);
+ const pl=Object.keys(P).sort().slice(0,40),cl=Object.keys(C).sort().slice(0,20);
  if(!pl.length&&!cl.length){b.hidden=true;return}
  b.innerHTML=pl.map(x=>'<button data-sgx="'+esc(x)+'">'+esc(x)+'<span>'+P[x]+'</span></button>').join('')
   +cl.map(x=>'<button data-sgx="'+esc(x)+'">'+esc(x)+' <i>category</i><span>'+C[x]+'</span></button>').join('')
@@ -3255,7 +3258,7 @@ $('fixQ').oninput=fixSug;$('fixQ').onfocus=()=>{if(FIX)fixSug()};
 $('fixQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('fixQ'))$('fixSug').hidden=true},150);
 function fixQCSug(){const q=catNorm($('fixQC').value.trim()),b=$('fixQCSug');if(!q||!FIXALL.length){b.hidden=true;return}
  const C={};FIXALL.forEach(r=>{const t=fixCatOf(r);if(t)C[t]=(C[t]||0)+1});
- const L=Object.keys(C).filter(t=>catNorm(t).startsWith(q)).sort().slice(0,15);
+ const L=Object.keys(C).filter(t=>catNorm(t).startsWith(q)).sort().slice(0,60);
  b.innerHTML=(L.length?L.map(t=>'<button data-qc="'+esc(t)+'">'+esc(t)+'<span>'+C[t]+'</span></button>').join(''):'<div class="sgfoot">Nothing like that.</div>')+'<button class="sgx" id="fixQCX">Close</button>';b.hidden=false;
  b.querySelectorAll('[data-qc]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('fixQC').value=x.dataset.qc;b.hidden=true});
  $('fixQCX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
