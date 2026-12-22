@@ -726,7 +726,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
  <div class="sb"><p class="rbp" id="ispHead" style="margin-top:0"></p>
   <div class="isphd"><span>Category</span><span>Memo</span><span>Tag</span><span>Amount</span><span></span></div>
   <div id="ispRows"></div>
-  <button class="fbbtn" id="ispAdd" type="button" style="margin-top:8px">Add another line</button>
+  <button class="fbbtn" id="ispClr" type="button" style="margin-top:8px">Clear all</button>
   <div class="isptot"><div><span>Split Total</span><b id="ispTS"></b></div><div><span>Remainder</span><b id="ispTR"></b></div><div class="tt"><span>Transaction Total</span><b id="ispTT"></b></div></div>
   <p class="ispsum" id="ispSum"></p>
   <label class="fixnc"><input type="checkbox" id="ispMem"> Remember this split for <b id="ispWho">this payee</b></label>
@@ -884,7 +884,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.136';
+const VERSION='0.4.137';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -893,6 +893,7 @@ const VERSION='0.4.136';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.137',d:'Dec 22, 2026',items:[['**Memo, Tag and Ref drop-downs only offer what starts with what you typed.**','Typing ALI was pulling up Salinas and TO was pulling up Boston, because the browser\u2019s own list matches anywhere inside a word. They now match from the front of the word only. Category is untouched, since matching part way through is how you find a subcategory when you cannot remember the main one.'],['**The split adds its own lines.**','Type an amount and tab out, and if there is anything left over a new line appears below it holding the leftover. Make the figures add up and the spare line goes away. The Add another line button is gone, and in its place there is Clear all, which empties the lines and puts the whole amount back on the first one.'],['**The split opens with one line, not two.**','Just the amount on line one. A second line only turns up once you need it.'],['**The it all adds up message is gone.**','The Remainder sitting at nothing says the same thing. The message box only speaks up now when something is actually stopping the save.']]},
  {v:'0.4.136',d:'Dec 22, 2026',items:[['**The split totals sit under the Amount column now, the way Quicken stacks them.**','Split Total, Remainder, then Transaction Total under a rule, right above Save split, with the figures lined up under the amounts instead of written across the bottom as a sentence. A remainder that is not yet nothing shows red.'],['**Books remembers the memos you use.**','Every memo already in your books \u2014 on a line, on a split part, or held against a payee \u2014 now fills the Memo drop-down, both the box up top and the one on each split line. It matches from the first letter you type, so the one-off memos stay out of the way.'],['**The message under the totals is readable.**','It sits in its own pale grey box with dark text, instead of pale green that disappeared against the button behind it.']]},
  {v:'0.4.135',d:'Dec 22, 2026',items:[['**Ref sits at the front of the edit row now, in front of Find payee.**','Same place Quicken keeps it, just after the date.'],['**The split lines read category, memo, tag, amount.**','Tag is new on a split line \u2014 each part can carry its own, with the same drop-down as the Tag box up top.'],['**The split opens with the whole amount on the first line.**','Type 1,200 of a 1,685 line and the next line shows 485 by itself. Whatever is not spoken for always lands on the one open line, so the parts add up to the line without any arithmetic. Add another line and that new one becomes the open one.']]},
  {v:'0.4.134',d:'Dec 22, 2026',items:[['**You can split a bank line before it goes in.**','Pick the line in Live bank transactions and press the new Split button next to Change. A box opens with the payee, the date and the amount at the top, and lines underneath for category, amount and memo. It keeps a running count of what is left to put, and will not save until the parts add up to the line exactly. The split goes into the register with the line.'],['**Tick remember and it is kept for that payee.**','The next line from the bank for that payee comes in already split, with no work at all. Tick percentages as well and it is remembered as shares rather than fixed amounts, so a bill that changes every month still splits right.'],['**A split line shows Split and the number of parts** where its category would be.','Setting a category on that line afterwards clears the split again.']]},
@@ -3077,13 +3078,23 @@ async function readImport(f){
 /* 0.4.133: the Memo, Tag and Ref boxes each offer what you have used before -
    what is on the lines in this window, plus whatever the payee memory holds */
 let IMPTAGS=null,IMPMEMOS=null;
+let IMPPOOL={m:[],g:[],n:[]};
+/* 0.4.137: a drop-down offers only what STARTS with what you have typed. The browser's
+   own list matches anywhere inside a word, which is why ALI was pulling up Salinas and
+   TO was pulling up Boston. The list is rebuilt from the front of the word as you type. */
+function poolFill(id,pool,val){const L=$(id);if(!L)return;
+ const v=String(val||'').trim().toLowerCase();
+ const hit=v?pool.filter(x=>String(x).toLowerCase().startsWith(v)):pool;
+ L.innerHTML=hit.slice(0,300).map(x=>'<option value="'+esc(x)+'"></option>').join('')}
 function impLists(){
- const opt=a=>[...new Set(a.filter(x=>x&&String(x).trim()))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true})).slice(0,300)
-   .map(x=>'<option value="'+esc(x)+'"></option>').join('');
+ const opt=a=>[...new Set(a.filter(x=>x&&String(x).trim()))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
  const rows=(IMP&&IMP.rows)||[],pay=PAYEES||[];
- const ml=$('impMemoL');if(ml)ml.innerHTML=opt(rows.map(o=>o.m).concat(pay.map(x=>x.mm),IMPMEMOS||[]).filter(x=>x!=='Transfer'));
- const tl=$('impTagL');if(tl)tl.innerHTML=opt(rows.map(o=>o.g).concat(pay.map(x=>x.tg),IMPTAGS||[]));
- const rl=$('impRefL');if(rl)rl.innerHTML=opt(['ATM','Deposit','Transfer','EFT','Check','Fee'].concat(rows.map(o=>o.n),pay.map(x=>x.rf)));
+ IMPPOOL.m=opt(rows.map(o=>o.m).concat(pay.map(x=>x.mm),IMPMEMOS||[]).filter(x=>x!=='Transfer'));
+ IMPPOOL.g=opt(rows.map(o=>o.g).concat(pay.map(x=>x.tg),IMPTAGS||[]));
+ IMPPOOL.n=opt(['ATM','Deposit','Transfer','EFT','Check','Fee'].concat(rows.map(o=>o.n),pay.map(x=>x.rf)));
+ poolFill('impMemoL',IMPPOOL.m,$('impMemo')&&$('impMemo').value);
+ poolFill('impTagL',IMPPOOL.g,$('impTag')&&$('impTag').value);
+ poolFill('impRefL',IMPPOOL.n,$('impRef')&&$('impRef').value);
  if(IMPTAGS===null){IMPTAGS=[];rpc('books_tags').then(t=>{IMPTAGS=t||[];impLists()}).catch(()=>{})}
  /* 0.4.136: the memos already used, so the Memo boxes have something to offer */
  if(IMPMEMOS===null){IMPMEMOS=[];rpc('books_memos').then(t=>{IMPMEMOS=t||[];impLists()}).catch(()=>{})}
@@ -3161,9 +3172,9 @@ function impSug(){const q=(IMP&&IMP.qs&&IMP.qs.size?IMP.qp:$('impQ').value).trim
 /* 0.4.30: Cancel beside the green Send button: the lines stay in the window, changed, and the button goes back to Change */
 $('impHq').onclick=()=>{$('impHelp').hidden=!$('impHelp').hidden};$('impHelpX').onclick=()=>{$('impHelp').hidden=true};
 $('impReadyX').onclick=()=>{IMP.ready=null;IMP.noPlain=true;drawImport();$('impCat').focus()};
-$('impTag').oninput=()=>{IMP.ready=null;drawImport()};$('impTag').onkeydown=e=>{if(e.key==='Enter'&&!$('impApply').disabled){e.preventDefault();$('impApply').click()}};
+$('impTag').oninput=()=>{poolFill('impTagL',IMPPOOL.g,$('impTag').value);IMP.ready=null;drawImport()};$('impTag').onkeydown=e=>{if(e.key==='Enter'&&!$('impApply').disabled){e.preventDefault();$('impApply').click()}};
 /* 0.4.133: Memo and Ref behave like Tag - type, press Enter, the lines change */
-['impMemo','impRef'].forEach(k=>{$(k).oninput=()=>{IMP.ready=null;drawImport()};
+['impMemo','impRef'].forEach(k=>{$(k).oninput=()=>{poolFill(k==='impMemo'?'impMemoL':'impRefL',k==='impMemo'?IMPPOOL.m:IMPPOOL.n,$(k).value);IMP.ready=null;drawImport()};
  $(k).onkeydown=e=>{if(e.key==='Enter'&&!$('impApply').disabled){e.preventDefault();$('impApply').click()}}});
 $('impQA').oninput=$('impQB').oninput=()=>{IMP.ready=null;IMP.noPlain=false;if(IMP.sel)IMP.sel.clear();drawImport()};
 function showAllImp(){IMP.noPlain=false;IMP.q='';IMP.qs=null;if(IMP.sel)IMP.sel.clear();$('impQ').value='';$('impQA').value='';$('impQB').value='';$('impSug').hidden=true}
@@ -3685,22 +3696,29 @@ function ispFind(t){t=String(t||'').trim();if(!t)return null;
 function ispDraw(){
  $('ispRows').innerHTML=ISP.parts.map((pt,i)=>'<div class="isprow"><input class="inp" list="ispCatL" data-ic2="'+i+'" placeholder="Category" autocomplete="off" value="'+esc(pt.t||'')+'"><input class="inp" list="impMemoL" data-im="'+i+'" placeholder="Memo" autocomplete="off" value="'+esc(pt.m||'')+'"><input class="inp" list="impTagL" data-ig="'+i+'" placeholder="Tag" autocomplete="off" value="'+esc(pt.g||'')+'"><input class="inp" data-ia="'+i+'" inputmode="decimal" placeholder="0.00" autocomplete="off" value="'+esc(pt.a||'')+'"><button type="button" class="xrow" data-ix="'+i+'" title="Take this line out" aria-label="Take this line out">&times;</button></div>').join('');
  $('ispRows').querySelectorAll('[data-ic2]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.ic2].t=e.value;ispSum()});
- $('ispRows').querySelectorAll('[data-ia]').forEach(e=>e.oninput=()=>{const pt=ISP.parts[+e.dataset.ia];pt.a=e.value;pt.auto=false;ispBal();ispSum()});
- $('ispRows').querySelectorAll('[data-im]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.im].m=e.value});
- $('ispRows').querySelectorAll('[data-ig]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.ig].g=e.value});
- $('ispRows').querySelectorAll('[data-ix]').forEach(e=>e.onclick=()=>{if(ISP.parts.length<=2)return;ISP.parts.splice(+e.dataset.ix,1);if(!ISP.parts.some(pt=>pt.auto))ISP.parts[ISP.parts.length-1].auto=true;ispBal();ispDraw()});
+ $('ispRows').querySelectorAll('[data-ia]').forEach(e=>{
+  e.oninput=()=>{const pt=ISP.parts[+e.dataset.ia];pt.a=e.value;pt.auto=false;ispSum()};
+  e.onchange=()=>{const n=ISP.parts.length;ispFit();if(ISP.parts.length!==n){ispDraw();
+   const r=$('ispRows').querySelectorAll('.isprow');
+   if(ISP.parts.length>n&&r.length)r[r.length-1].querySelector('[data-ic2]').focus()}else ispSum()}});
+ $('ispRows').querySelectorAll('[data-im]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.im].m=e.value;poolFill('impMemoL',IMPPOOL.m,e.value)});
+ $('ispRows').querySelectorAll('[data-ig]').forEach(e=>e.oninput=()=>{ISP.parts[+e.dataset.ig].g=e.value;poolFill('impTagL',IMPPOOL.g,e.value)});
+ $('ispRows').querySelectorAll('[data-ix]').forEach(e=>e.onclick=()=>{ISP.parts.splice(+e.dataset.ix,1);ispFit();ispDraw()});
  ispSum()}
-/* whatever is not spoken for lands on the one open line, so the parts always add up to
-   the line - type 1200 of 1685 on the first line and the next one shows 485 by itself */
-function ispBal(){
- const tot=Math.abs(ISP.amt);let ai=-1;
- for(let i=0;i<ISP.parts.length;i++)if(ISP.parts[i].auto)ai=i;
- if(ai<0)return;
+/* 0.4.137: the window keeps itself tidy. Whatever is not spoken for drops onto one open
+   line at the bottom, carrying the leftover. Make the figures add up and that line goes
+   away again, so there is never a spare row and never an Add line button to press. */
+function ispFit(){
+ const tot=Math.abs(ISP.amt);
+ let ai=-1;for(let i=0;i<ISP.parts.length;i++)if(ISP.parts[i].auto)ai=i;
  let used=0;ISP.parts.forEach((pt,i)=>{if(i!==ai)used+=Math.abs(ispNum(pt.a))});
  const left=Math.round((tot-used)*100)/100;
- ISP.parts[ai].a=left>0?left.toFixed(2):'';
- const e=$('ispRows')&&$('ispRows').querySelector('[data-ia="'+ai+'"]');
- if(e&&document.activeElement!==e)e.value=ISP.parts[ai].a}
+ if(ai>=0){
+  if(left>0.004)ISP.parts[ai].a=left.toFixed(2);
+  else if(!String(ISP.parts[ai].t||'').trim()&&!String(ISP.parts[ai].m||'').trim()&&!String(ISP.parts[ai].g||'').trim())ISP.parts.splice(ai,1);
+  else ISP.parts[ai].a=''}
+ else if(left>0.004)ISP.parts.push({t:'',a:left.toFixed(2),m:'',g:'',auto:true});
+ if(!ISP.parts.length)ISP.parts.push({t:'',a:tot.toFixed(2),m:'',g:'',auto:false})}
 function ispNum(v){const n=parseFloat(String(v==null?'':v).replace(/[$,\s]/g,''));return isFinite(n)?n:0}
 function ispSum(){
  const tot=Math.abs(ISP.amt);
@@ -3715,15 +3733,14 @@ function ispSum(){
  const bad=typed.length-typed.filter(pt=>ispFind(pt.t)).length;
  let tail;
  if(over>0)tail='<span class="left">'+money(over)+' too much</span>';
- else if(left>0)tail='<span class="left">'+money(left)+' still to put</span>';
- else if(bad)tail='<span class="left">'+bad+(bad===1?' line has':' lines have')+' a category Books doesn\u2019t know</span>';
+ else if(bad)tail='<span class="left">'+bad+(bad===1?' line needs':' lines need')+' a category Books knows</span>';
  else if(real.length<2)tail='<span class="left">a split needs two lines with an amount</span>';
- else tail='<span class="ok">it all adds up</span>';
+ else tail='';
  $('ispTS').textContent=money(used*neg);
  $('ispTR').textContent=money((over>0?-over:left)*neg);
  $('ispTR').className=(over>0||left>0)?'off':'';
  $('ispTT').textContent=money(ISP.amt);
- $('ispSum').innerHTML=tail;
+ $('ispSum').innerHTML=tail;$('ispSum').style.display=tail?'':'none';
  $('ispPctW').hidden=!$('ispMem').checked;
  $('ispGo').disabled=!(real.length>=2&&!bad&&over<=0&&left<=0);
  return left}
@@ -3731,15 +3748,15 @@ function openIsp(){
  const L=impTargets();
  if(L.length!==1){$('impErr').textContent=L.length?'Pick one line to split \u2014 '+L.length+' are picked right now.':'Pick the line you want to split first.';return}
  const o=L[0];$('impErr').textContent='';
- ISP={row:o,amt:o.a,parts:(o.s&&o.s.length?o.s.map(pt=>({t:catOrX(pt.c)||'',a:Math.abs(pt.a||0).toFixed(2),m:pt.m||'',g:pt.g||'',auto:false})):[{t:catOrX(o.c)||'',a:Math.abs(o.a).toFixed(2),m:'',g:'',auto:false},{t:'',a:'',m:'',g:'',auto:true}])};
- ispCatList();impLists();ispBal();
+ ISP={row:o,amt:o.a,parts:(o.s&&o.s.length?o.s.map(pt=>({t:catOrX(pt.c)||'',a:Math.abs(pt.a||0).toFixed(2),m:pt.m||'',g:pt.g||'',auto:false})):[{t:catOrX(o.c)||'',a:Math.abs(o.a).toFixed(2),m:'',g:'',auto:false}])};
+ ispCatList();impLists();ispFit();
  $('ispHead').textContent=o.p+' \u00b7 '+fd(o.d)+', '+o.d.slice(0,4)+' \u00b7 '+money(o.a);
  $('ispWho').textContent=o.p;$('ispMem').checked=false;$('ispPct').checked=false;$('ispErr').textContent='';
  ispDraw();$('ovIsp').classList.add('show');
  setTimeout(()=>{const f=$('ispRows').querySelector('[data-ic2]');if(f)f.focus()},50)}
 $('impSplit').onclick=openIsp;
-$('ispAdd').onclick=()=>{ISP.parts.forEach(pt=>{pt.auto=false});ISP.parts.push({t:'',a:'',m:'',g:'',auto:true});ispBal();ispDraw();
- setTimeout(()=>{const r=$('ispRows').querySelectorAll('[data-ic2]');if(r.length)r[r.length-1].focus()},30)};
+$('ispClr').onclick=()=>{ISP.parts=[{t:'',a:Math.abs(ISP.amt).toFixed(2),m:'',g:'',auto:false}];ispDraw();
+ setTimeout(()=>{const f=$('ispRows').querySelector('[data-ic2]');if(f)f.focus()},30)};
 $('ispMem').onchange=ispSum;
 $('ispNo').onclick=()=>$('ovIsp').classList.remove('show');
 $('ispGo').onclick=async()=>{
