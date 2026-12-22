@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.161';
+const VERSION='0.4.162';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.161';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.162',d:'Dec 22, 2026',items:[['<b>Schedule D for 2020 through 2023.</b>','The blank Schedule D for those years is now on the site too, so the Schedule D button fills that year’s own form instead of reaching for the 2025 one. 2024 isn’t in yet.'],['<b>The Schedule D button reads the form instead of assuming.</b>','It now finds the short-term and long-term total lines by reading the form itself, the same way the 8949 button does, so a year whose layout differs still lands on lines 3 and 10.']]},
+
  {v:'0.4.161',d:'Dec 22, 2026',items:[['<b>Tax forms for 2020 through 2025.</b>','The blank 8949 for every year from 2020 to 2025 is now on the site, so picking an older year fills that year’s own form instead of a 2025 one.'],['<b>Books reads each year’s form instead of assuming.</b>','The IRS moved things around over the years — 2020 to 2024 take 14 sales to a page and 2025 takes 11, and the boxes aren’t the same either. Books now looks at the blank form it loads and works out where the rows, the name, the totals and the tick box actually are. Before 2025 it ticks box C and box F; from 2025 on, box I and box L, which are the ones the IRS added for coins. One less thing to get wrong when a new year comes out.']]},
  
  {v:'0.4.160',d:'Dec 22, 2026',items:[['<b>Every new crypto account asks whether it’s a retirement account.</b>','When you add or edit an Investments account there’s now a tick box for Roth IRA, traditional IRA, SEP or 401(k), with a line explaining that trades inside one aren’t taxed. Tick it and Books keeps that account off Form 8949 and Schedule D. It only shows for Investments accounts, and it starts unticked, so nobody has to know to go looking for it.']]},
@@ -4385,6 +4387,19 @@ async function g8Make(every){
              :'Form 8949 consolidated filled in \u2014 it says \u201csee attached statement\u201d with code M, so send the spreadsheet along with it');
  }catch(e){toast(e.message)}
  finally{btn.disabled=false;btn.textContent=was}}
+/* 0.4.162: find the Schedule D cells for a year by reading the PDF's own field names,
+   rather than naming them one by one. Part I's last row is line 3, Part II's is line 10. */
+function g8SDMap(PDFLib,F){
+ const out={st:[],lt:[],name:null},cell=/Table_Part(I{1,2})\[0\]\.Row(\d+)\[0\]\.f\d+_(\d+)\[0\]$/,plain=/\.f\d+_(\d+)\[0\]$/;
+ const rows={I:{},II:{}},page=[];
+ F.getFields().forEach(f=>{if(!(f instanceof PDFLib.PDFTextField))return;const n=f.getName(),m=cell.exec(n);
+  if(m){const part=m[1],r=+m[2];(rows[part][r]=rows[part][r]||[]).push([+m[3],n]);return}
+  const q=plain.exec(n);if(q)page.push([+q[1],n])});
+ const last=part=>{const ks=Object.keys(rows[part]).map(Number);if(!ks.length)return [];
+  const r=Math.max.apply(null,ks);return rows[part][r].sort((a,b)=>a[0]-b[0]).map(x=>x[1])};
+ out.st=last('I');out.lt=last('II');
+ if(page.length)out.name=page.sort((a,b)=>a[0]-b[0])[0][1];
+ return out}
 async function g8SchedD(){
  const y=$('g8Y').value,R=f8949(y);if(!R.length){toast('Nothing to report for '+y);return}
  const nm=($('g8Nm').value||'').trim(),btn=$('g8SD'),was=btn.textContent;btn.disabled=true;btn.textContent='Filling\u2026';
@@ -4397,13 +4412,15 @@ async function g8SchedD(){
    try{t.setFontSize(sz||8)}catch(e3){}
    try{t.updateAppearances(HELV)}catch(e4){}}catch(e){}};
   const st=g8Tot(R.filter(x=>!x.lt)),lt=g8Tot(R.filter(x=>x.lt));
-  const P='topmostSubform[0].Page1[0].';
-  set(P+'f1_1[0]',nm,9);
-  /* line 3 takes the Box C or Box I totals and line 10 the Box F or Box L totals,
-     which are the lines the 8949 above checks for coins with no 1099-DA */
-  const S3=P+'Table_PartI[0].Row3[0].',L10=P+'Table_PartII[0].Row10[0].';
-  set(S3+'f1_15[0]',g8Money(st.p));set(S3+'f1_16[0]',g8Money(st.c));set(S3+'f1_18[0]',g8Money(st.g));
-  set(L10+'f1_35[0]',g8Money(lt.p));set(L10+'f1_36[0]',g8Money(lt.c));set(L10+'f1_38[0]',g8Money(lt.g));
+  /* read the year's own layout instead of hard-coding it, so older Schedule Ds fill in too */
+  const M=g8SDMap(PDFLib,F);
+  if(!M.st.length||!M.lt.length)throw new Error('Could not read the Schedule D layout for '+y+'.');
+  if(M.name)set(M.name,nm,9);
+  /* the last row of Part I is line 3 and the last row of Part II is line 10 — the
+     Box C / Box I and Box F / Box L lines, the ones the 8949 above checks for coins
+     with no 1099-DA. Columns run proceeds, cost, adjustments, gain. */
+  set(M.st[0],g8Money(st.p));set(M.st[1],g8Money(st.c));set(M.st[3]||M.st[2],g8Money(st.g));
+  set(M.lt[0],g8Money(lt.p));set(M.lt[1],g8Money(lt.c));set(M.lt[3]||M.lt[2],g8Money(lt.g));
   try{F.flatten()}catch(e){}
   saveBlob(new Blob([await doc.save()],{type:'application/pdf'}),'Schedule D '+y+'.pdf');
   toast('Schedule D filled in on lines 3 and 10. The other lines are left blank for the rest of your return.');
