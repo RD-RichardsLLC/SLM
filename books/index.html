@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.108';
+const VERSION='0.4.109';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.108';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.109',d:'Dec 22, 2026',items:[['**Control F always brings the find window back now.**','If the window was already open, including shrunk down to just its title bar, Control F did nothing at all, so a window that got out of sight could not be got back without reloading the page. It now unshrinks it and puts the cursor back in the box.']]},
  {v:'0.4.108',d:'Dec 22, 2026',items:[['**Replace now tells you it worked.**','Pressing Replace changed the lines but said nothing you could see from inside the window, so there was no way to tell it had done anything. It now puts a green tick and a count down in the bottom corner of the window, like 2 lines changed, and clears itself when you start the next search.'],['**The date box is now the size of a date.**','It was stretching the full width of the field, which threw the little calendar button away over at the far end. The box now sits at the start of the field with the calendar button right beside it. (This one went in with 0.4.107 and missed its note.)']]},
  {v:'0.4.107',d:'Dec 22, 2026',items:[['**A New find button takes you back to the small find box.**','Once you pressed Find all there was no way back to the short Transaction find box without closing the whole thing and starting again. The Transaction results window now has a New find button beside Find all. It empties what you searched for and puts the short box back, the way Quicken does it.']]},
  {v:'0.4.106',d:'Dec 22, 2026',items:[['**Bank lines now show the year.**','The date on every line waiting to come in read Dec 4 with no year, so there was no way to tell last December from this one. It now reads Dec 4, 2026.']]},
@@ -1504,6 +1505,13 @@ let INL=null,INLDATE=null,INLFOCUS=null,INLCANCEL=null;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&INL&&$('iRow')&&!document.querySelector('.ov.show')&&!$('iRow').contains(document.activeElement)){if(INLCANCEL)INLCANCEL();else{INL=null;drawReg(false)}}});const WIDE=()=>matchMedia('(min-width:900px)').matches;
 document.addEventListener('keydown',e=>{
  if(e.key==='F1'){e.preventDefault();if(!document.querySelector('.ov.show'))openKeys();return}
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='f'&&TAB==='reg'&&WIDE()){
+  const ovf=$('ovFix'),other=[...document.querySelectorAll('.ov.show')].filter(x=>x.id!=='ovFix');
+  if(!other.length){e.preventDefault();
+   if(ovf.classList.contains('show')){$('fixSheet').classList.remove('rolled');$('fixMin').textContent='\u2013';
+    const el=$(FIXIN[$('fixLook').value]);if(el)el.focus()}
+   else openFix();
+   return}}
  if(TAB!=='reg'||!WIDE()||document.querySelector('.ov.show'))return;
  const k=e.key.toLowerCase(),row=$('iRow'),inRow=row&&row.contains(document.activeElement),ae=document.activeElement;
  if(e.altKey&&!e.ctrlKey&&k==='n'){e.preventDefault();$('fab').click();return}
