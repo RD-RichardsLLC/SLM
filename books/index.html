@@ -154,13 +154,20 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fxlead{font-size:14px;font-weight:700;color:#334;min-width:62px}
 #ovFix .fixtop{flex:0 0 auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:11px 16px;background:#eef2f8;border-bottom:1px solid #c3ccda}
 #ovFix .fxsel{width:auto!important;min-width:140px;margin:0!important;flex:0 0 auto}
-#ovFix .fxval{flex:0 0 280px;min-width:0}
+#ovFix .fxval{flex:0 0 300px;min-width:0}
 #ovFix .sheet.big .fxval{flex:1 1 240px}#ovFix .fxvin{position:relative}
 #ovFix .fxvin .inp{width:100%;margin:0}
 #ovFix .fixtop .impbtn,#ovFix .fixfoot .impbtn{flex:0 0 auto!important;width:auto!important;height:auto;min-height:42px;margin:0;padding:0 16px;white-space:nowrap}
+#ovFix .sheet.small .fixtop .impbtn{min-height:26px!important;padding:0 12px!important;font-size:13px!important;border-radius:6px}
+#ovFix .sheet.small .fixtop select,#ovFix .sheet.small .fixtop input:not([type=checkbox]){height:26px!important;min-height:0!important;line-height:26px!important;padding:0 8px!important;font-size:13px!important;border-radius:5px!important;border-width:1px!important;box-shadow:none!important}
+#ovFix .sheet.small .fxlead{font-size:13px;min-width:40px}
+#ovFix .sheet.small .fixtop{gap:7px}
+#ovFix .sheet.small .fixnc input[type=checkbox]{width:14px;height:14px;margin:0}
 #ovFix .fixtop .fixnc{margin:0;white-space:nowrap;font-size:13px}
 #ovFix .fxticks{display:flex;gap:18px;align-items:center;flex-wrap:wrap;flex:1 1 100%;padding-left:0}
 #ovFix .fxtr{margin-left:auto;margin-right:0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#ovFix .sheet.small .fxtr{margin-right:225px}
+@media(max-width:1060px){#ovFix .sheet.small .fxtr{margin-right:0}}
 #ovFix .sheet.small .fxticks{justify-content:flex-start}
 #ovFix .fixfnd{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px 4px}
 #ovFix .fxba{margin-left:auto}
@@ -180,13 +187,14 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fxwith{color:var(--sub);font-size:14px}
 #ovFix .fixhint{color:var(--sub);font-size:15px;padding:16px 4px}
 #ovFix .sheet{overflow:hidden;flex:none;max-width:99vw;max-height:96vh;transition:width .12s,height .12s}
-#ovFix .sheet.small{width:min(900px,94vw);height:auto;min-width:0;resize:none}
-#ovFix .sheet.small .sh{padding:10px 16px 6px}
-#ovFix .sheet.small .fixtop{padding:8px 16px 4px}
-#ovFix .sheet.small .fxticks{padding:0 0 4px 0;gap:18px}
+#ovFix .sheet.small{width:min(1000px,94vw);height:auto;min-width:0;resize:none}
+#ovFix .sheet.small .sh{padding:6px 14px 5px}
+#ovFix .sheet.small .sh b{font-size:15px}
+#ovFix .sheet.small .fixtop{padding:7px 14px 3px}
+#ovFix .sheet.small .fxticks{padding:0 0 3px 0;gap:14px}
 #ovFix .sheet.small .fixtop .fixnc{font-size:12.5px}
-#ovFix .sheet.small .fixfoot{padding:5px 14px;border-top:1px solid var(--line)}
-#ovFix .sheet.small .fixfoot .fbbtn{min-height:30px;padding:0 14px;font-size:14px}
+#ovFix .sheet.small .fixfoot{padding:4px 12px;border-top:1px solid var(--line)}
+#ovFix .sheet.small .fixfoot .fbbtn{min-height:26px;padding:0 13px;font-size:13px}
 #ovFix .sheet.big{width:min(1240px,96vw);height:min(760px,90vh);min-width:660px;min-height:380px;resize:both}
 #ovFix .sheet.small .fixfnd,#ovFix .sheet.small #fixBody,#ovFix .sheet.small .fixrep{display:none!important}
 #ovFix .sheet.small .fixtop{border-bottom:0}
@@ -816,8 +824,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.85';
+const VERSION='0.4.86';
 const HISTORY=[
+ {v:'0.4.86',d:'Dec 21, 2026',items:[['**Transaction find is shorter and wider.**','The boxes and buttons inside it were about twice the size they needed to be, which is what kept making the window tall. They are now the size Quicken uses, so the window is a thin strip. Search backward sits just to the left of the Find button.'],['**Typing a payee or category only brings up names that start with what you typed.**','Typing HU for Hungry Howie\u0027s was bringing up GitHub, because GitHub has HU in the middle of it. Now it matches from the first letter, so H only gives you names beginning with H. This is fixed in the register, the payee list and the find window.']]},
  {v:'0.4.85',d:'Dec 21, 2026',items:[['**Transaction find is laid out like the screenshot now.**','The box you type in no longer stretches across the whole window. It is a set width, with Find and Find all right beside it and empty space after, so the whole box sits narrower on the screen. Nothing about the way it works changed, only the size and where things sit.']]},
  {v:'0.4.84',d:'Dec 21, 2026',items:[['**Ctrl+F opens Transaction find now.**','It was still bringing up the old Find in this account box, which is why the new one never showed up when you pressed it. Ctrl+F goes to Transaction find from here on. The old box is still on its own Find button if you want it.'],['**The small box is wider and shorter.**','It was too tall for what little is in it. The bar along the bottom is now the same height as the strip at the top, and the box is wider so the drop-downs and the typing box have proper room.'],['**The ticks moved.**','Find in any field by default sits all the way over on the left. Search backward sits under Find and Find all. Just this account is in between.']]},
  {v:'0.4.83',d:'Dec 21, 2026',items:[['**Click Date on any list to flip the order.**','The register already let you click Date to put it oldest first or newest first. The other lists of lines did not. Now the same click works on the found list in Find and replace, on the reconcile window, on the reimbursables table, and on both coin registers. A small arrow beside the word Date shows which way it is sorted, down for newest first and up for oldest first.']]},
@@ -2805,7 +2814,7 @@ $('eAcct').onclick=()=>{
 $('eP').oninput=()=>{
  const q=$('eP').value.trim().toLowerCase();
  if(q.length<2){$('eSugg').style.display='none';return}
- const m=PAYEES.filter(p=>p.p&&p.p.toLowerCase().includes(q)).sort((a,b)=>(b.p.toLowerCase().startsWith(q))-(a.p.toLowerCase().startsWith(q))||b.n-a.n).slice(0,5);
+ const m=PAYEES.filter(p=>p.p&&p.p.toLowerCase().startsWith(q)).sort((a,b)=>b.n-a.n).slice(0,5);
  if(!m.length){$('eSugg').style.display='none';return}
  $('eSugg').innerHTML=m.map((p,i)=>'<button data-i="'+i+'">'+esc(p.p)+'<small>'+esc([ACCTS[p.acct]&&ACCTS[p.acct].name,catName(p.c)].filter(Boolean).join(' · '))+'</small></button>').join('');
  $('eSugg').style.display='block';
@@ -3001,7 +3010,7 @@ function impAmtTxt(){const t=impAmtV('impQA'),u=impAmtV('impQB');return t&&u?' w
 function impHit(o){if(!impAmtHit(o))return false;if(IMP.qs&&IMP.qs.size)return IMP.qs.has(o.p);const q=(IMP.q||'').trim().toLowerCase();/* 0.4.37: matches from the start of the name, so lo finds Lowe's and Love's but not Florida */return !q||(o.p||'').toLowerCase().startsWith(q)}
 /* 0.4.22: Change payee name to lists your payee names as you type, like Quicken */
 function impNmSug(){const q=$('impNm').value.trim().toLowerCase(),b=$('impNmSug');if(!q){b.hidden=true;return}
- const all=[...new Set(PAYEES.map(x=>x.p).filter(Boolean))],st=all.filter(p=>p.toLowerCase().startsWith(q)),inn=all.filter(p=>!p.toLowerCase().startsWith(q)&&p.toLowerCase().includes(q)),L=st.sort((a,c)=>a.localeCompare(c)).concat(inn.sort((a,c)=>a.localeCompare(c))).slice(0,12);
+ const all=[...new Set(PAYEES.map(x=>x.p).filter(Boolean))],L=all.filter(p=>p.toLowerCase().startsWith(q)).sort((a,c)=>a.localeCompare(c)).slice(0,12);
  if(!L.length||L.length===1&&L[0].toLowerCase()===q){b.hidden=true;return}
  b.innerHTML=L.map(p=>'<button data-pn="'+esc(p)+'">'+esc(p)+'</button>').join('')+'<button class="sgx" id="impNmX">Close</button>';b.hidden=false;
  b.querySelectorAll('[data-pn]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('impNm').value=x.dataset.pn;b.hidden=true;drawImport();$('impCat').focus()});
@@ -3157,7 +3166,7 @@ function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new 
   fixClear();const e=$(FIXIN[$('fixLook').value]);if(e)e.focus()})
  .catch(e=>{$('fixBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'})}
 function fixSug(){const q=$('fixQ').value.trim().toLowerCase(),b=$('fixSug');if(!q||!FIXALL.length){b.hidden=true;return}
- const C={};FIXALL.filter(r=>(r.p||'').toLowerCase().includes(q)).forEach(r=>C[r.p]=(C[r.p]||0)+1);
+ const C={};FIXALL.filter(r=>(r.p||'').toLowerCase().startsWith(q)).forEach(r=>C[r.p]=(C[r.p]||0)+1);
  const L=Object.keys(C).sort().slice(0,15);if(!L.length||(L.length===1&&L[0].toLowerCase()===q)){b.hidden=true;return}
  b.innerHTML=L.map(p=>'<button data-sg="'+esc(p)+'">'+esc(p)+'<span>'+C[p]+'</span></button>').join('')+'<button class="sgx" id="fixSgX">Close</button>';b.hidden=false;
  b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('fixQ').value=x.dataset.sg;b.hidden=true});
@@ -3166,7 +3175,7 @@ $('fixQ').oninput=fixSug;$('fixQ').onfocus=()=>{if(FIX)fixSug()};
 $('fixQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('fixQ'))$('fixSug').hidden=true},150);
 function fixQCSug(){const q=catNorm($('fixQC').value.trim()),b=$('fixQCSug');if(!q||!FIXALL.length){b.hidden=true;return}
  const C={};FIXALL.forEach(r=>{const t=fixCatOf(r);if(t)C[t]=(C[t]||0)+1});
- const L=Object.keys(C).filter(t=>catNorm(t).includes(q)).sort().slice(0,15);
+ const L=Object.keys(C).filter(t=>catNorm(t).startsWith(q)).sort().slice(0,15);
  b.innerHTML=(L.length?L.map(t=>'<button data-qc="'+esc(t)+'">'+esc(t)+'<span>'+C[t]+'</span></button>').join(''):'<div class="sgfoot">Nothing like that.</div>')+'<button class="sgx" id="fixQCX">Close</button>';b.hidden=false;
  b.querySelectorAll('[data-qc]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('fixQC').value=x.dataset.qc;b.hidden=true});
  $('fixQCX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
