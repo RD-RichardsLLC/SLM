@@ -848,8 +848,16 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.96';
+const VERSION='0.4.97';
+(function(){try{
+ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  if(!j||!j.version||j.version===VERSION)return;
+  var k='bkGot_'+j.version;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(_){}
+  location.replace(location.pathname+'?v='+encodeURIComponent(j.version));
+ }).catch(function(){});
+}catch(_){}})();
 const HISTORY=[
+ {v:'0.4.97',d:'Dec 21, 2026',items:[['**Books now picks up a new version by itself.**','Your browser was holding on to the page for about ten minutes, so a fix could be live and you would still be looking at the old one. Books now checks on opening and loads the newer build if there is one.'],['**The category list knows about categories inside splits.**','Typing INS or Cargo said nothing like that, because the list was only built from the top line of each transaction, and on a split that line just says Split. It now reads every split line too.'],['**Typing part of a category name finds it.**','Categories read like Insurance (Business): Cargo, so typing cargo matched nothing. It now matches the start of any part of the name, so cargo finds it and ins still finds Insurance.']]},
  {v:'0.4.96',d:'Dec 21, 2026',items:[['**The name list that drops down scrolls properly.**','The find box was clipping anything that hung below it, so the list got cut off at the edge of the window with no way to reach the rest. It now hangs over the edge and scrolls.'],['**It offers more names.**','It stopped at 15. It now offers up to 60, and you scroll the list.']]},
  {v:'0.4.95',d:'Dec 21, 2026',items:[['**The Done button works.**','It had never been connected to anything, so clicking it did nothing and you had to use the X. Every other button in that window was checked at the same time and the rest were fine.']]},
  {v:'0.4.94',d:'Dec 21, 2026',items:[['**Is between, for amounts and dates.**','Pick Amount or Date and choose Is between, and a second box appears with the word and in the middle. Is between 100.00 and 500.00 gives you everything in that range. Dates work the same way.']]},
@@ -3244,7 +3252,8 @@ function fixSug(){const q=$('fixQ').value.trim().toLowerCase(),b=$('fixSug');if(
 function fixXSug(){const q=$('fixQX').value.trim().toLowerCase(),b=$('fixQXSug');
  if(!q||!FIXALL.length){b.hidden=true;return}
  const P={},C={};FIXALL.forEach(r=>{const p=r.p||'';if(p.toLowerCase().startsWith(q))P[p]=(P[p]||0)+1;
-  const t=fixCatOf(r);if(t&&t.toLowerCase().startsWith(q))C[t]=(C[t]||0)+1});
+  const t=fixCatOf(r),tl=(t||'').toLowerCase();
+  if(t&&(tl.startsWith(q)||tl.split(':').some(x=>x.trim().startsWith(q))))C[t]=(C[t]||0)+1});
  const pl=Object.keys(P).sort().slice(0,40),cl=Object.keys(C).sort().slice(0,20);
  if(!pl.length&&!cl.length){b.hidden=true;return}
  b.innerHTML=pl.map(x=>'<button data-sgx="'+esc(x)+'">'+esc(x)+'<span>'+P[x]+'</span></button>').join('')
@@ -3257,8 +3266,10 @@ $('fixQX').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('fixQX'))$('
 $('fixQ').oninput=fixSug;$('fixQ').onfocus=()=>{if(FIX)fixSug()};
 $('fixQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('fixQ'))$('fixSug').hidden=true},150);
 function fixQCSug(){const q=catNorm($('fixQC').value.trim()),b=$('fixQCSug');if(!q||!FIXALL.length){b.hidden=true;return}
- const C={};FIXALL.forEach(r=>{const t=fixCatOf(r);if(t)C[t]=(C[t]||0)+1});
- const L=Object.keys(C).filter(t=>catNorm(t).startsWith(q)).sort().slice(0,60);
+ const C={};Object.keys(FIXBY).forEach(id=>FIXBY[id].forEach(r=>{
+  const t=r.x&&r.xa?'Transfer: ['+acctName(r.xa)+']':(r.c?catName(r.c):'');if(t)C[t]=(C[t]||0)+1}));
+ const seg=t=>{const s=catNorm(t);return s.startsWith(q)||s.split(':').some(x=>x.trim().startsWith(q))};
+ const L=Object.keys(C).filter(seg).sort().slice(0,60);
  b.innerHTML=(L.length?L.map(t=>'<button data-qc="'+esc(t)+'">'+esc(t)+'<span>'+C[t]+'</span></button>').join(''):'<div class="sgfoot">Nothing like that.</div>')+'<button class="sgx" id="fixQCX">Close</button>';b.hidden=false;
  b.querySelectorAll('[data-qc]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('fixQC').value=x.dataset.qc;b.hidden=true});
  $('fixQCX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
