@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.111';
+const VERSION='0.4.112';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,7 @@ const VERSION='0.4.111';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.112',d:'Dec 22, 2026',items:[['**The arrow stuck on the screen is gone.**','Dragging a window taller or shorter by the grab handle at its bottom left the mouse still hooked on to that handle afterwards, so the resize arrow stayed burned on the page even after the window was closed. It lets go now the moment you let go of the button.'],['**The short find box and the big results list keep their own sizes.**','They were sharing one saved height, so a size set on one got forced on the other. Each keeps its own now.']]},
  {v:'0.4.111',d:'Dec 22, 2026',items:[['**You can now show only the bank lines that still need a category.**','Beside the Date heading there are three buttons: All, Need a category, and Already have one, each with its own count. Need a category shows only the orange ones, Already have one shows only the lines that came in with a category suggested.'],['**Click Date in the bank lines to flip the order.**','There is now a Date heading at the top of the list. Click it once and the oldest come first, click it again and the newest come back to the top. The arrow shows which way it is sorted. (Went in with 0.4.110.)']]},
  {v:'0.4.109',d:'Dec 22, 2026',items:[['**Control F always brings the find window back now.**','If the window was already open, including shrunk down to just its title bar, Control F did nothing at all, so a window that got out of sight could not be got back without reloading the page. It now unshrinks it and puts the cursor back in the box.']]},
  {v:'0.4.108',d:'Dec 22, 2026',items:[['**Replace now tells you it worked.**','Pressing Replace changed the lines but said nothing you could see from inside the window, so there was no way to tell it had done anything. It now puts a green tick and a count down in the bottom corner of the window, like 2 lines changed, and clears itself when you start the next search.'],['**The date box is now the size of a date.**','It was stretching the full width of the field, which threw the little calendar button away over at the far end. The box now sits at the start of the field with the calendar button right beside it. (This one went in with 0.4.107 and missed its note.)']]},
@@ -3182,6 +3183,13 @@ function fixHit(r,k,op,v){
 let FIXCUR=-1,FIXBY={},FIXTERM='',FIXQ=null;
 function fixMode(small){const s=$('fixSheet');setTimeout(fixAlign,0);
  s.classList.toggle('small',!!small);s.classList.toggle('big',!small);
+ /* 0.4.112: a height saved by dragging the grab handle was being forced on BOTH sizes of this
+    window, which left the short find box stuck tall on every load. The short box ignores it now. */
+ {let v=0;try{v=+(JSON.parse(localStorage.getItem('books_winh')||'{}')['ovFix'])||0}catch(_){}
+  const fits=small?(v>=190&&v<=430):(v>=380);
+  if(fits){s.style.setProperty('height',Math.min(v,innerHeight-12)+'px','important');
+   s.style.setProperty('max-height','calc(100vh - 10px)','important')}
+  else{s.style.removeProperty('height');s.style.removeProperty('max-height')}}
  $('fixTitle').textContent=small?'Transaction find':'Transaction results';
  $('fixReset').hidden=!!small;$('fixGo').hidden=!!small;if($('fixNew'))$('fixNew').hidden=!!small;
  $('fixClose').textContent=small?'Close':'Done'}
@@ -5357,18 +5365,23 @@ $('undoGo').onclick=undoAsk;
  try{const v=+localStorage.getItem('books_imph');if(v>300)sh.style.setProperty('--imph',v+'px')}catch(_){}
  g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const y0=e.clientY,h0=sh.getBoundingClientRect().height;g.setPointerCapture(e.pointerId);
   const mv=ev=>{const h=Math.max(320,Math.min(innerHeight-10,h0+(ev.clientY-y0)));sh.style.setProperty('--imph',h+'px')};
-  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);try{localStorage.setItem('books_imph',Math.round(sh.getBoundingClientRect().height))}catch(_){}};
-  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)})}
+  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
+   try{if(g.hasPointerCapture&&g.hasPointerCapture(e.pointerId))g.releasePointerCapture(e.pointerId)}catch(_){}
+   try{localStorage.setItem('books_imph',Math.round(sh.getBoundingClientRect().height))}catch(_){}};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)})}
 /* 0.4.32: every pop-up window gets the little bar on its bottom edge: drag it to make the window taller or shorter (width stays). Books remembers each one. */
 document.querySelectorAll('.ov').forEach(o=>{if(o.id==='ovImp'||o.id==='ovLogin')return;const sh=o.querySelector(':scope > .sheet');if(!sh||sh.querySelector(':scope > .wgrip'))return;
  sh.style.position='relative';const g=document.createElement('div');g.className='wgrip';g.title='Drag to make the window taller or shorter';sh.appendChild(g);
  const setH=h=>{sh.style.setProperty('height',h+'px','important');sh.style.setProperty('max-height','calc(100vh - 10px)','important')};
  /* 0.4.58: never taller than the screen, even if a bigger height was saved on a bigger screen */
- const fitH=()=>{try{const v=+(JSON.parse(localStorage.getItem('books_winh')||'{}')[o.id]);if(v>200)setH(Math.min(v,innerHeight-12))}catch(_){}};fitH();window.addEventListener('resize',fitH);
+ const fitH=()=>{if(o.id==='ovFix')return;try{const v=+(JSON.parse(localStorage.getItem('books_winh')||'{}')[o.id]);if(v>200)setH(Math.min(v,innerHeight-12))}catch(_){}};fitH();window.addEventListener('resize',fitH);
  g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const y0=e.clientY,h0=sh.getBoundingClientRect().height;g.setPointerCapture(e.pointerId);
   const mv=ev=>setH(Math.max(200,Math.min(innerHeight-10,h0+(ev.clientY-y0))));
-  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);try{const m=JSON.parse(localStorage.getItem('books_winh')||'{}');m[o.id]=Math.round(sh.getBoundingClientRect().height);localStorage.setItem('books_winh',JSON.stringify(m))}catch(_){}};
-  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)})});
+  const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
+   /* 0.4.112: let go of the mouse, or the resize arrow stays stuck on the page afterwards */
+   try{if(g.hasPointerCapture&&g.hasPointerCapture(e.pointerId))g.releasePointerCapture(e.pointerId)}catch(_){}
+   try{const m=JSON.parse(localStorage.getItem('books_winh')||'{}');m[o.id]=Math.round(sh.getBoundingClientRect().height);localStorage.setItem('books_winh',JSON.stringify(m))}catch(_){}};
+  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)})});
 /* 0.4.24: the bank-lines buttons go on the bottom line, next to Close */
 {const cb=$('ovImp').querySelector(':scope .sheet > .closebar');if(cb){cb.style.alignItems='center';cb.prepend($('impTools'));const g=$('impGo'),f=$('impFoot');cb.insertBefore(g,cb.lastElementChild);const ub=document.createElement('button');ub.id='impUndo';ub.type='button';ub.hidden=true;ub.textContent='Undo';ub.title='Take the lines you just sent back out of the register';ub.onclick=undoAsk;cb.insertBefore(ub,$('impTools').nextSibling);new MutationObserver(()=>undoSync()).observe($('ovImp'),{attributes:true,attributeFilter:['class']});
  /* 0.4.25: Enter checked lines sits on the bottom line beside Close; it shows when the old footer would */
