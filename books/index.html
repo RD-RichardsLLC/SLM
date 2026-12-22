@@ -591,8 +591,12 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .isprow.needcat .inp[data-ic2]{border-color:#b4232a;box-shadow:inset 0 0 0 1px #b4232a}
 #ispGo:disabled{background:#d7dbe0;color:#6b7280;cursor:not-allowed}
 #ispGo:not(:disabled){background:#1f8a3a;cursor:pointer}
-.ispadd{display:block;width:100%;margin:10px 0 2px;padding:11px 14px;text-align:left;font-size:15px;font-weight:600;
+.ispaddw{text-align:right;margin:10px 0 2px;padding-right:44px}
+.ispadd{display:inline-block;width:auto;max-width:100%;padding:10px 14px;text-align:left;font-size:15px;font-weight:600;
  background:#fdeceb;border:1px solid #e3a7a3;border-radius:10px;color:#8f1d23;cursor:pointer;line-height:1.35}
+/* the hidden attribute has to win over the display above, or it shows from the moment
+   the window opens - which is what it was doing */
+.ispadd[hidden]{display:none}
 .ispadd:hover{background:#fbdedc;border-color:#d08b87}
 .ispsum{font-size:14px;margin:8px 0 6px;font-weight:600;display:inline-block;background:#f1f3f6;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:#2a2f36}
 .ispsum .left{color:#b4232a}.ispsum .ok{color:#15692f}.impmw{flex:1;min-width:150px}.imprw{width:118px;flex:none}@media (max-width:1100px){.impfr{flex-wrap:wrap}}.imptw .inp{width:100%}.imptag{display:inline-block;margin-left:8px;font-size:12px;color:#7a4b00;background:#fff4dc;border:1px solid #f0d9a8;border-radius:10px;padding:1px 8px;font-weight:600}
@@ -734,7 +738,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div id="ispRows"></div>
   <button class="fbbtn" id="ispClr" type="button" style="margin-top:8px">Clear all</button>
   <div class="isptot"><div><span>Split Total</span><b id="ispTS"></b></div><div><span>Remainder</span><b id="ispTR"></b></div><div class="tt"><span>Transaction Total</span><b id="ispTT"></b></div></div>
-  <button type="button" class="ispadd" id="ispAddL" hidden>Amounts don’t add up. Either change one of the amounts or click here to add a new line.</button>
+  <div class="ispaddw"><button type="button" class="ispadd" id="ispAddL" hidden>Amounts don’t add up. Either change one of the amounts or click here to add a new line.</button></div>
   <p class="ispsum" id="ispSum"></p>
   <label class="fixnc"><input type="checkbox" id="ispMem"> Remember this split for <b id="ispWho">this payee</b></label>
   <label class="fixnc" id="ispPctW" hidden><input type="checkbox" id="ispPct"> Remember it as percentages, not these exact amounts</label>
@@ -891,7 +895,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.143';
+const VERSION='0.4.144';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -900,6 +904,7 @@ const VERSION='0.4.143';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.144',d:'Dec 22, 2026',items:[['**The red add-a-line button no longer shows the moment the window opens.**','It was meant to keep itself out of sight until the remainder goes red, and the code said so, but a styling rule was overriding that and holding it on screen the whole time. It now only appears when the remainder is actually red.'],['**It is only as wide as its words, over on the right under the Amount column.**','It used to stretch the whole way across the window.']]},
  {v:'0.4.143',d:'Dec 22, 2026',items:[['**When money is left over with nowhere to put it, a button says so and fixes it.**','It reads: Amounts don\u2019t add up. Either change one of the amounts or click here to add a new line. One press puts a fresh line in with the leftover already on it, and the cursor lands in its category box.'],['**It only turns up when you are actually stuck.**','Delete the line that was carrying the leftover and there it is. Sort the figures out another way instead \u2014 change an amount on a line you already have \u2014 and it disappears by itself. While there is still an open line holding the remainder it never shows at all, because nothing is wrong.']]},
  {v:'0.4.142',d:'Dec 22, 2026',items:[['**Any split line can be taken out now, the last one included.**','The bottom line was the one carrying the leftover, so the X on it looked as though it did nothing \u2014 the line was removed and put straight back. It now goes for good, and whatever was on it turns up as the Remainder in red. Books does not guess which other line should swallow it.'],['**Save stays grey until you have put that money somewhere.**','Type it onto a line, or add it to one you already have, and the moment the remainder is nothing again the button goes green. Tab out of any amount with money still loose and the open line comes back on its own, same as before.']]},
  {v:'0.4.141',d:'Dec 22, 2026',items:[['**The split says Line 1 needs a category, plainly.**','It used to say one line needs a category Books knows, which read like gibberish. A line whose box is empty and a line holding something that is not one of your categories now get the same plain message, naming the line, with the red ring on the box. It still waits until you have left the line before saying anything.']]},
