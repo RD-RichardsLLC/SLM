@@ -671,7 +671,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div class="fld"><label for="anDate">As of</label><input class="inp" id="anDate" type="date"></div></div>
  <div style="font-weight:700;margin:14px 0 6px;border-top:1px solid #e2e7ef;padding-top:12px">Account details</div>
  <div class="fld"><label for="adCo" id="adCoL">Bank or card company</label><input class="inp" id="adCo" autocomplete="off" placeholder="Like Capital One"></div>
- <div class="fld" id="adWalF" style="display:none"><label for="adWal">Wallet address</label><input class="inp" id="adWal" autocomplete="off" spellcheck="false" placeholder="Public receive address: starts with r, 0x or G"><div style="font-size:13px;color:var(--sub);margin-top:5px">Only the public receive address, never your seed words or private key. With it, Check for new can read this wallet straight off its network.</div></div>
+ <div class="fld" id="adWalF" style="display:none"><label for="adWal">Wallet address</label><input class="inp" id="adWal" autocomplete="off" spellcheck="false" placeholder="Public receive address: starts with r, 0x or G"><div style="font-size:13px;color:var(--sub);margin-top:5px">Only the public receive address, never your seed words or private key. With it, Check for new can read this wallet straight off its network.</div></div><div class="fld" id="adRothF" style="display:none"><label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-weight:600"><input type="checkbox" id="adRoth" style="width:19px;height:19px;margin-top:1px;flex:none"><span>This is a retirement account — Roth IRA, traditional IRA, SEP or 401(k)</span></label><div style="font-size:13px;color:var(--sub);margin:5px 0 0 28px">Buying and selling inside a retirement account isn’t taxed, so Books keeps this account off Form 8949 and Schedule D. Leave it unticked for an ordinary wallet or exchange.</div></div>
  <div class="fld"><label for="adAddr">Address</label><textarea class="inp" id="adAddr" rows="3" style="height:auto;resize:vertical" placeholder="Street, city, state, zip"></textarea></div>
  <div class="two"><div class="fld"><label for="adPh">Phone</label><input class="inp" id="adPh" type="tel" autocomplete="off" placeholder="800-555-1234"></div>
   <div class="fld"><label for="adWeb">Website</label><input class="inp" id="adWeb" autocomplete="off" placeholder="capitalone.com"></div></div>
@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.159';
+const VERSION='0.4.160';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.159';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.160',d:'Dec 22, 2026',items:[['<b>Every new crypto account asks whether it’s a retirement account.</b>','When you add or edit an Investments account there’s now a tick box for Roth IRA, traditional IRA, SEP or 401(k), with a line explaining that trades inside one aren’t taxed. Tick it and Books keeps that account off Form 8949 and Schedule D. It only shows for Investments accounts, and it starts unticked, so nobody has to know to go looking for it.']]},
+ 
  {v:'0.4.159',d:'Dec 22, 2026',items:[['<b>Moving coins between your own wallets no longer restarts the clock.</b>','Books carried the cost across a transfer but treated the coins as bought on the day they moved, so something you had held for years came out short-term and taxed at the higher rate. The day you actually bought them now travels with the coins, lot by lot. On your 2025 figures this put a 185,500 XLM sale back where it belonged, long-term, bought in April 2021.'],['<b>Retirement accounts stay off the tax forms.</b>','Buying and selling inside a Roth IRA isn’t taxed, but those trades were being counted on the 8949 and Schedule D anyway. Any account marked as a Roth is now left out of the tax report and the forms entirely.']]},
  
  {v:'0.4.158',d:'Dec 22, 2026',items:[['<b>The consolidated 8949 now stands on its own.</b>','It was coming out with nothing but a totals line, which the IRS wouldn’t accept by itself. The combined totals now sit on a line that reads “See attached statement” with code M beside it, which is how the instructions say to do it when the full list goes along as a separate statement — and the spreadsheet from the same window is that statement.']]},
@@ -2901,7 +2903,7 @@ function openAcNew(a){ANEDIT=a&&a.id?a:null;const ed=!!ANEDIT,owe=ed&&(a.kind===
  $('anTitle').textContent=ed?'Change account':'New account';$('anGo').textContent=ed?'Save changes':'Add the account';
  $('anName').value=ed?a.name:'';$('anBal').value=ed&&+a.open?money(owe?-a.open:+a.open):'';$('anDate').value=ed&&a.od?a.od:new Date().toLocaleDateString('en-CA');$('anErr').textContent='';
  const pick=(g,v)=>$(g).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',v?b.dataset.k===v:i===0));pick('anKind',ed&&a.kind);pick('anSide',ed&&a.side);
- const D=(ed&&a.dt)||{};$('adCo').value=D.company||'';$('adAddr').value=D.address||'';$('adPh').value=D.phone||'';$('adWeb').value=D.website||'';$('adCt').value=D.contact||'';$('adL4').value=D.last4||'';$('adRate').value=D.rate!=null?D.rate:'';$('adLim').value=ed&&a.lim!=null?money(+a.lim):'';$('adNote').value=D.notes||'';$('adDue').value=D.due||'';$('adMin').value=D.min!=null&&D.min!==''?money(+D.min):'';$('adClose').value=D.close||'';$('adDesc').value=D.desc||'';$('adWal').value=D.wallet||'';
+ const D=(ed&&a.dt)||{};$('adCo').value=D.company||'';$('adAddr').value=D.address||'';$('adPh').value=D.phone||'';$('adWeb').value=D.website||'';$('adCt').value=D.contact||'';$('adL4').value=D.last4||'';$('adRate').value=D.rate!=null?D.rate:'';$('adLim').value=ed&&a.lim!=null?money(+a.lim):'';$('adNote').value=D.notes||'';$('adDue').value=D.due||'';$('adMin').value=D.min!=null&&D.min!==''?money(+D.min):'';$('adClose').value=D.close||'';$('adDesc').value=D.desc||'';$('adWal').value=D.wallet||'';if($('adRoth'))$('adRoth').checked=!!D.roth;
  anBalLab();$('anDel').style.display=ed?'':'none';$('anClose').style.display=$('anCloseNote').style.display=ed?'':'none';$('anDel').textContent='Delete this account';$('anDel').classList.remove('sure');$('ovAcNew').classList.add('show');setTimeout(()=>$('anName').focus(),50)}
 $('anClose').onclick=async()=>{const a=ANEDIT;if(!a)return;$('anClose').disabled=true;
  try{await rpc('books_acct_close',{p_id:a.id,p_closed:true});$('ovAcNew').classList.remove('show');toast(a.name+' closed');
@@ -2932,7 +2934,7 @@ function moneyBox(el){if(!el||el._mb)return;el._mb=1;el.placeholder='$0.00';
  el.addEventListener('blur',()=>{const v=String(el.value).trim();if(!v)return;const n=parseFloat(v.replace(/[$,\s]/g,''));if(!isNaN(n))el.value=money(n)});
  el.addEventListener('focus',()=>{try{el.select()}catch(_){}})}
 ['anBal','adLim','adMin'].forEach(i=>moneyBox($(i)));
-function anBalLab(){const k=anVal('anKind');$('adWalF').style.display=k==='invest'?'':'none';$('anBalL').textContent=k==='card'||k==='loan'?'What you owe now':k==='asset'?'What it\'s worth now':k==='invoice'?'Owed to you now':'Balance to start with'}
+function anBalLab(){const k=anVal('anKind');$('adWalF').style.display=k==='invest'?'':'none';if($('adRothF'))$('adRothF').style.display=k==='invest'?'':'none';$('anBalL').textContent=k==='card'||k==='loan'?'What you owe now':k==='asset'?'What it\'s worth now':k==='invoice'?'Owed to you now':'Balance to start with'}
 ['anKind','anSide'].forEach(g=>$(g).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(g).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g==='anKind')anBalLab()}));
 $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();let bal=parseFloat($('anBal').value.replace(/[$,\s]/g,''))||0;
  if(!n){$('anErr').textContent='Type a name for the account.';return}
@@ -2944,7 +2946,7 @@ $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();l
  const due=$('adDue').value.replace(/\D/g,''),cls=$('adClose').value.replace(/\D/g,''),mn=$('adMin').value.replace(/[$,\s]/g,'');
  if((due&&(+due<1||+due>31))||(cls&&(+cls<1||+cls>31))){$('anErr').textContent='Type the due day and closing day as a day of the month, 1 to 31.';return}
  if(mn&&isNaN(+mn)){$('anErr').textContent='Type the minimum payment as a number.';return}
- const det={due,close:cls,min:mn,desc:$('adDesc').value,company:$('adCo').value,address:$('adAddr').value,phone:$('adPh').value,website:$('adWeb').value,contact:$('adCt').value,last4:l4,rate:rt,notes:$('adNote').value,wallet:$('adWal').value.trim()};
+ const det={due,close:cls,min:mn,desc:$('adDesc').value,company:$('adCo').value,address:$('adAddr').value,phone:$('adPh').value,website:$('adWeb').value,contact:$('adCt').value,last4:l4,rate:rt,notes:$('adNote').value,wallet:$('adWal').value.trim(),roth:!!($('adRoth')&&$('adRoth').checked)};
  $('anGo').disabled=true;$('anErr').textContent='';
  try{const args={p_name:n,p_kind:k,p_side:anVal('anSide'),p_bal:Math.round(bal*100)/100,p_date:$('anDate').value||null};
   const saveDet=id=>rpc('books_acct_details',{p_id:id,p_details:det,p_limit:lm?Math.round(+lm*100)/100:null});
