@@ -864,7 +864,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.119';
+const VERSION='0.4.121';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -873,6 +873,8 @@ const VERSION='0.4.119';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.121',d:'Dec 22, 2026',items:[['**The lines you change stay on the list.**','A line that no longer matched what you searched for used to disappear the moment you changed it, so you could not see what you had done. Everything stays where it is now, showing its new value, until you search again or press Done.'],['**The window now says what it is about to change.**','It reads 2 transactions will change. Changing the amount. so you know which field is going to move before you press Make changes.'],['**Show matches within splits starts ticked.**','The lines inside a split are shown from the off. Untick it and it stays unticked next time.']]},
+ {v:'0.4.120',d:'Dec 22, 2026',items:[['**Split lines keep showing after a Replace.**','Once you had changed anything, the list was rebuilt in a way that threw the split lines away, so Show matches within splits turned up nothing and a split showed as an ordinary line with only its first part. It now rebuilds the same way it does when the window first opens, so the SPLIT lines and the right totals stay put.']]},
  {v:'0.4.119',d:'Dec 22, 2026',items:[['**No second pop-up after Make changes.**','The window asked you first and showed exactly what would change, so a Done message afterwards was just another box to close. The window now shuts itself once the changes are made, and the green tick line in the bottom corner says what was done. Anything left alone, like a split line, is said there too.']]},
  {v:'0.4.118',d:'Dec 22, 2026',items:[['**Replace now asks before it changes anything.**','Pressing Replace brings up a window first saying how many transactions will change and showing each change, old on the left and new on the right. Nothing is written until you press Make changes. Cancel, or the X, backs out and nothing is touched. Once the changes are made the same window turns into the Done message.'],['**The New payee box suggests names from every account.**','It was only offering names from the account you were searching, so a payee you use elsewhere would not come up. It now reads every account, and matches from the first letter you type.']]},
  {v:'0.4.117',d:'Dec 22, 2026',items:[['**The Done window now shows what changed, old to new.**','Under the count it lists the field and the change itself, like Amount $75 to $25, or Memo Toyota to Marauder. If a lot of different old values went the same way it shows the first five and then says how many more.'],['**A single line of a split can now be changed on its own.**','With Show matches within splits ticked, each SPLIT line has its own tick box. Tick one, change its amount, category, memo or tag, and only that line changes. The transaction total adds itself back up from the lines, so changing Cargo from 300 to 325 lifts the whole bill by 25. Quicken will not do this.'],['**Just this account is remembered.**','It stays ticked the way you left it instead of having to be ticked again every time.']]},
@@ -3283,6 +3285,15 @@ function fixRepVal(){const k=$('fixRepF').value;
  const e=$(FIXREPIN[k]);const v=e?e.value.trim():'';return v||null}
 /* 0.4.117: a split line can be ticked on its own, so the picked list holds whole
    transactions and single split lines side by side */
+/* 0.4.120: splits are grouped the same way wherever the feed is read, so the SPLIT lines
+   keep showing after a Replace instead of only on a fresh open */
+function fixLoadRows(rows){
+ FIXBY={};(rows||[]).forEach(r=>{(FIXBY[r.id]=FIXBY[r.id]||[]).push(r)});
+ FIXALL=Object.keys(FIXBY).map(id=>{const ps=FIXBY[id];
+  if(ps.length===1)return ps[0];
+  const tot=ps.reduce((s,x)=>s+(+x.a||0),0);
+  const same=f=>ps.every(x=>(x[f]||'')===(ps[0][f]||''))?ps[0][f]:null;
+  return Object.assign({},ps[0],{c:null,x:false,xa:null,a:tot,g:same('g'),m:same('m'),_split:true})})}
 function fixAllKeys(){const s=new Set(FIXHIT.map(r=>r.id));
  FIXHIT.forEach(r=>{if(r._split)(FIXBY[r.id]||[]).forEach(pt=>{if(pt.si)s.add(r.id+'#'+pt.si)})});return s}
 function fixPicked(){const T=FIXHIT.filter(r=>!FIX.off.has(r.id)),P=[];
@@ -3302,17 +3313,14 @@ function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new 
  let anyDef=true;try{anyDef=localStorage.getItem('bkFixAnyDef')!=='0'}catch(_){}
  $('fixAnyDef').checked=anyDef;if(anyDef)$('fixLook').value='x';selRefresh('fixLook');
  try{$('fixOneAcc').checked=localStorage.getItem('bkFixOneAcc')==='1'}catch(_){}
+ /* 0.4.121: the results list shows the lines inside a split unless you turn it off */
+ try{$('fixSplits').checked=localStorage.getItem('bkFixSplits')!=='0'}catch(_){$('fixSplits').checked=true}
  $('fixRepF').value='p';selRefresh('fixRepF');fixRepLook();
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  fixLook();fixMode(true);setTimeout(fixAlign,0);$('fixSheet').classList.remove('rolled','full');$('fixMin').textContent='\u2013';$('fixBody').innerHTML='<p class="fixhint">Loading every account\u2026</p>';
  $('ovFix').classList.add('show');
  rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}).then(rows=>{
-  FIXBY={};(rows||[]).forEach(r=>{(FIXBY[r.id]=FIXBY[r.id]||[]).push(r)});
-  FIXALL=Object.keys(FIXBY).map(id=>{const ps=FIXBY[id];
-   if(ps.length===1)return ps[0];
-   const tot=ps.reduce((s,x)=>s+(+x.a||0),0);
-   const same=f=>ps.every(x=>(x[f]||'')===(ps[0][f]||''))?ps[0][f]:null;
-   return Object.assign({},ps[0],{c:null,x:false,xa:null,a:tot,g:same('g'),m:same('m'),_split:true})});
+  fixLoadRows(rows);
   $('fixTags').innerHTML=[...new Set(FIXALL.map(r=>r.g).filter(Boolean))].sort().map(t=>'<option value="'+esc(t)+'"></option>').join('');
   $('fixRefs').innerHTML=[...new Set(FIXALL.map(r=>r.n).filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true})).slice(0,400).map(t=>'<option value="'+esc(t)+'"></option>').join('');
   fixClear();const e=$(FIXIN[$('fixLook').value]);if(e)e.focus()})
@@ -3352,6 +3360,7 @@ $('fixLook').onchange=fixLook;$('fixOp').onchange=()=>{fixBetween();fixClear()};
 $('fixOneAcc').onchange=()=>{if(FIXHIT.length)fixFindAll()};
 $('fixSplits').onchange=()=>{if(FIXHIT.length)fixFindAll()};
 $('fixOneAcc').addEventListener('change',()=>{try{localStorage.setItem('bkFixOneAcc',$('fixOneAcc').checked?'1':'0')}catch(_){}});
+$('fixSplits').addEventListener('change',()=>{try{localStorage.setItem('bkFixSplits',$('fixSplits').checked?'1':'0')}catch(_){}});
 $('ovFixOk').querySelector('[data-close]').addEventListener('click',()=>{FIXJOB=null});
 $('fixCancel').onclick=()=>{
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
@@ -3470,7 +3479,8 @@ function fixChangeLines(k){const seen=[],SH=5,what=FIXWHAT(k);
 let FIXJOB=null;
 $('fixGo').onclick=()=>{const job=fixPreview();if(!job)return;FIXJOB=job;
  $('fixOkTitle').textContent='Make these changes?';
- $('fixOkMsg').textContent=job.PICK.n+(job.PICK.n===1?' transaction will change.':' transactions will change.');
+ $('fixOkMsg').textContent=job.PICK.n+(job.PICK.n===1?' transaction will change.':' transactions will change.')
+  +'  Changing the '+FIXWHAT(job.k).toLowerCase()+'.';
  $('fixOkSub').innerHTML=fixChangeLines(job.k);
  $('fixOkGo').textContent='Make changes';$('fixOkNo').hidden=false;
  $('ovFixOk').classList.add('show');setTimeout(()=>$('fixOkGo').focus(),40)};
@@ -3519,10 +3529,13 @@ $('fixOkGo').onclick=async()=>{
   Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
   FIX.fc=null;
   clearTimeout(FIXOKT);FIXOKT=setTimeout(()=>{if($('fixErr').classList.contains('ok')){$('fixErr').className='err';$('fixErr').textContent=''}},8000);
-  const seen={},out=[];
-  (await rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'})||[]).forEach(r=>{if(!seen[r.id]){seen[r.id]=1;out.push(r)}});
-  FIXALL=out;if(FIX.acct){REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];drawReg(false)}
-  FIXHIT=fixRows();FIX.off=new Set(FIXHIT.map(r=>r.id));FIXLAST=-1;drawFix()}
+  fixLoadRows(await rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}));
+  if(FIX.acct){REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];drawReg(false)}
+  /* 0.4.121: the lines you just changed stay on screen with their new values.
+     The list is only rebuilt from scratch on the next Find all or Done. */
+  {const byId={};FIXALL.forEach(r=>{byId[r.id]=r});
+   FIXHIT=FIXHIT.map(r=>byId[r.id]||r);
+   FIX.off=fixAllKeys();FIXLAST=-1;drawFix()}}
  catch(e){$('fixErr').textContent=e.message}
  $('fixOkGo').disabled=false;fixGoTxt()};
 
