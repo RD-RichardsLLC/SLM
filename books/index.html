@@ -154,12 +154,14 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fxlead{font-size:14px;font-weight:700;color:#334;min-width:62px}
 #ovFix .fixtop{flex:0 0 auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:11px 16px;background:#eef2f8;border-bottom:1px solid #c3ccda}
 #ovFix .fxsel{width:auto!important;min-width:140px;margin:0!important;flex:0 0 auto}
-#ovFix .fxval{flex:1 1 200px;min-width:170px}#ovFix .fxvin{position:relative}
+#ovFix .fxval{flex:0 0 280px;min-width:0}
+#ovFix .sheet.big .fxval{flex:1 1 240px}#ovFix .fxvin{position:relative}
 #ovFix .fxvin .inp{width:100%;margin:0}
 #ovFix .fixtop .impbtn,#ovFix .fixfoot .impbtn{flex:0 0 auto!important;width:auto!important;height:auto;min-height:42px;margin:0;padding:0 16px;white-space:nowrap}
 #ovFix .fixtop .fixnc{margin:0;white-space:nowrap;font-size:13px}
 #ovFix .fxticks{display:flex;gap:18px;align-items:center;flex-wrap:wrap;flex:1 1 100%;padding-left:0}
-#ovFix .fxtr{margin-left:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#ovFix .fxtr{margin-left:auto;margin-right:0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#ovFix .sheet.small .fxticks{justify-content:flex-start}
 #ovFix .fixfnd{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px 4px}
 #ovFix .fxba{margin-left:auto}
 #ovFix .fxba button{border:1px solid #c9d6e6;background:#f1f6fc;color:var(--blue2,#1471b3);border-radius:8px;padding:4px 11px;font-size:13px;font-weight:600;cursor:pointer;margin-left:6px}
@@ -178,7 +180,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fxwith{color:var(--sub);font-size:14px}
 #ovFix .fixhint{color:var(--sub);font-size:15px;padding:16px 4px}
 #ovFix .sheet{overflow:hidden;flex:none;max-width:99vw;max-height:96vh;transition:width .12s,height .12s}
-#ovFix .sheet.small{width:min(1080px,96vw);height:auto;min-width:0;resize:none}
+#ovFix .sheet.small{width:min(900px,94vw);height:auto;min-width:0;resize:none}
 #ovFix .sheet.small .sh{padding:10px 16px 6px}
 #ovFix .sheet.small .fixtop{padding:8px 16px 4px}
 #ovFix .sheet.small .fxticks{padding:0 0 4px 0;gap:18px}
@@ -814,8 +816,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.84';
+const VERSION='0.4.85';
 const HISTORY=[
+ {v:'0.4.85',d:'Dec 21, 2026',items:[['**Transaction find is laid out like the screenshot now.**','The box you type in no longer stretches across the whole window. It is a set width, with Find and Find all right beside it and empty space after, so the whole box sits narrower on the screen. Nothing about the way it works changed, only the size and where things sit.']]},
  {v:'0.4.84',d:'Dec 21, 2026',items:[['**Ctrl+F opens Transaction find now.**','It was still bringing up the old Find in this account box, which is why the new one never showed up when you pressed it. Ctrl+F goes to Transaction find from here on. The old box is still on its own Find button if you want it.'],['**The small box is wider and shorter.**','It was too tall for what little is in it. The bar along the bottom is now the same height as the strip at the top, and the box is wider so the drop-downs and the typing box have proper room.'],['**The ticks moved.**','Find in any field by default sits all the way over on the left. Search backward sits under Find and Find all. Just this account is in between.']]},
  {v:'0.4.83',d:'Dec 21, 2026',items:[['**Click Date on any list to flip the order.**','The register already let you click Date to put it oldest first or newest first. The other lists of lines did not. Now the same click works on the found list in Find and replace, on the reconcile window, on the reimbursables table, and on both coin registers. A small arrow beside the word Date shows which way it is sorted, down for newest first and up for oldest first.']]},
  {v:'0.4.82',d:'Dec 21, 2026',items:[['**Transaction find opens first, as a small box.**','Ctrl+F now brings up a short box called Transaction find with nothing in it but the search row - what to look in, how it should match, and what to look for. No list, no Replace. You are only looking at this point. Press Find or Find all and it opens out into the big window with everything in it. Reset leaves you in the big one.'],['**A Find button beside Find all.**','Find all lists every match at once, the way it did. Find walks you through them one at a time, lighting up the line it is on and telling you Match 2 of 7 above the list. Keep pressing it and it goes round again from the top.'],['**Search backward.**','A tick beside the buttons. With it on, Find steps back up through the matches instead of down.'],['**Find in any field by default.**','A tick under the field list. Leave it on and the box opens on Any field every time, which is what it does now. Turn it off and it opens on whatever field you had last.'],['**The window is smaller.**','The big one came in wider than it needed to be. It is about a third narrower now, and the small Transaction find box is only a couple of inches tall.']]},
