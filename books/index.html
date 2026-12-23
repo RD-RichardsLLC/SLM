@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.163';
+const VERSION='0.4.164';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.163';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.164',d:'Dec 22, 2026',items:[['<b>A memo typed in Live bank transactions is remembered for that payee.</b>','Type it in the Memo box, press Change, and it is kept. The next line the bank sends for that payee comes in with the memo already on it, the same way the category and tag already did. It shows in Memorized payees under Tools, so you can see or clear it there.'],['<b>It only touches the memo.</b>','The category, amount, split, reference and tag that payee remembers are left exactly as they were. A payee you have locked in Memorized payees is left alone and says so.'],['<b>Statements read from a file do it too.</b>','Not just the live bank feed. A line that is a transfer still says Transfer instead.']]},
+
  {v:'0.4.163',d:'Dec 22, 2026',items:[['<b>The 2024 Schedule D is in.</b>','That was the last one missing. Every year from 2020 through 2025 now fills both its own 8949 and its own Schedule D.']]},
 
  {v:'0.4.162',d:'Dec 22, 2026',items:[['<b>Schedule D for 2020 through 2023.</b>','The blank Schedule D for those years is now on the site too, so the Schedule D button fills that year’s own form instead of reaching for the 2025 one. 2024 isn’t in yet.'],['<b>The Schedule D button reads the form instead of assuming.</b>','It now finds the short-term and long-term total lines by reading the form itself, the same way the 8949 button does, so a year whose layout differs still lands on lines 3 and 10.']]},
@@ -3134,7 +3136,7 @@ async function readImport(f){
   cDr=col('debit'),cCr=col('credit');
  if(cD<0||cP<0||(cA<0&&cDr<0)){$('impBody').innerHTML='<div class="empty">I couldn’t find the date, description and amount columns in that file.</div>';return}
  const nfcuP=IMP.acct==='ac009618-d633-4629-a3bd-f761fde968ec'?'nfcu5453:':'imp'+IMP.acct.slice(0,8)+':';
- const pmem={},ptag={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg});
+ const pmem={},ptag={},pmemo={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg;/* 0.4.164: and the memo. Memorized payees come back first, so the first one wins. */if(p.p&&p.mm&&!(p.p.toLowerCase() in pmemo))pmemo[p.p.toLowerCase()]=p.mm});
  let PN={};try{PN=await rpc('books_payee_names')||{}}catch(e){}
  await pnLoadLikes();
  const PK=Object.keys(PN).map(b=>[payKey(b),PN[b]]).filter(x=>x[0]);
@@ -3146,7 +3148,7 @@ async function readImport(f){
   else{amt=(parseFloat(String(r[cCr]||'').replace(/[$,\s]/g,''))||0)-(parseFloat(String(r[cDr]||'').replace(/[$,\s]/g,''))||0)}
   const raw=r[cP]||'',key=r[cD]+'|'+(cA>=0?r[cA]:amt)+'|'+raw;seen[key]=(seen[key]||0)+1;
   const x=nfcuP+md5(key+'|'+seen[key]).slice(0,16),p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||pnLike(p0)||pnKey(p0)||p0,nc=cC>=0?r[cC]:'';
-  let c=pmem[p.toLowerCase()]||null,m='';
+  let c=pmem[p.toLowerCase()]||null,m=pmemo[p.toLowerCase()]||'';/* 0.4.164: remembered memo */
   if(/^(Transfers|Credit Card Payments)$/.test(nc)||/^transfer /i.test(raw)){c=null;m='Transfer'}
   else if(!c&&NFCAT[nc])c=catByPath(NFCAT[nc]);
   const num=(String(raw).match(/^Paid Check (\d+)/i)||[])[1]||(cN>=0&&/check/i.test(nc)?r[cN]:'');
@@ -3906,6 +3908,14 @@ $('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$
   else{const bs=[...new Set(L.map(o=>(o.b||o.p||'').trim()).filter(b=>b&&b.toLowerCase()!==nm.toLowerCase()))];
    for(const b of bs){try{await rpc('books_rule_add',{p_bank:b,p_name:nm})}catch(e){}}}}
  L.forEach(o=>{if(nm)o.p=nm;if(fc){o.c=fc;o.m='';o.s=null}if(mmv)o.m=mmv;if(rfv)o.n=rfv;if(tgv)o.g=tgv;o.off=false});IMP.ready=L.slice();
+ /* 0.4.164: a memo typed here is now kept against the payee, so the next line the bank
+    sends for them comes in with it already on. books_memo_set touches the memo alone —
+    the category, amount, split, ref and tag the payee remembers are left as they are. */
+ if(mmv){const who=[...new Set(L.map(o=>(o.p||'').trim()).filter(Boolean))];
+  (async()=>{let kept=0,lock=null;
+   for(const w of who){try{await rpc('books_memo_set',{p_name:w,p_memo:mmv});kept++}catch(e){if(/locked/i.test(e.message||''))lock=lock||e.message}}
+   if(kept){try{PAYEES=await rpc('books_payees')||PAYEES;IMPMEMOS=null;impLists()}catch(_){}}
+   if(lock)toast(lock);})()}
  
  IMP.last={nm,fc,tg:tgv,mm:mmv,rf:rfv,q:$('impQ').value,qs:IMP.qs?[...IMP.qs]:null};if(nm){IMP.q=nm;IMP.qs=null;$('impQ').value=nm}IMP.fc=null;IMP.sel.clear();$('impSug').hidden=true;$('impNm').value='';$('impCat').value='';$('impTag').value='';$('impMemo').value='';$('impRef').value='';drawImport()};
 $('impGo').onclick=async()=>{
@@ -4854,14 +4864,17 @@ async function bkPull(){
 }
 /* 0.4.35: with cnt set, nothing is drawn: it just counts the new lines waiting for that account */
 async function bkRows(rows,pending,cnt){const A=cnt||IMP.acct;
- const pmem={},ptag={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg});
+ const pmem={},ptag={},pmemo={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg;/* 0.4.164: and the memo. Memorized payees come back first, so the first one wins. */if(p.p&&p.mm&&!(p.p.toLowerCase() in pmemo))pmemo[p.p.toLowerCase()]=p.mm});
  let PN={};try{PN=await rpc('books_payee_names')||{}}catch(e){}
  await pnLoadLikes();
  const PK=Object.keys(PN).map(b=>[payKey(b),PN[b]]).filter(x=>x[0]);
  const pnKey=p=>{const k=payKey(p);if(!k)return null;const f=PK.find(x=>sameKey(x[0],k));return f?f[1]:null};
  const out=rows.map(t=>{const raw=t.merchant||t.name,p0=cleanPayee(raw),p=PN[p0.toLowerCase()]||pnLike(p0)||pnKey(p0)||p0;
-  return {d:t.d,a:t.a,p,b:p0,c:pmem[p.toLowerCase()]||null,g:ptag[p.toLowerCase()]||'',m:/^(online )?transfer|payment (thank you|received)/i.test(t.name)?'Transfer':'',n:t.check||'',x:'plaid:'+t.id}});
- out.forEach(o=>{if(o.m)o.c=null});
+  return {d:t.d,a:t.a,p,b:p0,c:pmem[p.toLowerCase()]||null,g:ptag[p.toLowerCase()]||'',/* 0.4.164: the memo you last gave this payee comes in with the line, the same as its category and tag. A transfer keeps its own word. */m:/^(online )?transfer|payment (thank you|received)/i.test(t.name)?'Transfer':(pmemo[p.toLowerCase()]||''),n:t.check||'',x:'plaid:'+t.id}});
+ /* 0.4.164: only a transfer loses its category. This used to read if(o.m), which was the
+    same thing while a memo could only ever be the word Transfer. Now that a remembered memo
+    rides in on the line too, that would have wiped the category off every one of them. */
+ out.forEach(o=>{if(o.m==='Transfer')o.c=null});
  if(!out.length){if(cnt)return 0;$('impBody').innerHTML='<div class="empty">No posted lines at the bank yet'+(pending?' ('+pending+' still pending)':'')+'.</div>';return}
  let have=[];try{for(let i=0;i<out.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:A,p_ext:out.slice(i,i+400).map(o=>o.x)})||[])}catch(e){if(cnt)return null;$('impBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
  const hs=new Set(have);out.forEach(o=>o.dup=hs.has(o.x));out.sort((a,b)=>b.d.localeCompare(a.d));
