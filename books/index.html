@@ -579,7 +579,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .lnsum>div{background:#f4f7fb;border-radius:10px;padding:8px 10px}.lnsum small{display:block;color:var(--sub);font-size:12px}.lnsum b{font-size:16px}
 #impApply.send{background:#1f8a3a;border-color:#1f8a3a;color:#fff}
 .topout{background:transparent;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;margin-left:6px;cursor:pointer;white-space:nowrap}.topout:hover{background:rgba(255,255,255,.15)}
-.imptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-start;margin-right:10px}.closebar .imptools button{background:#fff;color:var(--blue2);border:1px solid #c9d2e0;font-weight:500;padding:7px 12px;font-size:14px}.closebar .imptools #impAll{font-weight:700;border-color:#1471b3}.imptools:empty{display:none}.imptools .fbbtn{padding:5px 10px;font-size:13px}.imptools #impAll{font-weight:600;border-color:#1471b3}.impcnt{font-weight:700;color:var(--ink,#1d3557);margin-right:4px;white-space:nowrap}.impsum2{font-size:13px;color:var(--sub);margin:2px 0 6px}
+.imptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;justify-content:flex-start;margin-right:10px}.closebar .imptools button{background:#fff;color:var(--blue2);border:1px solid #c9d2e0;font-weight:500;padding:7px 12px;font-size:14px}.closebar .imptools #impAll{font-weight:700;border-color:#1471b3}.imptools:empty{display:none}.imptools .fbbtn{padding:5px 10px;font-size:13px}.imptools #impAll{font-weight:600;border-color:#1471b3}.impcnt{font-weight:700;color:var(--ink,#1d3557);margin-right:4px;white-space:nowrap}.impsum2{font-size:13px;color:var(--sub);margin:2px 0 6px}.impdel{flex:none;border:1px solid #e3b7b9;background:#fff;color:#b4232a;border-radius:8px;padding:5px 10px;font-size:13px}.impdel:hover{background:#fdecec}
 #impFoot{padding:0 16px!important;border:0!important}#impFoot .err:empty{display:none}.closebar #impGo{width:auto;margin:0 10px 0 0;height:auto;padding:9px 20px;font-size:15px;font-weight:700;border-radius:10px;background:#1471b3}.closebar #impGo:disabled{opacity:.5}
 .impaw{width:105px}.imptw{width:200px;flex:none}.isphd,.isprow{display:grid;grid-template-columns:1.5fr 1fr 160px 130px 36px;gap:8px;align-items:center}.isphd{font-size:13px;font-weight:600;color:var(--sub);margin:2px 0 4px 2px}.isprow{margin-bottom:6px}.isprow .xrow{background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--sub);height:32px}.isptot{margin:12px 0 4px}
 .isptot>div{display:grid;grid-template-columns:1.5fr 1fr 160px 130px 36px;gap:8px;align-items:center}
@@ -777,7 +777,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovImp"><div class="sheet" style="max-width:min(1240px,96vw);width:min(1240px,96vw);height:92vh"><div class="sh"><h2 id="impTitle">Import</h2><svg id="impFlow" class="impflow" viewBox="0 0 210 46" aria-hidden="true"><g class="ifL"><rect x="2" y="9" width="42" height="28" rx="3"/><rect class="ifScr" x="6" y="13" width="34" height="20" rx="1"/><rect class="ifLn1" x="10" y="18" width="20" height="2" rx="1"/><rect class="ifLn2" x="10" y="23" width="26" height="2" rx="1"/><rect class="ifLn2" x="10" y="28" width="14" height="2" rx="1"/><rect class="ifBase" x="-4" y="37" width="54" height="5" rx="2"/></g><line class="ifWire" x1="58" y1="23" x2="158" y2="23"/><g class="ifDots"><circle class="ifD1" cy="23" r="3.5"/><circle class="ifD2" cy="23" r="3.5"/><circle class="ifD3" cy="23" r="3.5"/></g><g class="ifR"><rect x="166" y="17" width="34" height="22" rx="2"/><polygon class="ifRoof" points="183,3 167,15 199,15"/><rect class="ifCol" x="171" y="21" width="4" height="14"/><rect class="ifCol" x="181" y="21" width="4" height="14"/><rect class="ifCol" x="191" y="21" width="4" height="14"/><rect class="ifCol" x="166" y="39" width="34" height="4" rx="1"/></g></svg><button type="button" class="imphq" id="impHq" aria-label="How this window works" title="How this window works">?</button><div class="imptools" id="impTools"></div><button type="button" class="mnb" data-min="ovImp" aria-label="Shrink this window down to the bottom of the screen" title="Shrink this window down to the bottom of the screen. Click it there to bring it back.">–</button><button class="x" data-close="ovImp">×</button></div>
  <div id="impFind" class="impfind" hidden><div class="impfr"><div class="imprw"><label class="implab" for="impRef">Ref</label><input class="inp" id="impRef" list="impRefL" placeholder="ATM, check no." autocomplete="off"></div><datalist id="impRefL"></datalist><div class="impqw impqp"><label class="implab" for="impQ">Find payee</label><input class="inp" id="impQ" placeholder="Type or double-click a payee" autocomplete="off"><div class="impsug" id="impSug" hidden></div></div><div class="implw impqw"><label class="implab" for="impNm">Change payee name to</label><input class="inp" id="impNm" placeholder="Leave blank to keep the name" autocomplete="off"><div class="impsug" id="impNmSug" hidden></div></div><div class="impaw"><label class="implab" for="impQA">Amount from</label><input class="inp" id="impQA" inputmode="decimal" placeholder="100.00" autocomplete="off"></div><div class="impaw"><label class="implab" for="impQB">Amount to</label><input class="inp" id="impQB" inputmode="decimal" placeholder="150.00" autocomplete="off"></div></div>
   <div class="impfr"><div class="impqw impcw"><label class="implab" for="impCat">Change category to</label><input class="inp" id="impCat" placeholder="Leave blank to keep the category" autocomplete="off"><div class="impsug" id="impCatSug" hidden></div></div><div class="impmw impqw"><label class="implab" for="impMemo">Memo</label><input class="inp" id="impMemo" list="impMemoL" placeholder="Leave blank to keep the memo" autocomplete="off"><datalist id="impMemoL"></datalist></div><div class="imptw"><label class="implab" for="impTag">Tag</label><input class="inp" id="impTag" list="impTagL" placeholder="Like Toyota" autocomplete="off"><datalist id="impTagL"></datalist></div><button class="fbbtn" id="impSplit" type="button" disabled title="Split this line into more than one category">Split</button><button class="fbbtn pri" id="impApply" disabled>Change</button><button class="fbbtn" id="impReadyX" type="button" hidden title="Don't send them; go back to Change">Cancel</button></div></div>
- <div class="imphelp" id="impHelp" hidden><span>Only checked lines go in. Unchecked lines aren’t entered and come back next time you get bank lines. Ctrl+click lines to pick just some of them; otherwise Change does every checked line showing.</span><button type="button" id="impHelpX" aria-label="Close" title="Close">×</button></div>
+ <div class="imphelp" id="impHelp" hidden><span>Only checked lines go in. Unchecked lines aren’t entered and come back next time you get bank lines. Delete takes a line out for good, for one that is already in your register some other way. Ctrl+click lines to pick just some of them; otherwise Change does every checked line showing.</span><button type="button" id="impHelpX" aria-label="Close" title="Close">×</button></div>
  <div class="sb" id="impBody"></div>
  <div style="padding:10px 16px 16px;border-top:1px solid var(--line);display:none" id="impFoot"><div class="err" id="impErr"></div><button class="btn" id="impGo">Enter</button></div>
 </div></div>
@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.167';
+const VERSION='0.4.168';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,7 @@ const VERSION='0.4.167';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.168',d:'Dec 22, 2026',items:[['<b>A bank deposit is now matched to a split.</b>','When pay is split two ways on the business side, it lands in the other account as two lines. The bank sends it as one deposit, and the bank window used to call that new. It now adds the parts of the split together, and when they come to the bank\u2019s amount within 3 days, the bank line is counted as already in. The note at the top of the window says when that happened.'],['<b>Delete in the bank window.</b>','Every line in the Live bank transactions window (and in a statement or file you bring in) has a Delete button. It takes the line out of the window and keeps it on a list, so the bank can\u2019t send it in again. Nothing in your register changes. Pick several lines with Ctrl or Shift and press Delete on one of them to delete them all; it asks first.'],['<b>Bring back deleted.</b>','When lines have been deleted from the window, a Bring back button at the top puts them back in the list.']]},
  {v:'0.4.167',d:'Dec 22, 2026',items:[['<b>Find was rebuilt so it finds what is there, however you type it.</b>','Capitals, extra spaces and curly apostrophes no longer matter in any field. A category matches with or without the space after the colon, with no colon at all (fuel diesel), or by its last name alone (Diesel finds Fuel: Diesel). An amount can have a dollar sign or commas. Any field reads the amount the way it is written, 50 or 50.00 or 1,250, and a date typed like 12/4/2026. Every one of those used to come back with nothing.'],['<b>Find always looks at your books as they are right now.</b>','The window kept the copy it loaded when it first opened, so a line you added or changed afterwards was not found even though it was in the register. It now checks before every search and fetches again only if something changed.'],['<b>Just this account can no longer hide what you are looking for.</b>','When it is ticked and there are matches in your other accounts, it says how many and gives you a Show every account button.'],['<b>When nothing is found it says what it looked for.</b>','Which field, how it matched, the words, and which account. An amount that is not a number, or a between with one end missing, says so instead of quietly finding nothing.'],['<b>Replace takes a category you type.</b>','It used to count only if you clicked a name in the list, so typing the whole name left Replace grey. Now the full name is enough, Tab or Enter takes the first one listed, and a name that is not in your list offers Make new category.'],['<b>Find a line with no category.</b>','Type no category in the Category box, or pick (no category) from its list.'],['<b>Shift+click covers split lines too</b>','in the results list, not just whole transactions.']]},
 
  {v:'0.4.166',d:'Dec 22, 2026',items:[['<b>Tab now makes a new category in Live bank transactions.</b>','Typing a name of your own in Change category to and pressing Tab did nothing at all — the name was simply lost. Only Enter worked. Tab does the same as Enter now and brings up Make new category.'],['<b>The category list no longer stops at 12 without telling you.</b>','It showed the first twelve alphabetically and quietly dropped the rest, so on a long list the one you wanted could be missing with nothing to say so. It shows up to fifty now and tells you how many more match.'],['<b>The name itself comes first.</b>','Type comm and Communication is at the top, above Communication: Cell Phone and above an Insurance (Business): Cargo further down.'],['<b>The Split button says why it is grey.</b>','Hover it and it tells you Split works on one line at a time, and how many lines are picked right now.']]},
@@ -3173,6 +3174,7 @@ async function readImport(f){
  /* 0.3.27: lines that match a transfer already in this account (same amount, within 5 days) get checked off, not added */
  try{const ds=out.filter(o=>!o.dup).map(o=>o.d).sort();if(ds.length){const C=(await rpc('books_xfer_candidates',{p_acct:IMP.acct,p_from:ds[0],p_to:ds[ds.length-1]}))||[],used=new Set(),dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
   out.filter(o=>!o.dup).forEach(o=>{let best=null;C.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const k=dd(c.d,o.d);if(k<=5&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.match=true}})}}catch(_){}
+ await impSkipMark(out,IMP.acct);
  IMP.rows=out;drawImport();
 }
 /* 0.4.133: the Memo, Tag and Ref boxes each offer what you have used before -
@@ -3202,8 +3204,8 @@ function impLists(){
 function drawImport(){
  if(IMP.desc===undefined)IMP.desc=true;
  if(IMP.catf===undefined)IMP.catf='';
- impLists(); const nw=IMP.rows.filter(o=>!o.dup&&!o.match),dup=IMP.rows.filter(o=>o.dup).length,mt=IMP.rows.filter(o=>!o.dup&&o.match).length;
- let h='<div class="impsum2">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div>';
+ impLists(); const nw=IMP.rows.filter(o=>!o.dup&&!o.match),skp=IMP.rows.filter(o=>o.skip).length,grp=IMP.rows.filter(o=>o.dup&&o.grp).length,dup=IMP.rows.filter(o=>o.dup).length-skp,mt=IMP.rows.filter(o=>!o.dup&&o.match).length;
+ let h='<div class="impsum2">'+(dup?dup+' already in this account, so they’re skipped':'Nothing in this file is in the account yet')+(grp?'<br>'+grp+' of those '+(grp===1?'is a deposit or payment that is':'are deposits or payments that are')+' in the register as the parts of a split.':'')+(skp?'<br>'+skp+' deleted from this window by you, so '+(skp===1?'it stays':'they stay')+' out.':'')+(mt?'<br>'+mt+' matched to '+(mt===1?'a transfer':'transfers')+' already in this account, like your statement pay. '+(mt===1?'It gets':'They get')+' checked off, not added again.':'')+'</div>';
  if(!nw.length&&!mt)h+='<div class="empty">Everything in this file is already in. Nothing to add.</div>';
  const qa=(($('impQA').value||'')+($('impQB').value||'')).trim(),q=((IMP.q||'').trim().toLowerCase())||(qa?' ':''),hit=impHit,sh=nw.filter(hit).filter(o=>IMP.catf==='none'?!o.c:IMP.catf==='has'?!!o.c:true);
  $('impFind').hidden=nw.length<2&&!qa;if(!IMP.q)$('impQ').value='';
@@ -3230,15 +3232,17 @@ function drawImport(){
   +'<button type="button" class="impflb'+(IMP.catf==='has'?' on':'')+'" data-cf="has">Already have one '+nYes+'</button></span></div>';
  if(!sh.length&&IMP.catf)h+='<div class="empty">No lines in that group.</div>';
  sh.forEach((o,i)=>{const c=catOrX(o.c);
-  h+='<div class="improw'+(o.off?' off':' on')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+', '+o.d.slice(0,4)+'</div><div class="l"><div class="p">'+esc(o.p)+(o.g?'<span class="imptag">'+esc(o.g)+'</span>':'')+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(o.s&&o.s.length?'Split ('+o.s.length+')':(c||(o.m||'Pick a category')))+' ▾</button></div>'});
+  h+='<div class="improw'+(o.off?' off':' on')+(IMP.sel.has(o)?' sel':'')+'" data-ir="'+IMP.rows.indexOf(o)+'"><input type="checkbox" class="impck" data-ik="'+IMP.rows.indexOf(o)+'"'+(o.off?'':' checked')+' aria-label="Enter this line"><div class="d">'+fd(o.d)+', '+o.d.slice(0,4)+'</div><div class="l"><div class="p">'+esc(o.p)+(o.g?'<span class="imptag">'+esc(o.g)+'</span>':'')+'</div></div><div class="amt'+(o.a>0?' pos':'')+'">'+money(o.a)+'</div><button class="chip'+(c?'':o.m?' xfer':' none')+'" data-ic="'+IMP.rows.indexOf(o)+'">'+esc(o.s&&o.s.length?'Split ('+o.s.length+')':(c||(o.m||'Pick a category')))+' ▾</button><button type="button" class="impdel" data-idel="'+IMP.rows.indexOf(o)+'" title="Take this line out of this window for good. Nothing in your register changes.">Delete</button></div>'});
  /* 0.4.24: the count and the Uncheck all / Show all buttons sit up on the title line, so they stay put when you scroll */
- let tb='<span class="impcnt">'+nw.length+' new</span>'+(q?'<button class="fbbtn" id="impShowAll">Show all lines</button>':'');
+ let tb='<span class="impcnt">'+nw.length+' new</span>'+(skp?'<button class="fbbtn" id="impUndel" title="Put the lines you deleted back in this list">Bring back '+skp+' deleted</button>':'')+(q?'<button class="fbbtn" id="impShowAll">Show all lines</button>':'');
  if(sh.length){const allOff=sh.every(o=>o.off);
   const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
   tb+='<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')}
  $('impBody').innerHTML=h;$('impTools').innerHTML=tb;
  IMPWAIT=nw.length;impFlowSync();
  if($('impSortD'))$('impSortD').onclick=()=>{IMP.desc=!IMP.desc;drawImport()};
+ if($('impUndel'))$('impUndel').onclick=impUndel;
+ $('impBody').querySelectorAll('[data-idel]').forEach(b=>b.onclick=e=>{e.stopPropagation();impDel(IMP.rows[+b.dataset.idel])});
  $('impBody').querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{IMP.catf=b.dataset.cf;drawImport()});
  const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impQA').value='';$('impQB').value='';$('impSug').hidden=true};
  if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
@@ -4992,6 +4996,24 @@ async function bkPull(){
   $('impBody').innerHTML='<div class="loading">Looking them over…</div>';$('ovImp').classList.add('show');await bkRows(r.rows,r.pending)}
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns(BK.st&&BK.st.link?'<button class="fbbtn pri" id="bkPull">Try again</button>':'');bkWire()}
 }
+/* 0.4.168 */
+function impGroupTwins(out,T,used,dd){const G={};T.forEach(c=>{if(!c.g||used.has(c.id))return;(G[c.g]=G[c.g]||[]).push(c)});
+ const gs=Object.keys(G).filter(k=>G[k].length>1).map(k=>({k,L:G[k],c:G[k].reduce((n,c)=>n+Math.round(+c.a*100),0),d:G[k][0].d}));
+ if(!gs.length)return 0;let n=0;
+ /* the split goes to the bank line nearest its own date, so a second deposit of the same amount a day later can't take it */
+ gs.forEach(g=>{let best=null;out.forEach(o=>{if(o.dup||o.match||Math.round(o.a*100)!==g.c)return;const k=dd(g.d,o.d);if(k<=3&&(!best||k<best.k))best={o,k}});
+  if(best){g.L.forEach(c=>used.add(c.id));best.o.dup=true;best.o.grp=g.L.length;n++}});return n}
+/* 0.4.168: lines you deleted out of this window. They are kept on a list so the bank can't send them back in. */
+async function impSkipMark(out,A){try{const xs=out.filter(o=>o.dup).map(o=>o.x);let S=[];for(let i=0;i<xs.length;i+=400)S=S.concat(await rpc('books_skipped',{p_acct:A,p_ext:xs.slice(i,i+400)})||[]);const ss=new Set(S);out.forEach(o=>{o.skip=ss.has(o.x)})}catch(_){}}
+async function impDel(o){if(!o||o.dup||o.match)return;let L=[o];if(IMP.sel&&IMP.sel.has(o)&&IMP.sel.size>1)L=IMP.rows.filter(r=>IMP.sel.has(r)&&!r.dup&&!r.match);
+ if(L.length>1){const ok=await ask('Delete '+L.length+' lines?','These '+L.length+' picked lines come out of this window and the bank won\u2019t send them in again. Nothing in your register changes. You can bring them back with the Bring back button at the top.','Delete '+L.length+' lines');if(!ok)return}
+ $('impErr').textContent='';
+ try{await rpc('books_skip',{p_acct:IMP.acct,p_ext:L.map(r=>r.x)})}catch(e){toast('Could not delete: '+e.message);return}
+ L.forEach(r=>{r.dup=true;r.skip=true;IMP.sel&&IMP.sel.delete(r)});if(IMP.ready)IMP.ready=IMP.ready.filter(r=>!r.skip);
+ drawImport();toast(L.length===1?'Deleted from this window. It won\u2019t come in again.':L.length+' lines deleted from this window. They won\u2019t come in again.')}
+async function impUndel(){const L=IMP.rows.filter(o=>o.skip);if(!L.length)return;
+ try{await rpc('books_unskip',{p_acct:IMP.acct,p_ext:L.map(o=>o.x)})}catch(e){toast('Could not bring them back: '+e.message);return}
+ L.forEach(o=>{o.skip=false;o.dup=false;o.off=false});drawImport();toast(L.length===1?'1 line is back in the list.':L.length+' lines are back in the list.')}
 /* 0.4.35: with cnt set, nothing is drawn: it just counts the new lines waiting for that account */
 async function bkRows(rows,pending,cnt){const A=cnt||IMP.acct;
  const pmem={},ptag={},pmemo={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg;/* 0.4.164: and the memo. Memorized payees come back first, so the first one wins. */if(p.p&&p.mm&&!(p.p.toLowerCase() in pmemo))pmemo[p.p.toLowerCase()]=p.mm});
@@ -5014,7 +5036,12 @@ async function bkRows(rows,pending,cnt){const A=cnt||IMP.acct;
   /* 0.4.21: a bank line already in Books is skipped even when the bank gives it a new ID number (same date, same amount, one for one).
      Lines typed in or from a statement match within 3 days. */
   const xs=new Set(out.map(o=>o.x));
-  out.filter(o=>!o.dup).forEach(o=>{let best=null;T.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const pl=String(c.x||'').startsWith('plaid:');if(pl&&xs.has(c.x))return;const k=dd(c.d,o.d);if((pl?k===0:k<=3)&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.dup=true}})}}catch(_){}
+  out.filter(o=>!o.dup).forEach(o=>{let best=null;T.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const pl=String(c.x||'').startsWith('plaid:');if(pl&&xs.has(c.x))return;const k=dd(c.d,o.d);if((pl?k===0:k<=3)&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.dup=true}});
+  /* 0.4.168: a bank line with no single line of its own amount is checked against the parts of one split that came
+     over from another account (pay split two ways lands here as two lines). When those parts add up to the bank's
+     amount, within 3 days, the bank line is already in. One bank line for one split, never two. */
+  impGroupTwins(out,T,used,dd)}}catch(_){}
+ await impSkipMark(out,A);
  if(cnt)return out.filter(o=>!o.dup).length;
  IMP.rows=out;drawImport();
 }
