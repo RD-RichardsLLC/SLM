@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.166';
+const VERSION='0.4.167';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.166';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.167',d:'Dec 22, 2026',items:[['<b>Find was rebuilt so it finds what is there, however you type it.</b>','Capitals, extra spaces and curly apostrophes no longer matter in any field. A category matches with or without the space after the colon, with no colon at all (fuel diesel), or by its last name alone (Diesel finds Fuel: Diesel). An amount can have a dollar sign or commas. Any field reads the amount the way it is written, 50 or 50.00 or 1,250, and a date typed like 12/4/2026. Every one of those used to come back with nothing.'],['<b>Find always looks at your books as they are right now.</b>','The window kept the copy it loaded when it first opened, so a line you added or changed afterwards was not found even though it was in the register. It now checks before every search and fetches again only if something changed.'],['<b>Just this account can no longer hide what you are looking for.</b>','When it is ticked and there are matches in your other accounts, it says how many and gives you a Show every account button.'],['<b>When nothing is found it says what it looked for.</b>','Which field, how it matched, the words, and which account. An amount that is not a number, or a between with one end missing, says so instead of quietly finding nothing.'],['<b>Replace takes a category you type.</b>','It used to count only if you clicked a name in the list, so typing the whole name left Replace grey. Now the full name is enough, Tab or Enter takes the first one listed, and a name that is not in your list offers Make new category.'],['<b>Find a line with no category.</b>','Type no category in the Category box, or pick (no category) from its list.'],['<b>Shift+click covers split lines too</b>','in the results list, not just whole transactions.']]},
+
  {v:'0.4.166',d:'Dec 22, 2026',items:[['<b>Tab now makes a new category in Live bank transactions.</b>','Typing a name of your own in Change category to and pressing Tab did nothing at all — the name was simply lost. Only Enter worked. Tab does the same as Enter now and brings up Make new category.'],['<b>The category list no longer stops at 12 without telling you.</b>','It showed the first twelve alphabetically and quietly dropped the rest, so on a long list the one you wanted could be missing with nothing to say so. It shows up to fifty now and tells you how many more match.'],['<b>The name itself comes first.</b>','Type comm and Communication is at the top, above Communication: Cell Phone and above an Insurance (Business): Cargo further down.'],['<b>The Split button says why it is grey.</b>','Hover it and it tells you Split works on one line at a time, and how many lines are picked right now.']]},
 
  {v:'0.4.165',d:'Dec 22, 2026',items:[['<b>A new category name no longer snaps back to an old one.</b>','Type a name of your own, like License and Permits, and tab out: it now asks Set up this new category? Before, the box quietly swapped it for Taxes (Business): License and Permits, because the list matches anywhere inside a name and the box took the first hit. It only takes a name from the list now when what you typed is the start of it, which is what type-ahead is for.'],['<b>Fixed in the split window and on the register line.</b>','Both boxes did the same thing. Backspacing the front off a name and typing your own now sticks.']]},
@@ -3362,23 +3364,60 @@ const FIXOPS={txt:[['c','Has in it'],['e','Is exactly'],['s','Starts with'],['n'
  one:[['eq','Is']]};
 let FIXALL=[],FIXHIT=[],FIXLAST=-1;
 function fixCatOf(r){return r.x&&r.xa?'Transfer: ['+acctName(r.xa)+']':r._split?'--Split--':r.c?catName(r.c):''}
-function fixTxtOf(r,k){if(k==='p')return r.p||'';if(k==='m')return r.m||'';if(k==='g')return r.g||'';if(k==='n')return r.n||'';
+/* 0.4.167: Find was rebuilt so it finds what is there however it was typed.
+   - capitals, extra spaces, curly quotes and accents never matter
+   - a category matches with or without the space after the colon, with no colon at all
+     (fuel diesel), or by its last name alone (Diesel finds Fuel: Diesel)
+   - an amount can be typed with a dollar sign or commas
+   - Any field also reads the amount the way it is written (50, 50.00, 1,250) and a date
+   Every one of these used to come back with nothing, which looked like the line was missing. */
+const fixN=t=>String(t==null?'':t).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2018\u2019\u201B\u2032`]/g,"'").replace(/[\u201C\u201D\u2033]/g,'"').replace(/[\u2010-\u2015]/g,'-').replace(/\u00a0/g,' ').toLowerCase().replace(/\s+/g,' ').trim();
+const fixNC=t=>fixN(t).replace(/\s*:\s*/g,':');
+const fixOpT=(op,t,q)=>op==='e'?t===q:op==='s'?t.startsWith(q):op==='n'?t.endsWith(q):t.includes(q);
+function fixAmtQ(v){let t=String(v==null?'':v).trim().replace(/[$,\s]/g,'').replace(/^\((.*)\)$/,'$1');
+ if(!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t))return NaN;return Math.abs(parseFloat(t))}
+const FIXNOCAT=['(no category)','no category','none','uncategorized','blank'];
+/* each line keeps its tidied-up text the first time it is read, so searching stays instant */
+function fixNr(r,f){const c=r._fx||(r._fx={});let v=c[f];if(v===undefined)v=c[f]=fixN(f==='n'?(r.n==null?'':String(r.n)):r[f]);return v}
+function fixCatAlts(r){if(r._fxc)return r._fxc;return r._fxc=fixCatAlts0(r)}
+function fixCatAlts0(r){
+ if(r.x&&r.xa){const n=fixN(acctName(r.xa));return ['transfer:['+n+']','['+n+']',n]}
+ if(r._split)return ['--split--','split'];
+ const pth=r.c?catName(r.c):'';return pth?[fixNC(pth)]:(r.x?[]:FIXNOCAT)}
+function fixCatQ(r,op,v){const q=fixNC(v),sq=x=>x.replace(/:/g,' ').replace(/\s+/g,' ').trim(),q2=sq(q);if(!q)return false;
+ return fixCatAlts(r).some(P=>{
+  if(fixOpT(op,P,q)||(q2&&fixOpT(op,sq(P),q2)))return true;
+  const segs=P.split(':');
+  if(op==='e')return P.startsWith(q+':')||segs.includes(q);
+  if(op==='s')return segs.some(x=>x.startsWith(q));
+  if(op==='n')return segs.some(x=>x.endsWith(q))&&P.endsWith(q);
+  return false})}
+function fixAmtAlts(a){const x=Math.abs(+a||0),f=x.toFixed(2),c=x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),L=[f,c];
+ if(f.endsWith('.00'))L.push(f.slice(0,-3),c.slice(0,-3));else if(f.endsWith('0'))L.push(f.slice(0,-1),c.slice(0,-1));return L}
+function fixDateAlts(d){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');if(!m)return [];const y=m[1],mo=+m[2],da=+m[3],yy=y.slice(2);
+ return [m[0],mo+'/'+da+'/'+y,m[2]+'/'+m[3]+'/'+y,mo+'/'+da+'/'+yy,m[2]+'/'+m[3]+'/'+yy]}
+function fixTxtOf(r,k){if(k==='p')return r.p||'';if(k==='m')return r.m||'';if(k==='g')return r.g||'';if(k==='n')return r.n==null?'':String(r.n);
  if(k==='c')return fixCatOf(r);
  return [r.p,r.m,r.g,r.n,fixCatOf(r),Math.abs(+r.a||0).toFixed(2)].filter(Boolean).join('\u0001')}
-function fixHit(r,k,op,v){
+function fixHit(r,k,op,v,v2){
  if(FIXKIND[k]==='one')return (r.cl||'')===v;
- if(k==='a'){const x=Math.abs(+r.a||0),y=Math.abs(parseFloat(v));if(isNaN(y))return false;
-  if(op==='bt'){const z=Math.abs(parseFloat($('fixQA2').value));if(isNaN(z))return false;
+ if(k==='a'){const x=Math.abs(+r.a||0),y=fixAmtQ(v);if(isNaN(y))return false;
+  if(op==='bt'){const z=fixAmtQ(v2===undefined?$('fixQA2').value:v2);if(isNaN(z))return false;
    const lo=Math.min(y,z),hi=Math.max(y,z);return x>=lo-0.005&&x<=hi+0.005}
   return op==='eq'?Math.abs(x-y)<0.005:op==='gt'?x>y+0.005:op==='ge'?x>=y-0.005:op==='lt'?x<y-0.005:x<=y+0.005}
  if(k==='d'){const x=r.d||'';if(!v)return false;
-  if(op==='bt'){const z=$('fixQD2').value;if(!z)return false;
+  if(op==='bt'){const z=v2===undefined?$('fixQD2').value:v2;if(!z)return false;
    const lo=v<z?v:z,hi=v<z?z:v;return x>=lo&&x<=hi}
   return op==='eq'?x===v:op==='gt'?x>v:op==='ge'?x>=v:op==='lt'?x<v:x<=v}
- const s=fixTxtOf(r,k).toLowerCase(),q=v.toLowerCase(),parts=s.split('\u0001');
- const kid=t=>k==='c'&&t.startsWith(q+':');
- const one=t=>op==='e'?(t===q||kid(t)):op==='s'?t.startsWith(q):op==='n'?t.endsWith(q):t.includes(q);
- return k==='x'?parts.some(one):one(s)}
+ if(k==='c')return fixCatQ(r,op,v);
+ const q=fixN(v);if(!q)return false;
+ if(k!=='x')return fixOpT(op,fixNr(r,k),q);
+ if(['p','m','g','n'].some(f=>{const t=fixNr(r,f);return t!==''&&fixOpT(op,t,q)}))return true;
+ if(fixCatQ(r,op,v))return true;
+ const qn=q.replace(/^[-+$(\s]+/,'').replace(/\)$/,'');
+ if(qn&&/^[\d.,]+$/.test(qn)&&fixAmtAlts(r.a).some(t=>fixOpT(op,t,qn)))return true;
+ if(/\d[\/-]\d/.test(q)&&fixDateAlts(r.d).some(t=>fixOpT(op,t,q)))return true;
+ return false}
 
 /* 0.4.82: the small Transaction find box opens first; Find or Find all opens the big window */
 let FIXCUR=-1,FIXBY={},FIXTERM='',FIXQ=null;
@@ -3394,23 +3433,53 @@ function fixMode(small){const s=$('fixSheet');setTimeout(fixAlign,0);
  $('fixTitle').textContent=small?'Transaction find':'Transaction results';
  $('fixReset').hidden=!!small;$('fixGo').hidden=!!small;if($('fixCancel'))$('fixCancel').hidden=!!small;if($('fixNew'))$('fixNew').hidden=!!small;
  $('fixClose').textContent=small?'Close':'Done'}
-function fixStepOne(){const back=$('fixBack').checked;
- if(!FIXHIT.length){const k=$('fixLook').value;
-  if(FIXKIND[k]!=='one'&&!fixVal()){$('fixErr').textContent='Type what to look for first.';$(FIXIN[k]).focus();return}
+async function fixStepOne(){const back=$('fixBack').checked;
+ if(FIXBUSY)return;
+ if(!FIXHIT.length){const k=$('fixLook').value,bad=fixBad();
+  if(bad){$('fixErr').className='err';$('fixErr').textContent=bad;const e=$(FIXIN[k]);if(e)e.focus();return}
+  FIXBUSY=true;try{await fixFresh()}finally{FIXBUSY=false}
+  FIXTERM=fixTermTxt();FIXQ=fixQNow();
   FIXHIT=fixRows();FIXCUR=back?FIXHIT.length:-1}
  if(!FIXHIT.length){fixMode(false);drawFix();return}
  FIXCUR=back?(FIXCUR<=0?FIXHIT.length-1:FIXCUR-1):(FIXCUR>=FIXHIT.length-1?0:FIXCUR+1);
- FIX.off=new Set(FIXHIT.filter((r,i)=>i!==FIXCUR).map(r=>r.id));
+ FIX.off=fixAllKeys();FIX.off.delete(FIXHIT[FIXCUR].id);
  $('fixErr').textContent='';fixMode(false);drawFix();
  const row=$('fixBody').querySelector('tr[data-i="'+FIXCUR+'"]');
  if(row){row.classList.add('fxnow');row.scrollIntoView({block:'center'})}
  $('fixFoundLab').textContent='Match '+(FIXCUR+1)+' of '+FIXHIT.length}
 function fixVal(){const k=$('fixLook').value,el=$(FIXIN[k]);return el?el.value.trim():''}
-function fixRows(){const k=$('fixLook').value,op=$('fixOp').value,v=fixVal();
+/* 0.4.167: what was searched is kept whole (both ends of a between), so ticking lines
+   afterwards never re-reads boxes that may have been changed since */
+function fixQNow(){const k=$('fixLook').value,op=$('fixOp').value;
+ return {k:k,op:op,v:fixVal(),v2:op==='bt'?(k==='a'?$('fixQA2').value.trim():k==='d'?$('fixQD2').value:''):''}}
+let FIXELSE=0;
+function fixRows(){const Q=fixQNow(),k=Q.k,op=Q.op,v=Q.v;FIXELSE=0;
  if(FIXKIND[k]!=='one'&&!v)return [];
  const one=$('fixOneAcc').checked,ac=FIX.acct;
- const hit=r=>fixHit(r,k,op,v)||(FIXBY[r.id]||[]).some(x=>fixHit(x,k,op,v));
- return FIXALL.filter(r=>(!one||!ac||r.ac===ac)&&hit(r)).sort((a,b)=>b.d.localeCompare(a.d))}
+ const hit=r=>fixHit(r,k,op,v,Q.v2)||(FIXBY[r.id]||[]).some(x=>fixHit(x,k,op,v,Q.v2));
+ const all=FIXALL.filter(hit);
+ if(one&&ac){const mine=all.filter(r=>r.ac===ac);FIXELSE=all.length-mine.length;return mine.sort((a,b)=>b.d.localeCompare(a.d))}
+ return all.sort((a,b)=>b.d.localeCompare(a.d))}
+/* what is wrong with what was typed, in plain words, or '' when it can be searched */
+function fixBad(){const Q=fixQNow(),k=Q.k;
+ if(FIXKIND[k]==='one')return '';
+ if(!Q.v)return 'Type what to look for first.';
+ if(k==='a'){if(isNaN(fixAmtQ(Q.v)))return 'That is not an amount. Type it like 125.50';
+  if(Q.op==='bt'&&isNaN(fixAmtQ(Q.v2)))return 'Type the second amount too, like 500.00';}
+ if(k==='d'&&Q.op==='bt'&&!Q.v2)return 'Pick the second date too.';
+ return ''}
+/* 0.4.167: Find always looks at the books as they are right now. The window used to keep
+   the copy it loaded when it was first opened, so a line added or changed since then
+   was not found even though it was in the register. One small check tells it whether
+   anything changed; only then does it fetch the lines again. */
+let FIXSTAMP=null,FIXBUSY=false;
+async function fixFresh(){
+ try{const st=await rpc('books_stamp');
+  if(FIXSTAMP!==null&&st===FIXSTAMP&&FIXALL.length)return;
+  const [rows,m]=await Promise.all([rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}),rpc('books_meta')]);
+  if(m&&m.cats){META.cats=m.cats;setCats(m.cats)}
+  fixLoadRows(rows);FIXSTAMP=st}
+ catch(_){}}
 function fixFillOps(){const k=$('fixLook').value,o=$('fixOp'),L=FIXOPS[FIXKIND[k]];
  o.innerHTML=L.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');o.disabled=L.length<2;selRefresh('fixOp');selRefresh('fixLook');fixBetween()}
 function fixBetween(){selRefresh('fixOp');selRefresh('fixLook');selRefresh('fixRepF');const k=$('fixLook').value,bt=$('fixOp').value==='bt';
@@ -3428,9 +3497,13 @@ function fixClear(){FIXHIT=[];FIX.off=new Set();FIXLAST=-1;FIXCUR=-1;$('fixErr')
  FIXTERM='';FIXQ=null;$('fixFoundLab').textContent='Found in 0 transactions';
  $('fixBody').innerHTML='<p class="fixhint">Pick what to look in, how it should match, and what to look for, then press Find all.</p>';
  fixGoTxt()}
-function fixFindAll(){const k=$('fixLook').value;FIXCUR=-1;
- if(FIXKIND[k]!=='one'&&!fixVal()){$('fixErr').textContent='Type what to look for first.';$(FIXIN[k]).focus();return}
- $('fixErr').className='err';$('fixErr').textContent='';FIXTERM=fixTermTxt();FIXQ={k:$('fixLook').value,op:$('fixOp').value,v:fixVal()};FIXHIT=fixRows();
+async function fixFindAll(){const k=$('fixLook').value;FIXCUR=-1;
+ if(FIXBUSY)return;
+ const bad=fixBad();
+ if(bad){$('fixErr').className='err';$('fixErr').textContent=bad;const e=$(FIXIN[k]);if(e)e.focus();return}
+ $('fixErr').className='err';$('fixErr').textContent='';
+ FIXBUSY=true;try{await fixFresh()}finally{FIXBUSY=false}
+ FIXTERM=fixTermTxt();FIXQ=fixQNow();FIXHIT=fixRows();
  FIX.off=fixAllKeys();FIXLAST=-1;
  if(FIXREPIN[k]){$('fixRepF').value=k;selRefresh('fixRepF');fixRepLook()}
  fixMode(false);drawFix()}
@@ -3447,12 +3520,21 @@ function fixFoundTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,t=FIX
 function fixDisp(){const sp=$('fixSplits').checked,q=FIXQ,out=[];
  FIXHIT.slice(0,3000).forEach((r,i)=>{out.push({r:r,i:i,s:0,pt:null});
   if(!sp||!r._split||!q)return;
-  (FIXBY[r.id]||[]).forEach((pt,j)=>{if(fixHit(pt,q.k,q.op,q.v))out.push({r:r,i:i,s:j+1,pt:pt})})});
+  (FIXBY[r.id]||[]).forEach((pt,j)=>{if(fixHit(pt,q.k,q.op,q.v,q.v2))out.push({r:r,i:i,s:j+1,pt:pt})})});
  return out}
+/* 0.4.167: with Just this account ticked, lines in the other accounts are counted and
+   offered, instead of the search quietly coming back short or empty */
+function fixElseNote(){const one=$('fixOneAcc').checked&&FIX.acct;if(!one||!FIXELSE)return '';
+ return '<p class="fixhint fxelse">Only looking in <b>'+esc(acctName(FIX.acct))+'</b> because Just this account is ticked. '
+  +'<b>'+FIXELSE.toLocaleString()+'</b> more '+(FIXELSE===1?'match is':'matches are')+' in your other accounts. '
+  +'<button type="button" class="impbtn" id="fixElseGo" style="display:inline-block;width:auto;margin:0 0 0 8px;padding:5px 14px">Show every account</button></p>'}
 function drawFix(){const L=FIXHIT;
  let h='';
- if(!L.length)h='<p class="fixhint">Nothing matched. Try "Has in it" instead of "Is exactly", or a shorter word.</p>';
- else h='<table class="fixtab"><thead><tr><th class="fxck"></th><th class="dsk" data-dsk="fix" title="Click to flip the order">Date'+dar('fix')+'</th><th>Account</th><th>Ref</th><th>Payee</th><th>Category</th><th>Tag</th><th>Memo</th><th class="fxc">Clr</th><th class="fxr">Amount</th></tr></thead><tbody>'
+ if(!L.length){const Q=FIXQ||fixQNow(),opn=(FIXOPS[FIXKIND[Q.k]].find(x=>x[0]===Q.op)||['',''])[1];
+  h=fixElseNote()+'<p class="fixhint">Nothing in '+esc(FIXNAME[Q.k]||'that field')+' '+esc(opn.toLowerCase())+' <b>'+esc(FIXTERM||Q.v||'')+'</b>'
+   +($('fixOneAcc').checked&&FIX.acct?' in '+esc(acctName(FIX.acct)):' in any account')+'.'
+   +(FIXKIND[Q.k]==='txt'&&Q.op!=='c'?' Try Has in it, or a shorter word.':'')+'</p>'}
+ else h=fixElseNote()+'<table class="fixtab"><thead><tr><th class="fxck"></th><th class="dsk" data-dsk="fix" title="Click to flip the order">Date'+dar('fix')+'</th><th>Account</th><th>Ref</th><th>Payee</th><th>Category</th><th>Tag</th><th>Memo</th><th class="fxc">Clr</th><th class="fxr">Amount</th></tr></thead><tbody>'
   +fixDisp().map(d=>{const r=d.r,pt=d.pt,key=pt&&pt.si?r.id+'#'+pt.si:r.id,ck=FIX.off.has(key)?'':' checked';
    return '<tr data-i="'+d.i+'" class="'+(pt?'fxsp':'')+(ck?' fxon':'')+'"><td class="fxck"><input type="checkbox" data-fx="'+key+'"'+ck+'></td>'
     +'<td class="fxnw">'+esc(isoToUS(r.d))+'</td><td>'+esc(acctName(r.ac))+'</td><td>'+esc(pt?'':(r.n||''))+'</td>'
@@ -3461,10 +3543,12 @@ function drawFix(){const L=FIXHIT;
     +'<td>'+esc((pt?pt.g:r.g)||'')+'</td><td>'+esc((pt?pt.m:r.m)||'')+'</td>'
     +'<td class="fxc">'+esc(pt?'':(r.cl||''))+'</td><td class="fxr">'+money(+(pt?pt.a:r.a))+'</td></tr>'}).join('')+'</tbody></table>';
  $('fixBody').innerHTML=h;
+ if($('fixElseGo'))$('fixElseGo').onclick=()=>{$('fixOneAcc').checked=false;try{localStorage.setItem('bkFixOneAcc','0')}catch(_){}fixFindAll()};
  $('fixBody').querySelectorAll('[data-fx]').forEach(b=>b.onclick=e=>{
   const i=+b.closest('tr').dataset.i;
   if(e.shiftKey&&FIXLAST>=0){const a=Math.min(FIXLAST,i),z=Math.max(FIXLAST,i),on=b.checked;
-   for(let j=a;j<=z;j++){const r=FIXHIT[j];if(!r)continue;if(on)FIX.off.delete(r.id);else FIX.off.add(r.id)}
+   $('fixBody').querySelectorAll('tr[data-i]').forEach(tr=>{const j=+tr.dataset.i;if(j<a||j>z)return;
+    const x=tr.querySelector('[data-fx]');if(!x)return;if(on)FIX.off.delete(x.dataset.fx);else FIX.off.add(x.dataset.fx)});
    drawFix();return}
   FIXLAST=i;if(b.checked)FIX.off.delete(b.dataset.fx);else FIX.off.add(b.dataset.fx);
   $('fixBody').querySelectorAll('[data-fx]').forEach(x=>{if(x.dataset.fx===b.dataset.fx){x.checked=b.checked;
@@ -3486,13 +3570,13 @@ function fixLoadRows(rows){
   if(ps.length===1)return ps[0];
   const tot=ps.reduce((s,x)=>s+(+x.a||0),0);
   const same=f=>ps.every(x=>(x[f]||'')===(ps[0][f]||''))?ps[0][f]:null;
-  return Object.assign({},ps[0],{c:null,x:false,xa:null,a:tot,g:same('g'),m:same('m'),_split:true})})}
+  return Object.assign({},ps[0],{c:null,x:false,xa:null,a:tot,g:same('g'),m:same('m'),_split:true,_fx:null,_fxc:null})})}
 function fixAllKeys(){const s=new Set(FIXHIT.map(r=>r.id));
  FIXHIT.forEach(r=>{if(r._split)(FIXBY[r.id]||[]).forEach(pt=>{if(pt.si)s.add(r.id+'#'+pt.si)})});return s}
 function fixPicked(){const T=FIXHIT.filter(r=>!FIX.off.has(r.id)),P=[];
  const sp=$('fixSplits')&&$('fixSplits').checked,q=FIXQ;
  if(sp&&q)FIXHIT.forEach(r=>{if(!r._split)return;
-  (FIXBY[r.id]||[]).forEach(pt=>{if(!pt.si)return;if(!fixHit(pt,q.k,q.op,q.v))return;
+  (FIXBY[r.id]||[]).forEach(pt=>{if(!pt.si)return;if(!fixHit(pt,q.k,q.op,q.v,q.v2))return;
    if(!FIX.off.has(r.id+'#'+pt.si))P.push({si:pt.si,pt:pt,r:r})})});
  return {txns:T,parts:P,n:T.length+P.length}}
 function fixGoTxt(){const n=fixPicked().n,v=fixRepVal();
@@ -3512,8 +3596,10 @@ function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new 
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  fixLook();fixMode(true);setTimeout(fixAlign,0);$('fixSheet').classList.remove('rolled','full');$('fixMin').textContent='\u2013';$('fixBody').innerHTML='<p class="fixhint">Loading every account\u2026</p>';
  $('ovFix').classList.add('show');
- rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}).then(rows=>{
-  fixLoadRows(rows);
+ FIXSTAMP=null;FIXELSE=0;
+ const stp=rpc('books_stamp').catch(()=>null);
+ rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}).then(async rows=>{
+  fixLoadRows(rows);FIXSTAMP=await stp;
   $('fixTags').innerHTML=[...new Set(FIXALL.map(r=>r.g).filter(Boolean))].sort().map(t=>'<option value="'+esc(t)+'"></option>').join('');
   $('fixRefs').innerHTML=[...new Set(FIXALL.map(r=>r.n).filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true})).slice(0,400).map(t=>'<option value="'+esc(t)+'"></option>').join('');
   fixClear();const e=$(FIXIN[$('fixLook').value]);if(e)e.focus()})
@@ -3543,7 +3629,8 @@ $('fixQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('fixQ'))$('fi
 function fixQCSug(){const q=catNorm($('fixQC').value.trim()),b=$('fixQCSug');if(!q||!FIXALL.length){b.hidden=true;return}
  const C={};Object.keys(FIXBY).forEach(id=>FIXBY[id].forEach(r=>{
   const t=r.x&&r.xa?'Transfer: ['+acctName(r.xa)+']':(r.c?catName(r.c):'');if(t)C[t]=(C[t]||0)+1}));
- const seg=t=>{const s=catNorm(t);return s.startsWith(q)||s.split(':').some(x=>x.trim().startsWith(q))};
+ {const nc=FIXALL.filter(r=>!r.c&&!r.x&&!r._split).length;if(nc)C['(no category)']=nc}
+ const seg=t=>{const s=catNorm(t);return s.startsWith(q)||s.split(':').some(x=>x.trim().startsWith(q))||(t==='(no category)'&&('no category'.startsWith(q)||'none'.startsWith(q)))};
  const L=Object.keys(C).filter(seg).sort().slice(0,60);
  b.innerHTML=(L.length?L.map(t=>'<button data-qc="'+esc(t)+'">'+esc(t)+'<span>'+C[t]+'</span></button>').join(''):'<div class="sgfoot">Nothing like that.</div>')+'<button class="sgx" id="fixQCX">Close</button>';b.hidden=false;
  b.querySelectorAll('[data-qc]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('fixQC').value=x.dataset.qc;b.hidden=true});
@@ -3655,7 +3742,28 @@ function fixCatSug(){const q=catNorm($('fixCat').value.trim()),b=$('fixCatSug');
   else{const id=Object.keys(CATN).find(i=>CATN[i]&&CATN[i].path===t);FIX.fc=id||null}
   fixGoTxt()});
  $('fixCatX').onmousedown=ev=>{ev.preventDefault();b.hidden=true}}
-$('fixCat').addEventListener('input',()=>{FIX.fc=null;fixCatSug();fixGoTxt()});
+/* 0.4.167: the New category box used to count only if you clicked a name in its list.
+   Typing the whole name left Replace grey with nothing to say why. Now a name typed in
+   full is taken as it stands, Enter or Tab takes the first one listed, and a name that
+   is not in your list can be set up right there. */
+function fixCatTyped(){const t=$('fixCat').value.trim(),q=catNorm(t);if(!q)return null;
+ const id=Object.keys(CATN).find(i=>CATN[i]&&!CATN[i].h&&catNorm(CATN[i].path)===q);if(id)return id;
+ const m=/^(?:transfer:)?\[(.+)\]$/.exec(q);
+ if(m){const a=Object.keys(ACCTS).map(k=>ACCTS[k]).find(x=>x&&catNorm(x.name)===m[1]);if(a)return 'acct:'+a.id}
+ return null}
+$('fixCat').addEventListener('input',()=>{FIX.fc=fixCatTyped();fixCatSug();
+ const b=$('fixCatSug'),raw=$('fixCat').value.trim().replace(/\s*:\s*/g,': ');
+ if(raw&&!FIX.fc&&!/[\[\]]/.test(raw)){
+  if(b.hidden){b.innerHTML='<button type="button" class="sgx" id="fixCatX">Close</button>';b.hidden=false;fixDrop($('fixCat'),b);$('fixCatX').onmousedown=ev=>{ev.preventDefault();b.hidden=true}}
+  const nb=document.createElement('button');nb.type='button';nb.className='sgnew';nb.id='fixCatNew';nb.innerHTML='\uff0b Make new category: <b>'+esc(raw)+'</b>';
+  b.insertBefore(nb,b.querySelector('.sgx'));
+  nb.onmousedown=async ev=>{ev.preventDefault();b.hidden=true;let id=null;try{id=await catSetUp(raw)}catch(er){toast(er.message)}
+   if(id){FIX.fc=id;$('fixCat').value=catName(id)||raw}fixGoTxt();$('fixCat').focus()}}
+ fixGoTxt()});
+$('fixCat').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!=='Tab')return;
+ const b=$('fixCatSug');if(FIX.fc||b.hidden)return;
+ const f=b.querySelector('[data-fc]')||(e.key==='Enter'?$('fixCatNew'):null);
+ if(f){e.preventDefault();e.stopPropagation();f.dispatchEvent(new MouseEvent('mousedown'))}});
 $('fixCat').addEventListener('blur',()=>setTimeout(()=>{$('fixCatSug').hidden=true},180));
 function fixMmSug(){const q=$('fixMm').value.trim().toLowerCase(),b=$('fixMmSug');
  if(!q){b.hidden=true;return}
@@ -3774,7 +3882,8 @@ $('fixOkGo').onclick=async()=>{
   Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
   FIX.fc=null;
   clearTimeout(FIXOKT);FIXOKT=setTimeout(()=>{if($('fixErr').classList.contains('ok')){$('fixErr').className='err';$('fixErr').textContent=''}},8000);
-  fixLoadRows(await rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}));
+  {const st=await rpc('books_stamp').catch(()=>null);
+   fixLoadRows(await rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}));FIXSTAMP=st}
   if(FIX.acct){REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];drawReg(false)}
   /* 0.4.121: the lines you just changed stay on screen with their new values.
      The list is only rebuilt from scratch on the next Find all or Done. */
