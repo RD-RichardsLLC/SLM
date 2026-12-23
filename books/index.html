@@ -197,7 +197,14 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .impsug.up{top:auto;bottom:calc(100% + 4px)}
 #ovFix .impsug{z-index:400}
 #ovFix .fixrep,#ovFix .fixrep .fxval,#ovFix .fixrep .fxvin,#ovFix .fixrf,#ovFix .impqw{overflow:visible}
-#ovFix .fixrep{position:relative;z-index:30}
+#ovFix #fixReps{position:relative;z-index:30;flex:0 0 auto;overflow:visible;background:#e3edf8;border-top:1px solid #c3ccda;padding:12px 16px}
+#ovFix .fixrep.fxmore{margin-top:7px}
+#ovFix #fixReps .fxvin .inp{max-width:none!important;width:100%!important}#ovFix #fixReps .fixrf{flex:1 1 auto;min-width:0;width:100%}
+#ovFix .err.fxneed{color:var(--sub)}
+#ovFix #fixReps.many{padding:8px 16px}#ovFix #fixReps.many .fixrep.fxmore{margin-top:4px}
+#ovFix #fixReps.many .inp{height:34px!important;min-height:0!important;padding:0 10px!important;font-size:14px!important}#ovFix #fixReps.many .fxpm{height:34px;width:34px}
+#ovFix .fxpm{flex:0 0 auto;width:40px;height:40px;border:1px solid #9fb3cc;border-radius:7px;background:#fff;color:#1d4ed8;font-size:22px;line-height:1;font-weight:700;cursor:pointer;padding:0;margin:0}
+#ovFix .fxpm:hover{background:#eef4fb}#ovFix .fxpm.fxmn{color:#b42318}
 #ovFix .fixtop{position:relative;z-index:20}
 #ovFix .fixfoot{position:relative;z-index:5}
 #ovFix .selmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;font-size:14px;border-radius:6px;cursor:pointer;white-space:nowrap}
@@ -220,7 +227,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fixbot .fixnc{margin:0;font-size:13px;display:inline-flex;align-items:center;gap:7px}
 #ovFix .fixtip{color:var(--sub);font-size:12px}
 #ovFix .sheet.small .fixbot{display:none}
-#ovFix .fixrep{flex:0 0 auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#e3edf8;border-top:1px solid #c3ccda}
+#ovFix .fixrep{flex:0 0 auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 #ovFix .fxwith{color:var(--sub);font-size:14px}
 #ovFix .fixhint{color:var(--sub);font-size:15px;padding:16px 4px}
 #ovFix .sheet{overflow:hidden;flex:none;max-width:99vw;max-height:96vh;transition:width .12s,height .12s}
@@ -235,8 +242,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .sheet.small .fixfoot{padding:12px 12px;border-top:1px solid var(--line)}
 #ovFix .sheet.small .fixfoot .fbbtn{min-height:30px;padding:0 14px;font-size:14px}
 #ovFix .sheet.big{width:min(1240px,96vw);height:min(760px,90vh);min-width:660px;min-height:380px;resize:both}
-#ovFix .sheet.small .fixfnd,#ovFix .sheet.small #fixBody,#ovFix .sheet.small .fixrep{display:none!important}
-#ovFix .sheet.small .fixtop{border-bottom:0}.imphd{display:flex;align-items:center;gap:10px;padding:2px 4px 4px 34px;border-bottom:1px solid var(--line);margin-bottom:2px;flex-wrap:wrap}.impfl{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.impflb{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}.impflb:hover{background:#e2e8f0}.impflb.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.imphd button{background:none;border:0;padding:4px 6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--sub);cursor:pointer;border-radius:5px;text-transform:uppercase}.imphd button:hover{background:#eef2f7;color:#1f2937}#ovFix .fixfoot .err.ok{color:#15803d;font-weight:700}.okwhat{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--sub);margin:14px 0 6px}.okrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;padding:4px 0;border-bottom:1px solid #eef1f5}.okrow b{min-width:72px;font-size:13px;color:#334}.okrow .oko{color:#9aa4b2;text-decoration:line-through}.okrow .okar{color:#1d4ed8;font-weight:800}.okrow .okn{color:#15803d;font-weight:700}.okmore{font-size:13px;color:var(--sub);margin-top:8px}#ovFix input[type=date]{width:auto!important;max-width:190px;flex:0 0 auto}#ovFix .fxvin:has(input[type=date]){display:flex}#ovFix .fixrf input[type=date]{width:auto!important;max-width:190px}#ovFix .sheet.small .fixtop{flex-wrap:wrap}#ovFix .sheet.small .fxval{flex:1 1 200px!important;min-width:150px}#ovFix .sheet.small .fxsel{min-width:108px!important;max-width:200px}#ovFix .sheet.small .fixtop>*:not(.fxticks){flex-shrink:1;min-width:0}#ovFix .sheet.small .fxticks{flex:0 0 100%}
+#ovFix .sheet.small .fixfnd,#ovFix .sheet.small #fixBody,#ovFix .sheet.small .fixrep,#ovFix .sheet.small #fixReps{display:none!important}
+#ovFix .sheet.small .fixtop{border-bottom:0}.imphd{display:flex;align-items:center;gap:10px;padding:2px 4px 4px 34px;border-bottom:1px solid var(--line);margin-bottom:2px;flex-wrap:wrap}.impfl{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.impflb{background:#f1f5f9;border:1px solid #dbe2ea;border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;font-weight:600;color:#475569;cursor:pointer;white-space:nowrap}.impflb:hover{background:#e2e8f0}.impflb.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}.imphd button{background:none;border:0;padding:4px 6px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--sub);cursor:pointer;border-radius:5px;text-transform:uppercase}.imphd button:hover{background:#eef2f7;color:#1f2937}#ovFix .fixfoot .err.ok{color:#15803d;font-weight:700;background:none;padding:0;border-radius:0}.okwhat{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--sub);margin:14px 0 6px}.okrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;padding:4px 0;border-bottom:1px solid #eef1f5}.okrow b{min-width:72px;font-size:13px;color:#334}.okrow .oko{color:#9aa4b2;text-decoration:line-through}.okrow .okar{color:#1d4ed8;font-weight:800}.okrow .okn{color:#15803d;font-weight:700}.okmore{font-size:13px;color:var(--sub);margin-top:8px}#ovFix input[type=date]{width:auto!important;max-width:190px;flex:0 0 auto}#ovFix .fxvin:has(input[type=date]){display:flex}#ovFix .fixrf input[type=date]{width:auto!important;max-width:190px}#ovFix .sheet.small .fixtop{flex-wrap:wrap}#ovFix .sheet.small .fxval{flex:1 1 200px!important;min-width:150px}#ovFix .sheet.small .fxsel{min-width:108px!important;max-width:200px}#ovFix .sheet.small .fixtop>*:not(.fxticks){flex-shrink:1;min-width:0}#ovFix .sheet.small .fxticks{flex:0 0 100%}
 #ovFix .sheet.small .fixpanes{overflow:visible}
 #ovFix .sh{cursor:move;user-select:none}#ovFix .sh button{cursor:pointer}
 @media(max-width:900px){#ovFix .fixtop,#ovFix .fixrep{flex-direction:column;align-items:stretch}#ovFix .fxsel{width:100%!important}#ovFix .sheet{resize:none;min-width:0}#ovFix .fixtab td,#ovFix .fixtab th{padding:6px 5px;font-size:13px}}
@@ -734,7 +741,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <datalist id="fixTags"></datalist><datalist id="fixRefs"></datalist>
   
   <div class="sb" id="fixBody"></div><div class="fixbot"><span class="fxba"><button type="button" id="fixAllOn">Select all</button><button type="button" id="fixAllOff">Clear all</button></span><label class="fixnc"><input type="checkbox" id="fixSplits"> Show matches within splits</label><span class="fxfound" id="fixFoundLab">Found</span></div><div class="fixtip">To select a range, click the first item, hold 'shift', and select the last item.</div>
-  <div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="a">Amount</option></select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p" style="position:relative"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"><div class="impsug" id="fixNmSug" hidden></div></div><div class="fixrf" data-rf="d" hidden><input class="inp" id="fixRepD" type="date" aria-label="New date"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden style="position:relative"><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"><div class="impsug" id="fixMmSug" hidden></div></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="a" hidden><input class="inp" id="fixRepA" type="number" step="0.01" min="0" placeholder="New amount" autocomplete="off" aria-label="New amount"></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div></div>
+  <div id="fixReps"><div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="a">Amount</option></select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p" style="position:relative"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"><div class="impsug" id="fixNmSug" hidden></div></div><div class="fixrf" data-rf="d" hidden><input class="inp" id="fixRepD" type="date" aria-label="New date"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden style="position:relative"><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"><div class="impsug" id="fixMmSug" hidden></div></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="a" hidden><input class="inp" id="fixRepA" type="number" step="0.01" min="0" placeholder="New amount" autocomplete="off" aria-label="New amount"></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl" aria-label="New cleared"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div><button type="button" class="fxpm" id="fixAdd" title="Change another field at the same time" aria-label="Add another field to change">+</button></div></div>
  </div>
  <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixCancel" type="button" hidden>Cancel</button><button class="fbbtn" id="fixReset" type="button" hidden>Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button><button class="btn" id="fixGo" type="button" hidden disabled>Replace</button></div></div></div>
 <div class="ov" id="ovFixOk" style="z-index:70"><div class="sheet" id="fixOkSheet" style="max-width:430px"><div class="sh"><h2 id="fixOkTitle">Make these changes?</h2><button class="x" data-close="ovFixOk" aria-label="Close">×</button></div><div class="sb"><p id="fixOkMsg" style="font-size:16px;line-height:1.5;margin:4px 0 2px"></p><p id="fixOkSub" style="font-size:14px;color:var(--sub);margin:6px 0 0"></p></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="fixOkNo" type="button">Cancel</button><button class="btn" id="fixOkGo" type="button">Make changes</button></div></div></div><div class="ov" id="ov8949" style="z-index:75"><div class="sheet" style="max-width:860px"><div class="sh"><h2>Tax report — Form 8949</h2><button class="x" data-close="ov8949" aria-label="Close">&times;</button></div><div class="sb"><div class="cfilt" style="margin:0 0 10px"><label for="g8Y">Tax year</label><select id="g8Y"></select><button class="fbbtn" id="g8Csv" type="button">⇩ CSV</button><button class="fbbtn" id="g8Xls" type="button">⇩ Excel</button></div><div class="cfilt" style="margin:0 0 10px"><label for="g8Nm">Name on the return</label><input class="inp" id="g8Nm" style="max-width:220px" placeholder="Your name" autocomplete="off"><button class="fbbtn" id="g8SD" type="button" title="Schedule D with the crypto totals on lines 3 and 10">⇩ Schedule D</button><button class="fbbtn" id="g8Con" type="button" title="Form 8949 with the totals only — send the spreadsheet with it as the detail">⇩ 8949 consolidated</button><button class="fbbtn" id="g8Det" type="button" title="Form 8949 with every sale written in, as many sheets as it takes">⇩ 8949 detail</button></div><p class="showhint" id="g8Note"></p><div id="g8Body"></div></div><div class="closebar" style="justify-content:flex-end"><button class="fbbtn" data-close="ov8949" type="button">Close</button></div></div></div><div class="ov" id="ovNew" style="z-index:74"><div class="sheet" style="max-width:720px"><div class="sh"><h2 id="nwqTitle">New lines found</h2><button class="x" data-close="ovNew" aria-label="Close">&times;</button></div><div class="sb"><p class="showhint" id="nwqHint"></p><div style="margin:0 0 8px;display:flex;gap:8px"><button class="fbbtn" id="nwqAll" type="button">Tick all</button><button class="fbbtn" id="nwqNone" type="button">Untick all</button></div><div id="nwqList" class="nwqlist"></div></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="nwqNo" type="button">Close without adding</button><button class="btn" id="nwqGo" type="button" style="width:auto;padding:0 18px">Bring in</button></div></div></div><div class="ov" id="ovCln" style="z-index:73"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="clnTitle">Add a line</h2><button class="x" data-close="ovCln" aria-label="Close">&times;</button></div>
@@ -924,7 +931,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.170';
+const VERSION='0.4.171';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +940,7 @@ const VERSION='0.4.170';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.171',d:'Dec 23, 2026',items:[['<b>A plus button in Find and Replace changes several fields at once.</b>','After Find all, the Replace row at the bottom has a + at the end. Press it and another row opens under it, starting with and. Pick a field there and what to change it to, and press + again for more, up to every field there is. The minus takes a row out. Pressing Replace shows you every change before anything is saved, and one Undo puts all of them back.'],['<b>The green message after a Replace can be read again.</b>','It was green writing on a blue bar. It is now plain green, and a field that was blank before shows as (blank) in the window that asks first.']]},
  {v:'0.4.170',d:'Dec 22, 2026',items:[['<b>A new category made from a personal account is personal.</b>','Setting up a new category always made it a company category on a tax line, no matter which account you were in, unless you changed the box yourself. Now, when you are in a personal account (its register, its bank window, or Find opened from it), the box comes up already set to Personal, not on a tax form, and says so. In a company account it works as before. You can still change it in the box either way.']]},
  {v:'0.4.169',d:'Dec 22, 2026',items:[['<b>One Delete button in the bank window.</b>','The Delete button on every line is gone. There is now one Delete button up with Split and Change. Check the lines you want out (Uncheck all first, then tick them), and the button shows how many it will delete. It asks before it deletes, and Bring back deleted still puts them back.']]},
  {v:'0.4.168',d:'Dec 22, 2026',items:[['<b>A bank deposit is now matched to a split.</b>','When pay is split two ways on the business side, it lands in the other account as two lines. The bank sends it as one deposit, and the bank window used to call that new. It now adds the parts of the split together, and when they come to the bank\u2019s amount within 3 days, the bank line is counted as already in. The note at the top of the window says when that happened.'],['<b>Delete in the bank window.</b>','Every line in the Live bank transactions window (and in a statement or file you bring in) has a Delete button. It takes the line out of the window and keeps it on a list, so the bank can\u2019t send it in again. Nothing in your register changes. Pick several lines with Ctrl or Shift and press Delete on one of them to delete them all; it asks first.'],['<b>Bring back deleted.</b>','When lines have been deleted from the window, a Bring back button at the top puts them back in the list.']]},
@@ -3502,8 +3510,44 @@ function fixLook(){const k=$('fixLook').value;
  $('fixSug').hidden=true;$('fixQCSug').hidden=true;
  document.querySelectorAll('#ovFix .fixfld').forEach(d=>d.hidden=d.dataset.lk!==k);
  fixFillOps();fixClear();const e=$(FIXIN[k]);if(e)e.focus()}
-function fixRepLook(){const k=$('fixRepF').value;
- document.querySelectorAll('#ovFix .fixrf').forEach(d=>d.hidden=d.dataset.rf!==k);fixGoTxt()}
+/* 0.4.171: a plus button beside Replace adds another field to change, the way Quicken does it.
+   Each row picks its own field; that field's box moves into the row, so the lists behind
+   the Payee, Category and Memo boxes work the same on any row. */
+let FIXN=0;
+const fixSels=()=>[...document.querySelectorAll('#fixReps select[data-xf],#fixRepF')];
+const fixKeys=()=>fixSels().map(s=>s.value);
+function fixDropVal(k){const e=$(FIXREPIN[k]);if(e)e.value='';if(k==='c'&&FIX)FIX.fc=null}
+function fixRepLook(){
+ /* the first row wins if a new search lands on a field another row was using */
+ const k0=$('fixRepF').value;
+ document.querySelectorAll('#fixReps .fxmore').forEach(w=>{if(w.querySelector('select[data-xf]').value===k0)fixRowOut(w,true)});
+ const rows=fixSels().map(s=>({k:s.value,box:s.closest('.fixrep').querySelector('.fxvin')})),home=rows[0].box;
+ document.querySelectorAll('#ovFix .fixrf').forEach(d=>{const w=rows.find(x=>x.k===d.dataset.rf),to=w?w.box:home;
+  if(d.parentNode!==to)to.appendChild(d);d.hidden=!w});
+ const used=rows.map(x=>x.k);
+ fixSels().forEach(s=>{[...s.options].forEach(o=>{o.disabled=o.hidden=o.value!==s.value&&used.includes(o.value)})});
+ $('fixReps').classList.toggle('many',used.length>3);
+ const full=used.length>=Object.keys(FIXREPIN).length;
+ document.querySelectorAll('#fixReps .fxpm:not(.fxmn)').forEach(b=>b.hidden=full);
+ fixGoTxt()}
+/* take a row out: its box goes back to the first row, emptied unless the first row now needs it */
+function fixRowOut(w,keep){const s=w.querySelector('select[data-xf]'),home=$('fixRepF').closest('.fixrep').querySelector('.fxvin');
+ w.querySelectorAll('.fixrf').forEach(d=>{d.hidden=true;home.appendChild(d)});
+ if(!keep)fixDropVal(s.value);w.remove()}
+function fixOneRow(){document.querySelectorAll('#fixReps .fxmore').forEach(w=>fixRowOut(w))}
+function fixAddRow(after){const used=fixKeys();
+ const k=['c','p','m','g','n','l','d','a'].find(x=>!used.includes(x));if(!k)return;
+ const id='fixRepX'+(++FIXN),w=document.createElement('div');w.className='fixrep fxmore';
+ w.innerHTML='<span class="fxlead">and</span><select class="inp fxsel" id="'+id+'" data-xf="1" aria-label="Another field to replace">'
+  +[...$('fixRepF').options].map(o=>'<option value="'+o.value+'">'+esc(o.text)+'</option>').join('')
+  +'</select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"></div></div>'
+  +'<button type="button" class="fxpm fxmn" title="Take this one out" aria-label="Take this field out">&minus;</button>'
+  +'<button type="button" class="fxpm" title="Change another field at the same time" aria-label="Add another field to change">+</button>';
+ after.after(w);const s=$(id);s.value=k;fixDropVal(k);
+ let was=k;s.onchange=()=>{fixDropVal(was);was=s.value;fixDropVal(was);fixRepLook();const e=$(FIXREPIN[was]);if(e)e.focus()};
+ w.querySelector('.fxmn').onclick=()=>{fixRowOut(w);fixRepLook()};
+ w.querySelector('.fxpm:not(.fxmn)').onclick=()=>fixAddRow(w);
+ fixRepLook();const e=$(FIXREPIN[k]);if(e)e.focus()}
 function fixClear(){FIXHIT=[];FIX.off=new Set();FIXLAST=-1;FIXCUR=-1;$('fixErr').textContent='';
  FIXTERM='';FIXQ=null;$('fixFoundLab').textContent='Found in 0 transactions';
  $('fixBody').innerHTML='<p class="fixhint">Pick what to look in, how it should match, and what to look for, then press Find all.</p>';
@@ -3567,7 +3611,7 @@ function drawFix(){const L=FIXHIT;
   fixFoundTxt();fixGoTxt()});
  $('fixBody').querySelectorAll('[data-dsk]').forEach(x=>x.onclick=()=>{DSORT.fix=!DSORT.fix;FIXHIT.reverse();FIXCUR=-1;drawFix()});
  fixFoundTxt();fixGoTxt()}
-function fixRepVal(){const k=$('fixRepF').value;
+function fixRepVal(k){k=k||$('fixRepF').value;
  if(k==='c')return FIX.fc||null;
  if(k==='l')return $('fixRl').value;
  const e=$(FIXREPIN[k]);const v=e?e.value.trim():'';return v||null}
@@ -3590,8 +3634,13 @@ function fixPicked(){const T=FIXHIT.filter(r=>!FIX.off.has(r.id)),P=[];
   (FIXBY[r.id]||[]).forEach(pt=>{if(!pt.si)return;if(!fixHit(pt,q.k,q.op,q.v,q.v2))return;
    if(!FIX.off.has(r.id+'#'+pt.si))P.push({si:pt.si,pt:pt,r:r})})});
  return {txns:T,parts:P,n:T.length+P.length}}
-function fixGoTxt(){const n=fixPicked().n,v=fixRepVal();
- const ok=n&&(v!==null&&v!==undefined);
+function fixGoTxt(){const n=fixPicked().n,ks=fixKeys();
+ const has=k=>{const v=fixRepVal(k);return v!==null&&v!==undefined},miss=ks.filter(k=>!has(k));
+ const ok=n&&!miss.length;
+ /* 0.4.171: with more than one field, say which one is holding Replace back */
+ {const er=$('fixErr'),say=n&&ks.length>1&&miss.length&&miss.length<ks.length;
+  if(say){er.className='err fxneed';er.textContent=fixAnd(miss.map(k=>FIXWHAT(k)))+(miss.length>1?' still need':' still needs')+' a new value. Fill '+(miss.length>1?'them':'it')+' in, or press \u2212 to take '+(miss.length>1?'them':'it')+' out.'}
+  else if(er.classList.contains('fxneed')){er.className='err';er.textContent=''}}
  $('fixGo').disabled=!ok;
  $('fixGo').textContent=ok?'Replace in '+n+(n===1?' line':' lines'):'Replace';
  if($('fixAllOn'))$('fixAllOn').disabled=!FIXHIT.length;
@@ -3603,7 +3652,7 @@ function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new 
  try{$('fixOneAcc').checked=localStorage.getItem('bkFixOneAcc')==='1'}catch(_){}
  /* 0.4.121: the results list shows the lines inside a split unless you turn it off */
  try{$('fixSplits').checked=localStorage.getItem('bkFixSplits')!=='0'}catch(_){$('fixSplits').checked=true}
- $('fixRepF').value='p';selRefresh('fixRepF');fixRepLook();
+ fixOneRow();$('fixRepF').value='p';selRefresh('fixRepF');fixRepLook();
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  fixLook();fixMode(true);setTimeout(fixAlign,0);$('fixSheet').classList.remove('rolled','full');$('fixMin').textContent='\u2013';$('fixBody').innerHTML='<p class="fixhint">Loading every account\u2026</p>';
  $('ovFix').classList.add('show');
@@ -3655,9 +3704,9 @@ $('fixSplits').addEventListener('change',()=>{try{localStorage.setItem('bkFixSpl
 $('ovFixOk').querySelector('[data-close]').addEventListener('click',()=>{FIXJOB=null});
 $('fixCancel').onclick=()=>{
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
- FIX.fc=null;fixGoTxt();
+ FIX.fc=null;fixOneRow();fixRepLook();
  $('ovFix').classList.remove('show');$('fixSheet').classList.remove('rolled','full')};
-$('fixNew').onclick=()=>{const k=$('fixLook').value;
+$('fixNew').onclick=()=>{const k=$('fixLook').value;fixOneRow();fixRepLook();
  Object.values(FIXIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  if($('fixQA2'))$('fixQA2').value='';if($('fixQD2'))$('fixQD2').value='';
  fixClear();fixMode(true);$('fixSheet').classList.remove('rolled','full');
@@ -3681,7 +3730,7 @@ function selSkin(id){const s=$(id);if(!s||s._skinned)return;s._skinned=1;
  w.appendChild(b);w.appendChild(m);
  const label=()=>{const o=s.options[s.selectedIndex];b.firstChild?b.firstChild.remove():0;
   b.insertBefore(document.createTextNode(o?o.text:''),b.firstChild)};
- const build=()=>{m.innerHTML='';[...s.options].forEach((o,i)=>{const x=document.createElement('button');
+ const build=()=>{m.innerHTML='';[...s.options].forEach((o,i)=>{if(o.disabled)return;const x=document.createElement('button');
    x.type='button';x.textContent=o.text;if(i===s.selectedIndex)x.className='on';
    x.onclick=e=>{e.stopPropagation();s.selectedIndex=i;m.hidden=true;label();
     s.dispatchEvent(new Event('change',{bubbles:true}))};m.appendChild(x)})};
@@ -3712,6 +3761,7 @@ $('fixMin').onclick=()=>{const s=$('fixSheet');s.classList.toggle('rolled');
 $('fixMax').onclick=()=>{const s=$('fixSheet');s.classList.remove('rolled');
  $('fixMin').textContent='\u2013';s.classList.toggle('full')};
 $('fixRepF').onchange=fixRepLook;
+$('fixAdd').onclick=()=>fixAddRow($('fixAdd').closest('.fixrep'));
 $('fixFind').onclick=fixFindAll;
 $('fixFind1').onclick=fixStepOne;
 ['fixNm','fixMm','fixTg','fixRn','fixRepD','fixRepA'].forEach(i=>{const e=$(i);if(e){e.oninput=fixGoTxt;e.onchange=fixGoTxt}});
@@ -3797,7 +3847,7 @@ $('fixRl').onchange=fixGoTxt;
 $('fixAnyDef').onchange=()=>{try{localStorage.setItem('bkFixAnyDef',$('fixAnyDef').checked?'1':'0')}catch(_){}};
 $('fixReset').onclick=()=>{Object.values(FIXIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
- FIX.fc=null;fixClear();const e=$(FIXIN[$('fixLook').value]);if(e)e.focus()};
+ FIX.fc=null;fixOneRow();fixRepLook();fixClear();const e=$(FIXIN[$('fixLook').value]);if(e)e.focus()};
 $('ovFix').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
  e.preventDefault();
  if(e.target.closest('.fixrep')){if(!$('fixGo').disabled)$('fixGo').click()}
@@ -3814,27 +3864,30 @@ function fixSplitNext(){
   s:parts.map(x=>({c:x.c,g:x.g||'',m:x.m||'',a:Math.abs(+x.a)}))});
  const e=$('spErr');if(e){e.textContent='New total '+money(Math.abs(tot))+'. Put the lines right so they add up to it, then Save. Cancel leaves it as it was.';e.className='err'}}
 
-function fixPreview(){const PICK=fixPicked(),k=$('fixRepF').value,v=fixRepVal();
+function fixPreview(k){const PICK=fixPicked();k=k||$('fixRepF').value;const v=fixRepVal(k);
  const L=PICK.txns,PARTS=PICK.parts;
  if(!PICK.n||v===null||v===undefined)return null;
  const WAS=(r)=>({p:r.p,c:fixCatOf(r),m:r.m,g:r.g,n:r.n,l:r.cl,d:isoToUS(r.d),a:money(+r.a)})[k];
- FIXWAS=L.map(r=>WAS(r)).concat(PARTS.map(x=>WAS(x.pt))).filter(x=>x!==null&&x!==undefined);
+ FIXWAS=L.map(r=>WAS(r)).concat(PARTS.map(x=>WAS(x.pt)));
  FIXNEW=(k==='d')?isoToUS(v):(k==='a')?money(Math.abs(parseFloat(v)||0)):(k==='c')?(catName(v)||String(v)):String(v);
  return {PICK:PICK,k:k,v:v,L:L,PARTS:PARTS,ids:L.map(r=>r.id)}}
 const FIXWHAT=k=>({p:'Payee',c:'Category',m:'Memo',g:'Tag',n:'Ref',l:'Cleared',d:'Date',a:'Amount'})[k]||'Field';
-function fixChangeLines(k){const seen=[],SH=5,what=FIXWHAT(k);
+function fixChangeLines(k,sh){const seen=[],SH=sh||5,what=FIXWHAT(k);
  FIXWAS.forEach(w=>{const t=(w===''||w===null||w===undefined)?'(blank)':String(w);if(!seen.includes(t))seen.push(t)});
  const nw=FIXNEW===''?'(blank)':FIXNEW;
- return '<div class="okwhat">What changes</div>'
+ return (sh?'':'<div class="okwhat">What changes</div>')
   +seen.slice(0,SH).map(t=>'<div class="okrow"><b>'+esc(what)+'</b> <span class="oko">'+esc(t)+'</span> <span class="okar">\u2192</span> <span class="okn">'+esc(nw)+'</span></div>').join('')
   +(seen.length>SH?'<div class="okmore">and '+(seen.length-SH)+' more</div>':'')}
 /* 0.4.118: ask first. Nothing is written until Make changes is pressed. */
 let FIXJOB=null;
-$('fixGo').onclick=()=>{const job=fixPreview();if(!job)return;FIXJOB=job;
+const fixAnd=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
+$('fixGo').onclick=()=>{const ks=fixKeys(),job=fixPreview();if(!job)return;let many='';
+ if(ks.length>1){const js=[];for(const k of ks){const j=fixPreview(k);if(!j)return;js.push(j);many+=fixChangeLines(k,3)}job.many=js}
+ FIXJOB=job;
  $('fixOkTitle').textContent='Make these changes?';
  $('fixOkMsg').textContent=job.PICK.n+(job.PICK.n===1?' transaction will change.':' transactions will change.')
-  +'  Changing the '+FIXWHAT(job.k).toLowerCase()+'.';
- $('fixOkSub').innerHTML=fixChangeLines(job.k);
+  +'  Changing the '+fixAnd(ks.map(k=>FIXWHAT(k).toLowerCase()))+'.';
+ $('fixOkSub').innerHTML=job.many?'<div class="okwhat">What changes</div>'+many:fixChangeLines(job.k);
  $('fixOkGo').textContent='Make changes';$('fixOkNo').hidden=false;
  $('ovFixOk').classList.add('show');setTimeout(()=>$('fixOkGo').focus(),40)};
 $('fixOkNo').onclick=()=>{FIXJOB=null;$('ovFixOk').classList.remove('show')};
@@ -3852,6 +3905,7 @@ function impFlowSync(){const f=$('impFlow');if(!f)return;
 $('fixOkGo').onclick=async()=>{
  if(!FIXJOB){$('ovFixOk').classList.remove('show');return}
  const job=FIXJOB;FIXJOB=null;
+ if(job.many){await fixMany(job);return}
  const k=job.k,v=job.v,L=job.L,PARTS=job.PARTS,ids=job.ids;
  $('fixOkGo').disabled=true;
  $('fixErr').textContent='';
@@ -3903,6 +3957,41 @@ $('fixOkGo').onclick=async()=>{
    FIX.off=fixAllKeys();FIXLAST=-1;drawFix()}}
  catch(e){$('fixErr').textContent=e.message}
  $('fixOkGo').disabled=false;fixGoTxt()};
+
+/* 0.4.171: several fields in one go. They travel together, so either every one of them is
+   saved or none is, and one Undo puts them all back. */
+async function fixMany(job){const L=job.L,PARTS=job.PARTS,ids=job.ids,by={};
+ job.many.forEach(j=>by[j.k]=j.v);
+ const S=[],sids=PARTS.map(x=>x.si),left=[];let open=[];
+ const amt=v=>Math.abs(parseFloat(v)||0),spl=r=>r.sp||r._split,lines=n=>n+' split '+(n===1?'line':'lines');
+ $('fixOkGo').disabled=true;$('fixErr').className='err';$('fixErr').textContent='';
+ if('p' in by&&L.length){[...new Set(L.map(r=>(r.p||'').trim()).filter(x=>x&&x.toLowerCase()!==by.p.toLowerCase()))].forEach(x=>S.push({f:'rule',a:x,v:by.p}));
+  S.push({f:'p',ids:ids,v:by.p})}
+ ['m','g','n','l','d'].forEach(k=>{if(k in by&&L.length)S.push({f:k,ids:ids,v:by[k]})});
+ if('a' in by){const one=L.filter(r=>!spl(r));open=L.filter(spl).map(r=>r.id);if(one.length)S.push({f:'a',ids:one.map(r=>r.id),v:String(amt(by.a))})}
+ if('c' in by){const one=L.filter(r=>!spl(r)),kept=L.length-one.length,v=String(by.c);
+  if(v.startsWith('acct:')){const to=v.slice(5);one.forEach(r=>{if(r.xa===to)return;if(r.x)S.push({f:'link',id:r.id,to:null});S.push({f:'link',id:r.id,to:to})});
+   if(PARTS.length)left.push(lines(PARTS.length)+' left alone, a transfer is set in the split window')}
+  else{one.forEach(r=>{if(r.x)S.push({f:'link',id:r.id,to:null})});if(one.length)S.push({f:'c',ids:one.map(r=>r.id),v:v})}
+  if(kept)left.push(kept+' split '+(kept===1?'transaction keeps':'transactions keep')+' the categories inside it')}
+ if(PARTS.length){['a','c','m','g'].forEach(k=>{if(!(k in by))return;if(k==='c'&&String(by.c).startsWith('acct:'))return;
+   S.push({f:'part',k:k,ids:sids,v:k==='a'?String(amt(by.a)):String(by[k])})});
+  const no=['p','n','l','d'].filter(k=>k in by);
+  if(no.length)left.push(fixAnd(no.map((k,i)=>i?FIXWHAT(k).toLowerCase():FIXWHAT(k)))+(no.length>1?' belong':' belongs')+' to the whole transaction, so '+lines(PARTS.length)+' kept '+(no.length>1?'theirs':'its own'))}
+ try{if(S.length)await rpc('books_replace_many',{p_steps:S});
+  const n=job.PICK.n,msg=n+(n===1?' line':' lines')+' changed: '+fixAnd(job.many.map(j=>FIXWHAT(j.k).toLowerCase()));
+  $('ovFixOk').classList.remove('show');toast(msg);
+  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
+  FIX.fc=null;fixOneRow();fixRepLook();
+  {const st=await rpc('books_stamp').catch(()=>null);
+   fixLoadRows(await rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}));FIXSTAMP=st}
+  if(FIX.acct){REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];drawReg(false)}
+  {const byId={};FIXALL.forEach(r=>{byId[r.id]=r});FIXHIT=FIXHIT.map(r=>byId[r.id]||r);FIX.off=fixAllKeys();FIXLAST=-1;drawFix()}
+  $('fixErr').className='err ok';$('fixErr').textContent='\u2713 '+msg+(left.length?'. '+left.join('. '):'')+(open.length?'. Opening the split so you can put its lines right':'');
+  clearTimeout(FIXOKT);FIXOKT=setTimeout(()=>{if($('fixErr').classList.contains('ok')){$('fixErr').className='err';$('fixErr').textContent=''}},left.length?14000:8000);
+  if(open.length){FIXSPQ=open;FIXSPAMT=amt(by.a);setTimeout(fixSplitNext,250)}}
+ catch(e){$('ovFixOk').classList.remove('show');$('fixErr').className='err';$('fixErr').textContent='Nothing was changed. '+e.message}
+ $('fixOkGo').disabled=false}
 
 /* 0.3.53: change the name and/or the category of every found line. A new name also saves a renaming rule,
    so the next download with that bank name comes in with your name. */
