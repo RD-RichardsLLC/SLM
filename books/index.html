@@ -924,7 +924,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.164';
+const VERSION='0.4.165';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -933,6 +933,8 @@ const VERSION='0.4.164';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.165',d:'Dec 22, 2026',items:[['<b>A new category name no longer snaps back to an old one.</b>','Type a name of your own, like License and Permits, and tab out: it now asks Set up this new category? Before, the box quietly swapped it for Taxes (Business): License and Permits, because the list matches anywhere inside a name and the box took the first hit. It only takes a name from the list now when what you typed is the start of it, which is what type-ahead is for.'],['<b>Fixed in the split window and on the register line.</b>','Both boxes did the same thing. Backspacing the front off a name and typing your own now sticks.']]},
+
  {v:'0.4.164',d:'Dec 22, 2026',items:[['<b>A memo typed in Live bank transactions is remembered for that payee.</b>','Type it in the Memo box, press Change, and it is kept. The next line the bank sends for that payee comes in with the memo already on it, the same way the category and tag already did. It shows in Memorized payees under Tools, so you can see or clear it there.'],['<b>It only touches the memo.</b>','The category, amount, split, reference and tag that payee remembers are left exactly as they were. A payee you have locked in Memorized payees is left alone and says so.'],['<b>Statements read from a file do it too.</b>','Not just the live bank feed. A line that is a transfer still says Transfer instead.']]},
 
  {v:'0.4.163',d:'Dec 22, 2026',items:[['<b>The 2024 Schedule D is in.</b>','That was the last one missing. Every year from 2020 through 2025 now fills both its own 8949 and its own Schedule D.']]},
@@ -2542,7 +2544,12 @@ function spRowEl(i){
  const settle=async()=>{if(busy)return false;if(!dirty){ci.value=catName(row().c)||'';return true}
   const v=ci.value.trim();if(!v){row().c=null;dirty=false;return true}
   const nv=catNorm(v),exact=Object.values(CATS).find(c=>catNorm(c.path)===nv);if(exact){pick(exact);return true}
-  if(!v.includes(':')&&items.length&&!ci.value.includes(':')){pick(items[hi]);return true}
+  /* 0.4.165: only take the highlighted name when what you typed is the START of it, the way
+     type-ahead is meant to work. The list matches anywhere inside a name, so typing a whole new
+     name like "License and Permits" used to be swapped for "Taxes (Business): License and Permits"
+     and you never got asked to set the new one up. Now anything that is not the start of an
+     existing name falls through and asks. */
+  if(!v.includes(':')&&items.length&&!ci.value.includes(':')&&items[hi]&&catNorm(items[hi].path).startsWith(nv)){pick(items[hi]);return true}
   busy=true;row().pend=true;drop.style.display='none';
   try{const id=await catSetUp(v);if(id){pick(CATS[id]||{id,path:catName(id)||v});return true}
    setTimeout(()=>{ci.focus();ci.setSelectionRange(ci.value.length,ci.value.length)},40);return false}
@@ -2787,7 +2794,9 @@ function bindInline(r,focusId){
  async function settleCat(){if(catBusy)return false;if(ci.dataset.pend)return true;if(!dirtyCat){ci.value=inlCatLabel(catVal);return true}
   const v=ci.value.trim();if(!v){catVal='';dirtyCat=false;updOdo();return true}
   const nv=catNorm(v),exact=allItems().find(x=>catNorm(x.label)===nv);if(exact){pickCatI(exact);return true}
-  if(!v.includes(':')&&items.length){pickCatI(items[hi]);return true}
+  /* 0.4.165: same as the split window — the highlighted name is only taken when what you
+     typed starts it, so a complete new name asks to be set up instead of snapping back. */
+  if(!v.includes(':')&&items.length&&items[hi]&&catNorm(items[hi].label).replace(/^\[/,'').startsWith(nv.replace(/^\[/,''))){pickCatI(items[hi]);return true}
   if(v.startsWith('[')){$('iErr').textContent='There is no account named '+v+'.';return false}
   catBusy=true;drop.style.display='none';
   try{const id=await catSetUp(v);if(id){pickCatI({v:id,label:catName(id)||v});return true}
