@@ -620,7 +620,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #ovImp .closebar{justify-content:flex-start;flex-wrap:wrap;row-gap:6px}#ovImp .closebar .imptools{flex-wrap:nowrap}
 .wgrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}.wgrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}.wgrip:hover:before{background:#1471b3}.sheet>.sb{flex:1 1 auto;min-height:0}
 #bankBtn{position:relative}.bkn{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#d62828;color:#fff;font-size:12px;font-weight:700;text-align:center}
-/* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}.top{z-index:9}@media (min-width:900px){.tabs{z-index:10}}
+.wreg .line,.reg .line,.cln[data-cl]{cursor:default}.cln[data-cl]{user-select:none}.wreg .wl.here,.reg .line.here,.creg .cln.here{box-shadow:inset 3px 0 0 #9fb3cc}.lockhint{margin-left:16px;color:var(--sub);font-weight:400}.lockhint.on{background:#fff3bf;color:#7a4b00;font-weight:700;border-radius:6px;padding:3px 8px}/* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}.top{z-index:9}@media (min-width:900px){.tabs{z-index:10}}
 /* 0.4.38: new look */
 .impbtn{border:1px solid #c9d6e6!important;border-style:solid!important;background:#fff!important;color:var(--blue2,#1471b3)}.impbtn:hover{background:#f1f6fc!important;border-color:#9bbcd9!important}
 #bankBtn{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}#bankBtn:hover{filter:brightness(1.08)}
@@ -931,7 +931,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.171';
+const VERSION='0.4.172';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -940,6 +940,7 @@ const VERSION='0.4.171';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.172',d:'Dec 23, 2026',items:[['<b>Saved lines in every register are locked.</b>','A stray tap on the touchpad can no longer open one. Hold Ctrl and double-click a line to change it. One click only marks it, and a double-click without Ctrl lights up the reminder at the bottom. This goes for every bank, card, loan and crypto register, any account you add later, and lines that come in from the bank or a statement. New lines you are typing in work the way they always have.'],['<b>An open line locks itself again.</b>','Saving it, or clicking off it when you have not changed anything, closes it. If you have typed something it stays open until you save or cancel. Going to the other side of a transfer now takes you to the line without opening it.'],['<b>On a phone or tablet it is a double tap,</b>','since there is no Ctrl key.']]},
  {v:'0.4.171',d:'Dec 23, 2026',items:[['<b>A plus button in Find and Replace changes several fields at once.</b>','After Find all, the Replace row at the bottom has a + at the end. Press it and another row opens under it, starting with and. Pick a field there and what to change it to, and press + again for more, up to every field there is. The minus takes a row out. Pressing Replace shows you every change before anything is saved, and one Undo puts all of them back.'],['<b>The green message after a Replace can be read again.</b>','It was green writing on a blue bar. It is now plain green, and a field that was blank before shows as (blank) in the window that asks first.']]},
  {v:'0.4.170',d:'Dec 22, 2026',items:[['<b>A new category made from a personal account is personal.</b>','Setting up a new category always made it a company category on a tax line, no matter which account you were in, unless you changed the box yourself. Now, when you are in a personal account (its register, its bank window, or Find opened from it), the box comes up already set to Personal, not on a tax form, and says so. In a company account it works as before. You can still change it in the box either way.']]},
  {v:'0.4.169',d:'Dec 22, 2026',items:[['<b>One Delete button in the bank window.</b>','The Delete button on every line is gone. There is now one Delete button up with Split and Change. Check the lines you want out (Uncheck all first, then tick them), and the button shows how many it will delete. It asks before it deletes, and Bring back deleted still puts them back.']]},
@@ -2163,7 +2164,7 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
   }
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
- const h=wrap(side+waitCard(),'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length,money(sh(bal))):''));
+ const h=wrap(side+waitCard(),'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length,money(sh(bal)),true):''));
  $('main').innerHTML=h;pinVars();bindAcctPills();if($('wBank'))$('wBank').onclick=openBank;if($('wRc'))$('wRc').onclick=openReceipts;if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;setTimeout(bkDaily,400);if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
  /* 0.4.13: a loan register gets its own Loan button: rate, payment, record a payment, schedule it monthly, all in one window */
  {const la=ACCTS[REGACCT];if(la&&la.kind==='loan'&&$('fixBtn')&&!$('loanBtn')){const lb=document.createElement('button');lb.className='impbtn';lb.id='loanBtn';lb.textContent='💲 Loan payments';$('fixBtn').after(lb);lb.onclick=()=>{LOANI=REGACCT;LOANTAB='det';openLoans()}}}
@@ -2177,16 +2178,43 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  $('main').querySelectorAll('[data-pic]').forEach(b=>b.onclick=e=>{e.stopPropagation();showPic(b.dataset.pic)});
  $('main').querySelectorAll('[data-docs]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=REGROWS.find(x=>x.id===b.dataset.docs);const d=lineDocs(r);if(d.length===1)showDoc(d[0]);else openDocs(b.dataset.docs)});
  $('main').querySelectorAll('[data-r]').forEach(b=>{b.onmousedown=e=>{if(e.shiftKey&&WIDE())e.preventDefault();if(WIDE()&&INL&&INL!==b.dataset.r&&$('iRow'))e.preventDefault()};b.onclick=e=>{const r=REGROWS.find(x=>x.id===b.dataset.r);
-  if(WIDE()&&(e.ctrlKey||e.metaKey||e.shiftKey)&&!b.classList.contains('iline')){selClick(b.dataset.r,e.shiftKey);return}
+  if(e.target.closest('button,a,input'))return;
+  if(tapTwice(b.dataset.r)){regOpen(r,b,e.target);return}
+  if(WIDE()&&(e.ctrlKey||e.metaKey||e.shiftKey)&&!b.classList.contains('iline')){selClick(b.dataset.r,e.shiftKey,!e.shiftKey);return}
   /* v0.3.38: while a line is open, a click on another line does nothing, so a stray tap can't throw away what you're typing */
-  if(WIDE()&&INL&&INL!==r.id&&$('iRow')){const o=$('iRow');o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash');toast('Finish this line first: Enter saves it, Esc cancels.');return}
-  if(SEL.size){SEL.clear();SELA=null}
-  if(r&&r.so){toast('This line is part of a split in '+acctName(r.t)+'. Open that account and change the split there.');return}
-  if(WIDE()){INL=r.id;INLFOCUS=clickField(e.target,b);drawReg(false)}else openEntry(r)}});
+  if(regBusy()){regNag();return}
+  /* 0.4.172: a saved line is locked. One click only marks it; Ctrl and a double-click opens it. */
+  if(INL&&INL!=='new'&&$('iRow')){INL=null;drawReg(false);return}
+  if(SEL.size){SEL.clear();SELA=null;$('main').querySelectorAll('.wl.sel').forEach(x=>x.classList.remove('sel'));drawSelBar()}
+  $('main').querySelectorAll('.line.here').forEach(x=>x.classList.remove('here'));b.classList.add('here')};
+  b.ondblclick=e=>{if(e.target.closest('button,a,input')||TOUCH())return;
+   if(e.ctrlKey||e.metaKey){regOpen(REGROWS.find(x=>x.id===b.dataset.r),b,e.target);return}
+   if(!e.shiftKey&&!regBusy())lockNote()}});
  {const ids=new Set([...$('main').querySelectorAll('[data-r]')].map(x=>x.dataset.r));[...SEL].forEach(i=>{if(!ids.has(i))SEL.delete(i)});drawSelBar()}
  if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
 }
+/* ---------- 0.4.172: saved lines are locked ----------
+   A stray tap on the touchpad used to open a line. Now it takes Ctrl and a double-click, in every
+   register. A phone or tablet has no Ctrl key, so there it is a double tap. */
+const TOUCH=()=>matchMedia('(hover: none) and (pointer: coarse)').matches;
+const lockHint=()=>'<span class="lockhint">\uD83D\uDD12 '+(TOUCH()?'Double-tap':'Ctrl + double-click')+' a line to change it</span>';
+function lockNote(){const h=document.querySelector('.lockhint');if(!h)return;h.classList.remove('on');void h.offsetWidth;h.classList.add('on');clearTimeout(lockNote._t);lockNote._t=setTimeout(()=>h.classList.remove('on'),2500)}
+let TAP1={id:null,t:0};
+function tapTwice(id){if(!TOUCH())return false;const t=Date.now(),yes=TAP1.id===id&&t-TAP1.t<500;TAP1=yes?{id:null,t:0}:{id,t};return yes}
+/* a line that is open with something typed in it is never thrown away by a click somewhere else */
+function regBusy(){const o=$('iRow');return !!(WIDE()&&INL&&o&&o._dirty&&o._dirty())}
+function regNag(){const o=$('iRow');o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash');toast('Finish this line first: Enter saves it, Esc cancels.')}
+function regOpen(r,b,t){if(!r)return;clearTimeout(SELT);
+ if(regBusy()){regNag();return}
+ if(SEL.size){SEL.clear();SELA=null}
+ if(r.so){drawReg(false);toast('This line is part of a split in '+acctName(r.t)+'. Open that account and change the split there.');return}
+ if(WIDE()){INL=r.id;INLFOCUS=clickField(t,b);drawReg(false)}else openEntry(r)}
+/* clicking off an open line that was not changed locks it again */
+document.addEventListener('click',e=>{if(!INL||INL==='new'||TAB!=='reg'||document.querySelector('.ov.show'))return;
+ const o=$('iRow'),t=e.target;if(!o||!t.isConnected||o.contains(t)||!t.closest('#main .regwrap')||t.closest('button,a,input,select,label,summary,.dd,.combo,[data-r],[data-sk]')||regBusy())return;
+ INL=null;drawReg(false)});
 /* ---------- pick several lines (Ctrl/Shift click) ---------- */
+let SELT=0;
 /* v0.2.3: the arrows stretch a run from the line you Ctrl+clicked; going back the other way un-picks the lines you went past */
 let SELRUN=null;
 function selStep(dir){const els=[...$('main').querySelectorAll('.wl[data-r]')],ids=els.map(x=>x.dataset.r);if(!ids.length)return;
@@ -2194,12 +2222,14 @@ function selStep(dir){const els=[...$('main').querySelectorAll('.wl[data-r]')],i
  const nx=ids.indexOf(SELRUN.cur)+dir;if(nx<0||nx>=ids.length)return;SELRUN.cur=ids[nx];
  const a=ids.indexOf(SELRUN.anchor),c=nx;SEL=new Set(SELRUN.base);ids.slice(Math.min(a,c),Math.max(a,c)+1).forEach(i=>SEL.add(i));
  els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));els[nx].scrollIntoView({block:'nearest'});drawSelBar()}
-function selClick(id,range){
+function selClick(id,range,wait){
  const els=[...$('main').querySelectorAll('.wl[data-r]')],ids=els.map(x=>x.dataset.r);
  if(range&&SELA&&ids.includes(SELA)){const a=ids.indexOf(SELA),b=ids.indexOf(id);ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach(i=>SEL.add(i))}
  else{if(SEL.has(id))SEL.delete(id);else SEL.add(id);SELA=id}
  SELRUN=null;
- els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));drawSelBar();
+ els.forEach(x=>x.classList.toggle('sel',SEL.has(x.dataset.r)));
+ /* the blue bar pushes the lines down, so it waits a moment in case this is the first half of a Ctrl + double-click */
+ clearTimeout(SELT);if(wait&&!($('selBar')&&$('selBar').className==='on'&&SEL.size))SELT=setTimeout(drawSelBar,520);else drawSelBar();
 }
 /* 0.1.87: like Quicken, changing or deleting a reconciled (R) line asks first, because the statement it was checked against won't match anymore */
 function recWarn(what,n){return ask((n&&n>1?n+' of these lines are':'This line is')+' reconciled','It was already checked off against a bank or card statement. '+(what==='delete'?'Deleting':what==='void'?'Voiding':'Changing the amount or date of')+' it will make that statement stop matching your books.',what==='delete'?'Delete anyway':what==='void'?'Void anyway':'Change it anyway')}
@@ -2768,7 +2798,7 @@ function bindInline(r,focusId){
  const goSplit=()=>{const c=inlCtx();if(c)openSplit(c)};
  if($('iT').readOnly)$('iT').onclick=goSplit;
  row._cat=()=>{if(isSplit){goSplit();return}ci.focus();showCats()};
- row._snap=()=>[...row.querySelectorAll('input')].map(x=>x.value).join('\u0001');row._snap0=null;setTimeout(()=>{row._snap0=row._snap()},30);
+ row._snap=()=>[...row.querySelectorAll('input')].map(x=>x.value).join('\u0001')+'\u0001'+$('iF').dataset.v;row._snap0=null;setTimeout(()=>{row._snap0=row._snap()},30);
  row._dirty=()=>row._snap0!==null&&row._snap()!==row._snap0;
  row._void=async()=>{if(!r)return;if(!(await ask('Void "'+(r.p||'this entry')+'"?','The amount becomes $0.00 and the payee is marked **VOID**. '+(r.t?'The other side of the transfer is voided too. ':'')+'This can\'t be undone.','Void')))return;
   if(r.cl==='R'&&!(await recWarn('void')))return;
@@ -2823,7 +2853,7 @@ function bindInline(r,focusId){
  else{
  ci.onfocus=()=>{ci.select()};
  ci.oninput=e=>{if(ci.readOnly)return;dirtyCat=true;showCats();if(e.inputType&&e.inputType.startsWith('insert'))fillCat()};
- ci.onblur=()=>setTimeout(()=>{if(document.activeElement===ci||catBusy)return;drop.style.display='none';settleCat()},120);
+ ci.onblur=()=>setTimeout(()=>{if(!row.isConnected||document.activeElement===ci||catBusy)return;drop.style.display='none';settleCat()},120);
  ci.onkeydown=e=>{
   if(e.key==='ArrowDown'){e.preventDefault();if(drop.style.display!=='block')showCats();else{hi=Math.min(hi+1,items.length-1);markHi();if(items[hi]){ci.value=items[hi].label;dirtyCat=true}}}
   else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);markHi();if(items[hi]){ci.value=items[hi].label;dirtyCat=true}}
@@ -2839,7 +2869,7 @@ function bindInline(r,focusId){
  const clearPend=()=>{if(ci.dataset.pend){delete ci.dataset.pend;ci.readOnly=false;ci.value='';ci.title='';const t=$('iT');t.readOnly=false;t.placeholder=''}};
  $('iP').addEventListener('input',clearPend);
  /* 0.4.69: picking the same payee a second time fires no change event, so the blur runs it too. On blur it only steps in when nothing has been filled in yet, so it never writes over a category you picked yourself. */
- const payeeFill=onBlur=>{const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);
+ const payeeFill=onBlur=>{if(!row.isConnected)return;const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);
   if(onBlur&&(ci.dataset.pend||catVal||dirtyCat))return;
   clearPend();if(!m)return;if(r&&(catVal||isSplit))return;
   if(!isSplit&&m.s&&m.s.length>1){catVal='';ci.value='Split ('+m.s.length+')';ci.readOnly=true;ci.dataset.pend='1';dirtyCat=false;
@@ -4168,7 +4198,7 @@ $('impGo').onclick=async()=>{
    Coins sent to your own wallets carry what they cost with them (no gain). Nothing here touches the money register. */
 /* 0.3.70: how many transactions, like Quicken shows under its register */
 function tcount(n){n=+n||0;return n.toLocaleString('en-US')+(n===1?' transaction':' transactions')}
-function regCount(shown,all,end){return '<div class="regcount" id="regCount">'+(shown===all?'<b>'+tcount(all)+'</b>':'Showing <b>'+shown.toLocaleString('en-US')+'</b> of '+tcount(all))+(end!=null?'<span class="regend" id="regEnd">Ending balance <b>'+end+'</b></span>':'')+'</div>'}
+function regCount(shown,all,end,lock){return '<div class="regcount" id="regCount">'+(shown===all?'<b>'+tcount(all)+'</b>':'Showing <b>'+shown.toLocaleString('en-US')+'</b> of '+tcount(all))+(lock?lockHint():'')+(end!=null?'<span class="regend" id="regEnd">Ending balance <b>'+end+'</b></span>':'')+'</div>'}
 const isInv=a=>!!a&&/^(invest|crypto|brokerage)$/.test(a.kind||'');
 const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin',CSC:'CasinoCoin',XDC:'XDC',XCORE:'XCORE'};
 const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
@@ -4282,15 +4312,16 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
   const g=r.inc!=null?'<span class="muted">income</span> '+money(r.inc)+(r.np?' <span class="muted">(no price)</span>':''):r.g!=null?'<span class="'+(r.g>=0?'pos':'neg')+'">'+(r.est?'≈ ':'')+money(r.g)+'</span>':r.np?'<span class="muted">no price</span>':'';
   const tm=coinTime(r),dc=dol==null&&r.cost!=null&&Math.abs(r.cost)>=0.005&&/^(receive|send|fee|trade)$/.test(r.k)?'<span class="muted">'+(r.cest?'≈ ':'')+'cost '+money(r.cost)+'</span>':'';
   const ld=tm?new Date(r.ts).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric',timeZone:'UTC'}):isoToUS(r.d);
-  return '<div class="cln"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div><div class="cact"><span class="pill '+kPill(r.k)+'">'+kIcon(r.k)+(KLBL[r.k]||r.k)+'</span><button type="button" class="clned" data-cl="'+r.id+'" title="Change or delete this line" aria-label="Change this line">✎</button><small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
+  return '<div class="cln" data-cl="'+r.id+'"><div>'+ld+(tm?'<small class="ctm">'+tm+'</small>':'')+'</div><div class="cact"><span class="pill '+kPill(r.k)+'">'+kIcon(r.k)+(KLBL[r.k]||r.k)+'</span><small>'+esc(r.n||({bank:'from bank','credit-card':'from credit card'}[r.src]||''))+'</small></div>'+
   '<div class="r q">'+(r.is?cq(r.iq,r.is)+' <span class="ctag">'+r.is+'</span>':'')+'</div><div class="r q">'+(r.os?cq(r.oq,r.os)+' <span class="ctag">'+r.os+'</span>':'')+'</div>'+
   '<div class="r q">'+coinLinePx(r)+'</div><div class="r q '+(dol==null?'':dol<0?'neg':'pos')+'">'+(dol==null?dc:money(dol))+'</div><div class="r q">'+g+'</div>'+
   '<div class="r q">'+(hc&&r.hold[hc]!=null?cq(Math.max(0,r.hold[hc]),hc)+' <span class="muted">'+hc+'</span>':'')+'</div></div>'}).join('')+'</div>';
- $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="fixBtn">✎ Find and change</button>','').replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',(Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'<button class="impbtn" id="clnBtn" title="Type a line into this wallet by hand">＋ Add a line</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length):''));
+ $('main').innerHTML=wrap(side,'<div class="regbar">'+PICK.replace('<button class="impbtn" id="fixBtn">✎ Find and change</button>','').replace('⇪ Import statement','⇪ Import file').replace('<button class="impbtn" id="bankBtn">🏦 Bank</button>',(Object.keys(walletOf(a)).length?'<button class="impbtn" id="chkBtn" title="Reads this wallet straight off its network and adds anything that isn’t here yet">↻ Check for new</button>':'')+'<button class="impbtn" id="clnBtn" title="Type a line into this wallet by hand">＋ Add a line</button><button class="impbtn" id="nwBtn" title="Make a new, empty wallet register">＋ New wallet</button>')+'</div>'+bar+list+(COIN.lines.length?regCount(L.length,C.rows.length,null,true):''));
  a.cn=COIN.lines.length;pinVars();dbl2($('cwNow'),()=>showPick(a.id,coins,C.hold,()=>drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)));bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);
  if($('clnBtn'))$('clnBtn').onclick=()=>openCln(null);
- document.querySelectorAll('.clned').forEach(b=>b.onclick=e=>{e.stopPropagation();
-  const l=(COIN.lines||[]).find(x=>String(x.id)===b.dataset.cl);if(l)openCln(l)});$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
+ $('main').querySelectorAll('.cln[data-cl]').forEach(b=>{const go=()=>{const l=(COIN.lines||[]).find(x=>String(x.id)===b.dataset.cl);if(l)openCln(l)};
+  b.onclick=e=>{if(e.target.closest('button,a,input'))return;if(tapTwice(b.dataset.cl))go();else{$('main').querySelectorAll('.cln.here').forEach(x=>x.classList.remove('here'));b.classList.add('here')}};
+  b.ondblclick=e=>{if(e.target.closest('button,a,input')||TOUCH())return;if(e.ctrlKey||e.metaKey)go();else lockNote()}});$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
  $('cfK').onchange=e=>{COIN.fk=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy,k:COIN.fk});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfC').onchange=e=>{COIN.fc=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy,k:COIN.fk});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy,k:COIN.fk});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
@@ -6387,8 +6418,8 @@ function ask(title,msg,ok,extra){return new Promise(res=>{ASKR=res;$('askT').tex
 function askDone(v){$('ovAsk').classList.remove('show');const f=ASKR;ASKR=null;f&&f(v)}
 $('askOk').onclick=()=>askDone(true);$('askNo').onclick=()=>askDone(false);$('askX').onclick=()=>askDone(false);
 $('ovAsk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();askDone(false)}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();askDone(document.activeElement!==$('askNo'))}},true);
-function goToTxn(acct,id){const go=async()=>{const r=REGROWS.find(x=>x.id===id);if(!r){toast('Couldn\'t find that line.');return}REGMON=r.d.slice(0,7);INL=WIDE()?id:null;INLFOCUS='iP';drawReg(false);
-  setTimeout(()=>{const el=$('iRow')||document.querySelector('[data-r="'+id+'"]');if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}if(!WIDE())openEntry(r)},40)};
+function goToTxn(acct,id){const go=async()=>{const r=REGROWS.find(x=>x.id===id);if(!r){toast('Couldn\'t find that line.');return}REGMON=r.d.slice(0,7);INL=null;REGFILT='';drawReg(false);
+  setTimeout(()=>{const el=$('iRow')||document.querySelector('[data-r="'+id+'"]');if(el){el.scrollIntoView({block:'center'});el.classList.add('flash','here')}},40)};
  if(acct!==REGACCT){REGACCT=acct;REGMON=null;INL=null;saveUI();if(TAB!=='reg'){TAB='reg';document.body.classList.add('onreg');$('tReview').classList.remove('on');$('tReg').classList.add('on')}
   rpc('books_register',{p_acct:acct}).then(rows=>{REGROWS=rows||[];go()}).catch(e=>toast(e.message))}else go()}
 function openFind(){$('fq').value='';$('fres').innerHTML='';$('fn').textContent='Type to search every line in '+(ACCTS[REGACCT]?ACCTS[REGACCT].name:'this account')+'.';$('ovFind').classList.add('show');setTimeout(()=>$('fq').focus(),30)}
