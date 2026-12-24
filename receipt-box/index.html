@@ -339,8 +339,12 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.41';
+const VERSION='0.1.42';
 const NEWS=[
+ {v:'0.1.42',d:'Dec 24, 2026',items:[
+  ['One more check before deleting a red one.','A receipt marked Deleted in Books is not in Books anywhere. If you delete one, or pick several and some are red, it tells you how many and asks if you are sure. Green ones delete the same as before.'],
+  ['A red one turns green when the charge shows up in Books.','If you type that charge into Books or it comes in from the bank, with the same amount and a date near the receipt, Books puts the receipt on that line and it reads In Books here.'],
+  ['A receipt you send again stops in Receipts to review.','It no longer goes straight into the register the second time.']]},
  {v:'0.1.41',d:'Dec 24, 2026',items:[
   ['Tap again to resend stays put.','After you tap the red Deleted in Books button it changes to Tap again to resend and stays that way until you tap it. It used to change back by itself after a few seconds.']]},
  {v:'0.1.40',d:'Dec 24, 2026',items:[
@@ -1194,7 +1198,11 @@ $('selAll').onclick=()=>{if(!PICK)return;const all=SHOWN.length&&SHOWN.every(id=
 $('selGo').onclick=async()=>{
  const go=$('selGo');if(!PICK||!PICK.size)return;
  if(!go.classList.contains('sure')){go.classList.add('sure');go.textContent='Tap again to delete '+PICK.size;setTimeout(()=>{if(PICK)selShow()},4000);return}
- const ids=[...PICK];go.disabled=true;go.textContent='Deleting…';let done=0,bad=0;
+ const ids=[...PICK];
+ /* 0.1.42: red Deleted in Books receipts are not in Books anywhere, so deleting them gets one more check */
+ const red=ids.filter(id=>{const x=REC.find(q=>q.id===id);return x&&delInBooks(x)}).length;
+ if(red&&!confirm((red===1?'1 of these receipts was':red+' of these receipts were')+' deleted in Books. '+(red===1?'It is':'They are')+' not in Books anywhere.\n\nDelete '+(ids.length===1?'it':'all '+ids.length)+' anyway?')){selShow();return}
+ go.disabled=true;go.textContent='Deleting…';let done=0,bad=0;
  for(const id of ids){try{await rpc('rb_delete',{p_id:id});REC=REC.filter(x=>x.id!==id);done++}catch(e){bad++}}
  PICK=null;await draw();
  toast(done+' receipt'+(done===1?'':'s')+' deleted'+(bad?' · '+bad+' didn\'t go, try again':''));
@@ -1345,6 +1353,7 @@ async function openRec(id,refresh){
  $('recDel').onclick=async()=>{
   const b=$('recDel');
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Delete'}},4000);return}
+  if(delInBooks(r)&&!confirm('This receipt was deleted in Books. It is not in Books anywhere.\n\nDelete it anyway?')){b.classList.remove('sure');b.textContent='Delete';return}
   try{await rpc('rb_delete',{p_id:r.id});REC=REC.filter(x=>x.id!==r.id);history.back();draw();toast('Receipt deleted')}catch(e){toast(e.message)}
  };
 }
