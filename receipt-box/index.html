@@ -90,6 +90,10 @@ input[type=file]{display:none}
 /* 0.1.40: the account sits to the right of the store name on the same line; the amount moved beside the date so the top line has the whole width */
 .rc .st{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}.rc .st .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.st .to{flex:none;font-size:12px;font-weight:700;color:#1f5d8f;white-space:nowrap}.rc .row2{display:flex;align-items:center;gap:10px}.rc .r2l{flex:1;min-width:0}.st .to.none{color:var(--red)}
 .waitban{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #d9a441;background:#fff4d6;color:#7a5200;font-weight:800;font-size:16px;text-align:center}.waitban.red{border-color:#c0392b;background:#fde4e1;color:#c0392b}
+#rpBody{margin-top:10px}.rph{font:700 20px Georgia,serif;margin:6px 0 0}.rpsub{font-size:14px;color:var(--mute);margin:0 0 8px}
+.rpt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:auto}.rpt td,.rpt th{overflow-wrap:anywhere}.rpt th{text-align:left;font-size:12px;color:var(--mute);border-bottom:2px solid var(--line);padding:4px 4px}.rpt td{padding:5px 3px;border-bottom:1px solid var(--line);vertical-align:top}.rpt .n{text-align:right;white-space:nowrap}.rpt .d{white-space:nowrap}.rpt small{display:block;color:var(--mute);font-size:12px}.rpt tfoot td{font-weight:800;border-top:2px solid #333;border-bottom:0}
+.rph2{font-weight:800;font-size:16px;margin:16px 0 4px}.rpleft{font-size:13px;color:var(--mute);margin-top:8px}
+@media print{body>*:not(#ovRpt){display:none!important}#ovRpt{position:static!important;display:block!important;background:#fff;overflow:visible}.noprint{display:none!important}#ovRpt .wrap{max-width:none;padding:0}.rpt{font-size:11pt}.rpt tr{break-inside:avoid}body{background:#fff}}
 .findbtn{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #1471b3;background:#fff;color:#1471b3;font-weight:800;font-size:16px}
 .fdlb{display:block;font-weight:800;font-size:14px;margin-top:10px;color:var(--wood)}.fdnote{font-size:12.5px;color:var(--mute);margin:2px 0 8px}#fdSum{font-size:16px;font-weight:800;margin:6px 0}#fdSum small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
 .fdr{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.fdr .t{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:16px}.fdr .t span:first-child{overflow-wrap:anywhere}.fdr .a{white-space:nowrap}.fdr .a.in{color:var(--ok)}.fdr .s{font-size:13.5px;color:#6b5a4a;margin-top:2px;overflow-wrap:anywhere}.fdb{display:flex;gap:8px;flex-wrap:wrap}.fdr .pic.ed{color:#1471b3;border-color:#1471b3}.fdr .pic{margin-top:8px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:14px}
@@ -221,6 +225,7 @@ input[type=file]{display:none}
  <input type="file" id="pick" accept="image/*,application/pdf" multiple>
  <button class="waitban" id="waitBan" type="button" hidden></button>
  <button class="findbtn" id="findBtn" type="button">Look up a payment in Books</button>
+ <button class="findbtn" id="rptBtn" type="button">Expense report</button>
  <div class="vrow" id="vrow"><button data-v="all" class="on">All</button><button data-v="rev">To look over</button><button data-v="sent">Sent</button><button data-v="del">Deleted</button></div>
  <div class="srow"><input class="search" id="q" type="search" placeholder="Search store, amount, city…" autocomplete="off"><button class="selb" id="selBtn">Select</button></div>
  <div id="list"><div class="empty">Loading…</div></div>
@@ -239,6 +244,17 @@ input[type=file]{display:none}
   <input class="search" id="fdQ" type="search" placeholder="Like Bestpass, or 75.36" autocomplete="off">
   <div class="fdnote">For looking only. Nothing can be changed here, unless it came through Receipt Box. Tap the paper clip to see a receipt.</div>
   <div id="fdSum"></div><div id="fdList"></div></div>
+</div>
+<!-- 0.1.44: expense report from the receipts in the box -->
+<div class="ov" id="ovRpt">
+ <div class="bar noprint"><button id="rpX" aria-label="Close">✕ Close</button><h2>Expense report</h2></div>
+ <div class="wrap">
+  <div class="two noprint"><div class="f"><label for="rpFrom">From</label><input id="rpFrom" type="date"></div><div class="f"><label for="rpTo">To</label><input id="rpTo" type="date"></div></div>
+  <div id="rpBody"></div>
+  <div class="noprint" id="rpBtns"><button class="save" id="rpPrint" type="button">Print the report</button>
+   <button class="findbtn" id="rpPdf" type="button">Save a PDF with the receipt pictures</button>
+   <div class="fdnote" id="rpMsg">The PDF has the report on its pages. The receipt pictures ride along inside it as attachments.</div></div>
+ </div>
 </div>
 <!-- one receipt -->
 <div class="ov" id="ovRec">
@@ -339,8 +355,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.43';
+const VERSION='0.1.44';
 const NEWS=[
+ {v:'0.1.44',d:'Dec 24, 2026',items:[
+  ['Expense report.','A new Expense report button is under Look up a payment in Books. Pick the From and To dates. It lists every receipt in the box for those dates with a running total, then a summary by category. Print the report prints just the report. Save a PDF with the receipt pictures makes one PDF file: the report is on its pages, and the receipt pictures ride along inside it as attachments.']]},
  {v:'0.1.43',d:'Dec 24, 2026',items:[
   ['The Deleted tab is a recycle bin.','Each deleted receipt now has a Bring it back button, and shows how many days it has left. Tap the receipt itself to look at the picture, same as before.'],
   ['Gone for good after 90 days.','A receipt that has sat in Deleted for 90 days is erased, picture and all, as long as no line in Books uses it. One that a Books line still uses is kept.']]},
@@ -560,6 +578,7 @@ addEventListener('popstate',()=>{
  const top=['ovRec','ovNews'].filter(id=>$(id).classList.contains('show'));
  if(top.length){top.forEach(id=>$(id).classList.remove('show'));OPENID=null;if($('ovLook').classList.contains('show'))drawLook();return}
  if($('ovFind').classList.contains('show')){$('ovFind').classList.remove('show');OPENID=null;return}
+ if($('ovRpt').classList.contains('show')){$('ovRpt').classList.remove('show');return}
  $('ovLook').classList.remove('show');OPENID=null;
 });
 
@@ -1125,6 +1144,96 @@ async function picOpen(path,b){const was=b.textContent;b.disabled=true;b.textCon
   const j=await res.json(),u=j&&j[0]&&j[0].signedURL?SB+'/storage/v1'+j[0].signedURL:null;if(!u)throw new Error('Couldn\'t open that picture');
   if(/\.pdf$/.test(path))window.open(u,'_blank');else showPages([u])}catch(e){toast(e.message)}
  b.disabled=false;b.textContent=was}
+/* ---------- 0.1.44: expense report ---------- */
+const rpCat=r=>(r.category||'').trim()||'No category';
+function rpData(){
+ const a=$('rpFrom').value,b=$('rpTo').value;
+ const inR=REC.filter(r=>!r.deleted&&r.status!=='reading'&&(!a||day(r)>=a)&&(!b||day(r)<=b));
+ const rows=inR.filter(r=>r.amount!=null&&r.amount!=='').sort((x,y)=>day(x)<day(y)?-1:day(x)>day(y)?1:String(x.taken_at).localeCompare(String(y.taken_at)));
+ let run=0;const cents=n=>Math.round(+n*100);
+ const lines=rows.map(r=>{run+=cents(r.amount);return {r,d:day(r),store:r.store||'Receipt',where:[r.city,r.state].filter(Boolean).join(', '),cat:rpCat(r),amt:+r.amount,run:run/100}});
+ const by={};lines.forEach(l=>{const k=l.cat;by[k]=by[k]||{cat:k,n:0,c:0};by[k].n++;by[k].c+=cents(l.amt)});
+ const sum=Object.values(by).map(x=>({cat:x.cat,n:x.n,t:x.c/100})).sort((x,y)=>x.cat.localeCompare(y.cat));
+ return {a,b,lines,sum,total:run/100,left:inR.length-rows.length};
+}
+const rpRange=D=>(D.a?fd(D.a):'The start')+' to '+(D.b?fd(D.b):'today');
+function drawRpt(){
+ const D=rpData();
+ let h='<div class="rph">Expense report</div><div class="rpsub">'+rpRange(D)+(S&&S.email?' · '+esc(S.email):'')+'</div>';
+ if(!D.lines.length){h+='<div class="empty">No receipts with a total in these dates.</div>'}
+ else{
+  h+='<table class="rpt"><thead><tr><th>Date</th><th>Store</th><th>Category</th><th class="n">Amount</th><th class="n">Running<br>total</th></tr></thead><tbody>'+
+   D.lines.map(l=>'<tr><td class="d">'+fd(l.d)+'</td><td>'+esc(l.store)+(l.where?'<small>'+esc(l.where)+'</small>':'')+'</td><td>'+esc(l.cat)+'</td><td class="n">'+money(l.amt)+'</td><td class="n">'+money(l.run)+'</td></tr>').join('')+
+   '</tbody><tfoot><tr><td colspan="3">Total, '+D.lines.length+(D.lines.length===1?' receipt':' receipts')+'</td><td class="n">'+money(D.total)+'</td><td></td></tr></tfoot></table>'+
+   '<div class="rph2">Summary</div><table class="rpt"><thead><tr><th>Category</th><th class="n">Receipts</th><th class="n">Total</th></tr></thead><tbody>'+
+   D.sum.map(x=>'<tr><td>'+esc(x.cat)+'</td><td class="n">'+x.n+'</td><td class="n">'+money(x.t)+'</td></tr>').join('')+
+   '</tbody><tfoot><tr><td>Total</td><td class="n">'+D.lines.length+'</td><td class="n">'+money(D.total)+'</td></tr></tfoot></table>';
+ }
+ if(D.left)h+='<div class="rpleft">'+D.left+(D.left===1?' receipt in these dates has no total, so it was left out.':' receipts in these dates have no total, so they were left out.')+'</div>';
+ $('rpBody').innerHTML=h;$('rpPrint').disabled=$('rpPdf').disabled=!D.lines.length;
+}
+function openRpt(){
+ if(!$('rpFrom').value&&!$('rpTo').value){const t=localDay(new Date());$('rpFrom').value=t.slice(0,8)+'01';$('rpTo').value=t}
+ openOv('ovRpt');drawRpt();
+}
+let PDFLIBP=null;
+function loadPdfLib(){if(PDFLIBP)return PDFLIBP;PDFLIBP=new Promise((ok,no)=>{if(window.PDFLib)return ok(window.PDFLib);const sc=document.createElement('script');sc.src='pdf-lib.min.js';sc.onload=()=>ok(window.PDFLib);sc.onerror=()=>{PDFLIBP=null;no(new Error('Need a signal to make the PDF'))};document.head.appendChild(sc)});return PDFLIBP}
+/* the PDF's built-in font only has plain Western letters */
+const rpTxt=s=>String(s==null?'':s).replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/[^\x20-\x7E\xA1-\xFF]/g,'?');
+async function rpPhotos(lines,say){
+ const paths=[...new Set(lines.map(l=>l.r.photo_path).filter(Boolean))],url={};
+ for(let i=0;i<paths.length;i+=50){
+  const res=await api('/storage/v1/object/sign/'+BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600,paths:paths.slice(i,i+50)})});
+  ((await res.json())||[]).forEach(x=>{if(x.signedURL)url[x.path]=SB+'/storage/v1'+x.signedURL})}
+ const out=[];let n=0;
+ for(const l of lines){const p=l.r.photo_path;n++;say('Getting picture '+n+' of '+lines.length+'…');
+  if(!p||!url[p]){out.push(null);continue}
+  try{const f=await fetch(url[p]);if(!f.ok)throw 0;const ext=(p.match(/\.([a-z0-9]+)$/i)||[,'jpg'])[1].toLowerCase();
+   out.push({bytes:await f.arrayBuffer(),ext,mime:ext==='pdf'?'application/pdf':ext==='png'?'image/png':'image/jpeg'})}catch(e){out.push(null)}}
+ return out;
+}
+async function rpBuildPdf(D,photos){
+ const L=await loadPdfLib(),doc=await L.PDFDocument.create(),F=await doc.embedFont(L.StandardFonts.Helvetica),B=await doc.embedFont(L.StandardFonts.HelveticaBold);
+ const W=612,H=792,M=48;let pg,y;
+ const page=()=>{pg=doc.addPage([W,H]);y=H-M};
+ const T=(t,x,sz,f,right)=>{t=rpTxt(t);const w=(f||F).widthOfTextAtSize(t,sz);pg.drawText(t,{x:right?x-w:x,y,size:sz,font:f||F})};
+ const fit=(t,w,sz)=>{t=rpTxt(t);if(F.widthOfTextAtSize(t,sz)<=w)return t;while(t.length>1&&F.widthOfTextAtSize(t+'...',sz)>w)t=t.slice(0,-1);return t+'...'};
+ const rule=()=>{pg.drawLine({start:{x:M,y:y+11},end:{x:W-M,y:y+11},thickness:.7})};
+ const X={d:M,s:M+78,c:M+270,a:W-M-96,r:W-M};
+ const head=()=>{T('Date',X.d,9,B);T('Store',X.s,9,B);T('Category',X.c,9,B);T('Amount',X.a,9,B,true);T('Running total',X.r,9,B,true);y-=16;rule()};
+ page();T('Expense report',M,18,B);y-=18;T(rpRange(D)+(S&&S.email?'  -  '+S.email:''),M,10);y-=26;head();
+ D.lines.forEach((l,i)=>{if(y<M+30){page();head()}
+  const att=photos[i]?'':'  (no picture)';
+  T(fd(l.d),X.d,10);T(fit(l.store+(l.where?', '+l.where:'')+att,186,10),X.s,10);T(fit(l.cat,X.a-60-X.c,10),X.c,10);T(money(l.amt),X.a,10,F,true);T(money(l.run),X.r,10,F,true);y-=15});
+ if(y<M+40)page();rule();T('Total, '+D.lines.length+(D.lines.length===1?' receipt':' receipts'),X.d,10,B);T(money(D.total),X.a,10,B,true);y-=30;
+ if(y<M+40+D.sum.length*15)page();
+ T('Summary',M,13,B);y-=18;T('Category',M,9,B);T('Receipts',M+330,9,B,true);T('Total',M+430,9,B,true);y-=16;rule();
+ D.sum.forEach(x=>{if(y<M+30)page();T(fit(x.cat,260,10),M,10);T(String(x.n),M+330,10,F,true);T(money(x.t),M+430,10,F,true);y-=15});
+ rule();T('Total',M,10,B);T(String(D.lines.length),M+330,10,B,true);T(money(D.total),M+430,10,B,true);y-=28;
+ const got=photos.filter(Boolean).length;
+ if(y<M+30)page();
+ T(got?got+(got===1?' receipt picture is':' receipt pictures are')+' attached inside this PDF. Open Attachments (the paper clip) to see them.':'No receipt pictures are attached.',M,9);
+ const used={};
+ for(let i=0;i<D.lines.length;i++){const ph=photos[i],l=D.lines[i];if(!ph)continue;
+  let nm=(l.d+' '+rpTxt(l.store).replace(/[^A-Za-z0-9 ]+/g,'').trim().slice(0,30)+' '+l.amt.toFixed(2)).replace(/\s+/g,' ');
+  used[nm]=(used[nm]||0)+1;if(used[nm]>1)nm+=' ('+used[nm]+')';
+  await doc.attach(ph.bytes,nm+'.'+ph.ext,{mimeType:ph.mime,description:rpTxt(l.store+' '+money(l.amt)+' '+fd(l.d)+' '+l.cat)})}
+ doc.setTitle('Expense report '+rpRange(D));
+ return {bytes:await doc.save(),got};
+}
+async function rpSavePdf(){
+ const D=rpData();if(!D.lines.length)return;const b=$('rpPdf'),say=t=>{$('rpMsg').textContent=t};b.disabled=true;
+ try{say('Getting the receipt pictures…');const photos=await rpPhotos(D.lines,say);say('Making the PDF…');
+  const out=await rpBuildPdf(D,photos);
+  const name='Expense report '+(D.a||'start')+' to '+(D.b||localDay(new Date()))+'.pdf';
+  const u=URL.createObjectURL(new Blob([out.bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  const miss=D.lines.length-out.got;
+  say('Saved "'+name+'" to your downloads, with '+out.got+(out.got===1?' picture':' pictures')+' attached.'+(miss?' '+miss+(miss===1?' receipt has':' receipts have')+' no picture that could be attached.':''));
+ }catch(e){say('Couldn\'t make the PDF: '+(e.message||e))}
+ b.disabled=false;
+}
+$('rptBtn').onclick=openRpt;$('rpX').onclick=()=>history.back();$('rpFrom').onchange=$('rpTo').onchange=drawRpt;
+$('rpPrint').onclick=()=>window.print();$('rpPdf').onclick=rpSavePdf;
 $('findBtn').onclick=openFind;$('fdX').onclick=()=>history.back();$('waitBan').onclick=()=>openLook();
 $('fdQ').oninput=()=>{clearTimeout(FDT);FDT=setTimeout(findRun,300)};
 /* ---------- the list ---------- */
