@@ -586,7 +586,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #noticeBox{position:fixed;left:0;top:0;z-index:9000;display:none;align-items:center;gap:10px;width:max-content;min-width:210px;max-width:min(560px,92vw);background:#1f2937;color:#fff;padding:7px 8px 11px 14px;border-radius:10px;box-shadow:0 10px 36px rgba(0,0,0,.4);font-size:15px;line-height:1.3;overflow:hidden}
 #ovAsk #askOk,#ovAsk #askNo{white-space:nowrap}#ovAsk.askwide .sheet{max-width:min(600px,94vw)!important}#ovAsk.askwide #askNo{min-width:130px}
 .mtip .xgoln{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.3);font-weight:700}.mtip .xgoln:first-child{margin-top:0;padding-top:0;border-top:0}
-#noticeBox{pointer-events:none}#noticeBox button{pointer-events:auto}
+#noticeBox{pointer-events:none}#noticeBox .ntx{padding-right:6px}#noticeBox button{pointer-events:auto}
 #noticeBox .nbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.18)}#noticeBox .nbar i{display:block;height:100%;width:0;background:#3b82f6}#noticeBox.run .nbar i{animation:nbar var(--nsec,5s) linear forwards}@keyframes nbar{from{width:0}to{width:100%}}
 #noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 #catList .newcat{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px dashed #9db4d6;border-radius:10px;background:#f5f9ff;color:#1d5fa8;font-size:15px;cursor:pointer}
@@ -961,7 +961,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.194';
+const VERSION='0.4.195';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -970,6 +970,7 @@ const VERSION='0.4.194';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.195',d:'Dec 24, 2026',items:[['The X came off the Saved note.','A note like Saved is gone in 5 seconds and you can click right through it, so it needs no X. With the X on it, a window opening under the note could put a button right under that X. A note that has a button of its own, like IRS numbers to look over, still has its X.']]},
  {v:'0.4.194',d:'Dec 24, 2026',items:[['One note on a transfer line, not two.','The yellow double-click note came up behind the black one, so you could not read it. Now the black note for the line has it as its last line: Double-click the account name to edit this transfer. Only transfer lines have it.'],['Enter saves right away after the double-click.','When the double-click takes you to the other side of a transfer, the cursor is already in the line, so Enter saves it without clicking in first.'],['Stay here and Back to buttons fit.','The question after the save is wider, the buttons say Stay here and Back to and the account name, and the words stay inside the buttons on one line.'],['Saved notes are shorter and longer.','A note like Saved is now one line tall and about two inches wide, like a field, with the bar still running across the bottom.']]},
  {v:'0.4.193',d:'Dec 24, 2026',items:[['Double-click a transfer to go to its other side.','On a transfer line in the register, hover over the other account\'s name, like [NFCU-BC-3274], and a small note says Double-click to edit this transfer. Double-click it and Books takes you straight to that account and opens the matching line, ready to edit. No more going out, hunting for it and coming back.'],['Stay here or go back.','After you save that line, Books asks if you want to stay in that account or go back to the one you came from, on the line you left. It only asks when you got there by that double-click.'],['Ctrl and double-click is the same as before.','It still opens the line you are on.']]},
  {v:'0.4.192',d:'Dec 24, 2026',items:[['No more Got it buttons.','A note from Books, like Saved or what a change did, now comes up right where you are working, just under the spot you last clicked or the box you are typing in, so you see it. A blue bar runs across the bottom of it for 5 seconds and then it goes away by itself. The small X closes it sooner. If a few come at once they show one after the other, and none of them has to be clicked.'],['Notes that wait in the bell still do.','A note with a button, like new IRS numbers to look over, shows the same way with its button, and is still in the bell after it goes away.']]},
@@ -1664,7 +1665,7 @@ function noticeSeen(k){return SEEN.has(k)}
 function noticeMark(k){if(SEEN.has(k))return;SEEN.add(k);try{localStorage.setItem('books_seen',JSON.stringify([...SEEN].slice(-300)))}catch(_){}rpc('books_seen_add',{p_keys:[k]}).catch(()=>{})}
 let NQ=[];
 /* 0.4.192: no more Got it. A notice comes up where you are working, a bar runs across it for 5 seconds, then it goes away by itself.
-   The X closes it sooner. Clicks go straight through the note to what is under it, so it never blocks a button. One with a key still waits in the bell afterwards, as before. */
+   A plain note like Saved has nothing to click and clicks go straight through it (0.4.194: its X came off, because a window opening under the note could put a button right under that X). Only a note with a button, like IRS numbers to look over, keeps an X. Clicks go straight through the note to what is under it, so it never blocks a button. One with a key still waits in the bell afterwards, as before. */
 const NSEC=5;
 /* it comes up where you are working: just under the spot you last clicked or the box you are typing in (kept on the screen); the middle of the screen when there is no such spot yet */
 let NAT=null;
@@ -1674,13 +1675,18 @@ function noticePlace(n){let x=null,y=null;const a=document.activeElement;
  if(age<15000){x=NAT.x;y=NAT.y}else if(box){x=box.left+Math.min(box.width/2,160);y=box.bottom}else if(age<120000){x=NAT.x;y=NAT.y}
  const w=n.offsetWidth,h=n.offsetHeight,W=innerWidth,H=innerHeight;
  if(x==null){n.style.left=Math.round((W-w)/2)+'px';n.style.top=Math.round((H-h)/2)+'px';return}
- let L=x-w/2,T=y+14;if(T+h>H-10)T=y-h-22;L=Math.max(10,Math.min(L,W-w-10));T=Math.max(10,Math.min(T,H-h-10));n.style.left=Math.round(L)+'px';n.style.top=Math.round(T)+'px'}
+ /* 0.4.194: its X and its button never sit on top of a button or box of the screen under it; it tries under, over, then off to each side */
+ const put=(L,T)=>{L=Math.max(10,Math.min(L,W-w-10));T=Math.max(10,Math.min(T,H-h-10));n.style.left=Math.round(L)+'px';n.style.top=Math.round(T)+'px'};
+ const clear=()=>[...n.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return [[r.left+2,r.top+2],[r.right-2,r.top+2],[r.left+2,r.bottom-2],[r.right-2,r.bottom-2],[(r.left+r.right)/2,(r.top+r.bottom)/2]].every(([px,py])=>!document.elementsFromPoint(px,py).some(e=>!n.contains(e)&&e.closest('button,a,input,select,textarea,[role=button],.acc,.chip')))});
+ const tries=[[x-w/2,y+14],[x-w/2,y-h-22],[x-w-24,y+14],[x+24,y+14],[x-w-24,y-h-22],[x+24,y-h-22],[x-w/2,y+60],[x-w/2,y-h-70]];
+ for(const [L,T] of tries){if(T+h>H-10||T<10)continue;put(L,T);if(clear())return}
+ put(x-w/2,y+14>H-h-10?y-h-22:y+14)}
 function notice(t,open,label,key,done){if(key&&noticeSeen(key))return;let n=$('noticeBox');if(!n){n=document.createElement('div');n.id='noticeBox';n.setAttribute('role','status');document.body.appendChild(n)}
  if(n.style.display==='flex'&&n._busy){if(n._t!==t&&!NQ.some(q=>q[0]===t))NQ.push([t,open,label,key,done]);return}
  n._busy=1;n._t=t;const fin=()=>{clearTimeout(n._tm);n.style.display='none';n.classList.remove('run');n._busy=0;n._t=null;if(key)noticeMark(key);done&&done();const nx=NQ.shift();if(nx)notice(...nx)};
- n.innerHTML='<div class="ntx"></div>'+(open?'<button class="nop"></button>':'')+'<button class="nx" aria-label="Close this note" title="Close">\u2715</button><div class="nbar"><i></i></div>';n.querySelector('.ntx').textContent=t;
+ n.innerHTML='<div class="ntx"></div>'+(open?'<button class="nop"></button><button class="nx" aria-label="Close this note" title="Close">\u2715</button>':'')+'<div class="nbar"><i></i></div>';n.querySelector('.ntx').textContent=t;
  if(open){const bt=n.querySelector('.nop');bt.textContent=label||'Open';bt.onclick=()=>{fin();open()}}
- n.querySelector('.nx').onclick=fin;n.style.setProperty('--nsec',NSEC+'s');n.classList.remove('run');n.style.display='flex';noticePlace(n);void n.offsetWidth;n.classList.add('run');
+ if(open)n.querySelector('.nx').onclick=fin;n._fin=fin;n.style.setProperty('--nsec',NSEC+'s');n.classList.remove('run');n.style.display='flex';noticePlace(n);void n.offsetWidth;n.classList.add('run');
  clearTimeout(n._tm);n._tm=setTimeout(fin,NSEC*1000)}
 function toast(t){const e=$('toast');e.textContent=t;notice(t)}
 $('ver').textContent='v'+VERSION;
