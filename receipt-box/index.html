@@ -88,6 +88,10 @@ input[type=file]{display:none}
 .srow{display:flex;gap:8px;align-items:center}
 .delrow{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}.delrow.big{justify-content:center;margin:0 0 10px}.delb{display:inline-block;background:#c0392b;color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:20px;border:0;cursor:pointer;box-shadow:0 2px 0 #8e281d}.delrow.big .delb{font-size:16px;padding:10px 16px}.delnote{font-size:12px;color:var(--mute);font-weight:600}.delrow.big .delnote{font-size:13.5px}
 .rc .st{white-space:normal;overflow-wrap:anywhere}.st .to{display:inline-block;font-size:12.5px;font-weight:700;color:#1f5d8f;margin-left:6px;white-space:nowrap}.st .to.none{color:var(--red)}
+.waitban{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #d9a441;background:#fff4d6;color:#7a5200;font-weight:800;font-size:16px;text-align:center}.waitban.red{border-color:#c0392b;background:#fde4e1;color:#c0392b}
+.findbtn{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #1471b3;background:#fff;color:#1471b3;font-weight:800;font-size:16px}
+.fdlb{display:block;font-weight:800;font-size:14px;margin-top:10px;color:var(--wood)}.fdnote{font-size:12.5px;color:var(--mute);margin:2px 0 8px}#fdSum{font-size:16px;font-weight:800;margin:6px 0}#fdSum small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.fdr{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.fdr .t{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:16px}.fdr .t span:first-child{overflow-wrap:anywhere}.fdr .a{white-space:nowrap}.fdr .a.in{color:var(--ok)}.fdr .s{font-size:13.5px;color:#6b5a4a;margin-top:2px;overflow-wrap:anywhere}.fdb{display:flex;gap:8px;flex-wrap:wrap}.fdr .pic.ed{color:#1471b3;border-color:#1471b3}.fdr .pic{margin-top:8px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:14px}
 .dupwarn.back{background:#eef5ff;border-color:#1471b3}.dupwarn.back .del{border-color:#1471b3;color:#1471b3}.dupwarn.back .del:disabled{opacity:.6}
 .dupwarn{background:#fff1ee;border:2px solid #d9534f;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}.dupwarn .del{display:block;width:100%;margin-top:8px;padding:12px;border:2px solid var(--red);color:var(--red);background:#fff;border-radius:10px;font-weight:800;font-size:16px}
 .bmode{display:flex;align-items:center;gap:12px;margin:2px 0 10px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px;font-weight:700}.bmode input{width:24px;height:24px;flex:none}.bmode small{display:block;font-weight:500;color:#7a6650;font-size:13px}.bmode.on{border-color:var(--ok)}
@@ -214,6 +218,8 @@ input[type=file]{display:none}
  <input type="file" id="stPick" accept="image/*,application/pdf" multiple>
  <button class="from" id="fromBtn">Add a picture or PDF already on the phone</button>
  <input type="file" id="pick" accept="image/*,application/pdf" multiple>
+ <button class="waitban" id="waitBan" type="button" hidden></button>
+ <button class="findbtn" id="findBtn" type="button">Look up a payment in Books</button>
  <div class="vrow" id="vrow"><button data-v="all" class="on">All</button><button data-v="rev">To look over</button><button data-v="sent">Sent</button><button data-v="del">Deleted</button></div>
  <div class="srow"><input class="search" id="q" type="search" placeholder="Search store, amount, city…" autocomplete="off"><button class="selb" id="selBtn">Select</button></div>
  <div id="list"><div class="empty">Loading…</div></div>
@@ -224,6 +230,14 @@ input[type=file]{display:none}
  <div class="bar"><button id="lkX" aria-label="Close">✕ Close</button><h2>To look over</h2></div>
  <div class="lktop" hidden><button class="save" id="lkSend" disabled>Send the checked ones</button><div class="lkall"><span id="lkN"></span></div></div>
  <div class="wrap" id="lkList"></div>
+</div>
+<!-- 0.1.39: look up any line in Books, to view only -->
+<div class="ov" id="ovFind">
+ <div class="bar"><button id="fdX" aria-label="Close">✕ Close</button><h2>Look up in Books</h2></div>
+ <div class="wrap"><label class="fdlb" for="fdQ">Payee, store or amount</label>
+  <input class="search" id="fdQ" type="search" placeholder="Like Bestpass, or 75.36" autocomplete="off">
+  <div class="fdnote">For looking only. Nothing can be changed here, unless it came through Receipt Box. Tap the paper clip to see a receipt.</div>
+  <div id="fdSum"></div><div id="fdList"></div></div>
 </div>
 <!-- one receipt -->
 <div class="ov" id="ovRec">
@@ -324,8 +338,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.38';
+const VERSION='0.1.39';
 const NEWS=[
+ {v:'0.1.39',d:'Dec 24, 2026',items:[
+  ['Look up a payment in Books.','A new button at the top, Look up a payment in Books. Type a payee, a store or an amount, like Bestpass, and it shows the last time it was paid and every line under it, newest first, with the account and category. It finds lines you typed into Books too, not just ones that came through a receipt. It is for looking only. Nothing can be changed there, unless the line came through Receipt Box. A line with a receipt has a paper clip button to see the picture, and one that came through Receipt Box can also be opened to change it.'],
+  ['Waiting for review count.','When receipts are waiting to be looked over, a bar at the top says how many. It turns red at 10 or more. Tap it to go through them. There is no limit on how many you can take.']]},
  {v:'0.1.38',d:'Dec 24, 2026',items:[
   ['Deleted in Books.','If you delete a line in Books that came from a receipt, the receipt here stops saying Sent to Books and shows a red Deleted in Books button. Tap it, then tap again, and it goes to Books again. Leave it alone and it just stays here, or open it and delete it.'],
   ['Books no longer puts a deleted receipt back by itself.','Before, deleting the line in Books left the receipt marked as sent, so Books put it right back in the next time it loaded.'],
@@ -530,6 +547,7 @@ addEventListener('popstate',()=>{
  if($('zoom').classList.contains('show')){$('zoom').classList.remove('show','big');return}
  const top=['ovRec','ovNews'].filter(id=>$(id).classList.contains('show'));
  if(top.length){top.forEach(id=>$(id).classList.remove('show'));OPENID=null;if($('ovLook').classList.contains('show'))drawLook();return}
+ if($('ovFind').classList.contains('show')){$('ovFind').classList.remove('show');OPENID=null;return}
  $('ovLook').classList.remove('show');OPENID=null;
 });
 
@@ -1056,11 +1074,36 @@ const dupOf=r=>r.amount==null||!r.store?null:REC.find(x=>x.id!==r.id&&!x.deleted
 /* 0.1.25: To look over — read receipts not OK'd yet. OK one and the next one opens; once OK'd it goes straight into Books */
 const needsLook=r=>!r.sent_at&&!r.txn_id&&!r.books_skip&&r.status!=='reading';
 const viewBase=()=>VIEW==='del'?DEL:VIEW==='sent'?REC.filter(r=>r.sent_at||r.txn_id):VIEW==='rev'?REC.filter(needsLook).sort((a,b)=>day(a).localeCompare(day(b))):REC;
-function revChip(){const n=REC.filter(needsLook).length,b=$('vrow').querySelector('[data-v="rev"]');if(b)b.textContent='To look over'+(n?' ('+n+')':'')}
+function revChip(){const n=REC.filter(needsLook).length,b=$('vrow').querySelector('[data-v="rev"]');if(b)b.textContent='To look over'+(n?' ('+n+')':'');
+ /* 0.1.39: no limit on how many can wait, just a count that turns red once they pile up */
+ const w=$('waitBan');if(w){w.hidden=!n;w.textContent=n+' waiting for review';w.classList.toggle('red',n>=WAITRED)}}
+const WAITRED=10;
 async function openDel(id){const r=DEL.find(x=>x.id===id);if(!r)return;
  try{const res=await api('/storage/v1/object/sign/'+BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600,paths:[r.photo_path]})});
   const j=await res.json(),u=j&&j[0]&&j[0].signedURL?SB+'/storage/v1'+j[0].signedURL:null;if(!u)throw new Error('Couldn\'t open that picture');
   if(/\.pdf$/.test(r.photo_path))window.open(u,'_blank');else showPages([u])}catch(e){toast(e.message)}}
+/* ---------- 0.1.39: look up a line in Books (view only) ---------- */
+let FDT=null,FDN=0;
+function openFind(){openOv('ovFind');$('fdQ').value='';$('fdSum').innerHTML='';$('fdList').innerHTML='<div class="empty">Type a payee, a store or an amount.</div>';setTimeout(()=>$('fdQ').focus(),50)}
+async function findRun(){const q=$('fdQ').value.trim(),my=++FDN;
+ if(q.length<2){$('fdSum').innerHTML='';$('fdList').innerHTML='<div class="empty">Type a payee, a store or an amount.</div>';return}
+ $('fdSum').innerHTML='';$('fdList').innerHTML='<div class="empty">Looking…</div>';
+ let L;try{L=await rpc('rb_lookup',{p_q:q})||[]}catch(e){if(my===FDN)$('fdList').innerHTML='<div class="empty">Couldn\'t look that up: '+esc(e.message)+'</div>';return}
+ if(my!==FDN)return;
+ if(!L.length){$('fdList').innerHTML='<div class="empty">Nothing in Books starts with "'+esc(q)+'".</div>';return}
+ const f=L[0];$('fdSum').innerHTML='Last one: '+fd(f.d)+' · '+money(Math.abs(+f.a))+'<small>'+esc(f.p||'')+' · '+(L.length>=60?'showing the newest 60':L.length+(L.length===1?' line':' lines')+' found')+'</small>';
+ $('fdList').innerHTML=L.map((x,i)=>'<div class="fdr"><div class="t"><span>'+esc(x.p||'(no payee)')+'</span><span class="a'+(+x.a>0?' in':'')+'">'+(+x.a>0?'+':'')+money(Math.abs(+x.a))+'</span></div><div class="s">'+fd(x.d)+' · '+(x.side==='personal'?'Personal':'Business')+' · '+esc(x.acct||'')+'</div><div class="s">'+esc(x.cat||'No category')+(x.num?' · Ref '+esc(x.num):'')+(x.m?' · '+esc(x.m):'')+'</div>'+((x.photo||x.rid)?'<div class="fdb">'+(x.photo?'<button class="pic" type="button" data-pic="'+i+'">📎 See the receipt</button>':'')+(x.rid&&REC.some(q=>q.id===x.rid)?'<button class="pic ed" type="button" data-rec="'+x.rid+'">Open it to change it</button>':'')+'</div>':'')+'</div>').join('');
+ $('fdList').querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>picOpen(L[+b.dataset.pic].photo,b));
+ /* a line that came through Receipt Box opens as its receipt, where it can be changed the usual way */
+ $('fdList').querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>openRec(b.dataset.rec));
+}
+async function picOpen(path,b){const was=b.textContent;b.disabled=true;b.textContent='Opening…';
+ try{const res=await api('/storage/v1/object/sign/'+BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600,paths:[path]})});
+  const j=await res.json(),u=j&&j[0]&&j[0].signedURL?SB+'/storage/v1'+j[0].signedURL:null;if(!u)throw new Error('Couldn\'t open that picture');
+  if(/\.pdf$/.test(path))window.open(u,'_blank');else showPages([u])}catch(e){toast(e.message)}
+ b.disabled=false;b.textContent=was}
+$('findBtn').onclick=openFind;$('fdX').onclick=()=>history.back();$('waitBan').onclick=()=>openLook();
+$('fdQ').oninput=()=>{clearTimeout(FDT);FDT=setTimeout(findRun,300)};
 /* ---------- the list ---------- */
 /* 0.1.37: a receipt Books set aside reads Sent back from Books, with how many times once it is more than one */
 /* 0.1.38: a receipt whose line was deleted in Books. It is no longer marked sent, so Books leaves it alone until it is sent again. */
