@@ -932,7 +932,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.175';
+const VERSION='0.4.176';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -941,6 +941,7 @@ const VERSION='0.4.175';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.176',d:'Dec 23, 2026',items:[['<b>A personal report made for your tax preparer.</b>','In Create a report, the Layout box has a new choice, Personal taxes. It shows income, what is not taxable (per diem and distributions, each with the reason), your donations, and personal card interest as one line for your preparer to decide on. Household spending stays off it.'],['<b>The full personal report is now called Income and expense.</b>','It still shows everything that came in and everything you spent.'],['<b>The Lines column is gone</b>','from the Company taxes, Personal taxes and Income and expense layouts.']]},
  {v:'0.4.175',d:'Dec 23, 2026',items:[['<b>Reports can be laid out for taxes.</b>','In Create a report there is a new Layout box. Company taxes puts income first, then expenses, then what the company paid the owner (paychecks, truck rent and per diem), and works out what is left. Distributions are listed below that, because they are not an expense. Personal shows the money that came to you from the company, your other income, and what you spent.'],['<b>Subtotal by main category.</b>','Pick Main category and every subcategory is added into the one above it, so all of Maintenance is one line.'],['<b>Lines with no category are shown by themselves.</b>','In the two new layouts they are listed at the bottom and are not counted in any total until you give them a category.']]},
  {v:'0.4.174',d:'Dec 23, 2026',items:[['<b>Find can look for more than one thing at a time.</b>','In Transaction find, press + beside the Find box to add another row. Each added row starts with a box that says and. Leave it on and to narrow the list down, like payee Pilot and amount more than 500. Switch it to or to widen it, like payee Pilot or payee Flying J. You can add up to five rows, and the minus button takes one out.'],['<b>Mixing and with or goes from the top down.</b>','Pilot, or Flying J, and more than 500 finds the lines from either one that are over 500.'],['<b>Replace still only says and,</b>','because every field you list there gets changed.'],['<b>Picking a name low on the list no longer closes the window.</b>','When the list of names hung down past the bottom of the Find window, clicking one there shut the whole window. Now it just picks the name.']]},
  {v:'0.4.173',d:'Dec 23, 2026',items:[['<b>The locked-line message pops up by your mouse now.</b>','Click a saved line once and a small note right by the pointer says to use Ctrl + double-click to open it. It goes away by itself. The message that used to sit in the bar at the bottom is gone.'],['<b>Half of a split tells you where to open it.</b>','Some lines, like the per diem half of a paycheck, can only be changed from the other account. The note by the mouse now names that account and the line to open there.'],['<b>On a phone or tablet the note comes up where you tap,</b>','and says to double-tap.']]},
@@ -5838,7 +5839,7 @@ document.querySelector('[data-close="ovRpt"]').addEventListener('click',()=>{if(
 /* ---------- 0.4.50: Create a report (pick accounts, categories, payees and tags; My saved reports) ---------- */
 let CRU=null,CRID=null,CRROWS=[],CRKEY='',CRSEQ=0,CROPEN={},CRMODEL=null;
 const CRR=[['ty','This year'],['ly','Last year'],['q1','1st quarter'],['q2','2nd quarter'],['q3','3rd quarter'],['q4','4th quarter'],['mtd','This month'],['custom','Custom dates']];
-const CRLAY={'':'Plain list',biz:'Company taxes',per:'Personal'};
+const CRLAY={'':'Plain list',biz:'Company taxes',pt:'Personal taxes',per:'Income and expense'};
 const CRGRP={top:'Main category',cat:'Category',payee:'Payee',tag:'Tag',acct:'Account',month:'Month'},CRSORT={d:'Date',acct:'Account',payee:'Payee',amt:'Amount'};
 function crDefault(){return {type:'cr',lay:'',range:'ty',from:'',to:'',grp:'cat',sort:'d',amin:'',amax:'',xa:[],xc:[],xp:[],xg:[],cl:true,ncl:true,rec:true,xfer:false,items:false}}
 function crDates(s){const T=new Date(),y=T.getFullYear(),m=T.getMonth();
@@ -5926,22 +5927,33 @@ const crCat=r=>r.x?'Transfer: ['+acctName(r.xa)+']':catName(r.c)||'No category';
 function crC(r){const c=CATN[r.c],g=((CRU&&CRU.gm)||{})[r.c];if(!g)return c||null;if(c&&c.path.includes(': '))return c;return {path:g.g+': '+(c?c.path:g.n),kind:c?c.kind:'expense'}}
 const crTop=r=>{if(r.x)return crCat(r);const c=crC(r);return c?c.path.split(': ')[0]:'No category'};
 /* 0.4.175: Company taxes and Personal. Returns sections of groups; each amount is shown the way it reads (an expense is a plus number) */
-function crSecs(rows,ord){const s=CRU,biz=s.lay==='biz',dist=/distribution|dividend/i,inv=/^(funding|investments?|crypto (sell|buy))$/i,S={};
+function crSecs(rows,ord){const s=CRU,biz=s.lay==='biz',pt=s.lay==='pt',co=s.co||(BADGE&&BADGE.name)||'the company',dist=/distribution|dividend/i,inv=/^(funding|investments?|crypto (sell|buy))$/i,S={};
  /* a transfer with no tag takes the tag of the same payee's line for the same amount, so every paycheck lands together */
  const tg=new Map();CRROWS.forEach(r=>{if(r.x&&r.g)tg.set(crPK(r)+'|'+Math.abs(+r.a).toFixed(2),r.g)});
  const add=(k,l,o,r,sg)=>{const m=S[k]||(S[k]=new Map());if(!m.has(l))m.set(l,{k:k+'|'+l,l,o,rows:[],tot:0,sg});const g=m.get(l);g.rows.push(r);g.tot+= +r.a*sg;g.o=Math.min(g.o,o)};
  rows.forEach(r=>{
+  if(pt){/* 0.4.176: only what a tax preparer needs. Household spending and money moved to investments are left off */
+   if(r.x){const l=r.g||tg.get(crPK(r)+'|'+Math.abs(+r.a).toFixed(2))||r.p||'(no payee)';
+    if(/per ?diem/i.test(l))return add('nt',l+' (non-taxable, deducted at 80% by '+co+')',0,r,1);
+    if(dist.test(l))return add('nt',l+' (company profit is taxed through the K-1, not here)',1,r,1);
+    return add('tx',l+(/salary|wages|paycheck/i.test(l)?' (take-home; use the W-2 for the taxable amount)':''),0,r,1)}
+   const c=crC(r);if(!c)return;const l=s.grp==='cat'?c.path:c.path.split(': ')[0];
+   if(c.kind==='income')return add('tx',l+(/social security/i.test(l)?' (only part may be taxable)':''),1,r,1);
+   if(/donation|charit/i.test(c.path))return add('ded',l,0,r,-1);
+   if(/card interest/i.test(c.path))return add('ask','Credit card interest on personal cards',0,r,-1);
+   return}
   if(r.x){const l=r.g||tg.get(crPK(r)+'|'+Math.abs(+r.a).toFixed(2))||r.p||'(no payee)';add(biz?(dist.test(l)?'dist':'paid'):'co',l,0,r,biz?-1:1);return}
   const c=crC(r);if(!c){add('none',acctName(r.ac)+(+r.a<0?': charges':': payments and credits'),+r.a<0?0:1,r,+r.a<0?-1:1);return}
   const top=c.path.split(': ')[0],leaf=c.path.split(': ').pop(),l=s.grp==='cat'?c.path:top,o=ord[r.c]??1e9;
   if(biz&&dist.test(leaf))return add('dist',leaf+': paid straight to '+(r.p||'(no payee)'),1,r,-1);
   if(!biz&&inv.test(top))return add('inv',l,o,r,1);
   c.kind==='income'?add('inc',l,o,r,1):add('exp',l,o,r,-1)});
- const D=biz?[['inc','Income','Total income',1],['exp','Expenses','Total expenses',-1],['paid','Paid to the owner','Total paid to the owner',-1],['=','Income less expenses and owner pay'],['dist','Distributions (not an expense)','Total distributions',0],['none','No category yet (not counted above)','',0]]
+ const D=pt?[['tx','Income','Total income',1],['nt','Not taxable','Total not taxable',1],['=','Total money in'],['ded','Donations','Total donations',0],['ask','For the tax preparer to decide (not counted above)','',0]]
+  :biz?[['inc','Income','Total income',1],['exp','Expenses','Total expenses',-1],['paid','Paid to the owner','Total paid to the owner',-1],['=','Income less expenses and owner pay'],['dist','Distributions (not an expense)','Total distributions',0],['none','No category yet (not counted above)','',0]]
   :[['co','Money from the company','Total from the company',1],['inc','Other income','Total other income',1],['=','Total money in'],['exp','Spending','Total spending',-1],['inv','Moved to or from investments (not spending)','Net moved',0],['none','No category yet (not counted above)','',0]];
  let run=0;const out=[];const r2=v=>Math.round(v*100)/100;
  D.forEach(([k,title,tl,w])=>{if(k==='='){out.push({net:true,t:title,tot:r2(run)});return}
-  if(!S[k])return;const gs=[...S[k].values()].sort((a,b)=>k==='paid'||k==='co'||k==='none'?a.o-b.o||a.l.localeCompare(b.l):s.sort==='amt'?Math.abs(b.tot)-Math.abs(a.tot):a.l.localeCompare(b.l,undefined,{sensitivity:'base'}));
+  if(!S[k])return;const gs=[...S[k].values()].sort((a,b)=>k==='paid'||k==='co'||k==='none'||k==='tx'||k==='nt'?a.o-b.o||a.l.localeCompare(b.l):s.sort==='amt'?Math.abs(b.tot)-Math.abs(a.tot):a.l.localeCompare(b.l,undefined,{sensitivity:'base'}));
   gs.forEach(g=>g.tot=r2(g.tot));const tot=r2(gs.reduce((a,g)=>a+g.tot,0));run+=tot*w;out.push({k,t:title,tl,gs,tot})});
  return out}
 function crBuild(f,t){const s=CRU,ord={};(META&&META.cats||[]).forEach((x,i)=>ord[x.id]=i);const rows=CRROWS.filter(crHit),G=new Map();
@@ -5958,13 +5970,13 @@ function crBuild(f,t){const s=CRU,ord={};(META&&META.cats||[]).forEach((x,i)=>or
  const accts=Object.values(ACCTS).filter(a=>!s.lay||a.side===(s.lay==='biz'?'business':'personal')),na=accts.filter(a=>!s.xa.includes(a.id)).length,tags=[...new Set(rows.map(r=>r.g).filter(Boolean))];
  const st=[s.cl&&'cleared',s.ncl&&'not cleared',s.rec&&'reconciled'].filter(Boolean);
  CRMODEL={f,t,groups,secs,n:rows.length,tot:Math.round(rows.reduce((a,r)=>a+ +r.a,0)*100)/100,
-  sub:[s.lay?'Accounts: '+([...new Set(rows.map(r=>acctName(r.ac)))].sort().join(', ')||'none'):(na===accts.length?'All ':na+' of '+accts.length+' ')+'accounts',s.xg.length&&tags.length?'tags: '+tags.slice(0,6).join(', ')+(tags.length>6?' and more':''):'',st.length===3?'':st.length?st.join(' and ')+' only':'',s.xfer&&!s.lay?'with transfers':'',(s.amin||s.amax)?'amounts '+(s.amin&&s.amax?s.amin+' to '+s.amax:s.amax?'up to '+s.amax:'starting '+s.amin):''].filter(Boolean).join(' · ')}}
+  sub:[s.lay==='pt'?'':s.lay?'Accounts: '+([...new Set(rows.map(r=>acctName(r.ac)))].sort().join(', ')||'none'):(na===accts.length?'All ':na+' of '+accts.length+' ')+'accounts',s.xg.length&&tags.length?'tags: '+tags.slice(0,6).join(', ')+(tags.length>6?' and more':''):'',st.length===3?'':st.length?st.join(' and ')+' only':'',s.xfer&&!s.lay?'with transfers':'',(s.amin||s.amax)?'amounts '+(s.amin&&s.amax?s.amin+' to '+s.amax:s.amax?'up to '+s.amax:'starting '+s.amin):''].filter(Boolean).join(' · ')}}
 function crTitle(){return ($('rbName')&&$('rbName').value.trim())||crPreName(CRPK)||'New report'}
 function crCols(){const g=CRU.grp;return [['d','Date'],g!=='acct'&&['ac','Account'],g!=='payee'&&['p','Payee'],g!=='cat'&&!(CRU.lay&&g!=='top')&&['c','Category'],g!=='tag'&&['g','Tag']].filter(Boolean)}
 function crOut(){const m=CRMODEL,s=CRU;if(!m)return;const cols=crCols(),am=v=>'<span class="rba'+(v<0?' neg':'')+'">'+money(v)+'</span>';
  const cell=(r,k)=>k==='d'?isoToUS(r.d):k==='ac'?esc(acctName(r.ac)):k==='p'?esc(r.p||'(no payee)'):k==='c'?esc(crCat(r)):r.g?'<span class="pill pl-p">'+esc(r.g)+'</span>':'';
  const tpl='style="grid-template-columns:86px '+cols.slice(1).map(c=>c[0]==='p'||c[0]==='c'?'minmax(0,1.4fr)':'minmax(0,1fr)').join(' ')+' 110px"';
- let h='<div class="rbh"><h3 id="rbTitle">'+esc(crTitle())+'</h3><div>'+esc([(s.lay!=='per'&&BADGE&&BADGE.name)||'',isoToUS(m.f)+' to '+isoToUS(m.t),'by '+CRGRP[s.grp].toLowerCase()].filter(Boolean).join(' · '))+'</div><div class="rbh2">'+esc(m.sub)+'</div></div>';
+ let h='<div class="rbh"><h3 id="rbTitle">'+esc(crTitle())+'</h3><div>'+esc([((!s.lay||s.lay==='biz')&&BADGE&&BADGE.name)||'',isoToUS(m.f)+' to '+isoToUS(m.t),'by '+CRGRP[s.grp].toLowerCase()].filter(Boolean).join(' · '))+'</div><div class="rbh2">'+esc(m.sub)+'</div></div>';
  if(!m.n)h+='<div class="empty">Nothing in these dates with these settings.</div>';
  else if(m.secs)h+=crSecHtml(m,cols,cell,am,tpl);
  else{
@@ -5975,17 +5987,17 @@ function crOut(){const m=CRMODEL,s=CRU;if(!m)return;const cols=crCols(),am=v=>'<
  $('rbOut').innerHTML=h;
  $('rbOut').querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{$('ovRB').classList.remove('show');const a=el.dataset.ac;if(TAB!=='reg'&&a===REGACCT)REGACCT=null;goToTxn(a,el.dataset.go)});
  $('rbDel').style.display=CRID?'':'none'}
-function crSecHtml(m,cols,cell,am,tpl){const s=CRU,G='style="grid-template-columns:minmax(0,1fr) 80px 110px"',G2='style="grid-template-columns:minmax(0,1fr) 110px"';let h='';
+function crSecHtml(m,cols,cell,am,tpl){const s=CRU,G2='style="grid-template-columns:minmax(0,1fr) 110px"';let h='';
  m.secs.forEach(x=>{if(x.net){h+='<div class="rbr rbtot" '+G2+'><span>'+esc(x.t)+'</span><span class="rbrt">'+am(x.tot)+'</span></div>';return}
-  h+='<div class="rbsec"><div class="rbr rbhd" '+G+'><span>'+esc(x.t)+'</span><span class="rbrt">Lines</span><span class="rbrt">Amount</span></div>';
+  h+='<div class="rbsec"><div class="rbr rbhd" '+G2+'><span>'+esc(x.t)+'</span><span class="rbrt">Amount</span></div>';
   x.gs.forEach(g=>{if(s.items)h+='<div class="rbg">'+esc(g.l)+'</div>'+g.rows.map(r=>'<div class="rbr rbi" '+tpl+' data-go="'+r.id+'" data-ac="'+r.ac+'" title="Click to go to this line in the register">'+cols.map(c=>'<span>'+cell(r,c[0])+'</span>').join('')+'<span class="rbrt">'+am(+r.a*g.sg)+'</span></div>').join('');
-   h+='<div class="rbr '+(s.items?'rbsub':'rbgt')+'" '+G+'><span>'+(s.items?'Total ':'')+esc(g.l)+'</span><span class="rbrt">'+g.rows.length+'</span><span class="rbrt">'+am(g.tot)+'</span></div>'});
+   h+='<div class="rbr '+(s.items?'rbsub':'rbgt')+'" '+G2+'><span>'+(s.items?'Total ':'')+esc(g.l)+'</span><span class="rbrt">'+am(g.tot)+'</span></div>'});
   if(x.tl)h+='<div class="rbr rbsub" '+G2+'><span>'+esc(x.tl)+'</span><span class="rbrt">'+am(x.tot)+'</span></div>';h+='</div>'});
  return h+'<div class="rbn" id="rbN">'+m.n.toLocaleString('en-US')+(m.n===1?' line':' lines')+(s.items?' · click any line to go to it in the register':' · check Show each line to see them')+'</div>'}
 function crCsv(){const m=CRMODEL;if(!m)return;const s=CRU,q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},n=x=>(Math.round(x*100)/100).toFixed(2),title=crTitle();
- const L=[[title],[[(s.lay!=='per'&&BADGE&&BADGE.name)||'',isoToUS(m.f)+' to '+isoToUS(m.t),'by '+CRGRP[s.grp].toLowerCase()].filter(Boolean).join(' - ')],[m.sub],[]];
- if(m.secs){const it=s.items;L.push(it?['Section','Category','Date','Account','Payee','Tag','Memo','Amount']:['Section','Category','Lines','Amount']);const pad=it?['','','','','']:[''];
-  m.secs.forEach(x=>{if(x.net){L.push([x.t,'',...pad,n(x.tot)]);return}x.gs.forEach(g=>{if(it)g.rows.forEach(r=>L.push([x.t,g.l,isoToUS(r.d),acctName(r.ac),r.p||'',r.g||'',r.m||'',n(+r.a*g.sg)]));else L.push([x.t,g.l,g.rows.length,n(g.tot)])});if(x.tl)L.push([x.tl,'',...pad,n(x.tot)])})}
+ const L=[[title],[[((!s.lay||s.lay==='biz')&&BADGE&&BADGE.name)||'',isoToUS(m.f)+' to '+isoToUS(m.t),'by '+CRGRP[s.grp].toLowerCase()].filter(Boolean).join(' - ')],[m.sub],[]];
+ if(m.secs){const it=s.items;L.push(it?['Section','Category','Date','Account','Payee','Tag','Memo','Amount']:['Section','Category','Amount']);const pad=it?['','','','','']:[];
+  m.secs.forEach(x=>{if(x.net){L.push([x.t,'',...pad,n(x.tot)]);return}x.gs.forEach(g=>{if(it)g.rows.forEach(r=>L.push([x.t,g.l,isoToUS(r.d),acctName(r.ac),r.p||'',r.g||'',r.m||'',n(+r.a*g.sg)]));else L.push([x.t,g.l,n(g.tot)])});if(x.tl)L.push([x.tl,'',...pad,n(x.tot)])})}
  else if(s.items){L.push([CRGRP[s.grp],'Date','Account','Payee','Category','Tag','Memo','Amount']);m.groups.forEach(g=>{g.rows.forEach(r=>L.push([g.l,isoToUS(r.d),acctName(r.ac),r.p||'',crCat(r),r.g||'',r.m||'',n(+r.a)]));L.push(['Total '+g.l,'','','','','','',n(g.tot)])});L.push(['Total','','','','','','',n(m.tot)])}
  else{L.push([CRGRP[s.grp],'Lines','Amount']);m.groups.forEach(g=>L.push([g.l,g.rows.length,n(g.tot)]));L.push(['Total',m.n,n(m.tot)])}
  const blob=new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');
