@@ -200,7 +200,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix #fixReps{position:relative;z-index:30;flex:0 0 auto;overflow:visible;background:#e3edf8;border-top:1px solid #c3ccda;padding:12px 16px}
 #ovFix .fixrep.fxmore{margin-top:7px}
 #ovFix #fixReps .fxvin .inp{max-width:none!important;width:100%!important}#ovFix #fixReps .fixrf{flex:1 1 auto;min-width:0;width:100%}
-#ovFix .err.fxneed{color:var(--sub)}
+#ovFix .err.fxneed{color:var(--sub)}#ovFix .err.fxnew{color:#0c447c}
 #ovFix #fixReps.many{padding:8px 16px}#ovFix #fixReps.many .fixrep.fxmore{margin-top:4px}
 #ovFix #fixReps.many .inp{height:34px!important;min-height:0!important;padding:0 10px!important;font-size:14px!important}#ovFix #fixReps.many .fxpm{height:34px;width:34px}
 #ovFix .fxpm{flex:0 0 auto;width:40px;height:40px;border:1px solid #9fb3cc;border-radius:7px;background:#fff;color:#1d4ed8;font-size:22px;line-height:1;font-weight:700;cursor:pointer;padding:0;margin:0}
@@ -932,7 +932,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.178';
+const VERSION='0.4.179';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -941,6 +941,7 @@ const VERSION='0.4.178';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.179',d:'Dec 24, 2026',items:[['<b>Replace can set up a new category.</b>','In Find and replace, typing a category that is not in your list left the Replace button grey with nothing to say why. Now the button stays lit, a note says the category is new, and pressing Replace asks to set it up first and then goes on to the change.']]},
  {v:'0.4.178',d:'Dec 24, 2026',items:[['<b>Tax reports have their own spot.</b>','In Create a report, the list on the left has a new group called Tax reports, kept apart from My saved reports. The Save in box beside the report name picks which one a report goes in.'],['<b>Subtotal by main category with subcategories.</b>','In the Company taxes, Personal taxes and Income and expense layouts, this shows each main category with its subcategories listed under it, like Interest with Business Loan and Credit Card under it.']]},
  {v:'0.4.177',d:'Dec 23, 2026',items:[['<b>A saved report opens full page.</b>','Pick one under My saved reports and the report fills the window. Click Show settings at the bottom to get the dates, categories and the list of reports back.'],['<b>Any report can go full page.</b>','While you are setting one up, the same button says Full page.']]},
  {v:'0.4.176',d:'Dec 23, 2026',items:[['<b>A personal report made for your tax preparer.</b>','In Create a report, the Layout box has a new choice, Personal taxes. It shows income, what is not taxable (per diem and distributions, each with the reason), your donations, and personal card interest as one line for your preparer to decide on. Household spending stays off it.'],['<b>The full personal report is now called Income and expense.</b>','It still shows everything that came in and everything you spent.'],['<b>The Lines column is gone</b>','from the Company taxes, Personal taxes and Income and expense layouts.']]},
@@ -3753,13 +3754,18 @@ function fixPicked(){const T=FIXHIT.filter(r=>!FIX.off.has(r.id)),P=[];
   (FIXBY[r.id]||[]).forEach(pt=>{if(!pt.si)return;if(!fixLineHit(pt,r,q))return;
    if(!FIX.off.has(r.id+'#'+pt.si))P.push({si:pt.si,pt:pt,r:r})})});
  return {txns:T,parts:P,n:T.length+P.length}}
+/* 0.4.179: a category typed in the New category box that is not in the list yet. Replace offers to set it up */
+function fixCatRaw(){if(!FIX||FIX.fc||!$('fixCat'))return null;const raw=$('fixCat').value.trim().replace(/\s*:\s*/g,': ');return raw&&!/[\[\]]/.test(raw)&&!/^transfers?(:|$)/i.test(raw)?raw:null}
 function fixGoTxt(){const n=fixPicked().n,ks=fixKeys();
- const has=k=>{const v=fixRepVal(k);return v!==null&&v!==undefined},miss=ks.filter(k=>!has(k));
+ const has=k=>{if(k==='c'&&fixCatRaw())return true;const v=fixRepVal(k);return v!==null&&v!==undefined},miss=ks.filter(k=>!has(k));
  const ok=n&&!miss.length;
  /* 0.4.171: with more than one field, say which one is holding Replace back */
  {const er=$('fixErr'),say=n&&ks.length>1&&miss.length&&miss.length<ks.length;
   if(say){er.className='err fxneed';er.textContent=fixAnd(miss.map(k=>FIXWHAT(k)))+(miss.length>1?' still need':' still needs')+' a new value. Fill '+(miss.length>1?'them':'it')+' in, or press \u2212 to take '+(miss.length>1?'them':'it')+' out.'}
-  else if(er.classList.contains('fxneed')){er.className='err';er.textContent=''}}
+  else if(er.classList.contains('fxneed')){er.className='err';er.textContent=''}
+  const nw=ks.includes('c')?fixCatRaw():null;
+  if(nw&&!say){er.className='err fxnew';er.textContent='"'+nw+'" is not in your category list yet. Press Replace and Books will ask to set it up.'}
+  else if(er.classList.contains('fxnew')){er.className='err';er.textContent=''}}
  $('fixGo').disabled=!ok;
  $('fixGo').textContent=ok?'Replace in '+n+(n===1?' line':' lines'):'Replace';
  if($('fixAllOn'))$('fixAllOn').disabled=!FIXHIT.length;
@@ -4008,7 +4014,10 @@ function fixChangeLines(k,sh){const seen=[],SH=sh||5,what=FIXWHAT(k);
 /* 0.4.118: ask first. Nothing is written until Make changes is pressed. */
 let FIXJOB=null;
 const fixAnd=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
-$('fixGo').onclick=()=>{const ks=fixKeys(),job=fixPreview();if(!job)return;let many='';
+$('fixGo').onclick=async()=>{{const raw=fixKeys().includes('c')?fixCatRaw():null;
+  if(raw){$('fixCatSug').hidden=true;let id=null;try{id=await catSetUp(raw)}catch(er){toast(er.message)}
+   if(!id){fixGoTxt();return}FIX.fc=id;$('fixCat').value=catName(id)||raw;fixGoTxt()}}
+ const ks=fixKeys(),job=fixPreview();if(!job)return;let many='';
  if(ks.length>1){const js=[];for(const k of ks){const j=fixPreview(k);if(!j)return;js.push(j);many+=fixChangeLines(k,3)}job.many=js}
  FIXJOB=job;
  $('fixOkTitle').textContent='Make these changes?';
