@@ -496,10 +496,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .rbh h3{margin:0;font-size:18px}.rbh{color:var(--sub);font-size:13px;margin-bottom:10px}.rbh h3{color:var(--txt)}.rbh2{font-size:12px}
 .rbr{display:grid;gap:8px;padding:5px 8px;align-items:center;font-size:13px}.rbr>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rbrt{text-align:right}
 .rbhd{background:#dce8f4;color:#0c447c;font-weight:600;font-size:12px;border-radius:6px}.rbg{font-weight:600;padding:9px 8px 3px;font-size:14px}.rbi:nth-of-type(even),.rbgt:nth-of-type(even){background:#f7f9fc}.rbi{cursor:pointer}.rbi:hover{background:#eaf2fb}
-.rbsub{font-weight:600;border-top:1px solid #c5d2e0}.rbtot{font-weight:700;font-size:15px;border-top:2px solid var(--txt);margin-top:8px;padding-top:9px}.rba.neg{color:#c0392b}.rbsec{margin-top:12px}.rbsec .rbhd{font-size:14px}.rbn{color:var(--sub);font-size:12px;margin-top:8px}
+.rbsub{font-weight:600;border-top:1px solid #c5d2e0}.rbtot{font-weight:700;font-size:15px;border-top:2px solid var(--txt);margin-top:8px;padding-top:9px}.rba.neg{color:#c0392b}.rbsec{margin-top:12px}.rbmn{font-weight:600}.rbsb{font-size:13px;color:#44546a;padding-top:3px;padding-bottom:3px}.rbsb>span:first-child{padding-left:22px}.rbsec .rbhd{font-size:14px}.rbn{color:var(--sub);font-size:12px;margin-top:8px}
 .rbfoot{flex:none;display:flex;gap:8px;padding:10px 16px 16px;flex-wrap:wrap}.rbfoot button{border:1px solid #c5d2e0;background:#fff;border-radius:8px;padding:8px 14px;font-size:14px;color:#0c447c;cursor:pointer}.rbfoot #rbSave{background:#1471b3;border-color:#1471b3;color:#fff;font-weight:600}.rbfoot #rbDel{color:#a32d2d}.rbfoot #rbClose{margin-left:auto}
 @media(max-width:899px){.rbbody{flex-direction:column;overflow-y:auto}#rbList{width:auto;border-right:0;border-bottom:1px solid var(--line)}.rbrow{flex-wrap:wrap}.rbrow>div{flex:1 1 45%}#rbOut{overflow:visible}}
-@media print{html:has(body.prt2),body.prt2{background:#fff!important}body.prt2 .rbr{break-inside:avoid}body.prt2>*{display:none!important}body.prt2>#ovRB{display:block!important;position:static;background:none}body.prt2 #rbList,body.prt2 #rbCtl,body.prt2 .rbfoot,body.prt2 #ovRB .sh,body.prt2 .wgrip,body.prt2 .rbn{display:none!important}
+@media print{html:has(body.prt2),body.prt2{background:#fff!important}body.prt2 .rbr{break-inside:avoid}body.prt2 .rbi{font-size:11px;padding-top:3px;padding-bottom:3px}body.prt2>*{display:none!important}body.prt2>#ovRB{display:block!important;position:static;background:none}body.prt2 #rbList,body.prt2 #rbCtl,body.prt2 .rbfoot,body.prt2 #ovRB .sh,body.prt2 .wgrip,body.prt2 .rbn{display:none!important}
  body.prt2 #ovRB .sheet{max-height:none!important;height:auto!important;max-width:none;border-radius:0}body.prt2 .rbbody,body.prt2 .rbmain{display:block;border:0}body.prt2 #rbOut{overflow:visible;border:0;margin:0;padding:0}}
 #ovRpt .sheet{max-width:1180px;height:94vh}
 .rpbody{display:flex;flex:1;min-height:0;border-top:1px solid var(--line)}
@@ -932,7 +932,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.177';
+const VERSION='0.4.178';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -941,6 +941,7 @@ const VERSION='0.4.177';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.178',d:'Dec 24, 2026',items:[['<b>Tax reports have their own spot.</b>','In Create a report, the list on the left has a new group called Tax reports, kept apart from My saved reports. The Save in box beside the report name picks which one a report goes in.'],['<b>Subtotal by main category with subcategories.</b>','In the Company taxes, Personal taxes and Income and expense layouts, this shows each main category with its subcategories listed under it, like Interest with Business Loan and Credit Card under it.']]},
  {v:'0.4.177',d:'Dec 23, 2026',items:[['<b>A saved report opens full page.</b>','Pick one under My saved reports and the report fills the window. Click Show settings at the bottom to get the dates, categories and the list of reports back.'],['<b>Any report can go full page.</b>','While you are setting one up, the same button says Full page.']]},
  {v:'0.4.176',d:'Dec 23, 2026',items:[['<b>A personal report made for your tax preparer.</b>','In Create a report, the Layout box has a new choice, Personal taxes. It shows income, what is not taxable (per diem and distributions, each with the reason), your donations, and personal card interest as one line for your preparer to decide on. Household spending stays off it.'],['<b>The full personal report is now called Income and expense.</b>','It still shows everything that came in and everything you spent.'],['<b>The Lines column is gone</b>','from the Company taxes, Personal taxes and Income and expense layouts.']]},
  {v:'0.4.175',d:'Dec 23, 2026',items:[['<b>Reports can be laid out for taxes.</b>','In Create a report there is a new Layout box. Company taxes puts income first, then expenses, then what the company paid the owner (paychecks, truck rent and per diem), and works out what is left. Distributions are listed below that, because they are not an expense. Personal shows the money that came to you from the company, your other income, and what you spent.'],['<b>Subtotal by main category.</b>','Pick Main category and every subcategory is added into the one above it, so all of Maintenance is one line.'],['<b>Lines with no category are shown by themselves.</b>','In the two new layouts they are listed at the bottom and are not counted in any total until you give them a category.']]},
@@ -5841,7 +5842,8 @@ document.querySelector('[data-close="ovRpt"]').addEventListener('click',()=>{if(
 let CRU=null,CRID=null,CRROWS=[],CRKEY='',CRSEQ=0,CROPEN={},CRMODEL=null;
 const CRR=[['ty','This year'],['ly','Last year'],['q1','1st quarter'],['q2','2nd quarter'],['q3','3rd quarter'],['q4','4th quarter'],['mtd','This month'],['custom','Custom dates']];
 const CRLAY={'':'Plain list',biz:'Company taxes',pt:'Personal taxes',per:'Income and expense'};
-const CRGRP={top:'Main category',cat:'Category',payee:'Payee',tag:'Tag',acct:'Account',month:'Month'},CRSORT={d:'Date',acct:'Account',payee:'Payee',amt:'Amount'};
+const CRFOLD={'':'My saved reports',tax:'Tax reports'};
+const CRGRP={top:'Main category',sub:'Main category with subcategories',cat:'Category',payee:'Payee',tag:'Tag',acct:'Account',month:'Month'},CRSORT={d:'Date',acct:'Account',payee:'Payee',amt:'Amount'};
 function crDefault(){return {type:'cr',lay:'',range:'ty',from:'',to:'',grp:'cat',sort:'d',amin:'',amax:'',xa:[],xc:[],xp:[],xg:[],cl:true,ncl:true,rec:true,xfer:false,items:false}}
 function crDates(s){const T=new Date(),y=T.getFullYear(),m=T.getMonth();
  if(s.range==='ty')return [y+'-01-01',y+'-12-31'];if(s.range==='ly')return [(y-1)+'-01-01',(y-1)+'-12-31'];
@@ -5858,16 +5860,17 @@ async function openCR(id,pre){if(RPTS===null)await loadRpts();CRID=null;CRPK=pre
  $('ovRpt').classList.remove('show');$('ovRB').classList.add('show');crCtl();await crRun(true)}
 const CRPRE=[['Spending',[['sp_cat','By category'],['sp_pay','By payee'],['sp_tag','By tag'],['sp_mon','By month']]],['Income',[['in_cat','By category'],['in_pay','By payee'],['in_mon','By month']]],['Transactions',[['tx_all','All transactions'],['tx_unc','Not cleared yet'],['tx_mon','This month']]]];
 const CRMORE=[['rpt','Profit and loss'],['tax','Tax summary'],['nw','Net worth'],['bot','Balance over time'],['bud','Budget'],['proj','Projected balance'],['pf','Crypto portfolio'],['rbl','Reimbursables owed'],['dt','Downtime claim'],['pdy','Per diem'],['mpg','Miles per gallon'],['gph','Hours per gallon']];
-let CRPK='',CRLOPEN={saved:true,Spending:true};
+let CRPK='',CRLOPEN={tax:true,saved:true,Spending:true};
 function crPreName(k){for(const g of CRPRE)for(const x of g[1])if(x[0]===k)return g[0]==='Transactions'?x[1]:g[0]+' '+x[1].toLowerCase();return ''}
 function crPreset(k){const s=crDefault(),cats=(META&&META.cats||[]),[a,b]=k.split('_');
  if(a==='sp')s.xc=cats.filter(c=>c.kind==='income').map(c=>c.id).concat('_none');else if(a==='in')s.xc=cats.filter(c=>c.kind!=='income').map(c=>c.id).concat('_none');
  if(a==='tx'){s.items=true;s.xfer=true;s.grp='acct';if(b==='unc'){s.cl=false;s.rec=false}if(b==='mon')s.range='mtd'}
  else{s.grp={cat:'cat',pay:'payee',tag:'tag',mon:'month'}[b];if(b==='pay'||b==='tag')s.sort='amt'}
  return s}
-function crList(){const l=crSaved(),grp=(key,title,inner)=>'<details data-lg="'+key+'"'+(CRLOPEN[key]?' open':'')+'><summary>'+title+'</summary>'+inner+'</details>';
+function crList(){const sv=r=>'<button type="button" class="rbsv'+(r.id===CRID?' on':'')+'" data-sv="'+r.id+'">'+esc(r.name)+'</button>';const l=crSaved(),grp=(key,title,inner)=>'<details data-lg="'+key+'"'+(CRLOPEN[key]?' open':'')+'><summary>'+title+'</summary>'+inner+'</details>';
  $('rbList').innerHTML='<div class="rbl">Pick a report</div>'+
-  grp('saved','My saved reports',l.length?l.map(r=>'<button type="button" class="rbsv'+(r.id===CRID?' on':'')+'" data-sv="'+r.id+'">'+esc(r.name)+'</button>').join(''):'<div class="rbnone">None yet. Set up a report, give it a name and click Save report.</div>')+
+  (l.some(r=>r.s&&r.s.fold==='tax')?grp('tax','Tax reports',l.filter(r=>r.s&&r.s.fold==='tax').map(sv).join('')):'')+
+  grp('saved','My saved reports',l.some(r=>!(r.s&&r.s.fold==='tax'))?l.filter(r=>!(r.s&&r.s.fold==='tax')).map(r=>'<button type="button" class="rbsv'+(r.id===CRID?' on':'')+'" data-sv="'+r.id+'">'+esc(r.name)+'</button>').join(''):'<div class="rbnone">None yet. Set up a report, give it a name and click Save report.</div>')+
   CRPRE.map(g=>grp(g[0],g[0],g[1].map(x=>'<button type="button" class="rbsv'+(!CRID&&CRPK===x[0]?' on':'')+'" data-pre="'+x[0]+'">'+x[1]+'</button>').join(''))).join('')+
   grp('more','More reports',CRMORE.map(x=>'<button type="button" class="rbsv" data-more="'+x[0]+'" title="Opens in its own window. This one waits at the bottom of the screen.">'+x[1]+'</button>').join(''))+
   '<button type="button" class="rbnew" id="rbNew">＋ New report</button>';
@@ -5896,7 +5899,7 @@ function crCtl(){const s=CRU,ac=Object.values(ACCTS),[f,t]=crDates(s),cur=crSave
  const opt=(v,l,c)=>'<option value="'+v+'"'+(v===c?' selected':'')+'>'+l+'</option>',chk=(id,l,on)=>'<label class="ck"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'> '+l+'</label>';
  const box=(k,l,id,inner)=>'<div class="rbcol"><div class="rbbh"><span>'+l+'</span><span><button type="button" data-all="'+k+'1">all</button> · <button type="button" data-all="'+k+'0">none</button></span></div><div class="rbbox" id="'+id+'">'+inner+'</div></div>';
  $('rbCtl').innerHTML=
-  '<div class="rbrow"><div style="flex:1.4"><label for="rbName">Report name</label><input class="inp" id="rbName" autocomplete="off" placeholder="Like Generator costs 2026" value="'+esc(cur?cur.name:'')+'"></div>'+
+  '<div class="rbrow"><div style="flex:1.4"><label for="rbName">Report name</label><input class="inp" id="rbName" autocomplete="off" placeholder="Like Generator costs 2026" value="'+esc(cur?cur.name:'')+'"></div><div style="flex:.6"><label for="rbFold">Save in</label><select class="inp" id="rbFold">'+Object.keys(CRFOLD).map(k=>opt(k,CRFOLD[k],s.fold||'')).join('')+'</select></div>'+
    '<div><label for="rbRange">Dates</label><select class="inp" id="rbRange">'+CRR.map(r=>opt(r[0],r[1],s.range)).join('')+'</select></div>'+
    '<div><label for="rbGrp">Subtotal by</label><select class="inp" id="rbGrp">'+Object.keys(CRGRP).map(k=>opt(k,CRGRP[k],s.grp)).join('')+'</select></div>'+
    '<div><label for="rbSort">Sort by</label><select class="inp" id="rbSort">'+Object.keys(CRSORT).map(k=>opt(k,CRSORT[k],s.sort)).join('')+'</select></div></div>'+
@@ -5905,7 +5908,7 @@ function crCtl(){const s=CRU,ac=Object.values(ACCTS),[f,t]=crDates(s),cur=crSave
   '<div class="rbrow rbboxes">'+box('xa','Accounts','rbAccts',ac.map(a=>'<label class="ck"><input type="checkbox" data-xa="'+a.id+'"'+(s.xa.includes(a.id)?'':' checked')+'> '+esc(a.name)+'</label>').join(''))+box('xc','Categories','rbCats','')+box('xp','Payees','rbPays','')+box('xg','Tags','rbTags','')+'</div>'+
   '<div class="rbinc"><span>Include:</span>'+chk('rbCl','Cleared',s.cl)+chk('rbNcl','Not cleared',s.ncl)+chk('rbRec','Reconciled',s.rec)+chk('rbXf','Transfers',s.xfer)+chk('rbIt','Show each line',s.items)+'</div>';
  const c=$('rbCtl');crList();crPTBoxes();crLaySync();
- $('rbLay').onchange=()=>{if($('rbLay').value){if(!/^(top|cat)$/.test($('rbGrp').value)||!CRU.lay)$('rbGrp').value='top'}crLaySync();crRun()};
+ $('rbLay').onchange=()=>{if($('rbLay').value){if(!/^(top|sub|cat)$/.test($('rbGrp').value)||!CRU.lay)$('rbGrp').value='top'}else if($('rbGrp').value==='sub')$('rbGrp').value='top';crLaySync();crRun()};
  $('rbRange').onchange=()=>{CRU.range=$('rbRange').value;if(CRU.range!=='custom'){const d=crDates(CRU);$('rbFrom').value=d[0];$('rbTo').value=d[1]}crRun()};
  ['rbFrom','rbTo'].forEach(i=>$(i).onchange=()=>{$('rbRange').value='custom';crRun()});
  ['rbGrp','rbSort','rbCl','rbNcl','rbRec','rbXf','rbIt'].forEach(i=>$(i).onchange=()=>crRun());
@@ -5913,8 +5916,8 @@ function crCtl(){const s=CRU,ac=Object.values(ACCTS),[f,t]=crDates(s),cur=crSave
  $('rbName').oninput=()=>{if(CRMODEL)crOut()};$('rbName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();crSave()}};
  c.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const k=b.dataset.all.slice(0,2),on=b.dataset.all.endsWith('1');c.querySelectorAll('[data-'+k+']').forEach(x=>x.checked=on);crParSync();crRun()})}
 /* 0.4.175: the two tax layouts group by category only, and decide for themselves which transfers count */
-function crLaySync(){const on=!!$('rbLay').value;[...$('rbGrp').options].forEach(o=>o.disabled=on&&!/^(top|cat)$/.test(o.value));$('rbXf').disabled=on;$('rbXf').parentElement.title=on?'This layout already counts what the company paid you. Other transfers are left out.':''}
-function crRead(){const s=CRU;if(!$('rbRange'))return;s.lay=$('rbLay').value;s.range=$('rbRange').value;s.from=$('rbFrom').value||'';s.to=$('rbTo').value||'';s.grp=$('rbGrp').value;s.sort=$('rbSort').value;
+function crLaySync(){const on=!!$('rbLay').value;[...$('rbGrp').options].forEach(o=>o.disabled=on?!/^(top|sub|cat)$/.test(o.value):o.value==='sub');$('rbXf').disabled=on;$('rbXf').parentElement.title=on?'This layout already counts what the company paid you. Other transfers are left out.':''}
+function crRead(){const s=CRU;if(!$('rbRange'))return;s.lay=$('rbLay').value;s.fold=$('rbFold').value;s.range=$('rbRange').value;s.from=$('rbFrom').value||'';s.to=$('rbTo').value||'';s.grp=$('rbGrp').value;s.sort=$('rbSort').value;
  s.amin=$('rbAmin').value.replace(/[$,\s-]/g,'');s.amax=$('rbAmax').value.replace(/[$,\s-]/g,'');s.cl=$('rbCl').checked;s.ncl=$('rbNcl').checked;s.rec=$('rbRec').checked;s.xfer=$('rbXf').checked;s.items=$('rbIt').checked;
  ['xa','xc','xp','xg'].forEach(k=>{const all=[...document.querySelectorAll('#rbCtl [data-'+k+']')],here=new Set(all.map(x=>x.dataset[k]));s[k]=s[k].filter(v=>!here.has(v)).concat(all.filter(x=>!x.checked).map(x=>x.dataset[k]))})}
 async function crRun(first){if(!first)crRead();const [f,t]=crDates(CRU),key=f+'|'+t,q=++CRSEQ;
@@ -5934,7 +5937,9 @@ const crTop=r=>{if(r.x)return crCat(r);const c=crC(r);return c?c.path.split(': '
 function crSecs(rows,ord){const s=CRU,biz=s.lay==='biz',pt=s.lay==='pt',co=s.co||(BADGE&&BADGE.name)||'the company',dist=/distribution|dividend/i,inv=/^(funding|investments?|crypto (sell|buy))$/i,S={};
  /* a transfer with no tag takes the tag of the same payee's line for the same amount, so every paycheck lands together */
  const tg=new Map();CRROWS.forEach(r=>{if(r.x&&r.g)tg.set(crPK(r)+'|'+Math.abs(+r.a).toFixed(2),r.g)});
- const add=(k,l,o,r,sg)=>{const m=S[k]||(S[k]=new Map());if(!m.has(l))m.set(l,{k:k+'|'+l,l,o,rows:[],tot:0,sg});const g=m.get(l);g.rows.push(r);g.tot+= +r.a*sg;g.o=Math.min(g.o,o)};
+ const add=(k,l,o,r,sg,sl)=>{const m=S[k]||(S[k]=new Map());if(!m.has(l))m.set(l,{k:k+'|'+l,l,o,rows:[],tot:0,sg,sm:new Map()});const g=m.get(l);g.rows.push(r);g.tot+= +r.a*sg;g.o=Math.min(g.o,o);if(s.grp==='sub'&&sl!=null)g.sm.set(sl,(g.sm.get(sl)||0)+ +r.a*sg)};
+ /* 0.4.178: the part of a category after its main one, for the subcategory rows */
+ const sl=c=>c.path.split(': ').slice(1).join(': ');
  rows.forEach(r=>{
   if(pt){/* 0.4.176: only what a tax preparer needs. Household spending and money moved to investments are left off */
    if(r.x){const l=r.g||tg.get(crPK(r)+'|'+Math.abs(+r.a).toFixed(2))||r.p||'(no payee)';
@@ -5942,27 +5947,27 @@ function crSecs(rows,ord){const s=CRU,biz=s.lay==='biz',pt=s.lay==='pt',co=s.co|
     if(dist.test(l))return add('nt',l+' (company profit is taxed through the K-1, not here)',1,r,1);
     return add('tx',l+(/salary|wages|paycheck/i.test(l)?' (take-home; use the W-2 for the taxable amount)':''),0,r,1)}
    const c=crC(r);if(!c)return;const l=s.grp==='cat'?c.path:c.path.split(': ')[0];
-   if(c.kind==='income')return add('tx',l+(/social security/i.test(l)?' (only part may be taxable)':''),1,r,1);
-   if(/donation|charit/i.test(c.path))return add('ded',l,0,r,-1);
+   if(c.kind==='income')return add('tx',l+(/social security/i.test(l)?' (only part may be taxable)':''),1,r,1,sl(c));
+   if(/donation|charit/i.test(c.path))return add('ded',l,0,r,-1,sl(c));
    if(/card interest/i.test(c.path))return add('ask','Credit card interest on personal cards',0,r,-1);
    return}
   if(r.x){const l=r.g||tg.get(crPK(r)+'|'+Math.abs(+r.a).toFixed(2))||r.p||'(no payee)';add(biz?(dist.test(l)?'dist':'paid'):'co',l,0,r,biz?-1:1);return}
   const c=crC(r);if(!c){add('none',acctName(r.ac)+(+r.a<0?': charges':': payments and credits'),+r.a<0?0:1,r,+r.a<0?-1:1);return}
   const top=c.path.split(': ')[0],leaf=c.path.split(': ').pop(),l=s.grp==='cat'?c.path:top,o=ord[r.c]??1e9;
   if(biz&&dist.test(leaf))return add('dist',leaf+': paid straight to '+(r.p||'(no payee)'),1,r,-1);
-  if(!biz&&inv.test(top))return add('inv',l,o,r,1);
-  c.kind==='income'?add('inc',l,o,r,1):add('exp',l,o,r,-1)});
+  if(!biz&&inv.test(top))return add('inv',l,o,r,1,sl(c));
+  c.kind==='income'?add('inc',l,o,r,1,sl(c)):add('exp',l,o,r,-1,sl(c))});
  const D=pt?[['tx','Income','Total income',1],['nt','Not taxable','Total not taxable',1],['=','Total money in'],['ded','Donations','Total donations',0],['ask','For the tax preparer to decide (not counted above)','',0]]
   :biz?[['inc','Income','Total income',1],['exp','Expenses','Total expenses',-1],['paid','Paid to the owner','Total paid to the owner',-1],['=','Income less expenses and owner pay'],['dist','Distributions (not an expense)','Total distributions',0],['none','No category yet (not counted above)','',0]]
   :[['co','Money from the company','Total from the company',1],['inc','Other income','Total other income',1],['=','Total money in'],['exp','Spending','Total spending',-1],['inv','Moved to or from investments (not spending)','Net moved',0],['none','No category yet (not counted above)','',0]];
  let run=0;const out=[];const r2=v=>Math.round(v*100)/100;
  D.forEach(([k,title,tl,w])=>{if(k==='='){out.push({net:true,t:title,tot:r2(run)});return}
   if(!S[k])return;const gs=[...S[k].values()].sort((a,b)=>k==='paid'||k==='co'||k==='none'||k==='tx'||k==='nt'?a.o-b.o||a.l.localeCompare(b.l):s.sort==='amt'?Math.abs(b.tot)-Math.abs(a.tot):a.l.localeCompare(b.l,undefined,{sensitivity:'base'}));
-  gs.forEach(g=>g.tot=r2(g.tot));const tot=r2(gs.reduce((a,g)=>a+g.tot,0));run+=tot*w;out.push({k,t:title,tl,gs,tot})});
+  gs.forEach(g=>{g.tot=r2(g.tot);const e=[...g.sm.entries()];g.subs=e.length>1||(e.length===1&&e[0][0])?e.map(([n,v])=>[n||'Other '+g.l,r2(v)]).sort((a,b)=>a[0].localeCompare(b[0],undefined,{sensitivity:'base'})):null});const tot=r2(gs.reduce((a,g)=>a+g.tot,0));run+=tot*w;out.push({k,t:title,tl,gs,tot})});
  return out}
 function crBuild(f,t){const s=CRU,ord={};(META&&META.cats||[]).forEach((x,i)=>ord[x.id]=i);const rows=CRROWS.filter(crHit),G=new Map();
  rows.forEach(r=>{let k,l,o=0;
-  if(s.grp==='cat'||s.grp==='top'){l=s.grp==='top'?crTop(r):crCat(r);k=l;o=r.x?2e9:r.c?(ord[r.c]??1e9):1.5e9}
+  if(s.grp==='cat'||s.grp==='top'||s.grp==='sub'){l=s.grp==='cat'?crCat(r):crTop(r);k=l;o=r.x?2e9:r.c?(ord[r.c]??1e9):1.5e9}
   else if(s.grp==='payee'){k=crPK(r);l=r.p||'(no payee)'}else if(s.grp==='tag'){k=crGK(r);l=r.g||'No tag';o=k?0:1}
   else if(s.grp==='acct'){k=r.ac;l=acctName(r.ac)}else{k=String(r.d).slice(0,7);l=MONL[+k.slice(5,7)-1]+' '+k.slice(0,4)}
   if(!G.has(k))G.set(k,{k,l,o,rows:[],tot:0});const g=G.get(k);g.rows.push(r);g.tot+= +r.a});
@@ -5973,12 +5978,12 @@ function crBuild(f,t){const s=CRU,ord={};(META&&META.cats||[]).forEach((x,i)=>or
  groups.sort((a,b)=>s.sort==='amt'?Math.abs(b.tot)-Math.abs(a.tot)||a.l.localeCompare(b.l):s.grp==='month'?a.k.localeCompare(b.k):a.o-b.o||a.l.localeCompare(b.l,undefined,{sensitivity:'base'}));
  const accts=Object.values(ACCTS).filter(a=>!s.lay||a.side===(s.lay==='biz'?'business':'personal')),na=accts.filter(a=>!s.xa.includes(a.id)).length,tags=[...new Set(rows.map(r=>r.g).filter(Boolean))];
  const st=[s.cl&&'cleared',s.ncl&&'not cleared',s.rec&&'reconciled'].filter(Boolean);
- CRMODEL={f,t,groups,secs,n:rows.length,tot:Math.round(rows.reduce((a,r)=>a+ +r.a,0)*100)/100,
+ CRMODEL={f,t,groups,secs,n:secs?secs.reduce((a,x)=>a+(x.gs||[]).reduce((b,g)=>b+g.rows.length,0),0):rows.length,tot:Math.round(rows.reduce((a,r)=>a+ +r.a,0)*100)/100,
   sub:[s.lay==='pt'?'':s.lay?'Accounts: '+([...new Set(rows.map(r=>acctName(r.ac)))].sort().join(', ')||'none'):(na===accts.length?'All ':na+' of '+accts.length+' ')+'accounts',s.xg.length&&tags.length?'tags: '+tags.slice(0,6).join(', ')+(tags.length>6?' and more':''):'',st.length===3?'':st.length?st.join(' and ')+' only':'',s.xfer&&!s.lay?'with transfers':'',(s.amin||s.amax)?'amounts '+(s.amin&&s.amax?s.amin+' to '+s.amax:s.amax?'up to '+s.amax:'starting '+s.amin):''].filter(Boolean).join(' · ')}}
 function crTitle(){return ($('rbName')&&$('rbName').value.trim())||crPreName(CRPK)||'New report'}
-function crCols(){const g=CRU.grp;return [['d','Date'],g!=='acct'&&['ac','Account'],g!=='payee'&&['p','Payee'],g!=='cat'&&!(CRU.lay&&g!=='top')&&['c','Category'],g!=='tag'&&['g','Tag']].filter(Boolean)}
+function crCols(){const g=CRU.grp;return [['d','Date'],g!=='acct'&&['ac','Account'],g!=='payee'&&['p','Payee'],g!=='cat'&&!(CRU.lay&&g!=='top'&&g!=='sub')&&['c','Category'],g!=='tag'&&['g','Tag']].filter(Boolean)}
 function crOut(){const m=CRMODEL,s=CRU;if(!m)return;const cols=crCols(),am=v=>'<span class="rba'+(v<0?' neg':'')+'">'+money(v)+'</span>';
- const cell=(r,k)=>k==='d'?isoToUS(r.d):k==='ac'?esc(acctName(r.ac)):k==='p'?esc(r.p||'(no payee)'):k==='c'?esc(crCat(r)):r.g?'<span class="pill pl-p">'+esc(r.g)+'</span>':'';
+ const cell=(r,k)=>k==='d'?isoToUS(r.d):k==='ac'?esc(acctName(r.ac)):k==='p'?esc(r.p||'(no payee)'):k==='c'?esc(s.lay&&s.grp==='sub'?(r.x?'':((crC(r)||{path:''}).path.split(': ').slice(1).join(': '))):crCat(r)):r.g?'<span class="pill pl-p">'+esc(r.g)+'</span>':'';
  const tpl='style="grid-template-columns:86px '+cols.slice(1).map(c=>c[0]==='p'||c[0]==='c'?'minmax(0,1.4fr)':'minmax(0,1fr)').join(' ')+' 110px"';
  let h='<div class="rbh"><h3 id="rbTitle">'+esc(crTitle())+'</h3><div>'+esc([((!s.lay||s.lay==='biz')&&BADGE&&BADGE.name)||'',isoToUS(m.f)+' to '+isoToUS(m.t),'by '+CRGRP[s.grp].toLowerCase()].filter(Boolean).join(' · '))+'</div><div class="rbh2">'+esc(m.sub)+'</div></div>';
  if(!m.n)h+='<div class="empty">Nothing in these dates with these settings.</div>';
@@ -5995,13 +6000,14 @@ function crSecHtml(m,cols,cell,am,tpl){const s=CRU,G2='style="grid-template-colu
  m.secs.forEach(x=>{if(x.net){h+='<div class="rbr rbtot" '+G2+'><span>'+esc(x.t)+'</span><span class="rbrt">'+am(x.tot)+'</span></div>';return}
   h+='<div class="rbsec"><div class="rbr rbhd" '+G2+'><span>'+esc(x.t)+'</span><span class="rbrt">Amount</span></div>';
   x.gs.forEach(g=>{if(s.items)h+='<div class="rbg">'+esc(g.l)+'</div>'+g.rows.map(r=>'<div class="rbr rbi" '+tpl+' data-go="'+r.id+'" data-ac="'+r.ac+'" title="Click to go to this line in the register">'+cols.map(c=>'<span>'+cell(r,c[0])+'</span>').join('')+'<span class="rbrt">'+am(+r.a*g.sg)+'</span></div>').join('');
-   h+='<div class="rbr '+(s.items?'rbsub':'rbgt')+'" '+G2+'><span>'+(s.items?'Total ':'')+esc(g.l)+'</span><span class="rbrt">'+am(g.tot)+'</span></div>'});
+   h+='<div class="rbr '+(s.items?'rbsub':'rbgt')+(g.subs&&!s.items?' rbmn':'')+'" '+G2+'><span>'+(s.items?'Total ':'')+esc(g.l)+'</span><span class="rbrt">'+am(g.tot)+'</span></div>';
+   if(g.subs)h+=g.subs.map(u=>'<div class="rbr rbsb" '+G2+'><span>'+esc(u[0])+'</span><span class="rbrt">'+am(u[1])+'</span></div>').join('')});
   if(x.tl)h+='<div class="rbr rbsub" '+G2+'><span>'+esc(x.tl)+'</span><span class="rbrt">'+am(x.tot)+'</span></div>';h+='</div>'});
  return h+'<div class="rbn" id="rbN">'+m.n.toLocaleString('en-US')+(m.n===1?' line':' lines')+(s.items?' · click any line to go to it in the register':' · check Show each line to see them')+'</div>'}
 function crCsv(){const m=CRMODEL;if(!m)return;const s=CRU,q=x=>{x=String(x??'');return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},n=x=>(Math.round(x*100)/100).toFixed(2),title=crTitle();
  const L=[[title],[[((!s.lay||s.lay==='biz')&&BADGE&&BADGE.name)||'',isoToUS(m.f)+' to '+isoToUS(m.t),'by '+CRGRP[s.grp].toLowerCase()].filter(Boolean).join(' - ')],[m.sub],[]];
  if(m.secs){const it=s.items;L.push(it?['Section','Category','Date','Account','Payee','Tag','Memo','Amount']:['Section','Category','Amount']);const pad=it?['','','','','']:[];
-  m.secs.forEach(x=>{if(x.net){L.push([x.t,'',...pad,n(x.tot)]);return}x.gs.forEach(g=>{if(it)g.rows.forEach(r=>L.push([x.t,g.l,isoToUS(r.d),acctName(r.ac),r.p||'',r.g||'',r.m||'',n(+r.a*g.sg)]));else L.push([x.t,g.l,n(g.tot)])});if(x.tl)L.push([x.tl,'',...pad,n(x.tot)])})}
+  m.secs.forEach(x=>{if(x.net){L.push([x.t,'',...pad,n(x.tot)]);return}x.gs.forEach(g=>{if(it)g.rows.forEach(r=>L.push([x.t,g.l,isoToUS(r.d),acctName(r.ac),r.p||'',r.g||'',r.m||'',n(+r.a*g.sg)]));else if(g.subs)g.subs.forEach(u=>L.push([x.t,g.l+': '+u[0],n(u[1])]));else L.push([x.t,g.l,n(g.tot)])});if(x.tl)L.push([x.tl,'',...pad,n(x.tot)])})}
  else if(s.items){L.push([CRGRP[s.grp],'Date','Account','Payee','Category','Tag','Memo','Amount']);m.groups.forEach(g=>{g.rows.forEach(r=>L.push([g.l,isoToUS(r.d),acctName(r.ac),r.p||'',crCat(r),r.g||'',r.m||'',n(+r.a)]));L.push(['Total '+g.l,'','','','','','',n(g.tot)])});L.push(['Total','','','','','','',n(m.tot)])}
  else{L.push([CRGRP[s.grp],'Lines','Amount']);m.groups.forEach(g=>L.push([g.l,g.rows.length,n(g.tot)]));L.push(['Total',m.n,n(m.tot)])}
  const blob=new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');
