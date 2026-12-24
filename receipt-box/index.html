@@ -86,6 +86,7 @@ input[type=file]{display:none}
 .tag.ok{background:#dcefdc;color:var(--ok)}
 .tag.wait{background:#e2ecf6;color:#245a8a}
 .srow{display:flex;gap:8px;align-items:center}
+.dupwarn.back{background:#eef5ff;border-color:#1471b3}.dupwarn.back .del{border-color:#1471b3;color:#1471b3}.dupwarn.back .del:disabled{opacity:.6}
 .dupwarn{background:#fff1ee;border:2px solid #d9534f;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}.dupwarn .del{display:block;width:100%;margin-top:8px;padding:12px;border:2px solid var(--red);color:var(--red);background:#fff;border-radius:10px;font-weight:800;font-size:16px}
 .bmode{display:flex;align-items:center;gap:12px;margin:2px 0 10px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px;font-weight:700}.bmode input{width:24px;height:24px;flex:none}.bmode small{display:block;font-weight:500;color:#7a6650;font-size:13px}.bmode.on{border-color:var(--ok)}
 .vrow{display:flex;gap:6px;margin:6px 0 2px}.vrow button{flex:1;padding:9px 4px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-size:15px;font-weight:700;color:#7a6650}.vrow button[data-v="rev"]{flex:1.9}.vrow button{font-size:14px;white-space:nowrap}.vrow button.on{border-color:var(--wood);color:var(--wood);background:#fff}
@@ -321,8 +322,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.35';
+const VERSION='0.1.36';
 const NEWS=[
+ {v:'0.1.36',d:'Dec 24, 2026',items:[
+  ['Send a set-aside receipt to Books after all.','If you clicked "Not for Books" on a receipt and change your mind, open that receipt here. A blue box at the top has a button, Send to Books after all. Tap it and the receipt shows up again in Books under Receipts to review.']]},
  {v:'0.1.35',d:'Dec 17, 2026',items:[
   ['To look over shows one receipt at a time.','Big picture on top, what it read under it, then two buttons: Good sends it to Books and brings up the next one, Fix opens the boxes to change it. Swipe left or right, or tap Back and Next, to move between them. Fuel tickets still ask Fill-up? Yes or No first.']]},
  {v:'0.1.34',d:'Dec 17, 2026',items:[
@@ -1230,7 +1233,7 @@ async function openRec(id,refresh){
  $('recBody').innerHTML=
   (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" id="recImg" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'<button class="from" id="recImg" type="button" style="border:0;background:none">Show the pages</button>')+'<div class="hint">Tap the picture to see every page</div>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
   ((!r.sent_at&&!r.txn_id&&dupOf(r))?'<div class="dupwarn"><b>Looks like the same receipt twice.</b> Another '+esc(r.store)+' receipt for '+money(+r.amount)+' on '+fd(day(r))+' is already in the box.<button class="del" id="recDup">Delete this copy</button></div>':'')+
-  (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
+  (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':r.books_skip?'<div class="dupwarn back"><b>Not for Books.</b> You set this one aside in Books, so it isn\'t on the Books list.<button class="del" id="recUnskip">Send to Books after all</button></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
   (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
   (rptOk(r)?rptHtml(r):'')+'<div id="recEdit"'+(rptOk(r)?' hidden':'')+'>'+
   fld('store','Store',r.store)+
@@ -1259,6 +1262,9 @@ async function openRec(id,refresh){
   try{await rpc('rb_save',{p_id:r.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});await load(true);openRec(r.id,true);readIt(r.id)}
   catch(e){toast(e.message);$('recRead').disabled=false;$('recRead').textContent='Read again'}
  };
+ if($('recUnskip'))$('recUnskip').onclick=async()=>{const b=$('recUnskip');b.disabled=true;b.textContent='Sending…';
+  try{const ok=await rpc('rb_unskip',{p_id:r.id});if(!ok)throw new Error('it was not set aside any more');const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],books_skip:false};toast('Back in Books, under Receipts to review.');draw();openRec(r.id,true)}
+  catch(e){b.disabled=false;b.textContent='Send to Books after all';toast('Didn\'t send: '+e.message)}};
  if($('recDup'))$('recDup').onclick=async()=>{const b=$('recDup');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Tap again to delete this copy';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Delete this copy'}},4000);return}
   try{await rpc('rb_delete',{p_id:r.id});REC=REC.filter(x=>x.id!==r.id);history.back();draw();toast('Copy deleted. The other one is still in the box.')}catch(e){toast(e.message)}};
  $('recDel').onclick=async()=>{
