@@ -355,8 +355,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.45';
+const VERSION='0.1.46';
 const NEWS=[
+ {v:'0.1.46',d:'Dec 24, 2026',items:[
+  ['The expense report PDF tells you how many pages it has.','After Save a PDF with the receipt pictures, the note under the button says how many pages the file has and how many receipt pictures went in. The file name now ends with the time it was made, so each save is its own file. A picture the PDF could not take the first time is redrawn and tried again.']]},
  {v:'0.1.45',d:'Dec 24, 2026',items:[
   ['The expense report PDF shows the receipt pictures as pages.','Save a PDF with the receipt pictures now puts the report first, then each receipt picture full size on its own page, in the same order as the report, with the date, store and amount across the top. Any phone or computer can see them and they print. They are no longer tucked inside as attachments.']]},
  {v:'0.1.44',d:'Dec 24, 2026',items:[
@@ -1200,7 +1202,11 @@ async function rpBuildPdf(D,photos){
     They are opened first, so a picture that can't be used is marked "no picture" on the report. */
  const emb=[];
  for(let i=0;i<D.lines.length;i++){const ph=photos[i];let e=null;
-  if(ph){try{e=ph.ext==='pdf'?{pdf:await L.PDFDocument.load(ph.bytes,{ignoreEncryption:true})}:{img:ph.ext==='png'?await doc.embedPng(ph.bytes):await doc.embedJpg(ph.bytes)}}catch(x){e=null}}
+  if(ph){try{e=ph.ext==='pdf'?{pdf:await L.PDFDocument.load(ph.bytes,{ignoreEncryption:true})}:{img:ph.ext==='png'?await doc.embedPng(ph.bytes):await doc.embedJpg(ph.bytes)}}
+   catch(x){e=null;
+    /* 0.1.46: a picture the PDF maker can't take as it is gets redrawn as a plain JPEG and tried once more */
+    if(ph.ext!=='pdf'){try{const bm=await createImageBitmap(new Blob([ph.bytes])),k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+      c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();e={img:await doc.embedJpg(await (await jpg(c,.9)).arrayBuffer())}}catch(z){e=null}}}}
   emb.push(e)}
  const W=612,H=792,M=48;let pg,y;
  const page=()=>{pg=doc.addPage([W,H]);y=H-M};
@@ -1227,16 +1233,17 @@ async function rpBuildPdf(D,photos){
   const bw=W-2*M,bh=y-M,k=Math.min(bw/e.img.width,bh/e.img.height),w=e.img.width*k,h=e.img.height*k;
   e.img&&pg.drawImage(e.img,{x:M+(bw-w)/2,y:y-h,width:w,height:h})}
  doc.setTitle('Expense report '+rpRange(D));
- return {bytes:await doc.save(),got};
+ return {bytes:await doc.save(),got,pages:doc.getPageCount()};
 }
 async function rpSavePdf(){
  const D=rpData();if(!D.lines.length)return;const b=$('rpPdf'),say=t=>{$('rpMsg').textContent=t};b.disabled=true;
  try{say('Getting the receipt pictures…');const photos=await rpPhotos(D.lines,say);say('Making the PDF…');
   const out=await rpBuildPdf(D,photos);
-  const name='Expense report '+(D.a||'start')+' to '+(D.b||localDay(new Date()))+'.pdf';
+  /* the time goes in the name so each save is its own file, and an older copy can't be opened by mistake */
+  const now=new Date(),hh=now.getHours(),name='Expense report '+(D.a||'start')+' to '+(D.b||localDay(now))+' made '+((hh%12)||12)+'-'+String(now.getMinutes()).padStart(2,'0')+(hh<12?' AM':' PM')+'.pdf';
   const u=URL.createObjectURL(new Blob([out.bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
   const miss=D.lines.length-out.got;
-  say('Saved "'+name+'" to your downloads. The report is first, then '+out.got+(out.got===1?' receipt picture on its own page.':' receipt pictures, one to a page.')+(miss?' '+miss+(miss===1?' receipt has':' receipts have')+' no picture.':''));
+  say('Saved "'+name+'" to your downloads. It has '+out.pages+(out.pages===1?' page':' pages')+': the report first, then '+out.got+(out.got===1?' receipt picture.':' receipt pictures.')+(miss?' '+miss+(miss===1?' receipt has':' receipts have')+' no picture that could go in.':''));
  }catch(e){say('Couldn\'t make the PDF: '+(e.message||e))}
  b.disabled=false;
 }
