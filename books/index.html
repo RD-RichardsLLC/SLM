@@ -18,7 +18,7 @@ input,select{font:inherit}
 .top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:12px 16px calc(12px);padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
 .top h1{margin:0;font-size:20px;font-weight:700;flex:1}
 .top .ver{font-size:12px;opacity:.8;font-weight:400;margin-left:6px}
-#ovCmp{z-index:310}.cmpnote{padding:0 16px 8px;font-size:13.5px;color:var(--sub);margin:0}.cmpnote:empty{display:none}#cmpNx{background:none;border:0;padding:6px 0 0;color:#1471b3;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left}#ovPic{z-index:400}#ovCmp .sheet{max-width:680px}#cmpBody{padding:0 16px;overflow:auto}.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmpc{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.cmph{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);margin-bottom:8px}.cmpth{width:100%;height:170px;border-radius:8px;background:#efe3c6 center/contain no-repeat;border:1px solid var(--line);cursor:zoom-in;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7a6650;margin-bottom:8px}.cmpl{font-size:17px;overflow-wrap:anywhere}.cmpa{font-size:22px;font-weight:800;margin:2px 0 6px}.cmpm{font-size:14px;color:var(--sub);line-height:1.5}.cmpq{font-size:13.5px;color:var(--sub);margin:10px 0 0}.cmpft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px 16px}.cmpft .btn,.cmpft .btn2{flex:1 1 auto;width:auto}@media(max-width:560px){.cmpgrid{grid-template-columns:1fr}}
+#ovCw .sheet{max-width:520px}.cwbody{padding:0 16px;overflow:auto}.cwhint{font-size:13px;color:var(--sub);margin:5px 0 0}#ovCmp{z-index:310}.cmpnote{padding:0 16px 8px;font-size:13.5px;color:var(--sub);margin:0}.cmpnote:empty{display:none}#cmpNx{background:none;border:0;padding:6px 0 0;color:#1471b3;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left}#ovPic{z-index:400}#ovCmp .sheet{max-width:680px}#cmpBody{padding:0 16px;overflow:auto}.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmpc{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.cmph{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);margin-bottom:8px}.cmpth{width:100%;height:170px;border-radius:8px;background:#efe3c6 center/contain no-repeat;border:1px solid var(--line);cursor:zoom-in;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7a6650;margin-bottom:8px}.cmpl{font-size:17px;overflow-wrap:anywhere}.cmpa{font-size:22px;font-weight:800;margin:2px 0 6px}.cmpm{font-size:14px;color:var(--sub);line-height:1.5}.cmpq{font-size:13.5px;color:var(--sub);margin:10px 0 0}.cmpft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px 16px}.cmpft .btn,.cmpft .btn2{flex:1 1 auto;width:auto}@media(max-width:560px){.cmpgrid{grid-template-columns:1fr}}
 #ovBin .sheet{max-width:760px;height:min(86vh,720px)}#ovBin #binBody{flex:1;min-height:0}.binset{display:flex;align-items:center;gap:10px;padding:0 16px 10px;font-size:14px;font-weight:600}.binset .inp{width:auto;min-width:130px;padding:7px 10px}.binnote{padding:0 16px 8px;font-size:13.5px;color:var(--sub);line-height:1.4}.binft{border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:flex-end}.binft .btn2{width:auto;min-width:120px;margin:0}
 .binr{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}.binr .bm{flex:1;min-width:0}.binr .b1{display:flex;justify-content:space-between;gap:10px;font-weight:700}.binr .b1 span:first-child{overflow-wrap:anywhere}.binr .ba{white-space:nowrap}.binr .ba.pos{color:var(--green)}.binr .b2{font-size:13.5px;color:var(--sub);margin-top:2px;overflow-wrap:anywhere}.binr .btn{width:auto;margin:0;padding:9px 14px;font-size:14px;white-space:nowrap}
 .iconbtn{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px;line-height:1}
@@ -654,7 +654,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="frc">Find and replace category…</button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="bin">Deleted transactions…</button><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="crp">Create a report…</button><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="pf">Crypto portfolio…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button><button class="topout" id="topOut" type="button">Sign out</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="acnew">New account…</button><button data-act="cw">Add a crypto wallet…</button><button data-act="bkup">Back up my books (download)</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="frc">Find and replace category…</button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="bin">Deleted transactions…</button><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="crp">Create a report…</button><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="pf">Crypto portfolio…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button><button class="topout" id="topOut" type="button">Sign out</button></div>
 <div id="dueBar" style="display:none"></div>
 <div id="undoBar" hidden><span id="undoT"></span><button id="undoGo" type="button">Undo</button><button id="undoX" type="button" aria-label="Close" title="Close">×</button></div>
 <div class="ov" id="ovUndo" style="z-index:60"><div class="sheet" style="max-width:420px"><div class="sh"><h2>Undo</h2><button class="x" data-close="ovUndo" aria-label="Close">×</button></div><div class="sb" id="undoAskB"></div></div></div>
@@ -687,7 +687,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div class="fld"><label for="anDate">As of</label><input class="inp" id="anDate" type="date"></div></div>
  <div style="font-weight:700;margin:14px 0 6px;border-top:1px solid #e2e7ef;padding-top:12px">Account details</div>
  <div class="fld"><label for="adCo" id="adCoL">Bank or card company</label><input class="inp" id="adCo" autocomplete="off" placeholder="Like Capital One"></div>
- <div class="fld" id="adWalF" style="display:none"><label for="adWal">Wallet address</label><input class="inp" id="adWal" autocomplete="off" spellcheck="false" placeholder="Public receive address: starts with r, 0x or G"><div style="font-size:13px;color:var(--sub);margin-top:5px">Only the public receive address, never your seed words or private key. With it, Check for new can read this wallet straight off its network.</div></div><div class="fld" id="adRothF" style="display:none"><label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-weight:600"><input type="checkbox" id="adRoth" style="width:19px;height:19px;margin-top:1px;flex:none"><span>This is a retirement account — Roth IRA, traditional IRA, SEP or 401(k)</span></label><div style="font-size:13px;color:var(--sub);margin:5px 0 0 28px">Buying and selling inside a retirement account isn’t taxed, so Books keeps this account off Form 8949 and Schedule D. Leave it unticked for an ordinary wallet or exchange.</div></div>
+ <div class="fld" id="adWalF" style="display:none"><label for="adWal">Wallet address</label><input class="inp" id="adWal" autocomplete="off" spellcheck="false" placeholder="Public receive address"><div style="font-size:13px;color:var(--sub);margin-top:5px">Only the public receive address, never your seed words or private key. With it, Check for new can read this wallet straight off its network.</div></div><div class="fld" id="adRothF" style="display:none"><label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-weight:600"><input type="checkbox" id="adRoth" style="width:19px;height:19px;margin-top:1px;flex:none"><span>This is a retirement account — Roth IRA, traditional IRA, SEP or 401(k)</span></label><div style="font-size:13px;color:var(--sub);margin:5px 0 0 28px">Buying and selling inside a retirement account isn’t taxed, so Books keeps this account off Form 8949 and Schedule D. Leave it unticked for an ordinary wallet or exchange.</div></div>
  <div class="fld"><label for="adAddr">Address</label><textarea class="inp" id="adAddr" rows="3" style="height:auto;resize:vertical" placeholder="Street, city, state, zip"></textarea></div>
  <div class="two"><div class="fld"><label for="adPh">Phone</label><input class="inp" id="adPh" type="tel" autocomplete="off" placeholder="800-555-1234"></div>
   <div class="fld"><label for="adWeb">Website</label><input class="inp" id="adWeb" autocomplete="off" placeholder="capitalone.com"></div></div>
@@ -902,6 +902,13 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 
 <!-- 0.4.185: deleted transactions -->
 <div class="ov" id="ovBin"><div class="sheet"><div class="sh"><h2 id="binT">Deleted transactions</h2><button class="x" data-close="ovBin">×</button></div>
+<div class="ov" id="ovCw"><div class="sheet"><div class="sh"><h2>Add a crypto wallet</h2><button class="x" id="cwX" aria-label="Close">×</button></div>
+<div class="cwbody"><div class="fld"><label for="cwCoin">Coin</label><select class="inp" id="cwCoin"></select></div>
+<div class="fld" id="cwAddrF"><label for="cwAddr">Wallet receive address</label><input class="inp" id="cwAddr" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="cwhint" id="cwHint"></div></div>
+<div class="fld"><label for="cwName">Account name</label><input class="inp" id="cwName" autocomplete="off"></div>
+<div class="fld"><label for="cwSide">Whose is it</label><select class="inp" id="cwSide"><option value="personal">Personal</option><option value="business">Business</option></select></div>
+<p class="cwhint" id="cwNote"></p><p class="err" id="cwErr"></p></div>
+<div class="cmpft"><button class="btn" id="cwGoB">Add the wallet</button><button class="btn2" id="cwNo">Cancel</button></div></div></div>
 <div class="ov" id="ovCmp"><div class="sheet"><div class="sh"><h2 id="cmpT">Is this receipt for this line?</h2><button class="x" id="cmpX" aria-label="Close">×</button></div>
 <p class="cmpnote" id="cmpN"></p><div id="cmpBody"></div>
 <div class="cmpft"><button class="btn" id="cmpYes">Yes, put the receipt on it</button><button class="btn2" id="cmpNo">No, it's a different one</button><button class="btn2" id="cmpLater">Close, decide later</button></div></div></div>
@@ -950,7 +957,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.186';
+const VERSION='0.4.187';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -959,6 +966,7 @@ const VERSION='0.4.186';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.187',d:'Dec 24, 2026',items:[['Add a crypto wallet.','Click File, Add a crypto wallet. Pick the coin, paste the wallet\'s public receive address, name the account and click Add the wallet. Then Check for new on that account reads the history straight off the network.'],['More coins read from an address.','Books now reads Bitcoin, Ethereum, Litecoin, Dogecoin and TRON, along with XRP, Flare and Stellar from before. On Ethereum it also reads USDT, USDC, DAI, WBTC, SHIB, UNI, LINK and stETH, and on TRON it reads USDT. Other tokens are left out so junk tokens don\'t come in.'],['Coins it can\'t read yet are still in the list.','BNB, Solana, Hyperliquid, Cardano, Avalanche, Zcash and Canton set up the account, and you bring the history in with Import file or type it in.'],['One address only for Bitcoin, Litecoin and Dogecoin.','Books reads the one address you give it. Some wallets hand out a new address each time you receive, and what went to those other addresses won\'t show.']]},
  {v:'0.4.186',d:'Dec 24, 2026',items:[['Nothing from Receipt Box goes into the register by itself.','Every receipt you send from Receipt Box now waits in Receipts to review until you send it in from there. Books no longer adds the line for you.'],['A receipt that is already in the register comes up to compare.','If a receipt you sent lines up with a line already in Books, a window opens with the receipt on one side and the line on the other, and asks: Is this receipt for this line? Yes puts the picture on that line. No leaves the line alone and keeps the receipt in Receipts to review, to go in as a new line. Close, decide later asks again next time.']]},
  {v:'0.4.185',d:'Dec 24, 2026',items:[['Deleted transactions.','A line you delete from a register is now kept, 90 days unless you change it. Click Tools, Deleted transactions. It lists every deleted line from every account, newest first, with the account, category and when it was deleted. Bring it back puts a line back exactly the way it was, with its splits, its receipt and the other side of a transfer. At the top of that window you pick how long deleted lines are kept: a week, 30 days or 90 days. After that a line is gone for good.']]},
  {v:'0.4.184',d:'Dec 24, 2026',items:[['Rename a category right in the pick-a-category window.','Click a category, change its name in the box, and Books now asks: Rename it, or Set up new category. Rename changes that one category everywhere, and it tells you first how many lines use it. Example: click Maint & Repairs: Repairs & Parts, back out Repairs & Parts, type Parts, click Rename it.'],['A receipt you send again stops for review.','If you delete a line that came from a receipt and then send that receipt again from Receipt Box, it now waits in Receipts to review. It no longer goes straight into the register.']]},
@@ -2038,6 +2046,7 @@ function cmpNo(){
  const x=cmpCur();if(!x||CMPBUSY)return;cmpNoAdd(x.id);if(RCX[x.id])RCX[x.id].mode='new';
  toast('Left in Receipts to review, to go in as a new line.');CMPI++;CMPMI=0;drawCmp();
 }
+$('cwX').onclick=$('cwNo').onclick=()=>$('ovCw').classList.remove('show');$('cwGoB').onclick=cwGo;$('cwCoin').onchange=cwDraw;$('cwName').oninput=()=>{$('cwName').dataset.own='1'};
 $('cmpYes').onclick=cmpYes;$('cmpNo').onclick=cmpNo;$('cmpX').onclick=$('cmpLater').onclick=cmpClose;
 function rbBanner(){
  if(!RCPTS.length)return '';
@@ -3138,7 +3147,7 @@ $('anGo').onclick=async()=>{const k=anVal('anKind'),n=$('anName').value.trim();l
  const due=$('adDue').value.replace(/\D/g,''),cls=$('adClose').value.replace(/\D/g,''),mn=$('adMin').value.replace(/[$,\s]/g,'');
  if((due&&(+due<1||+due>31))||(cls&&(+cls<1||+cls>31))){$('anErr').textContent='Type the due day and closing day as a day of the month, 1 to 31.';return}
  if(mn&&isNaN(+mn)){$('anErr').textContent='Type the minimum payment as a number.';return}
- const det={due,close:cls,min:mn,desc:$('adDesc').value,company:$('adCo').value,address:$('adAddr').value,phone:$('adPh').value,website:$('adWeb').value,contact:$('adCt').value,last4:l4,rate:rt,notes:$('adNote').value,wallet:$('adWal').value.trim(),roth:!!($('adRoth')&&$('adRoth').checked)};
+ const det={due,close:cls,min:mn,desc:$('adDesc').value,company:$('adCo').value,address:$('adAddr').value,phone:$('adPh').value,website:$('adWeb').value,contact:$('adCt').value,last4:l4,rate:rt,notes:$('adNote').value,wallet:$('adWal').value.trim(),wnet:(ANEDIT&&ANEDIT.dt&&ANEDIT.dt.wnet)||'',roth:!!($('adRoth')&&$('adRoth').checked)};
  $('anGo').disabled=true;$('anErr').textContent='';
  try{const args={p_name:n,p_kind:k,p_side:anVal('anSide'),p_bal:Math.round(bal*100)/100,p_date:$('anDate').value||null};
   const saveDet=id=>rpc('books_acct_details',{p_id:id,p_details:det,p_limit:lm?Math.round(+lm*100)/100:null});
@@ -4437,8 +4446,8 @@ $('impGo').onclick=async()=>{
 function tcount(n){n=+n||0;return n.toLocaleString('en-US')+(n===1?' transaction':' transactions')}
 function regCount(shown,all,end){return '<div class="regcount" id="regCount">'+(shown===all?'<b>'+tcount(all)+'</b>':'Showing <b>'+shown.toLocaleString('en-US')+'</b> of '+tcount(all))+(end!=null?'<span class="regend" id="regEnd">Ending balance <b>'+end+'</b></span>':'')+'</div>'}
 const isInv=a=>!!a&&/^(invest|crypto|brokerage)$/.test(a.kind||'');
-const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin',CSC:'CasinoCoin',XDC:'XDC',XCORE:'XCORE'};
-const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
+const COINNM={LTC:'Litecoin',DOGE:'Dogecoin',TRX:'TRON',DAI:'DAI',WBTC:'Wrapped Bitcoin',SHIB:'Shiba Inu',UNI:'Uniswap',LINK:'Chainlink',STETH:'Staked Ether',FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin',CSC:'CasinoCoin',XDC:'XDC',XCORE:'XCORE'};
+const STABLE=new Set(['USD','USDC','USDT','RLUSD','DAI']);
 let COIN={acct:null,lines:[],px:{},fc:'',fy:''};
 function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(+p.toPrecision(4))}
 const cq=(v,c)=>c==='USD'?money(v):(+v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<1?6:2});
@@ -4734,7 +4743,7 @@ async function autoChk(){if(autoChk._on)return;let t=0;try{t=+localStorage.getIt
  if(!t){autoStamp();return}if(Date.now()-t<AUTODAYS*864e5)return;
  const W=mstAccts().filter(a=>Object.keys(walletOf(a)).length);if(!W.length){autoStamp();return}
  autoChk._on=true;const found=[],bad=[];
- try{for(const a of W){const w=walletOf(a);for(const [net,fn] of [['xrp',xrplPull],['xlm',xlmPull],['flr',flrPull]]){if(!w[net])continue;
+ try{for(const a of W){const w=walletOf(a);for(const [net,fn] of netList()){if(!w[net])continue;
    try{await coinLoad(a.id);(await fn(a,true)||[]).forEach(r=>found.push({acct:a.id,name:a.name,r}))}catch(e){bad.push(a.name)}}}
   autoStamp();COIN.acct=null;
   if(found.length)openNewQ(found,true,'Monthly check of '+W.length+(W.length===1?' wallet.':' wallets.')+(bad.length?' Could not reach: '+[...new Set(bad)].join(', ')+'.':''));
@@ -4743,7 +4752,7 @@ async function autoChk(){if(autoChk._on)return;let t=0;try{t=+localStorage.getIt
  finally{autoChk._on=false}}
 async function mstCheck(btn){const W=mstAccts().filter(a=>Object.keys(walletOf(a)).length);btn.disabled=true;const was=btn.textContent;const found=[],bad=[];
  for(let i=0;i<W.length;i++){const a=W[i],w=walletOf(a);btn.textContent='Checking '+(i+1)+' of '+W.length+'\u2026';
-  for(const [net,fn] of [['xrp',xrplPull],['xlm',xlmPull],['flr',flrPull]]){if(!w[net])continue;
+  for(const [net,fn] of netList()){if(!w[net])continue;
    try{await coinLoad(a.id);(await fn(a,true)||[]).forEach(r=>found.push({acct:a.id,name:a.name,r}))}catch(e){bad.push(a.name)}}}
  autoStamp();COIN.acct=null;btn.disabled=false;btn.textContent=was;
  const seen=' \u00b7 checked '+W.length+(W.length===1?' wallet':' wallets')+(bad.length?'. Could not reach: '+[...new Set(bad)].join(', '):'');
@@ -4959,8 +4968,24 @@ function mstExport(kind){const an=id=>(ACCTS[id]||{}).name||'',R=mstShown();if(!
 const XRPLX={rMdG3ju8pgyVh29ELPWaDuA74CpWW6Fxns:'Uphold',rfKsmLP6sTfVGDvga6rW6XbmSFUzc3G9f3:'Bitrue',r3RaNVLvWjqqtFAawC6jbRhgKyFH7HvRS8:'Bitrue'};
 /* 0.3.79: a wallet's public addresses. "wallet" is the box on the account form; the network is read from the address itself
    (r… XRP, 0x… Flare, G… Stellar). The Ledger also keeps xrp_address / xlm_address. */
-function walletOf(a){const d=(a&&a.dt)||{},o={};const put=v=>{v=String(v||'').trim();if(/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(v))o.xrp=o.xrp||v;else if(/^0x[0-9a-fA-F]{40}$/.test(v))o.flr=o.flr||v.toLowerCase();else if(/^G[A-Z2-7]{55}$/.test(v))o.xlm=o.xlm||v};
- put(d.wallet);put(d.xrp_address);put(d.xlm_address);if(isInv(a))put(d.address);return o}
+/* 0.4.187: every network Books can read from a public address. A wallet account remembers which one it is (details.wnet),
+   because several networks share an address shape (0x is Flare or Ethereum; a 3 can be Bitcoin or Litecoin).
+   An account with no network saved is read by the address itself, the way it always was: r XRP, 0x Flare, G Stellar. */
+const NETS={
+ xrp:{lab:'XRP',re:/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/,pull:(a,f)=>xrplPull(a,f)},
+ xlm:{lab:'Stellar',re:/^G[A-Z2-7]{55}$/,pull:(a,f)=>xlmPull(a,f)},
+ flr:{lab:'Flare',re:/^0x[0-9a-fA-F]{40}$/,low:1,pull:(a,f)=>flrPull(a,f)},
+ btc:{lab:'Bitcoin',re:/^(bc1[02-9ac-hj-np-z]{11,87}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/,pull:(a,f)=>utxoPull(a,f,'btc')},
+ ltc:{lab:'Litecoin',re:/^(ltc1[02-9ac-hj-np-z]{11,87}|[LM3][1-9A-HJ-NP-Za-km-z]{25,34})$/,pull:(a,f)=>utxoPull(a,f,'ltc')},
+ doge:{lab:'Dogecoin',re:/^[DA9][1-9A-HJ-NP-Za-km-z]{33}$/,pull:(a,f)=>dogePull(a,f)},
+ eth:{lab:'Ethereum',re:/^0x[0-9a-fA-F]{40}$/,low:1,pull:(a,f)=>ethPull(a,f)},
+ trx:{lab:'TRON',re:/^T[1-9A-HJ-NP-Za-km-z]{33}$/,pull:(a,f)=>trxPull(a,f)}};
+const netList=()=>Object.entries(NETS).map(([k,n])=>[k,n.pull,n.lab]);
+function netGuess(v){if(NETS.xrp.re.test(v))return 'xrp';if(NETS.flr.re.test(v))return 'flr';if(NETS.xlm.re.test(v))return 'xlm';
+ if(/^(bc1|1)/.test(v)&&NETS.btc.re.test(v))return 'btc';if(/^(ltc1|L)/.test(v)&&NETS.ltc.re.test(v))return 'ltc';if(/^D/.test(v)&&NETS.doge.re.test(v))return 'doge';if(NETS.trx.re.test(v))return 'trx';return ''}
+function walletOf(a){const d=(a&&a.dt)||{},o={},wn=NETS[d.wnet]?d.wnet:'';
+ const put=(v,main)=>{v=String(v||'').trim();if(!v)return;let k=main&&wn&&NETS[wn].re.test(v)?wn:netGuess(v);if(!k)return;if(NETS[k].low)v=v.toLowerCase();o[k]=o[k]||v};
+ put(d.wallet,true);put(d.xrp_address);put(d.xlm_address);if(isInv(a))put(d.address);return o}
 function xrplAddr(a){return walletOf(a).xrp||''}
 function xlmAddr(a){return walletOf(a).xlm||''}
 function xrplCur(c){if(c&&c.length===40){let s='';for(let i=0;i<40;i+=2){const b=parseInt(c.slice(i,i+2),16);if(b)s+=String.fromCharCode(b)}return s||c}return c}
@@ -5096,14 +5121,105 @@ $('nwqGo').onclick=nwqBring;
 $('nwqAll').onclick=()=>nwqTick(true);
 $('nwqNone').onclick=()=>nwqTick(false);
 $('nwqNo').onclick=()=>{$('ovNew').classList.remove('show');NEWQ=null};
+/* ---------- 0.4.187: more networks read from a public address ---------- */
+const netIso=t=>new Date(t).toISOString().replace(/\.\d+Z$/,'.000Z');
+const netSh=c=>String(c).slice(0,6)+'…'+String(c).slice(-5);
+function netOwn(net,A){const own={};Object.values(ACCTS).forEach(x=>{const v=walletOf(x)[net];if(v&&v!==A)own[v]=x.name});return own}
+async function netDone(a,rows,find){rows.sort((x,y)=>x.ts<y.ts?-1:1);if(find)return rows;let n=0;for(let i=0;i<rows.length;i+=200)n+=await rpc('books_coin_import',{p_acct:a.id,p_rows:rows.slice(i,i+200)});return n}
+function netFees(rows,fees,H,pre,src,sym){for(const [m,[q,c]] of Object.entries(fees)){const x=pre+':fee:'+m;if(!H.has(x)&&q>0)rows.push({x,ts:m+'-28T12:00:00.000Z',k:'fee',src,os:sym,oq:+q.toFixed(8),n:'Network fees ('+c+(c===1?' transaction)':' transactions)')})}}
+/* Bitcoin and Litecoin: the mempool.space kind of explorer, 25 confirmed transactions a page */
+const UTXO={btc:{api:'https://mempool.space/api',sym:'BTC',src:'bitcoin'},ltc:{api:'https://litecoinspace.org/api',sym:'LTC',src:'litecoin'}};
+async function utxoHistory(net,A){const U=UTXO[net],out=[];let last='';for(let i=0;i<400;i++){const r=await fetch(U.api+'/address/'+A+'/txs/chain'+(last?'/'+last:''));if(!r.ok)throw new Error('The '+NETS[net].lab+' network did not answer. Try again in a minute.');const j=await r.json();if(!Array.isArray(j))break;out.push(...j);if(j.length<25)break;last=j[j.length-1].txid}return out}
+function utxoRows(net,T,A,have){const U=UTXO[net],H=new Set(have),own=netOwn(net,A),rows=[],fees={};const adr=o=>o&&o.scriptpubkey_address;
+ for(const t of T){if(!t.status||!t.status.confirmed)continue;const ts=netIso(t.status.block_time*1000),x=net+':'+t.txid.slice(0,20);
+  let mine=0,inAll=0,got=0;const outs={},froms={};
+  for(const v of t.vin||[]){const p=v.prevout;if(!p)continue;inAll+=p.value;if(adr(p)===A)mine+=p.value;else if(adr(p))froms[adr(p)]=1}
+  for(const o of t.vout||[]){if(adr(o)===A)got+=o.value;else if(adr(o))outs[adr(o)]=(outs[adr(o)]||0)+o.value}
+  if(mine>0){const fee=inAll>0?Math.round((t.fee||0)*mine/inAll):0,sent=mine-got-fee;
+   if(fee>0){const m=ts.slice(0,7);(fees[m]=fees[m]||[0,0]);fees[m][0]+=fee/1e8;fees[m][1]++}
+   if(sent>0&&!H.has(x)){const to=Object.keys(outs),w=to.map(c=>own[c]).find(Boolean);rows.push({x,ts,k:'send',src:U.src,os:U.sym,oq:sent/1e8,n:w?'To your '+w+' wallet':to.length===1?'To '+netSh(to[0]):'Sent out'})}}
+  else if(got>0&&!H.has(x)){const fr=Object.keys(froms),w=fr.map(c=>own[c]).find(Boolean);rows.push({x,ts,k:'receive',src:U.src,is:U.sym,iq:got/1e8,n:w?'From your '+w+' wallet':fr.length===1?'From '+netSh(fr[0]):'From another address'})}}
+ netFees(rows,fees,H,net,U.src,U.sym);return rows}
+async function utxoPull(a,find,net){const A=walletOf(a)[net];return netDone(a,utxoRows(net,await utxoHistory(net,A),A,COIN.lines.map(l=>String(l.x||''))),find)}
+/* Dogecoin: BlockCypher lists what came in and went out of the address. It does not split out the fee, so a send includes it. */
+async function dogeHistory(A){const out=[];let before='';for(let i=0;i<20;i++){const r=await fetch('https://api.blockcypher.com/v1/doge/main/addrs/'+A+'?limit=2000'+(before?'&before='+before:''));if(r.status===429)throw new Error('The Dogecoin lookup is busy. Try again in an hour.');if(!r.ok)throw new Error('The Dogecoin network did not answer. Try again in a minute.');const j=await r.json();const R=j.txrefs||[];out.push(...R);if(!j.hasMore||!R.length)break;before=Math.min(...R.map(x=>x.block_height))}return out}
+function dogeRows(R,A,have){const H=new Set(have),tx={},rows=[];
+ for(const r of R){if(!r.confirmed||r.double_spend)continue;const d=tx[r.tx_hash]=tx[r.tx_hash]||{n:0,ts:r.confirmed,seen:{}};const key=r.tx_input_n+':'+r.tx_output_n;if(d.seen[key])continue;d.seen[key]=1;if(r.tx_input_n===-1)d.n+=r.value;else d.n-=r.value}
+ for(const [h,d] of Object.entries(tx)){const x='doge:'+h.slice(0,20);if(H.has(x)||!d.n)continue;const ts=netIso(d.ts);
+  if(d.n>0)rows.push({x,ts,k:'receive',src:'dogecoin',is:'DOGE',iq:d.n/1e8,n:'From another address'});else rows.push({x,ts,k:'send',src:'dogecoin',os:'DOGE',oq:-d.n/1e8,n:'Sent out (network fee included)'})}
+ return rows}
+async function dogePull(a,find){const A=walletOf(a).doge;return netDone(a,dogeRows(await dogeHistory(A),A,COIN.lines.map(l=>String(l.x||''))),find)}
+/* Ethereum: Blockscout. Ether in and out, gas by month, and only the well-known tokens by their contract, so look-alike spam tokens never come in. */
+const ETHTOK={'0xdac17f958d2ee523a2206206994597c13d831ec7':'USDT','0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48':'USDC','0x6b175474e89094c44da98b954eedeac495271d0f':'DAI','0x2260fac5e5542a773aa44fbcfedf7c193bc2c599':'WBTC','0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce':'SHIB','0x1f9840a85d5af5bf1d1762f925bdaddc4201f984':'UNI','0x514910771af9ca656af840dff83e8264ecf986ca':'LINK','0xae7ab96520de3a18e5e111b5eaab095312d7fe84':'STETH'};
+const ETHAPI='https://eth.blockscout.com/api/v2/addresses/';
+async function bsAll(url){const out=[];let q='';for(let i=0;i<60;i++){const r=await fetch(url+(q?(url.includes('?')?'&':'?')+q:''));if(r.status===404)return out;if(!r.ok)throw new Error('The Ethereum explorer did not answer. Try again in a minute.');const j=await r.json();out.push(...(j.items||[]));if(!j.next_page_params)break;q=new URLSearchParams(j.next_page_params).toString()}return out}
+const hx=o=>String((o&&o.hash)||'').toLowerCase();
+const wei=(v,d)=>{try{const b=BigInt(v||'0'),k=BigInt(10)**BigInt(d);return Number(b/k)+Number(b%k)/Number(k)}catch(e){return 0}};
+async function ethHistory(A){return {tx:await bsAll(ETHAPI+A+'/transactions'),inn:await bsAll(ETHAPI+A+'/internal-transactions'),tok:await bsAll(ETHAPI+A+'/token-transfers?type=ERC-20')}}
+function ethRows(R,A,have){const H=new Set(have),own=netOwn('eth',A),rows=[],fees={};const who=(c,to)=>own[c]?(to?'To':'From')+' your '+own[c]+' wallet':(to?'To ':'From ')+netSh(c);
+ for(const t of R.tx||[]){if(!t.hash||!t.timestamp)continue;const ts=netIso(t.timestamp),f=hx(t.from),to=hx(t.to),v=wei(t.value,18),good=t.status!=='error',x='eth:'+t.hash.slice(2,18);
+  if(f===A){const g=wei(t.fee&&t.fee.value,18);if(g>0){const m=ts.slice(0,7);(fees[m]=fees[m]||[0,0]);fees[m][0]+=g;fees[m][1]++}
+   if(good&&v>0&&to!==A&&!H.has(x))rows.push({x,ts,k:'send',src:'ethereum',os:'ETH',oq:v,n:who(to,true)})}
+  else if(to===A&&good&&v>0&&!H.has(x))rows.push({x,ts,k:'receive',src:'ethereum',is:'ETH',iq:v,n:who(f,false)})}
+ (R.inn||[]).forEach(t=>{if(!t.transaction_hash||t.success===false||hx(t.to)!==A||hx(t.from)===A)return;const v=wei(t.value,18);if(!(v>0))return;const x='eth:'+t.transaction_hash.slice(2,18)+':i'+(t.index!=null?t.index:'');if(H.has(x))return;H.add(x);rows.push({x,ts:netIso(t.timestamp),k:'receive',src:'ethereum',is:'ETH',iq:v,n:'From a contract'})});
+ (R.tok||[]).forEach(t=>{const sym=ETHTOK[String((t.token&&t.token.address_hash)||'').toLowerCase()];if(!sym||!t.total||!t.transaction_hash)return;const q=wei(t.total.value,+t.total.decimals||0);if(!(q>0))return;const f=hx(t.from),to=hx(t.to);if(f===to)return;
+  const x='eth:'+t.transaction_hash.slice(2,18)+':'+sym+(t.log_index!=null?t.log_index:'');if(H.has(x))return;H.add(x);const ts=netIso(t.timestamp);
+  if(to===A)rows.push({x,ts,k:'receive',src:'ethereum',is:sym,iq:q,n:who(f,false)});else if(f===A)rows.push({x,ts,k:'send',src:'ethereum',os:sym,oq:q,n:who(to,true)})});
+ netFees(rows,fees,H,'eth','ethereum','ETH');return rows}
+async function ethPull(a,find){const A=walletOf(a).eth;return netDone(a,ethRows(await ethHistory(A),A,COIN.lines.map(l=>String(l.x||''))),find)}
+/* TRON: TRX in and out with fees by month, and USDT on TRON by its contract */
+const TRXTOK={TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t:'USDT'};
+function b58hex(v){const AL='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let n=0n;for(const c of v){const i=AL.indexOf(c);if(i<0)return '';n=n*58n+BigInt(i)}let h=n.toString(16);if(h.length%2)h='0'+h;return h.slice(0,42).toLowerCase()}
+function hexb58ok(h,A){return String(h||'').toLowerCase()===A}
+async function trxAll(url){const out=[];let u=url;for(let i=0;i<100&&u;i++){const r=await fetch(u);if(!r.ok)throw new Error('The TRON network did not answer. Try again in a minute.');const j=await r.json();out.push(...(j.data||[]));u=j.meta&&j.meta.links&&j.meta.links.next||null}return out}
+async function trxHistory(A){const B='https://api.trongrid.io/v1/accounts/'+A+'/transactions';return {tx:await trxAll(B+'?limit=200&only_confirmed=true'),tok:await trxAll(B+'/trc20?limit=200&only_confirmed=true')}}
+function trxRows(R,A,have){const H=new Set(have),own=netOwn('trx',A),AH=b58hex(A),rows=[],fees={};
+ for(const t of R.tx||[]){const c=t.raw_data&&t.raw_data.contract&&t.raw_data.contract[0],v=c&&c.parameter&&c.parameter.value;if(!c||!v||!t.txID)continue;const ret=(t.ret&&t.ret[0])||{},ts=netIso(t.block_timestamp),x='trx:'+t.txID.slice(0,20);
+  const mineOut=hexb58ok(v.owner_address,AH);
+  if(mineOut&&+ret.fee>0){const m=ts.slice(0,7);(fees[m]=fees[m]||[0,0]);fees[m][0]+=ret.fee/1e6;fees[m][1]++}
+  if(c.type!=='TransferContract'||(ret.contractRet&&ret.contractRet!=='SUCCESS')||!(+v.amount>0)||H.has(x))continue;
+  if(mineOut&&!hexb58ok(v.to_address,AH))rows.push({x,ts,k:'send',src:'tron',os:'TRX',oq:v.amount/1e6,n:'Sent out'});
+  else if(hexb58ok(v.to_address,AH)&&!mineOut)rows.push({x,ts,k:'receive',src:'tron',is:'TRX',iq:v.amount/1e6,n:'From another address'})}
+ (R.tok||[]).forEach((t,i)=>{const sym=TRXTOK[t.token_info&&t.token_info.address];if(!sym||t.type!=='Transfer'||t.from===t.to)return;const q=wei(t.value,+t.token_info.decimals||0);if(!(q>0))return;
+  const x='trx:'+String(t.transaction_id).slice(0,20)+':'+sym;if(H.has(x))return;H.add(x);const ts=netIso(t.block_timestamp);
+  if(t.to===A)rows.push({x,ts,k:'receive',src:'tron',is:sym,iq:q,n:own[t.from]?'From your '+own[t.from]+' wallet':'From '+netSh(t.from)});else if(t.from===A)rows.push({x,ts,k:'send',src:'tron',os:sym,oq:q,n:own[t.to]?'To your '+own[t.to]+' wallet':'To '+netSh(t.to)})});
+ netFees(rows,fees,H,'trx','tron','TRX');return rows}
+async function trxPull(a,find){const A=walletOf(a).trx;return netDone(a,trxRows(await trxHistory(A),A,COIN.lines.map(l=>String(l.x||''))),find)}
+
+/* ---------- 0.4.187: Add a crypto wallet: pick the coin, paste the receive address, name it ---------- */
+const CWCOINS=[
+ {id:'BTC',t:'Bitcoin (BTC)',net:'btc'},{id:'ETH',t:'Ethereum (ETH)',net:'eth'},{id:'USDT-E',t:'Tether (USDT) on Ethereum',net:'eth'},{id:'USDC-E',t:'USDC on Ethereum',net:'eth'},
+ {id:'XRP',t:'XRP',net:'xrp'},{id:'FLR',t:'Flare (FLR)',net:'flr'},{id:'XLM',t:'Stellar (XLM)',net:'xlm'},{id:'TRX',t:'TRON (TRX)',net:'trx'},{id:'USDT-T',t:'Tether (USDT) on TRON',net:'trx'},
+ {id:'DOGE',t:'Dogecoin (DOGE)',net:'doge'},{id:'LTC',t:'Litecoin (LTC)',net:'ltc'},{id:'ETHTOK',t:'Another Ethereum token: DAI, WBTC, SHIB, UNI, LINK, stETH',net:'eth'},
+ {id:'BNB',t:'BNB',net:''},{id:'SOL',t:'Solana (SOL)',net:''},{id:'HYPE',t:'Hyperliquid (HYPE)',net:''},{id:'ADA',t:'Cardano (ADA)',net:''},{id:'AVAX',t:'Avalanche (AVAX)',net:''},{id:'ZEC',t:'Zcash (ZEC)',net:''},{id:'CC',t:'Canton (CC)',net:''},{id:'OTHER',t:'Another coin',net:''}];
+const CWHINT={btc:'A Bitcoin address starts with bc1, 1 or 3.',eth:'An Ethereum address starts with 0x and is 42 characters long.',xrp:'An XRP address starts with r.',flr:'A Flare address starts with 0x and is 42 characters long.',xlm:'A Stellar address starts with G and is 56 characters long.',trx:'A TRON address starts with T and is 34 characters long.',doge:'A Dogecoin address starts with D.',ltc:'A Litecoin address starts with ltc1, L or M.'};
+function cwCoin(){return CWCOINS.find(c=>c.id===$('cwCoin').value)||CWCOINS[0]}
+function cwDraw(){const c=cwCoin(),n=c.net;$('cwAddrF').style.display=n?'':'none';$('cwHint').textContent=n?CWHINT[n]+' Only the public receive address. Never your secret words or a private key.':'';
+ $('cwNote').textContent=!n?'Books can\'t read this one from an address yet. It sets up the account, and you bring the history in with Import file or type it in.':(n==='btc'||n==='ltc'||n==='doge')?'Books reads the one address you give it. Some wallets hand out a new address each time you receive. If yours does, what went to the other addresses won\'t show.':n==='eth'?'Reads Ether plus USDT, USDC, DAI, WBTC, SHIB, UNI, LINK and stETH. Other tokens are left out so junk tokens don\'t come in.':n==='trx'?'Reads TRX and USDT on TRON.':'';
+ if(!$('cwName').dataset.own)$('cwName').value=c.id==='OTHER'?'':c.t.replace(/ \([A-Z]+\)/,'').replace(/^Another Ethereum token.*/,'Ethereum')+' wallet';$('cwErr').textContent=''}
+function openCw(){$('cwCoin').innerHTML='<optgroup label="Books reads these from the address">'+CWCOINS.filter(c=>c.net).map(c=>'<option value="'+c.id+'">'+esc(c.t)+'</option>').join('')+'</optgroup><optgroup label="Set up by hand for now">'+CWCOINS.filter(c=>!c.net).map(c=>'<option value="'+c.id+'">'+esc(c.t)+'</option>').join('')+'</optgroup>';
+ $('cwCoin').value='BTC';$('cwName').value='';delete $('cwName').dataset.own;$('cwAddr').value='';$('cwSide').value='personal';document.body.appendChild($('ovCw'));$('ovCw').classList.add('show');cwDraw();setTimeout(()=>$('cwCoin').focus(),50)}
+async function cwGo(){const c=cwCoin(),name=$('cwName').value.trim(),addr=$('cwAddr').value.trim(),E=t=>{$('cwErr').textContent=t};
+ if(!name)return E('Type a name for the account.');
+ if(Object.values(ACCTS).some(a=>String(a.name).toLowerCase()===name.toLowerCase()))return E('You already have an account named '+name+'. Give this one a different name.');
+ if(c.net){if(!addr)return E('Paste the wallet\'s receive address.');if(/\s/.test(addr)||!NETS[c.net].re.test(addr))return E('That doesn\'t look like the right kind of address. '+CWHINT[c.net]);
+  const dup=Object.values(ACCTS).find(a=>{const w=walletOf(a)[c.net];return w&&w===(NETS[c.net].low?addr.toLowerCase():addr)});if(dup)return E('That address is already on your '+dup.name+' account.')}
+ $('cwGoB').disabled=true;E('');
+ try{const id=await rpc('books_acct_add',{p_name:name,p_kind:'invest',p_side:$('cwSide').value,p_bal:0,p_date:null});
+  try{await rpc('books_acct_details',{p_id:id,p_details:{wallet:c.net?addr:'',wnet:c.net||'',notes:c.net?'':'Coin: '+c.t},p_limit:null})}catch(e){toast('Account added, but the address didn\'t save: '+e.message)}
+  $('ovCw').classList.remove('show');REGACCT=id;REGMON=null;INL=null;saveUI();await reloadQuiet();
+  if(TAB!=='reg'&&typeof setTab==='function')setTab('reg');else await drawReg(true);
+  toast(c.net?name+' added. Click Check for new to bring in its history.':name+' added.')}
+ catch(e){E(e.message)}
+ $('cwGoB').disabled=false}
 async function walletCheck(a,btn){const W=walletOf(a);btn.disabled=true;const was=btn.textContent;btn.textContent='Checking\u2026';const found=[],bad=[];
- for(const [net,fn,lab] of [['xrp',xrplPull,'XRP'],['xlm',xlmPull,'Stellar'],['flr',flrPull,'Flare']]){if(!W[net])continue;
+ for(const [net,fn,lab] of netList()){if(!W[net])continue;
   try{(await fn(a,true)||[]).forEach(r=>found.push({acct:a.id,name:a.name,r}))}catch(e){bad.push(lab)}}
  btn.disabled=false;btn.textContent=was;
  if(found.length){openNewQ(found,false,bad.length?('Could not reach the '+bad.join(' and ')+' network.'):'');return}
  toast(bad.length?('Could not reach the '+bad.join(' and ')+' network. Try again in a minute.'):'Up to date: nothing new on the network')}
 /* Live coin prices on the left side (0.3.65): CoinGecko, Coinbase if that fails; every 5 minutes while Books is open. */
-const GECKO={FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'onyxcoin',ACH:'alchemy-pay',BTC:'bitcoin',ETH:'ethereum',SOLO:'solo-coin',XLM:'stellar',CSC:'casinocoin',XDC:'xdce-crowd-sale',JASMY:'jasmycoin',SWFTC:'swftcoin',EXFI:'flare-finance'};
+const GECKO={LTC:'litecoin',DOGE:'dogecoin',TRX:'tron',WBTC:'wrapped-bitcoin',SHIB:'shiba-inu',UNI:'uniswap',LINK:'chainlink',STETH:'staked-ether',FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'onyxcoin',ACH:'alchemy-pay',BTC:'bitcoin',ETH:'ethereum',SOLO:'solo-coin',XLM:'stellar',CSC:'casinocoin',XDC:'xdce-crowd-sale',JASMY:'jasmycoin',SWFTC:'swftcoin',EXFI:'flare-finance'};
 /* 0.3.71: tokens no price site lists are priced from their own market on the XRP network (what a buyer there pays now, in XRP) */
 const XRPLTOK={XCORE:{c:'58434F5245000000000000000000000000000000',i:'r3dVizzUAS3U29WKaaSALqkieytA2LCoRe'}};
 async function xrplPx(c){const t=XRPLTOK[c];const r=await fetch('https://xrplcluster.com/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'book_offers',params:[{taker_gets:{currency:'XRP'},taker_pays:{currency:t.c,issuer:t.i},limit:1}]})});if(!r.ok)return null;const j=await r.json(),o=j.result&&j.result.offers&&j.result.offers[0];if(!o)return null;const x=(+o.TakerGets)/1e6,q=+(o.TakerPays.value);return q>0?x/q:null}
@@ -5789,6 +5905,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'new':$('fab').click();break;
   case 'import':openImport();break;
   case 'acnew':openAcNew();break;
+  case 'cw':openCw();break;
   case 'rules':openRules();break;
   case 'bills':openBills();break;
   case 'proj':openBills('proj');break;
