@@ -959,7 +959,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.192';
+const VERSION='0.4.193';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -968,6 +968,7 @@ const VERSION='0.4.192';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.193',d:'Dec 24, 2026',items:[['Double-click a transfer to go to its other side.','On a transfer line in the register, hover over the other account\'s name, like [NFCU-BC-3274], and a small note says Double-click to edit this transfer. Double-click it and Books takes you straight to that account and opens the matching line, ready to edit. No more going out, hunting for it and coming back.'],['Stay here or go back.','After you save that line, Books asks if you want to stay in that account or go back to the one you came from, on the line you left. It only asks when you got there by that double-click.'],['Ctrl and double-click is the same as before.','It still opens the line you are on.']]},
  {v:'0.4.192',d:'Dec 24, 2026',items:[['No more Got it buttons.','A note from Books, like Saved or what a change did, now comes up right where you are working, just under the spot you last clicked or the box you are typing in, so you see it. A blue bar runs across the bottom of it for 5 seconds and then it goes away by itself. The small X closes it sooner. If a few come at once they show one after the other, and none of them has to be clicked.'],['Notes that wait in the bell still do.','A note with a button, like new IRS numbers to look over, shows the same way with its button, and is still in the bell after it goes away.']]},
  {v:'0.4.191',d:'Dec 24, 2026',items:[['Live and By hand tags on the coin list.','In Add a crypto wallet, every coin now has a tag. Live means Books reads that wallet from its address and keeps it up to date with Check for new. By hand means you bring its history in by file or type it in.']]},
  {v:'0.4.190',d:'Dec 24, 2026',items:[['The coin list shows each coin\'s picture.','In Add a crypto wallet, the coins are now a list with each coin\'s logo beside its name. Click the one you want. The arrow keys move up and down, and typing a letter jumps to the first coin that starts with it.'],['Tried on real public wallets.','Bitcoin, Litecoin, Dogecoin, Ethereum and its tokens, Arbitrum, Polygon, Optimism, TRON and Hedera were each run against a real public wallet and brought history back. Optimism needed its lookup address fixed, and TRON now waits and tries again when its lookup is busy.'],['Base came off the list.','Its lookup can\'t be reached from the browser, so Books no longer offers it.']]},
@@ -2249,7 +2250,8 @@ function badgePick(){const f=document.createElement('input');f.type='file';f.acc
   img.onerror=()=>{URL.revokeObjectURL(url);toast('That file isn\'t a picture Books can read.')};img.src=url};
  f.click()}
 /* ---------- register ---------- */
-async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT='';REGSORT={k:'d',up:false}}drawReg._a=REGACCT;
+async function drawReg(fetchRows){if(XBACK&&(REGACCT!==XBACK.to||INL!==XBACK.line))XBACK=null;
+ if(fetchRows&&drawReg._a!==REGACCT){REGFILT='';REGSORT={k:'d',up:false}}drawReg._a=REGACCT;
  const PICK='<div class="rpick"><div class="gpick"><div class="dd"><button class="ddb" id="grpBtn" type="button"><span><small>Group</small><b id="grpTxt"></b></span>▾</button><div class="ddp" id="grpPan" hidden></div></div><div class="dd"><button class="ddb" id="accBtn" type="button"><span><small>Account</small><b id="accTxt"></b></span>▾</button><div class="ddp" id="accPan" hidden></div></div></div><button class="impbtn" id="impBtn">⇪ Import statement</button><button class="impbtn" id="bankBtn">🏦 Bank</button><button class="impbtn" id="findBtn" title="Find a line in this account and jump to it (Ctrl+F)">🔍 Find</button><button class="impbtn" id="fixBtn">✎ Find and change</button></div>';
  let side='<div id="badgeBox"></div>';
  const wrap=(sd,ls)=>'<div class="regwrap"><aside class="regside">'+sd+'</aside><section class="reglist">'+(ls.startsWith('<div class="regbar">')?ls:'<div class="regbar">'+PICK+'</div>'+ls)+'</section></div>';
@@ -2324,7 +2326,8 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
   if(SEL.size){SEL.clear();SELA=null;$('main').querySelectorAll('.wl.sel').forEach(x=>x.classList.remove('sel'));drawSelBar()}
   $('main').querySelectorAll('.line.here').forEach(x=>x.classList.remove('here'));b.classList.add('here');lockNote(e,r)};
   b.ondblclick=e=>{if(e.target.closest('button,a,input')||TOUCH())return;
-   if(e.ctrlKey||e.metaKey)regOpen(REGROWS.find(x=>x.id===b.dataset.r),b,e.target,e)}});
+   if(e.ctrlKey||e.metaKey)regOpen(REGROWS.find(x=>x.id===b.dataset.r),b,e.target,e);
+   else if(e.target.closest('[data-xgo]')&&WIDE())xferGo(REGROWS.find(x=>x.id===b.dataset.r))}});
  {const ids=new Set([...$('main').querySelectorAll('[data-r]')].map(x=>x.dataset.r));[...SEL].forEach(i=>{if(!ids.has(i))SEL.delete(i)});drawSelBar()}
  if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
 }
@@ -2342,6 +2345,21 @@ function lockNote(e,r){let t=$('lockTip');if(!t){t=document.createElement('div')
  t.style.left=x+'px';t.style.top=y+'px';clearTimeout(lockNote._t);lockNote._t=setTimeout(lockHide,r&&r.so?6000:3000)}
 document.addEventListener('scroll',lockHide,true);document.addEventListener('keydown',e=>{if(e.key!=='Control'&&e.key!=='Meta')lockHide()});
 document.addEventListener('mousedown',lockHide,true);
+/* 0.4.193: on a transfer line, the other account's name is a way there. Hover says so; a double-click on it opens the other
+   side of the transfer in that account, ready to edit. After that line is saved, and only then, Books asks: stay here or go back. */
+let XBACK=null;
+function xferTip(el,e){const b=el.closest('[data-r]'),r=b&&REGROWS.find(x=>x.id===b.dataset.r);if(!r||!r.t)return;let t=$('lockTip');if(!t){t=document.createElement('div');t.id='lockTip';t.className='locktip';t.setAttribute('role','status');document.body.appendChild(t)}
+ clearTimeout(lockNote._t);t.textContent='Double-click to edit '+(r.so?'the split this came from':'this transfer')+' in '+acctName(r.t)+'.';t.hidden=false;
+ const w=t.offsetWidth,h=t.offsetHeight,W=document.documentElement.clientWidth,H=window.innerHeight,q=el.getBoundingClientRect();let x=Math.min(e.clientX+14,W-8-w),y=q.bottom+6;if(y+h>H-8)y=q.top-h-6;t.style.left=Math.max(8,x)+'px';t.style.top=y+'px';t._x=el}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('#main [data-xgo]');if(el&&!TOUCH()&&!$('iRow'))xferTip(el,e)});
+document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('#main [data-xgo]'),t=$('lockTip');if(el&&t&&t._x===el&&!(e.relatedTarget&&el.contains(e.relatedTarget))){t._x=null;lockHide()}});
+async function xferGo(r){lockHide();if(!r||!r.t||!r.x||!ACCTS[r.t])return;if(regBusy()){regNag();return}
+ const from=REGACCT,to=r.t,id=r.x;let rows;
+ try{rows=(await rpc('books_register',{p_acct:to}))||[]}catch(e){toast(e.message);return}
+ const tr=rows.find(x=>x.id===id);if(!tr){toast('Couldn\'t find the other side of this transfer in '+acctName(to)+'.');return}
+ REGACCT=to;REGROWS=rows;REGMON=tr.d.slice(0,7);REGFILT='';REGSORT={k:'d',up:false};SEL.clear();SELA=null;saveUI();
+ XBACK={from,fromLine:r.id,to,line:id};INL=id;INLFOCUS=null;await drawReg(false);
+ setTimeout(()=>{const el=$('iRow')||document.querySelector('[data-r="'+id+'"]');if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}},40)}
 let TAP1={id:null,t:0};
 function tapTwice(id){if(!TOUCH())return false;const t=Date.now(),yes=TAP1.id===id&&t-TAP1.t<500;TAP1=yes?{id:null,t:0}:{id,t};return yes}
 /* a line that is open with something typed in it is never thrown away by a click somewhere else */
@@ -2901,7 +2919,7 @@ function pillCls(r){if(r.t)return 'pl-x';if(r.s&&r.s.length)return '';const c=CA
 function wideLineHTML(r){
  const cl=catLabelOf(r),pc=pillCls(r);
  return '<div class="wl line'+(SEL.has(r.id)?' sel':'')+'" data-r="'+r.id+'"><div class="s">'+isoToUS(r.d)+'</div><div class="s'+(r.n?'':' aref')+'">'+esc(r.n||autoRef(r))+'</div>'+
-  '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+(pc?' pill '+pc:'')+'">'+esc(cl.t)+'</div></div>'+
+  '<div class="pc"><div class="pn">'+(r.r?'':'<span class="dot" title="Not looked over yet"></span>')+esc(r.p||'')+clipHTML(r)+'</div><div class="sub '+cl.k+(pc?' pill '+pc:'')+'"'+(cl.k==='xf'&&r.t&&r.x&&ACCTS[r.t]?' data-xgo="1"':'')+'>'+esc(cl.t)+'</div></div>'+
   '<div class="mt"><div>'+esc(r.m||'')+'</div><div class="sub'+(r.s&&r.s.length?' sp':(r.g?' pill pl-p':''))+'">'+esc(r.s&&r.s.length?'Split ('+r.s.length+')':(r.g||''))+'</div></div>'+
   '<div class="clr">'+esc(r.cl||'')+'</div>'+
   '<div class="out"><div>'+(r.a<0?money(-r.a):'&nbsp;')+'</div>'+(r.o!=null||r.hr!=null||r.f!=null&&fuelRow(r)?'<div class="sub" title="'+(hrsLine(r)?'Hour meter':'Odometer')+'" style="overflow:visible;text-overflow:clip;white-space:nowrap;direction:rtl"><span style="direction:ltr;unicode-bidi:embed">'+(hrsLine(r)?(r.hr!=null?'Hrs '+Number(r.hr).toLocaleString('en-US',{maximumFractionDigits:1}):''):(r.o!=null?'Odo '+odoTxt(r.o):''))+(r.f!=null&&fuelRow(r)?((hrsLine(r)?r.hr!=null:r.o!=null)?' · ':'')+(r.f===false?'Partial':'Full'):'')+'</span></div>':'')+'</div>'+
@@ -3074,7 +3092,7 @@ function bindInline(r,focusId){
   const amt=Math.round((n||-o)*100)/100,xa=isSplit?null:(String(catVal).startsWith('acct:')?catVal.slice(5):null),cat=(xa||isSplit)?null:(catVal||null),memo=$('iM').value;
   if(isSplit&&Math.abs(amt-(+r.a))>0.004)return err.textContent='The amount changed, so the split lines no longer add up. Click Split… to fix them.';
   if(r&&r.cl==='R'&&$('iClr').value.toUpperCase()==='R'&&(Math.abs(amt-(+r.a))>0.004||d!==r.d)&&!(await recWarn('change')))return;
-  busy=true;$('iSave').disabled=true;const y=window.scrollY;
+  busy=true;$('iSave').disabled=true;const y=window.scrollY,xb=r&&XBACK&&XBACK.line===r.id&&XBACK.to===REGACCT?XBACK:null;
   try{
    let id=r?r.id:null;
    if(r&&r.t&&!xa)await rpc('books_link',{p_id:id,p_to:null});
@@ -3089,6 +3107,7 @@ function bindInline(r,focusId){
    toast(r?(ruled?'Saved. Future downloads of "'+r.p+'" will come in as '+p+'.':msp?'Saved, filled in from the memorized payee':'Saved'):msp?'Added, filled in from the memorized payee':'Added');
    if(r)INL=null;else{INL='new';INLDATE=d;INLFOCUS='iD'}
    await reloadQuiet();window.scrollTo(0,r?y:0);
+   if(xb&&ACCTS[xb.from]){XBACK=null;if(await ask('Saved','You came here from '+acctName(xb.from)+'. Stay here in '+acctName(xb.to)+', or go back to '+acctName(xb.from)+'?','Go back to '+acctName(xb.from),'','Stay here'))goToTxn(xb.from,xb.fromLine)}
   }catch(e){err.textContent=e.message;busy=false;if($('iSave'))$('iSave').disabled=false}
  }
  updOdo();
@@ -6904,7 +6923,7 @@ function memDone(ok){$('ovMem').classList.remove('show');const f=MEMR;MEMR=null;
 $('memOk').onclick=()=>memDone(true);$('memNo').onclick=()=>memDone(false);$('memX').onclick=()=>memDone(false);
 $('ovMem').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();memDone(false)}else if(e.key==='Enter'&&e.target.tagName!=='INPUT'||e.key==='Enter'&&e.target.type==='checkbox'){e.preventDefault();e.stopPropagation();memDone(document.activeElement!==$('memNo'))}},true);
 let ASKR=null;
-function ask(title,msg,ok,extra){return new Promise(res=>{ASKR=res;$('askT').textContent=title;$('askM').textContent=msg||'';$('askExtra').innerHTML=extra||'';$('askOk').textContent=ok||'OK';$('ovAsk').classList.add('show');setTimeout(()=>$('askOk').focus(),30)})}
+function ask(title,msg,ok,extra,no){return new Promise(res=>{ASKR=res;$('askNo').textContent=no||'Cancel';$('askT').textContent=title;$('askM').textContent=msg||'';$('askExtra').innerHTML=extra||'';$('askOk').textContent=ok||'OK';$('ovAsk').classList.add('show');setTimeout(()=>$('askOk').focus(),30)})}
 function askDone(v){$('ovAsk').classList.remove('show');const f=ASKR;ASKR=null;f&&f(v)}
 $('askOk').onclick=()=>askDone(true);$('askNo').onclick=()=>askDone(false);$('askX').onclick=()=>askDone(false);
 $('ovAsk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();askDone(false)}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();askDone(document.activeElement!==$('askNo'))}},true);
