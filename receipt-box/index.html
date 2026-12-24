@@ -89,6 +89,7 @@ input[type=file]{display:none}
 .delrow{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}.delrow.big{justify-content:center;margin:0 0 10px}.delb{display:inline-block;background:#c0392b;color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:20px;border:0;cursor:pointer;box-shadow:0 2px 0 #8e281d}.delrow.big .delb{font-size:16px;padding:10px 16px}.delb.sure{background:#fff;color:#c0392b;box-shadow:inset 0 0 0 2px #c0392b}.backb{display:inline-block;background:#fff;color:#1471b3;font-weight:800;font-size:13px;padding:5px 11px;border-radius:20px;box-shadow:inset 0 0 0 2px #1471b3;cursor:pointer}.delnote{font-size:12px;color:var(--mute);font-weight:600}.delrow.big .delnote{font-size:13.5px}
 /* 0.1.40: the account sits to the right of the store name on the same line; the amount moved beside the date so the top line has the whole width */
 .rc .st{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}.rc .st .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.st .to{flex:none;font-size:12px;font-weight:700;color:#1f5d8f;white-space:nowrap}.rc .row2{display:flex;align-items:center;gap:10px}.rc .r2l{flex:1;min-width:0}.st .to.none{color:var(--red)}
+.instban{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid var(--ok);background:#eaf5ea;color:#1f5527;font-weight:800;font-size:16px;text-align:center}.instban small{display:block;font-weight:600;font-size:13px;margin-top:2px}.instban[hidden]{display:none}
 .waitban{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #d9a441;background:#fff4d6;color:#7a5200;font-weight:800;font-size:16px;text-align:center}.waitban.red{border-color:#c0392b;background:#fde4e1;color:#c0392b}
 #rpBody{margin-top:10px}.rph{font:700 20px Georgia,serif;margin:6px 0 0}.rpsub{font-size:14px;color:var(--mute);margin:0 0 8px}
 .rpt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:auto}.rpt td,.rpt th{overflow-wrap:anywhere}.rpt th{text-align:left;font-size:12px;color:var(--mute);border-bottom:2px solid var(--line);padding:4px 4px}.rpt td{padding:5px 3px;border-bottom:1px solid var(--line);vertical-align:top}.rpt .n{text-align:right;white-space:nowrap}.rpt .d{white-space:nowrap}.rpt small{display:block;color:var(--mute);font-size:12px}.rpt tfoot td{font-weight:800;border-top:2px solid #333;border-bottom:0}
@@ -207,7 +208,7 @@ input[type=file]{display:none}
 </head>
 <body>
 <header><div class="in"><img src="icons/icon-192.png" alt=""><h1>Receipt Box<small id="ver"></small></h1><button class="menu" id="menuBtn" aria-label="Menu">☰</button></div></header>
-<div class="drop" id="drop"><button id="mNews">What's new</button><button id="mOut">Sign out</button></div>
+<div class="drop" id="drop"><button id="mNews">What's new</button><button id="mInst">Install Receipt Box</button><button id="mOut">Sign out</button></div>
 
 <div class="wrap">
  <button class="snap" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="4"/></svg>Take photo</button>
@@ -225,6 +226,7 @@ input[type=file]{display:none}
  <input type="file" id="stPick" accept="image/*,application/pdf" multiple>
  <button class="from" id="fromBtn">Add a picture or PDF already on the phone</button>
  <input type="file" id="pick" accept="image/*,application/pdf" multiple>
+ <button class="instban" id="instBtn" type="button" hidden>⬇ Install Receipt Box on this phone<small>One tap puts its icon on your home screen</small></button>
  <button class="waitban" id="waitBan" type="button" hidden></button>
  <button class="findbtn" id="findBtn" type="button">Look up a payment in Books</button>
  <button class="findbtn" id="rptBtn" type="button">Expense report</button>
@@ -362,8 +364,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.48';
+const VERSION='0.1.49';
 const NEWS=[
+ {v:'0.1.49',d:'Dec 24, 2026',items:[
+  ['Install Receipt Box with one tap.','When the phone can install Receipt Box, a green Install Receipt Box on this phone button shows on the main screen. Tap it, say yes, and its icon goes on your home screen. The button goes away once it is installed. Install Receipt Box is also in the menu at the top, and on an iPhone it tells you to use Share, then Add to Home Screen.']]},
  {v:'0.1.48',d:'Dec 24, 2026',items:[
   ['Tap a payment to open it.','In Look up a payment in Books, tap any line and it opens as a little report: payee, amount, date, account, category, tag, ref and memo, each part of a split, and the receipt picture right there. Tap the picture to make it bigger. It is for looking only.'],
   ['The picture shows even after the receipt is deleted here.','If a line in Books has a receipt picture, the lookup shows it, even when that receipt was deleted in Receipt Box.']]},
@@ -578,6 +582,20 @@ $('loginBtn').onclick=async()=>{
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
 
 /* ---------- menu ---------- */
+/* ---------- 0.1.49: one tap puts Receipt Box on the phone with its own icon. The browser hands over the install offer;
+   the button shows only while that offer is there, and goes away once it is installed. ---------- */
+let INSTEV=null;
+const instOn=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function instDraw(){$('instBtn').hidden=!INSTEV||instOn()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTEV=e;instDraw()});
+addEventListener('appinstalled',()=>{INSTEV=null;instDraw();toast('Receipt Box is installed. Look for its icon on your home screen.')});
+async function instGo(){
+ if(instOn()){toast('Receipt Box is already installed. This is the installed one.');return}
+ if(INSTEV){const e=INSTEV;try{e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted'){INSTEV=null;instDraw()}}catch(_){toast('The browser didn\'t open its install box. Use the browser menu, then Add to Home screen.')}return}
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ alertBox(ios?'On an iPhone or iPad, tap the Share button in Safari, then Add to Home Screen.':'This browser hasn\'t offered to install Receipt Box. It may already be installed on this phone. If not, open the browser menu (the three dots) and tap Add to Home screen.')}
+function alertBox(t){alert(t)}
+$('instBtn').onclick=instGo;$('mInst').onclick=instGo;
 $('menuBtn').onclick=e=>{e.stopPropagation();$('drop').classList.toggle('show')};
 document.addEventListener('click',()=>$('drop').classList.remove('show'));
 $('mOut').onclick=()=>{saveS(null);REC=[];draw();showLogin()};
