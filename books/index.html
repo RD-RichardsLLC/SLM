@@ -18,7 +18,7 @@ input,select{font:inherit}
 .top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:12px 16px calc(12px);padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
 .top h1{margin:0;font-size:20px;font-weight:700;flex:1}
 .top .ver{font-size:12px;opacity:.8;font-weight:400;margin-left:6px}
-#ovCw .sheet{max-width:520px}.cwbody{padding:0 16px;overflow:auto}.cwhint{font-size:13px;color:var(--sub);margin:5px 0 0}#ovCmp{z-index:310}.cmpnote{padding:0 16px 8px;font-size:13.5px;color:var(--sub);margin:0}.cmpnote:empty{display:none}#cmpNx{background:none;border:0;padding:6px 0 0;color:#1471b3;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left}#ovPic{z-index:400}#ovCmp .sheet{max-width:680px}#cmpBody{padding:0 16px;overflow:auto}.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmpc{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.cmph{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);margin-bottom:8px}.cmpth{width:100%;height:170px;border-radius:8px;background:#efe3c6 center/contain no-repeat;border:1px solid var(--line);cursor:zoom-in;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7a6650;margin-bottom:8px}.cmpl{font-size:17px;overflow-wrap:anywhere}.cmpa{font-size:22px;font-weight:800;margin:2px 0 6px}.cmpm{font-size:14px;color:var(--sub);line-height:1.5}.cmpq{font-size:13.5px;color:var(--sub);margin:10px 0 0}.cmpft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px 16px}.cmpft .btn,.cmpft .btn2{flex:1 1 auto;width:auto}@media(max-width:560px){.cmpgrid{grid-template-columns:1fr}}
+#ovCw .sheet{max-width:520px}.cicow{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-right:6px}.cicow:empty{display:none}.cicow img{width:100%;height:100%;border-radius:50%;display:block}.cicow.big{width:30px;height:30px;margin:0;flex:none}.cicow.big:empty{display:none}.cwrow{display:flex;align-items:center;gap:10px}.cwrow .inp{flex:1;min-width:0}.cwbody{padding:0 16px;overflow:auto}.cwhint{font-size:13px;color:var(--sub);margin:5px 0 0}#ovCmp{z-index:310}.cmpnote{padding:0 16px 8px;font-size:13.5px;color:var(--sub);margin:0}.cmpnote:empty{display:none}#cmpNx{background:none;border:0;padding:6px 0 0;color:#1471b3;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left}#ovPic{z-index:400}#ovCmp .sheet{max-width:680px}#cmpBody{padding:0 16px;overflow:auto}.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmpc{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.cmph{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);margin-bottom:8px}.cmpth{width:100%;height:170px;border-radius:8px;background:#efe3c6 center/contain no-repeat;border:1px solid var(--line);cursor:zoom-in;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7a6650;margin-bottom:8px}.cmpl{font-size:17px;overflow-wrap:anywhere}.cmpa{font-size:22px;font-weight:800;margin:2px 0 6px}.cmpm{font-size:14px;color:var(--sub);line-height:1.5}.cmpq{font-size:13.5px;color:var(--sub);margin:10px 0 0}.cmpft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px 16px}.cmpft .btn,.cmpft .btn2{flex:1 1 auto;width:auto}@media(max-width:560px){.cmpgrid{grid-template-columns:1fr}}
 #ovBin .sheet{max-width:760px;height:min(86vh,720px)}#ovBin #binBody{flex:1;min-height:0}.binset{display:flex;align-items:center;gap:10px;padding:0 16px 10px;font-size:14px;font-weight:600}.binset .inp{width:auto;min-width:130px;padding:7px 10px}.binnote{padding:0 16px 8px;font-size:13.5px;color:var(--sub);line-height:1.4}.binft{border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:flex-end}.binft .btn2{width:auto;min-width:120px;margin:0}
 .binr{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}.binr .bm{flex:1;min-width:0}.binr .b1{display:flex;justify-content:space-between;gap:10px;font-weight:700}.binr .b1 span:first-child{overflow-wrap:anywhere}.binr .ba{white-space:nowrap}.binr .ba.pos{color:var(--green)}.binr .b2{font-size:13.5px;color:var(--sub);margin-top:2px;overflow-wrap:anywhere}.binr .btn{width:auto;margin:0;padding:9px 14px;font-size:14px;white-space:nowrap}
 .iconbtn{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px;line-height:1}
@@ -903,7 +903,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <!-- 0.4.185: deleted transactions -->
 <div class="ov" id="ovBin"><div class="sheet"><div class="sh"><h2 id="binT">Deleted transactions</h2><button class="x" data-close="ovBin">×</button></div>
 <div class="ov" id="ovCw"><div class="sheet"><div class="sh"><h2>Add a crypto wallet</h2><button class="x" id="cwX" aria-label="Close">×</button></div>
-<div class="cwbody"><div class="fld"><label for="cwCoin">Coin</label><select class="inp" id="cwCoin"></select></div>
+<div class="cwbody"><div class="fld"><label for="cwCoin">Coin</label><div class="cwrow"><span class="cicow big" id="cwIco" data-ico=""></span><select class="inp" id="cwCoin"></select></div></div>
 <div class="fld" id="cwAddrF"><label for="cwAddr">Wallet receive address</label><input class="inp" id="cwAddr" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="cwhint" id="cwHint"></div></div>
 <div class="fld"><label for="cwName">Account name</label><input class="inp" id="cwName" autocomplete="off"></div>
 <div class="fld"><label for="cwSide">Whose is it</label><select class="inp" id="cwSide"><option value="personal">Personal</option><option value="business">Business</option></select></div>
@@ -957,7 +957,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.187';
+const VERSION='0.4.188';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -966,6 +966,7 @@ const VERSION='0.4.187';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.188',d:'Dec 24, 2026',items:[['Coin icons.','Each coin now shows its own little picture beside its name on a wallet account, and in the Add a crypto wallet window. The pictures come from CoinGecko the first time and are kept on your computer after that.'],['Every real token on Ethereum reads now.','On an Ethereum wallet, Check for new brings in Ether plus any token the explorer lists with a real market value: Chainlink, Shiba Inu, Uniswap, Pepe, Aave and the rest. Look-alike junk tokens are still left out.'],['More networks.','Add a crypto wallet now also reads Hedera, Polygon, Arbitrum, Optimism and Base.'],['Still by hand.','BNB, Solana, Hyperliquid, Cardano, Avalanche, Zcash and Canton have no free lookup Books can use from the browser, so those accounts are set up and filled in by file or by hand.']]},
  {v:'0.4.187',d:'Dec 24, 2026',items:[['Add a crypto wallet.','Click File, Add a crypto wallet. Pick the coin, paste the wallet\'s public receive address, name the account and click Add the wallet. Then Check for new on that account reads the history straight off the network.'],['More coins read from an address.','Books now reads Bitcoin, Ethereum, Litecoin, Dogecoin and TRON, along with XRP, Flare and Stellar from before. On Ethereum it also reads USDT, USDC, DAI, WBTC, SHIB, UNI, LINK and stETH, and on TRON it reads USDT. Other tokens are left out so junk tokens don\'t come in.'],['Coins it can\'t read yet are still in the list.','BNB, Solana, Hyperliquid, Cardano, Avalanche, Zcash and Canton set up the account, and you bring the history in with Import file or type it in.'],['One address only for Bitcoin, Litecoin and Dogecoin.','Books reads the one address you give it. Some wallets hand out a new address each time you receive, and what went to those other addresses won\'t show.']]},
  {v:'0.4.186',d:'Dec 24, 2026',items:[['Nothing from Receipt Box goes into the register by itself.','Every receipt you send from Receipt Box now waits in Receipts to review until you send it in from there. Books no longer adds the line for you.'],['A receipt that is already in the register comes up to compare.','If a receipt you sent lines up with a line already in Books, a window opens with the receipt on one side and the line on the other, and asks: Is this receipt for this line? Yes puts the picture on that line. No leaves the line alone and keeps the receipt in Receipts to review, to go in as a new line. Close, decide later asks again next time.']]},
  {v:'0.4.185',d:'Dec 24, 2026',items:[['Deleted transactions.','A line you delete from a register is now kept, 90 days unless you change it. Click Tools, Deleted transactions. It lists every deleted line from every account, newest first, with the account, category and when it was deleted. Bring it back puts a line back exactly the way it was, with its splits, its receipt and the other side of a transfer. At the top of that window you pick how long deleted lines are kept: a week, 30 days or 90 days. After that a line is gone for good.']]},
@@ -4446,7 +4447,7 @@ $('impGo').onclick=async()=>{
 function tcount(n){n=+n||0;return n.toLocaleString('en-US')+(n===1?' transaction':' transactions')}
 function regCount(shown,all,end){return '<div class="regcount" id="regCount">'+(shown===all?'<b>'+tcount(all)+'</b>':'Showing <b>'+shown.toLocaleString('en-US')+'</b> of '+tcount(all))+(end!=null?'<span class="regend" id="regEnd">Ending balance <b>'+end+'</b></span>':'')+'</div>'}
 const isInv=a=>!!a&&/^(invest|crypto|brokerage)$/.test(a.kind||'');
-const COINNM={LTC:'Litecoin',DOGE:'Dogecoin',TRX:'TRON',DAI:'DAI',WBTC:'Wrapped Bitcoin',SHIB:'Shiba Inu',UNI:'Uniswap',LINK:'Chainlink',STETH:'Staked Ether',FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin',CSC:'CasinoCoin',XDC:'XDC',XCORE:'XCORE'};
+const COINNM={HBAR:'Hedera',POL:'Polygon',ARB:'Arbitrum',OP:'Optimism',PEPE:'Pepe',AAVE:'Aave',LTC:'Litecoin',DOGE:'Dogecoin',TRX:'TRON',DAI:'DAI',WBTC:'Wrapped Bitcoin',SHIB:'Shiba Inu',UNI:'Uniswap',LINK:'Chainlink',STETH:'Staked Ether',FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin',CSC:'CasinoCoin',XDC:'XDC',XCORE:'XCORE'};
 const STABLE=new Set(['USD','USDC','USDT','RLUSD','DAI']);
 let COIN={acct:null,lines:[],px:{},fc:'',fy:''};
 function fmtPx(p){return p>=1?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):String(+p.toPrecision(4))}
@@ -4475,7 +4476,7 @@ function coinChg(c){if(LIVEPX.chg[c]!=null)return LIVEPX.chg[c];const P=COIN.px[
 function coinPxLine(c){const p=coinLatest(c);if(p==null)return 'no price';const g=coinChg(c);
  return '$'+fmtPx(p)+' each'+(g!=null?'<br><span class="'+(g>=0?'pos':'neg')+'">'+(g>=0?'▲ ':'▼ ')+Math.abs(g).toFixed(1)+'% (24 hr)</span>':'')}
 function coinRowHtml(c,q,dc){const p=coinLatest(c);
- const nm=COINNM[c]||'',ttl=c==='USD'?('<b>'+esc(nm||c)+'</b>'):('<b>'+esc(c)+'</b>'+(nm&&nm.toUpperCase()!==c?'<span class="cnm">'+esc(nm)+'</span>':''));
+ const nm=COINNM[c]||'',ttl=c==='USD'?('<b>'+esc(nm||c)+'</b>'):(icoSpan(c)+'<b>'+esc(c)+'</b>'+(nm&&nm.toUpperCase()!==c?'<span class="cnm">'+esc(nm)+'</span>':''));
  return '<div class="coinrow"'+(dc?' data-c="'+c+'"':'')+'><div>'+ttl+(c!=='USD'?'<small class="cpx">'+coinPxLine(c)+'</small>':'')+'</div><span>'+(c!=='USD'?'Tokens: ':'')+cq0(q,c)+(c!=='USD'?'<small class="cv">'+(p!=null?'Value: '+m0(q*p):'')+'</small>':'')+'</span></div>'}
 const kPill=k=>({reward:'pl-g',airdrop:'pl-a',buy:'pl-b',sell:'pl-c',sellsend:'pl-c',trade:'pl-t',money_in:'pl-g',money_out:'pl-o',fee:'pl-x',send:'pl-x',receive:'pl-x'}[k]||'pl-x');
 /* 0.4.44: a little parachute on Airdrop and a hand catching a coin on Reward */
@@ -4979,10 +4980,15 @@ const NETS={
  ltc:{lab:'Litecoin',re:/^(ltc1[02-9ac-hj-np-z]{11,87}|[LM3][1-9A-HJ-NP-Za-km-z]{25,34})$/,pull:(a,f)=>utxoPull(a,f,'ltc')},
  doge:{lab:'Dogecoin',re:/^[DA9][1-9A-HJ-NP-Za-km-z]{33}$/,pull:(a,f)=>dogePull(a,f)},
  eth:{lab:'Ethereum',re:/^0x[0-9a-fA-F]{40}$/,low:1,pull:(a,f)=>ethPull(a,f)},
- trx:{lab:'TRON',re:/^T[1-9A-HJ-NP-Za-km-z]{33}$/,pull:(a,f)=>trxPull(a,f)}};
+ trx:{lab:'TRON',re:/^T[1-9A-HJ-NP-Za-km-z]{33}$/,pull:(a,f)=>trxPull(a,f)},
+ base:{lab:'Base',re:/^0x[0-9a-fA-F]{40}$/,low:1,pull:(a,f)=>ethPull(a,f,'base')},
+ arb:{lab:'Arbitrum',re:/^0x[0-9a-fA-F]{40}$/,low:1,pull:(a,f)=>ethPull(a,f,'arb')},
+ op:{lab:'Optimism',re:/^0x[0-9a-fA-F]{40}$/,low:1,pull:(a,f)=>ethPull(a,f,'op')},
+ pol:{lab:'Polygon',re:/^0x[0-9a-fA-F]{40}$/,low:1,pull:(a,f)=>ethPull(a,f,'pol')},
+ hbar:{lab:'Hedera',re:/^0\.0\.\d{1,12}$/,pull:(a,f)=>hbarPull(a,f)}};
 const netList=()=>Object.entries(NETS).map(([k,n])=>[k,n.pull,n.lab]);
 function netGuess(v){if(NETS.xrp.re.test(v))return 'xrp';if(NETS.flr.re.test(v))return 'flr';if(NETS.xlm.re.test(v))return 'xlm';
- if(/^(bc1|1)/.test(v)&&NETS.btc.re.test(v))return 'btc';if(/^(ltc1|L)/.test(v)&&NETS.ltc.re.test(v))return 'ltc';if(/^D/.test(v)&&NETS.doge.re.test(v))return 'doge';if(NETS.trx.re.test(v))return 'trx';return ''}
+ if(/^(bc1|1)/.test(v)&&NETS.btc.re.test(v))return 'btc';if(/^(ltc1|L)/.test(v)&&NETS.ltc.re.test(v))return 'ltc';if(/^D/.test(v)&&NETS.doge.re.test(v))return 'doge';if(NETS.trx.re.test(v))return 'trx';if(NETS.hbar.re.test(v))return 'hbar';return ''}
 function walletOf(a){const d=(a&&a.dt)||{},o={},wn=NETS[d.wnet]?d.wnet:'';
  const put=(v,main)=>{v=String(v||'').trim();if(!v)return;let k=main&&wn&&NETS[wn].re.test(v)?wn:netGuess(v);if(!k)return;if(NETS[k].low)v=v.toLowerCase();o[k]=o[k]||v};
  put(d.wallet,true);put(d.xrp_address);put(d.xlm_address);if(isInv(a))put(d.address);return o}
@@ -5151,22 +5157,37 @@ function dogeRows(R,A,have){const H=new Set(have),tx={},rows=[];
 async function dogePull(a,find){const A=walletOf(a).doge;return netDone(a,dogeRows(await dogeHistory(A),A,COIN.lines.map(l=>String(l.x||''))),find)}
 /* Ethereum: Blockscout. Ether in and out, gas by month, and only the well-known tokens by their contract, so look-alike spam tokens never come in. */
 const ETHTOK={'0xdac17f958d2ee523a2206206994597c13d831ec7':'USDT','0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48':'USDC','0x6b175474e89094c44da98b954eedeac495271d0f':'DAI','0x2260fac5e5542a773aa44fbcfedf7c193bc2c599':'WBTC','0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce':'SHIB','0x1f9840a85d5af5bf1d1762f925bdaddc4201f984':'UNI','0x514910771af9ca656af840dff83e8264ecf986ca':'LINK','0xae7ab96520de3a18e5e111b5eaab095312d7fe84':'STETH'};
-const ETHAPI='https://eth.blockscout.com/api/v2/addresses/';
-async function bsAll(url){const out=[];let q='';for(let i=0;i<60;i++){const r=await fetch(url+(q?(url.includes('?')?'&':'?')+q:''));if(r.status===404)return out;if(!r.ok)throw new Error('The Ethereum explorer did not answer. Try again in a minute.');const j=await r.json();out.push(...(j.items||[]));if(!j.next_page_params)break;q=new URLSearchParams(j.next_page_params).toString()}return out}
+/* 0.4.188: the same reader works on every network that runs a Blockscout explorer. Besides the tokens named above, a token
+   comes in when the explorer itself lists it with a real market value (25 million dollars or more), so the big tokens all
+   read and the look-alike junk still stays out. */
+const EVM={eth:{api:'https://eth.blockscout.com',sym:'ETH',src:'ethereum'},base:{api:'https://base.blockscout.com',sym:'ETH',src:'base'},arb:{api:'https://arbitrum.blockscout.com',sym:'ETH',src:'arbitrum'},op:{api:'https://optimism.blockscout.com',sym:'ETH',src:'optimism'},pol:{api:'https://polygon.blockscout.com',sym:'POL',src:'polygon'}};
+async function bsAll(url,lab){const out=[];let q='';for(let i=0;i<60;i++){const r=await fetch(url+(q?(url.includes('?')?'&':'?')+q:''));if(r.status===404)return out;if(!r.ok)throw new Error('The '+(lab||'Ethereum')+' explorer did not answer. Try again in a minute.');const j=await r.json();out.push(...(j.items||[]));if(!j.next_page_params)break;q=new URLSearchParams(j.next_page_params).toString()}return out}
 const hx=o=>String((o&&o.hash)||'').toLowerCase();
 const wei=(v,d)=>{try{const b=BigInt(v||'0'),k=BigInt(10)**BigInt(d);return Number(b/k)+Number(b%k)/Number(k)}catch(e){return 0}};
-async function ethHistory(A){return {tx:await bsAll(ETHAPI+A+'/transactions'),inn:await bsAll(ETHAPI+A+'/internal-transactions'),tok:await bsAll(ETHAPI+A+'/token-transfers?type=ERC-20')}}
-function ethRows(R,A,have){const H=new Set(have),own=netOwn('eth',A),rows=[],fees={};const who=(c,to)=>own[c]?(to?'To':'From')+' your '+own[c]+' wallet':(to?'To ':'From ')+netSh(c);
- for(const t of R.tx||[]){if(!t.hash||!t.timestamp)continue;const ts=netIso(t.timestamp),f=hx(t.from),to=hx(t.to),v=wei(t.value,18),good=t.status!=='error',x='eth:'+t.hash.slice(2,18);
+function evmTok(t,net){const k=t.token||{},named=net==='eth'&&ETHTOK[String(k.address_hash||'').toLowerCase()];if(named)return named;
+ if(k.reputation&&k.reputation!=='ok')return '';if((t.from&&t.from.is_scam)||(t.to&&t.to.is_scam))return '';
+ if(!(+k.circulating_market_cap>=25e6)||!(+k.exchange_rate>0))return '';const s=String(k.symbol||'').toUpperCase();return /^[A-Z0-9.]{2,10}$/.test(s)?s:''}
+async function ethHistory(A,net){const E=EVM[net||'eth'],B=E.api+'/api/v2/addresses/'+A,L=NETS[net||'eth'].lab;return {tx:await bsAll(B+'/transactions',L),inn:await bsAll(B+'/internal-transactions',L),tok:await bsAll(B+'/token-transfers?type=ERC-20',L)}}
+function ethRows(R,A,have,net){net=net||'eth';const E=EVM[net],H=new Set(have),own=netOwn(net,A),rows=[],fees={};const who=(c,to)=>own[c]?(to?'To':'From')+' your '+own[c]+' wallet':(to?'To ':'From ')+netSh(c);
+ for(const t of R.tx||[]){if(!t.hash||!t.timestamp)continue;const ts=netIso(t.timestamp),f=hx(t.from),to=hx(t.to),v=wei(t.value,18),good=t.status!=='error',x=net+':'+t.hash.slice(2,18);
   if(f===A){const g=wei(t.fee&&t.fee.value,18);if(g>0){const m=ts.slice(0,7);(fees[m]=fees[m]||[0,0]);fees[m][0]+=g;fees[m][1]++}
-   if(good&&v>0&&to!==A&&!H.has(x))rows.push({x,ts,k:'send',src:'ethereum',os:'ETH',oq:v,n:who(to,true)})}
-  else if(to===A&&good&&v>0&&!H.has(x))rows.push({x,ts,k:'receive',src:'ethereum',is:'ETH',iq:v,n:who(f,false)})}
- (R.inn||[]).forEach(t=>{if(!t.transaction_hash||t.success===false||hx(t.to)!==A||hx(t.from)===A)return;const v=wei(t.value,18);if(!(v>0))return;const x='eth:'+t.transaction_hash.slice(2,18)+':i'+(t.index!=null?t.index:'');if(H.has(x))return;H.add(x);rows.push({x,ts:netIso(t.timestamp),k:'receive',src:'ethereum',is:'ETH',iq:v,n:'From a contract'})});
- (R.tok||[]).forEach(t=>{const sym=ETHTOK[String((t.token&&t.token.address_hash)||'').toLowerCase()];if(!sym||!t.total||!t.transaction_hash)return;const q=wei(t.total.value,+t.total.decimals||0);if(!(q>0))return;const f=hx(t.from),to=hx(t.to);if(f===to)return;
-  const x='eth:'+t.transaction_hash.slice(2,18)+':'+sym+(t.log_index!=null?t.log_index:'');if(H.has(x))return;H.add(x);const ts=netIso(t.timestamp);
-  if(to===A)rows.push({x,ts,k:'receive',src:'ethereum',is:sym,iq:q,n:who(f,false)});else if(f===A)rows.push({x,ts,k:'send',src:'ethereum',os:sym,oq:q,n:who(to,true)})});
- netFees(rows,fees,H,'eth','ethereum','ETH');return rows}
-async function ethPull(a,find){const A=walletOf(a).eth;return netDone(a,ethRows(await ethHistory(A),A,COIN.lines.map(l=>String(l.x||''))),find)}
+   if(good&&v>0&&to!==A&&!H.has(x))rows.push({x,ts,k:'send',src:E.src,os:E.sym,oq:v,n:who(to,true)})}
+  else if(to===A&&good&&v>0&&!H.has(x))rows.push({x,ts,k:'receive',src:E.src,is:E.sym,iq:v,n:who(f,false)})}
+ (R.inn||[]).forEach(t=>{if(!t.transaction_hash||t.success===false||hx(t.to)!==A||hx(t.from)===A)return;const v=wei(t.value,18);if(!(v>0))return;const x=net+':'+t.transaction_hash.slice(2,18)+':i'+(t.index!=null?t.index:'');if(H.has(x))return;H.add(x);rows.push({x,ts:netIso(t.timestamp),k:'receive',src:E.src,is:E.sym,iq:v,n:'From a contract'})});
+ (R.tok||[]).forEach(t=>{const sym=evmTok(t,net);if(!sym||!t.total||!t.transaction_hash)return;const q=wei(t.total.value,+t.total.decimals||0);if(!(q>0))return;const f=hx(t.from),to=hx(t.to);if(f===to)return;
+  const x=net+':'+t.transaction_hash.slice(2,18)+':'+sym+(t.log_index!=null?t.log_index:'');if(H.has(x))return;H.add(x);const ts=netIso(t.timestamp);
+  if(to===A)rows.push({x,ts,k:'receive',src:E.src,is:sym,iq:q,n:who(f,false)});else if(f===A)rows.push({x,ts,k:'send',src:E.src,os:sym,oq:q,n:who(to,true)})});
+ netFees(rows,fees,H,net,E.src,E.sym);return rows}
+async function ethPull(a,find,net){net=net||'eth';const A=walletOf(a)[net];return netDone(a,ethRows(await ethHistory(A,net),A,COIN.lines.map(l=>String(l.x||'')),net),find)}
+/* Hedera: the public mirror node. HBAR in and out, fees by month. */
+async function hbarHistory(A){const out=[],B='https://mainnet.mirrornode.hedera.com';let u='/api/v1/transactions?account.id='+A+'&limit=100&order=asc';for(let i=0;i<300&&u;i++){const r=await fetch(B+u);if(!r.ok)throw new Error('The Hedera network did not answer. Try again in a minute.');const j=await r.json();out.push(...(j.transactions||[]));u=j.links&&j.links.next||null}return out}
+function hbarRows(T,A,have){const H=new Set(have),rows=[],fees={};
+ for(const t of T){if(!t.consensus_timestamp)continue;const ts=netIso(+String(t.consensus_timestamp).split('.')[0]*1000),x='hbar:'+t.consensus_timestamp;let mine=0;(t.transfers||[]).forEach(v=>{if(v.account===A)mine+=+v.amount||0});
+  const payer=String(t.transaction_id||'').split('-')[0]===A,fee=payer?(+t.charged_tx_fee||0):0;if(fee>0){const m=ts.slice(0,7);(fees[m]=fees[m]||[0,0]);fees[m][0]+=fee/1e8;fees[m][1]++}
+  const v=mine+fee;if(!v||H.has(x))continue;const others=[...new Set((t.transfers||[]).filter(q=>q.account!==A&&(v>0?q.amount<0:q.amount>0)&&!/^0\.0\.(\d|\d\d|[1-7]\d\d|800|801)$/.test(q.account)).map(q=>q.account))];
+  if(v>0)rows.push({x,ts,k:'receive',src:'hedera',is:'HBAR',iq:v/1e8,n:others.length===1?'From '+others[0]:'From another account'});else rows.push({x,ts,k:'send',src:'hedera',os:'HBAR',oq:-v/1e8,n:others.length===1?'To '+others[0]:'Sent out'})}
+ netFees(rows,fees,H,'hbar','hedera','HBAR');return rows}
+async function hbarPull(a,find){const A=walletOf(a).hbar;return netDone(a,hbarRows(await hbarHistory(A),A,COIN.lines.map(l=>String(l.x||''))),find)}
 /* TRON: TRX in and out with fees by month, and USDT on TRON by its contract */
 const TRXTOK={TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t:'USDT'};
 function b58hex(v){const AL='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';let n=0n;for(const c of v){const i=AL.indexOf(c);if(i<0)return '';n=n*58n+BigInt(i)}let h=n.toString(16);if(h.length%2)h='0'+h;return h.slice(0,42).toLowerCase()}
@@ -5186,17 +5207,34 @@ function trxRows(R,A,have){const H=new Set(have),own=netOwn('trx',A),AH=b58hex(A
  netFees(rows,fees,H,'trx','tron','TRX');return rows}
 async function trxPull(a,find){const A=walletOf(a).trx;return netDone(a,trxRows(await trxHistory(A),A,COIN.lines.map(l=>String(l.x||''))),find)}
 
+/* ---------- 0.4.188: coin icons. The picture addresses come from CoinGecko once and are kept on this computer. ---------- */
+const ICOID={BTC:'bitcoin',ETH:'ethereum',USDT:'tether',USDC:'usd-coin',XRP:'ripple',FLR:'flare-networks',XLM:'stellar',TRX:'tron',DOGE:'dogecoin',LTC:'litecoin',HBAR:'hedera-hashgraph',POL:'polygon-ecosystem-token',LINK:'chainlink',SHIB:'shiba-inu',UNI:'uniswap',PEPE:'pepe',AAVE:'aave',DAI:'dai',WBTC:'wrapped-bitcoin',ARB:'arbitrum',OP:'optimism',BNB:'binancecoin',SOL:'solana',HYPE:'hyperliquid',ADA:'cardano',AVAX:'avalanche-2',ZEC:'zcash',SGB:'songbird',STETH:'staked-ether'};
+let CICO={};try{CICO=JSON.parse(localStorage.getItem('books_cico')||'{}')||{}}catch(_){CICO={}}
+const ICOASK={};let ICOBUSY=false,ICOT=null;
+const icoId=c=>ICOID[c]||(typeof geckoId==='function'?geckoId(c):null);
+const icoSpan=c=>c&&c!=='USD'?'<span class="cicow" data-ico="'+esc(c)+'"></span>':'';
+function icoFill(){document.querySelectorAll('[data-ico]').forEach(e=>{const c=e.dataset.ico,u=c&&CICO[icoId(c)];if(e.dataset.on===(u||''))return;e.dataset.on=u||'';e.innerHTML=u&&/^https:\/\//.test(u)?'<img src="'+esc(u)+'" alt="" loading="lazy">':''})}
+async function icoScan(){icoFill();if(ICOBUSY)return;const ids=[...new Set([...document.querySelectorAll('[data-ico]')].map(e=>icoId(e.dataset.ico)).filter(id=>id&&!CICO[id]&&!ICOASK[id]))];if(!ids.length)return;
+ ICOBUSY=true;ids.forEach(id=>ICOASK[id]=1);
+ try{const r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=250&ids='+ids.join(','));if(r.ok){const j=await r.json();(Array.isArray(j)?j:[]).forEach(x=>{if(x&&x.id&&x.image)CICO[x.id]=x.image});try{localStorage.setItem('books_cico',JSON.stringify(CICO))}catch(_){}}}catch(_){}
+ ICOBUSY=false;icoFill()}
+new MutationObserver(()=>{clearTimeout(ICOT);ICOT=setTimeout(()=>{if(document.querySelector('[data-ico]:not([data-on])'))icoScan()},250)}).observe(document.body,{childList:true,subtree:true});
 /* ---------- 0.4.187: Add a crypto wallet: pick the coin, paste the receive address, name it ---------- */
 const CWCOINS=[
- {id:'BTC',t:'Bitcoin (BTC)',net:'btc'},{id:'ETH',t:'Ethereum (ETH)',net:'eth'},{id:'USDT-E',t:'Tether (USDT) on Ethereum',net:'eth'},{id:'USDC-E',t:'USDC on Ethereum',net:'eth'},
- {id:'XRP',t:'XRP',net:'xrp'},{id:'FLR',t:'Flare (FLR)',net:'flr'},{id:'XLM',t:'Stellar (XLM)',net:'xlm'},{id:'TRX',t:'TRON (TRX)',net:'trx'},{id:'USDT-T',t:'Tether (USDT) on TRON',net:'trx'},
- {id:'DOGE',t:'Dogecoin (DOGE)',net:'doge'},{id:'LTC',t:'Litecoin (LTC)',net:'ltc'},{id:'ETHTOK',t:'Another Ethereum token: DAI, WBTC, SHIB, UNI, LINK, stETH',net:'eth'},
+ {id:'BTC',t:'Bitcoin (BTC)',net:'btc'},{id:'ETH',t:'Ethereum (ETH)',net:'eth'},{id:'USDT',g:'USDT-E',t:'Tether (USDT) on Ethereum',net:'eth'},{id:'USDC',g:'USDC-E',t:'USDC on Ethereum',net:'eth'},
+ {id:'XRP',t:'XRP',net:'xrp'},{id:'FLR',t:'Flare (FLR)',net:'flr'},{id:'XLM',t:'Stellar (XLM)',net:'xlm'},{id:'TRX',t:'TRON (TRX)',net:'trx'},{id:'USDT',g:'USDT-T',t:'Tether (USDT) on TRON',net:'trx'},
+ {id:'DOGE',t:'Dogecoin (DOGE)',net:'doge'},{id:'LTC',t:'Litecoin (LTC)',net:'ltc'},{id:'HBAR',t:'Hedera (HBAR)',net:'hbar'},{id:'POL',t:'Polygon (POL)',net:'pol'},
+ {id:'LINK',t:'Chainlink (LINK)',net:'eth'},{id:'SHIB',t:'Shiba Inu (SHIB)',net:'eth'},{id:'UNI',t:'Uniswap (UNI)',net:'eth'},{id:'PEPE',t:'Pepe (PEPE)',net:'eth'},{id:'AAVE',t:'Aave (AAVE)',net:'eth'},{id:'DAI',t:'Dai (DAI)',net:'eth'},{id:'WBTC',t:'Wrapped Bitcoin (WBTC)',net:'eth'},
+ {id:'ETH',g:'ETHTOK',t:'Another token on Ethereum',net:'eth'},{id:'ETH',g:'BASE',t:'A wallet on Base',net:'base'},{id:'ARB',t:'Arbitrum (ARB)',net:'arb'},{id:'OP',t:'Optimism (OP)',net:'op'},
  {id:'BNB',t:'BNB',net:''},{id:'SOL',t:'Solana (SOL)',net:''},{id:'HYPE',t:'Hyperliquid (HYPE)',net:''},{id:'ADA',t:'Cardano (ADA)',net:''},{id:'AVAX',t:'Avalanche (AVAX)',net:''},{id:'ZEC',t:'Zcash (ZEC)',net:''},{id:'CC',t:'Canton (CC)',net:''},{id:'OTHER',t:'Another coin',net:''}];
-const CWHINT={btc:'A Bitcoin address starts with bc1, 1 or 3.',eth:'An Ethereum address starts with 0x and is 42 characters long.',xrp:'An XRP address starts with r.',flr:'A Flare address starts with 0x and is 42 characters long.',xlm:'A Stellar address starts with G and is 56 characters long.',trx:'A TRON address starts with T and is 34 characters long.',doge:'A Dogecoin address starts with D.',ltc:'A Litecoin address starts with ltc1, L or M.'};
+CWCOINS.forEach(c=>{c.sym=c.id;c.id=c.g||c.id});
+const CWHINT={btc:'A Bitcoin address starts with bc1, 1 or 3.',eth:'An Ethereum address starts with 0x and is 42 characters long.',xrp:'An XRP address starts with r.',flr:'A Flare address starts with 0x and is 42 characters long.',xlm:'A Stellar address starts with G and is 56 characters long.',trx:'A TRON address starts with T and is 34 characters long.',doge:'A Dogecoin address starts with D.',ltc:'A Litecoin address starts with ltc1, L or M.',hbar:'A Hedera account looks like 0.0.123456.',base:'A Base address starts with 0x and is 42 characters long.',arb:'An Arbitrum address starts with 0x and is 42 characters long.',op:'An Optimism address starts with 0x and is 42 characters long.',pol:'A Polygon address starts with 0x and is 42 characters long.'};
+const CWEVM='Reads the main coin plus every token the explorer lists with a real market value. Junk tokens are left out.';
 function cwCoin(){return CWCOINS.find(c=>c.id===$('cwCoin').value)||CWCOINS[0]}
 function cwDraw(){const c=cwCoin(),n=c.net;$('cwAddrF').style.display=n?'':'none';$('cwHint').textContent=n?CWHINT[n]+' Only the public receive address. Never your secret words or a private key.':'';
- $('cwNote').textContent=!n?'Books can\'t read this one from an address yet. It sets up the account, and you bring the history in with Import file or type it in.':(n==='btc'||n==='ltc'||n==='doge')?'Books reads the one address you give it. Some wallets hand out a new address each time you receive. If yours does, what went to the other addresses won\'t show.':n==='eth'?'Reads Ether plus USDT, USDC, DAI, WBTC, SHIB, UNI, LINK and stETH. Other tokens are left out so junk tokens don\'t come in.':n==='trx'?'Reads TRX and USDT on TRON.':'';
- if(!$('cwName').dataset.own)$('cwName').value=c.id==='OTHER'?'':c.t.replace(/ \([A-Z]+\)/,'').replace(/^Another Ethereum token.*/,'Ethereum')+' wallet';$('cwErr').textContent=''}
+ $('cwNote').textContent=!n?'Books can\'t read this one from an address yet. It sets up the account, and you bring the history in with Import file or type it in.':(n==='btc'||n==='ltc'||n==='doge')?'Books reads the one address you give it. Some wallets hand out a new address each time you receive. If yours does, what went to the other addresses won\'t show.':EVM[n]?CWEVM:n==='trx'?'Reads TRX and USDT on TRON.':n==='hbar'?'Reads HBAR. Tokens on Hedera are not read yet.':'';
+ $('cwIco').dataset.ico=c.sym==='OTHER'||c.sym==='CC'?'':c.sym;icoScan();
+ if(!$('cwName').dataset.own)$('cwName').value=c.id==='OTHER'?'':c.t.replace(/ \([A-Z]+\)/,'').replace(/^Another token on Ethereum$/,'Ethereum').replace(/^A wallet on Base$/,'Base')+' wallet';$('cwErr').textContent=''}
 function openCw(){$('cwCoin').innerHTML='<optgroup label="Books reads these from the address">'+CWCOINS.filter(c=>c.net).map(c=>'<option value="'+c.id+'">'+esc(c.t)+'</option>').join('')+'</optgroup><optgroup label="Set up by hand for now">'+CWCOINS.filter(c=>!c.net).map(c=>'<option value="'+c.id+'">'+esc(c.t)+'</option>').join('')+'</optgroup>';
  $('cwCoin').value='BTC';$('cwName').value='';delete $('cwName').dataset.own;$('cwAddr').value='';$('cwSide').value='personal';document.body.appendChild($('ovCw'));$('ovCw').classList.add('show');cwDraw();setTimeout(()=>$('cwCoin').focus(),50)}
 async function cwGo(){const c=cwCoin(),name=$('cwName').value.trim(),addr=$('cwAddr').value.trim(),E=t=>{$('cwErr').textContent=t};
@@ -5219,7 +5257,7 @@ async function walletCheck(a,btn){const W=walletOf(a);btn.disabled=true;const wa
  if(found.length){openNewQ(found,false,bad.length?('Could not reach the '+bad.join(' and ')+' network.'):'');return}
  toast(bad.length?('Could not reach the '+bad.join(' and ')+' network. Try again in a minute.'):'Up to date: nothing new on the network')}
 /* Live coin prices on the left side (0.3.65): CoinGecko, Coinbase if that fails; every 5 minutes while Books is open. */
-const GECKO={LTC:'litecoin',DOGE:'dogecoin',TRX:'tron',WBTC:'wrapped-bitcoin',SHIB:'shiba-inu',UNI:'uniswap',LINK:'chainlink',STETH:'staked-ether',FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'onyxcoin',ACH:'alchemy-pay',BTC:'bitcoin',ETH:'ethereum',SOLO:'solo-coin',XLM:'stellar',CSC:'casinocoin',XDC:'xdce-crowd-sale',JASMY:'jasmycoin',SWFTC:'swftcoin',EXFI:'flare-finance'};
+const GECKO={HBAR:'hedera-hashgraph',POL:'polygon-ecosystem-token',ARB:'arbitrum',OP:'optimism',PEPE:'pepe',AAVE:'aave',USDT:'tether',USDC:'usd-coin',DAI:'dai',LTC:'litecoin',DOGE:'dogecoin',TRX:'tron',WBTC:'wrapped-bitcoin',SHIB:'shiba-inu',UNI:'uniswap',LINK:'chainlink',STETH:'staked-ether',FLR:'flare-networks',XRP:'ripple',KAVA:'kava',SGB:'songbird',XCN:'onyxcoin',ACH:'alchemy-pay',BTC:'bitcoin',ETH:'ethereum',SOLO:'solo-coin',XLM:'stellar',CSC:'casinocoin',XDC:'xdce-crowd-sale',JASMY:'jasmycoin',SWFTC:'swftcoin',EXFI:'flare-finance'};
 /* 0.3.71: tokens no price site lists are priced from their own market on the XRP network (what a buyer there pays now, in XRP) */
 const XRPLTOK={XCORE:{c:'58434F5245000000000000000000000000000000',i:'r3dVizzUAS3U29WKaaSALqkieytA2LCoRe'}};
 async function xrplPx(c){const t=XRPLTOK[c];const r=await fetch('https://xrplcluster.com/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method:'book_offers',params:[{taker_gets:{currency:'XRP'},taker_pays:{currency:t.c,issuer:t.i},limit:1}]})});if(!r.ok)return null;const j=await r.json(),o=j.result&&j.result.offers&&j.result.offers[0];if(!o)return null;const x=(+o.TakerGets)/1e6,q=+(o.TakerPays.value);return q>0?x/q:null}
