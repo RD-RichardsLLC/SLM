@@ -96,6 +96,7 @@ input[type=file]{display:none}
 .rph2{font-weight:800;font-size:16px;margin:16px 0 4px}.rpleft{font-size:13px;color:var(--mute);margin-top:8px}
 @media print{body>*:not(#ovRpt){display:none!important}#ovRpt{position:static!important;display:block!important;background:#fff;overflow:visible}.noprint{display:none!important}#ovRpt .wrap{max-width:none;padding:0}.rpt{font-size:11pt}.rpt tr{break-inside:avoid}body{background:#fff}}
 .findbtn{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #1471b3;background:#fff;color:#1471b3;font-weight:800;font-size:16px}
+.search[hidden]{display:none}select.search{appearance:auto;font-weight:700}
 .fdlb{display:block;font-weight:800;font-size:14px;margin-top:10px;color:var(--wood)}.fdnote{font-size:12.5px;color:var(--mute);margin:2px 0 8px}#fdSum{font-size:16px;font-weight:800;margin:6px 0}#fdSum small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
 .fdr[data-ln]{cursor:pointer}.lncard{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}.lnp{font:700 20px Georgia,serif}.lna{font-size:26px;font-weight:800;margin:2px 0 8px}.lna.in{color:var(--ok)}.lnr{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}.lnr span{color:var(--mute)}.lnr b{text-align:right;overflow-wrap:anywhere}.lnh{font-weight:800;font-size:15px;margin:14px 0 4px}#lnImg{display:block;width:100%;border-radius:10px;border:2px solid var(--line);background:#fff}
 .fdsp{margin:6px 0 0 10px;padding:4px 0 0 10px;border-left:3px solid var(--line);font-size:13.5px}.fdsp div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.fdsp span:last-child{white-space:nowrap;font-weight:700}
@@ -244,9 +245,13 @@ input[type=file]{display:none}
 <!-- 0.1.39: look up any line in Books, to view only -->
 <div class="ov" id="ovFind">
  <div class="bar"><button id="fdX" aria-label="Close">✕ Close</button><h2>Look up in Books</h2></div>
- <div class="wrap"><label class="fdlb" for="fdQ">Payee, store or amount</label>
-  <input class="search" id="fdQ" type="search" placeholder="Like Bestpass, or 75.36" autocomplete="off">
-  <div class="fdnote">For looking only. Tap a line to open it and see its splits and its receipt picture.</div>
+ <div class="wrap"><label class="fdlb" for="fdF">Look in</label>
+  <select class="search" id="fdF"><option value="x">Any field</option><option value="a">Amount</option><option value="c">Category</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="m">Memo</option><option value="p">Payee</option><option value="g">Tag</option></select>
+  <label class="fdlb" for="fdQ" id="fdQL">What to look for</label>
+  <input class="search" id="fdQ" type="search" placeholder="" autocomplete="off">
+  <input class="search" id="fdD" type="date" aria-label="Date to look for" hidden>
+  <select class="search" id="fdC" aria-label="Cleared or not" hidden><option value="n">Not cleared</option><option value="c">Cleared</option><option value="r">Reconciled</option></select>
+  <div class="fdnote">For looking only. Words match from their first letter. Tap a line to open it and see its splits and its receipt picture.</div>
   <div id="fdSum"></div><div id="fdList"></div></div>
 </div>
 <!-- 0.1.44: expense report from the receipts in the box -->
@@ -364,8 +369,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.49';
+const VERSION='0.1.50';
 const NEWS=[
+ {v:'0.1.50',d:'Dec 24, 2026',items:[
+  ['Pick which field to look in.','Look up a payment in Books now has a Look in list above the search box, the same one as Find and change in Books: Any field, Amount, Category, Ref, Cleared, Date, Memo, Payee and Tag. Pick Category and type insurance, and every insurance line comes up, split ones too. Date gives you a date to pick, and Cleared gives you Not cleared, Cleared or Reconciled. It remembers the one you used last.'],
+  ['Splits are looked in too.','A split payment is found by any of its parts: its categories, its tags, its memos and its amounts.']]},
  {v:'0.1.49',d:'Dec 24, 2026',items:[
   ['Install Receipt Box with one tap.','When the phone can install Receipt Box, a green Install Receipt Box on this phone button shows on the main screen. Tap it, say yes, and its icon goes on your home screen. The button goes away once it is installed. Install Receipt Box is also in the menu at the top, and on an iPhone it tells you to use Share, then Add to Home Screen.']]},
  {v:'0.1.48',d:'Dec 24, 2026',items:[
@@ -1161,15 +1169,21 @@ async function purgeOld(){let L;try{L=await rpc('rb_purge_list')||[]}catch(e){re
  try{await rpc('rb_purge_done',{p_ids:L.map(x=>x.id)})}catch(e){}}
 /* ---------- 0.1.39: look up a line in Books (view only) ---------- */
 let FDT=null,FDN=0;
-function openFind(){openOv('ovFind');$('fdQ').value='';$('fdSum').innerHTML='';$('fdList').innerHTML='<div class="empty">Type a payee, a store or an amount.</div>';setTimeout(()=>$('fdQ').focus(),50)}
-async function findRun(){const q=$('fdQ').value.trim(),my=++FDN;
- if(q.length<2){$('fdSum').innerHTML='';$('fdList').innerHTML='<div class="empty">Type a payee, a store or an amount.</div>';return}
+/* 0.1.50: pick which field to look in, the same list as Find and change in Books */
+const FDF={x:['Any field','Like Bestpass, insurance, 75.36','Type a payee, a category, a memo, a tag, a ref or an amount.'],a:['Amount','Like 75.36','Type an amount. Split parts count too.'],c:['Category','Like insurance, or fuel','Type the start of a category.'],n:['Ref','Like 1042','Type the start of a check or invoice number.'],l:['Cleared','',''],d:['Date','','Pick a date.'],m:['Memo','Like transfer','Type the start of a memo.'],p:['Payee','Like Bestpass','Type the start of a payee.'],g:['Tag','Like Truck','Type the start of a tag.']};
+function fdMode(){const f=$('fdF').value,F=FDF[f];$('fdQ').hidden=f==='d'||f==='l';$('fdD').hidden=f!=='d';$('fdC').hidden=f!=='l';
+ $('fdQL').textContent=f==='d'?'Which day':f==='l'?'Which ones':'What to look for';$('fdQL').htmlFor=f==='d'?'fdD':f==='l'?'fdC':'fdQ';$('fdQ').placeholder=F[1];$('fdQ').inputMode=f==='a'?'decimal':'text';
+ try{localStorage.setItem('rb_fdf',f)}catch(_){}}
+function fdVal(){const f=$('fdF').value;return f==='d'?$('fdD').value:f==='l'?$('fdC').value:$('fdQ').value.trim()}
+function openFind(){openOv('ovFind');let f='x';try{f=localStorage.getItem('rb_fdf')||'x'}catch(_){}$('fdF').value=FDF[f]?f:'x';$('fdQ').value='';$('fdD').value='';fdMode();$('fdSum').innerHTML='';findRun();if(!$('fdQ').hidden)setTimeout(()=>$('fdQ').focus(),50)}
+async function findRun(){const f=$('fdF').value,q=fdVal(),my=++FDN,need=f==='a'||f==='n'||f==='g'||f==='l'||f==='d'?1:2;
+ if(q.length<need||(f==='a'&&!/^-?\$?[\d,]*\.?\d+$/.test(q.replace(/\s/g,'')))){$('fdSum').innerHTML='';$('fdList').innerHTML='<div class="empty">'+(f==='a'&&q?'That isn\'t an amount. Type it like 75.36.':FDF[f][2])+'</div>';return}
  $('fdSum').innerHTML='';$('fdList').innerHTML='<div class="empty">Looking…</div>';
- let L;try{L=await rpc('rb_lookup',{p_q:q})||[]}catch(e){if(my===FDN)$('fdList').innerHTML='<div class="empty">Couldn\'t look that up: '+esc(e.message)+'</div>';return}
+ let L;try{L=await rpc('rb_lookup',{p_q:q,p_field:f})||[]}catch(e){if(my===FDN)$('fdList').innerHTML='<div class="empty">Couldn\'t look that up: '+esc(e.message)+'</div>';return}
  if(my!==FDN)return;
- if(!L.length){$('fdList').innerHTML='<div class="empty">Nothing in Books starts with "'+esc(q)+'".</div>';return}
- const f=L[0];$('fdSum').innerHTML='Last one: '+fd(f.d)+' · '+money(Math.abs(+f.a))+'<small>'+esc(f.p||'')+' · '+(L.length>=60?'showing the newest 60':L.length+(L.length===1?' line':' lines')+' found')+'</small>';
- $('fdList').innerHTML=L.map((x,i)=>'<div class="fdr" data-ln="'+i+'" role="button" tabindex="0"><div class="t"><span>'+esc(x.p||'(no payee)')+'</span><span class="a'+(+x.a>0?' in':'')+'">'+(+x.a>0?'+':'')+money(Math.abs(+x.a))+'</span></div><div class="s">'+fd(x.d)+' · '+(x.side==='personal'?'Personal':'Business')+' · '+esc(x.acct||'')+'</div><div class="s">'+esc(x.cat||'No category')+(x.num?' · Ref '+esc(x.num):'')+(x.m?' · '+esc(x.m):'')+'</div>'+(Array.isArray(x.sp)&&x.sp.length?'<div class="fdsp">'+x.sp.map(k=>'<div><span>'+esc([k.cat||'No category',k.tag,k.m].filter(Boolean).join(' · '))+'</span><span>'+money(Math.abs(+k.a))+'</span></div>').join('')+'</div>':'')+((x.photo||x.rid)?'<div class="fdb">'+(x.photo?'<button class="pic" type="button" data-pic="'+i+'">📎 See the receipt</button>':'')+(x.rid&&REC.some(q=>q.id===x.rid)?'<button class="pic ed" type="button" data-rec="'+x.rid+'">Open it to change it</button>':'')+'</div>':'')+'</div>').join('');
+ if(!L.length){$('fdList').innerHTML='<div class="empty">'+(f==='d'?'Nothing in Books on '+fd(q)+'.':f==='l'?'Nothing in Books like that.':f==='a'?'Nothing in Books for '+esc(q)+'.':'Nothing in Books has a '+(f==='x'?'payee, category, memo, tag or ref':FDF[f][0].toLowerCase())+' that starts with "'+esc(q)+'".')+'</div>';return}
+ const f0=L[0];$('fdSum').innerHTML='Last one: '+fd(f0.d)+' · '+money(Math.abs(+f0.a))+'<small>'+esc(f0.p||'')+' · '+(L.length>=60?'showing the newest 60':L.length+(L.length===1?' line':' lines')+' found')+'</small>';
+ $('fdList').innerHTML=L.map((x,i)=>'<div class="fdr" data-ln="'+i+'" role="button" tabindex="0"><div class="t"><span>'+esc(x.p||'(no payee)')+'</span><span class="a'+(+x.a>0?' in':'')+'">'+(+x.a>0?'+':'')+money(Math.abs(+x.a))+'</span></div><div class="s">'+fd(x.d)+' · '+(x.side==='personal'?'Personal':'Business')+' · '+esc(x.acct||'')+'</div><div class="s">'+esc(x.cat||'No category')+(x.tag?' · '+esc(x.tag):'')+(x.num?' · Ref '+esc(x.num):'')+(x.m?' · '+esc(x.m):'')+(f==='l'?' · '+(x.clr==='R'?'Reconciled':x.clr==='c'?'Cleared':'Not cleared'):'')+'</div>'+(Array.isArray(x.sp)&&x.sp.length?'<div class="fdsp">'+x.sp.map(k=>'<div><span>'+esc([k.cat||'No category',k.tag,k.m].filter(Boolean).join(' · '))+'</span><span>'+money(Math.abs(+k.a))+'</span></div>').join('')+'</div>':'')+((x.photo||x.rid)?'<div class="fdb">'+(x.photo?'<button class="pic" type="button" data-pic="'+i+'">📎 See the receipt</button>':'')+(x.rid&&REC.some(q=>q.id===x.rid)?'<button class="pic ed" type="button" data-rec="'+x.rid+'">Open it to change it</button>':'')+'</div>':'')+'</div>').join('');
  $('fdList').querySelectorAll('[data-pic]').forEach(b=>b.onclick=e=>{e.stopPropagation();picOpen(L[+b.dataset.pic].photo,b)});
  /* 0.1.48: tap a line and it opens as a little report: what it was, how it was split, and the receipt picture */
  $('fdList').querySelectorAll('[data-ln]').forEach(d=>d.onclick=e=>{if(e.target.closest('button'))return;openLine(L[+d.dataset.ln])});
@@ -1180,7 +1194,7 @@ let LNN=0;
 async function openLine(x){const my=++LNN,R=(k,v)=>v==null||v===''?'':'<div class="lnr"><span>'+k+'</span><b>'+v+'</b></div>';
  const sp=Array.isArray(x.sp)&&x.sp.length?x.sp:null,pdf=/\.pdf$/i.test(x.photo||'');
  $('lnBody').innerHTML='<div class="lncard"><div class="lnp">'+esc(x.p||'(no payee)')+'</div><div class="lna'+(+x.a>0?' in':'')+'">'+(+x.a>0?'+':'')+money(Math.abs(+x.a))+'</div>'+
-  R('Date',fd(x.d))+R('Account',(x.side==='personal'?'Personal':'Business')+' · '+esc(x.acct||''))+(sp?'':R('Category',esc(x.cat||'No category')))+R('Tag',esc(x.tag||''))+R('Ref',esc(x.num||''))+R('Memo',esc(x.m||''))+
+  R('Date',fd(x.d))+R('Account',(x.side==='personal'?'Personal':'Business')+' · '+esc(x.acct||''))+(sp?'':R('Category',esc(x.cat||'No category')))+R('Tag',esc(x.tag||''))+R('Cleared',x.clr==='R'?'Reconciled':x.clr==='c'?'Cleared':'')+R('Ref',esc(x.num||''))+R('Memo',esc(x.m||''))+
   (sp?'<div class="lnh">Split '+sp.length+' ways</div>'+sp.map(k=>'<div class="lnr"><span>'+esc([k.cat||'No category',k.tag,k.m].filter(Boolean).join(' · '))+'</span><b>'+money(Math.abs(+k.a))+'</b></div>').join(''):'')+'</div>'+
   '<div class="lnh">Receipt</div><div id="lnPic">'+(x.photo?'<div class="empty">Getting the picture…</div>':'<div class="empty">No receipt picture on this line.</div>')+'</div>'+
   (x.rid&&REC.some(q=>q.id===x.rid)?'<button class="findbtn" id="lnEd" type="button">Open the receipt to change it</button>':'')+
@@ -1303,6 +1317,7 @@ $('rpPrint').onclick=()=>window.print();$('rpPdf').onclick=rpSavePdf;
 $('lnX').onclick=()=>history.back();
 $('findBtn').onclick=openFind;$('fdX').onclick=()=>history.back();$('waitBan').onclick=()=>openLook();
 $('fdQ').oninput=()=>{clearTimeout(FDT);FDT=setTimeout(findRun,300)};
+$('fdF').onchange=()=>{fdMode();findRun();if(!$('fdQ').hidden)$('fdQ').focus()};$('fdD').onchange=findRun;$('fdC').onchange=findRun;
 /* ---------- the list ---------- */
 /* 0.1.37: a receipt Books set aside reads Sent back from Books, with how many times once it is more than one */
 /* 0.1.38: a receipt whose line was deleted in Books. It is no longer marked sent, so Books leaves it alone until it is sent again. */
