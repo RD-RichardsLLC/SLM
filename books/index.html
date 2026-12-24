@@ -583,10 +583,12 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .ffnote{color:var(--sub);font-size:13px;margin-top:8px}
 @media print{body.prtf>*{display:none!important}body.prtf>#ovFf{display:block!important;position:static;background:none}body.prtf #ovFf .sh,body.prtf .ffitems,body.prtf .rbbtns,body.prtf .ffnote.np{display:none!important}body.prtf #ovFf .sheet{height:auto;max-height:none;box-shadow:none;max-width:none}body.prtf .fform{border:0;padding:0}}
 .mtip table{border-collapse:collapse}.mtip td{padding:1px 0;vertical-align:top}.mtip td.a{text-align:right;padding:1px 14px 1px 14px;white-space:nowrap}.mtip tr.tot td{border-top:1px solid #6b7280;padding-top:4px;font-weight:700}.mtip tr.sub td{border-top:1px solid #6b7280;padding-top:4px}.mtip tr.sub+tr+tr.tot td{border-top:1px solid #6b7280}.mtip{position:fixed;z-index:9999;display:none;max-width:420px;white-space:pre-wrap;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
-#noticeBox{position:fixed;left:0;top:0;z-index:9000;display:none;align-items:center;gap:12px;flex-wrap:wrap;width:max-content;max-width:min(520px,92vw);background:#1f2937;color:#fff;padding:16px 14px 20px 20px;border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.4);font-size:16px;line-height:1.4;overflow:hidden}
+#noticeBox{position:fixed;left:0;top:0;z-index:9000;display:none;align-items:center;gap:10px;width:max-content;min-width:210px;max-width:min(560px,92vw);background:#1f2937;color:#fff;padding:7px 8px 11px 14px;border-radius:10px;box-shadow:0 10px 36px rgba(0,0,0,.4);font-size:15px;line-height:1.3;overflow:hidden}
+#ovAsk #askOk,#ovAsk #askNo{white-space:nowrap}#ovAsk.askwide .sheet{max-width:min(600px,94vw)!important}#ovAsk.askwide #askNo{min-width:130px}
+.mtip .xgoln{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.3);font-weight:700}.mtip .xgoln:first-child{margin-top:0;padding-top:0;border-top:0}
 #noticeBox{pointer-events:none}#noticeBox button{pointer-events:auto}
-#noticeBox .nbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.18)}#noticeBox .nbar i{display:block;height:100%;width:0;background:#3b82f6}#noticeBox.run .nbar i{animation:nbar var(--nsec,5s) linear forwards}@keyframes nbar{from{width:0}to{width:100%}}
-#noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;white-space:nowrap}
+#noticeBox .nbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.18)}#noticeBox .nbar i{display:block;height:100%;width:0;background:#3b82f6}#noticeBox.run .nbar i{animation:nbar var(--nsec,5s) linear forwards}@keyframes nbar{from{width:0}to{width:100%}}
+#noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 #catList .newcat{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px dashed #9db4d6;border-radius:10px;background:#f5f9ff;color:#1d5fa8;font-size:15px;cursor:pointer}
 #impBody .rbbtns{position:sticky;bottom:0;background:#fff;padding:10px 0 4px;z-index:2;border-top:1px solid var(--line)}
 .closebar{display:flex;justify-content:flex-end;margin-top:auto;padding:10px 16px 14px;border-top:1px solid var(--line);flex:none}.closebar button{background:#1d6fd6;color:#fff;border:0;border-radius:10px;padding:9px 22px;font-size:15px;font-weight:700;cursor:pointer}
@@ -959,7 +961,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.193';
+const VERSION='0.4.194';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -968,6 +970,7 @@ const VERSION='0.4.193';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.194',d:'Dec 24, 2026',items:[['One note on a transfer line, not two.','The yellow double-click note came up behind the black one, so you could not read it. Now the black note for the line has it as its last line: Double-click the account name to edit this transfer. Only transfer lines have it.'],['Enter saves right away after the double-click.','When the double-click takes you to the other side of a transfer, the cursor is already in the line, so Enter saves it without clicking in first.'],['Stay here and Back to buttons fit.','The question after the save is wider, the buttons say Stay here and Back to and the account name, and the words stay inside the buttons on one line.'],['Saved notes are shorter and longer.','A note like Saved is now one line tall and about two inches wide, like a field, with the bar still running across the bottom.']]},
  {v:'0.4.193',d:'Dec 24, 2026',items:[['Double-click a transfer to go to its other side.','On a transfer line in the register, hover over the other account\'s name, like [NFCU-BC-3274], and a small note says Double-click to edit this transfer. Double-click it and Books takes you straight to that account and opens the matching line, ready to edit. No more going out, hunting for it and coming back.'],['Stay here or go back.','After you save that line, Books asks if you want to stay in that account or go back to the one you came from, on the line you left. It only asks when you got there by that double-click.'],['Ctrl and double-click is the same as before.','It still opens the line you are on.']]},
  {v:'0.4.192',d:'Dec 24, 2026',items:[['No more Got it buttons.','A note from Books, like Saved or what a change did, now comes up right where you are working, just under the spot you last clicked or the box you are typing in, so you see it. A blue bar runs across the bottom of it for 5 seconds and then it goes away by itself. The small X closes it sooner. If a few come at once they show one after the other, and none of them has to be clicked.'],['Notes that wait in the bell still do.','A note with a button, like new IRS numbers to look over, shows the same way with its button, and is still in the bell after it goes away.']]},
  {v:'0.4.191',d:'Dec 24, 2026',items:[['Live and By hand tags on the coin list.','In Add a crypto wallet, every coin now has a tag. Live means Books reads that wallet from its address and keeps it up to date with Check for new. By hand means you bring its history in by file or type it in.']]},
@@ -2348,17 +2351,15 @@ document.addEventListener('mousedown',lockHide,true);
 /* 0.4.193: on a transfer line, the other account's name is a way there. Hover says so; a double-click on it opens the other
    side of the transfer in that account, ready to edit. After that line is saved, and only then, Books asks: stay here or go back. */
 let XBACK=null;
-function xferTip(el,e){const b=el.closest('[data-r]'),r=b&&REGROWS.find(x=>x.id===b.dataset.r);if(!r||!r.t)return;let t=$('lockTip');if(!t){t=document.createElement('div');t.id='lockTip';t.className='locktip';t.setAttribute('role','status');document.body.appendChild(t)}
- clearTimeout(lockNote._t);t.textContent='Double-click to edit '+(r.so?'the split this came from':'this transfer')+' in '+acctName(r.t)+'.';t.hidden=false;
- const w=t.offsetWidth,h=t.offsetHeight,W=document.documentElement.clientWidth,H=window.innerHeight,q=el.getBoundingClientRect();let x=Math.min(e.clientX+14,W-8-w),y=q.bottom+6;if(y+h>H-8)y=q.top-h-6;t.style.left=Math.max(8,x)+'px';t.style.top=y+'px';t._x=el}
-document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('#main [data-xgo]');if(el&&!TOUCH()&&!$('iRow'))xferTip(el,e)});
-document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('#main [data-xgo]'),t=$('lockTip');if(el&&t&&t._x===el&&!(e.relatedTarget&&el.contains(e.relatedTarget))){t._x=null;lockHide()}});
-async function xferGo(r){lockHide();if(!r||!r.t||!r.x||!ACCTS[r.t])return;if(regBusy()){regNag();return}
+/* 0.4.194: the hover line about it sits at the bottom of the black note for that line, so there is one note, not two */
+const xferCan=r=>!!(r&&r.t&&r.x&&ACCTS[r.t]);
+function xferTipH(r){const t=memoTip(r),h=memoTipH(r);return (h||(t?'<div style="white-space:pre-wrap">'+esc(t)+'</div>':''))+'<div class="xgoln">Double-click ['+esc(acctName(r.t))+'] to edit '+(r.so?'the split this came from':'this transfer')+'.</div>'}
+async function xferGo(r){lockHide();tipHide();if(!r||!r.t||!r.x||!ACCTS[r.t])return;if(regBusy()){regNag();return}
  const from=REGACCT,to=r.t,id=r.x;let rows;
  try{rows=(await rpc('books_register',{p_acct:to}))||[]}catch(e){toast(e.message);return}
  const tr=rows.find(x=>x.id===id);if(!tr){toast('Couldn\'t find the other side of this transfer in '+acctName(to)+'.');return}
  REGACCT=to;REGROWS=rows;REGMON=tr.d.slice(0,7);REGFILT='';REGSORT={k:'d',up:false};SEL.clear();SELA=null;saveUI();
- XBACK={from,fromLine:r.id,to,line:id};INL=id;INLFOCUS=null;await drawReg(false);
+ XBACK={from,fromLine:r.id,to,line:id};INL=id;INLFOCUS='iP';await drawReg(false);
  setTimeout(()=>{const el=$('iRow')||document.querySelector('[data-r="'+id+'"]');if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}},40)}
 let TAP1={id:null,t:0};
 function tapTwice(id){if(!TOUCH())return false;const t=Date.now(),yes=TAP1.id===id&&t-TAP1.t<500;TAP1=yes?{id:null,t:0}:{id,t};return yes}
@@ -2909,9 +2910,9 @@ let MTIP=null;function tipShow(el,text,html){if(!text&&!html)return;if(!MTIP){MT
  if(html)MTIP.innerHTML=html;else MTIP.textContent=text;const b=el.getBoundingClientRect();MTIP.style.display='block';
  const w=MTIP.offsetWidth,h=MTIP.offsetHeight;let x=Math.min(b.left,innerWidth-w-8),y=b.bottom+6;if(y+h>innerHeight-8)y=b.top-h-6;MTIP.style.left=Math.max(8,x)+'px';MTIP.style.top=Math.max(8,y)+'px'}
 function tipHide(){if(MTIP)MTIP.style.display='none'}
-document.addEventListener('mouseover',e=>{const m=e.target.closest&&(e.target.closest('.wl .mt')||e.target.closest('.wl .pc'));if(m){const r=REGROWS.find(x=>x.id===m.closest('.wl').dataset.r);if(r)tipShow(m,memoTip(r),memoTipH(r));return}
+document.addEventListener('mouseover',e=>{const m=e.target.closest&&(e.target.closest('.wl .mt')||e.target.closest('.wl .pc'));if(m){const r=REGROWS.find(x=>x.id===m.closest('.wl').dataset.r);if(r){if(xferCan(r)&&m.classList.contains('pc')&&!TOUCH()&&m.querySelector('[data-xgo]'))tipShow(m,'',xferTipH(r));else tipShow(m,memoTip(r),memoTipH(r))}return}
  const im=e.target.id==='iM'?e.target:null;if(im){const r=REGROWS.find(x=>x.id===INL);{const q={...(r||{}),m:im.value};tipShow(im,memoTip(q),memoTipH(q))}}});
-document.addEventListener('mouseout',e=>{if(e.target.closest&&(e.target.closest('.wl .mt')||e.target.id==='iM'))tipHide()});
+document.addEventListener('mouseout',e=>{if(e.target.closest&&(e.target.closest('.wl .mt')||e.target.id==='iM'))tipHide();const pc=e.target.closest&&e.target.closest('.wl .pc');if(pc&&pc.querySelector('[data-xgo]')&&!(e.relatedTarget&&pc.contains(e.relatedTarget)))tipHide()});
 document.addEventListener('mousedown',tipHide,true);
 /* 0.4.41: categories show as colored pills: income green, fuel tan, repairs blue, transfers gray; other groups get their own steady color */
 function pillCls(r){if(r.t)return 'pl-x';if(r.s&&r.s.length)return '';const c=CATS[r.c];if(!c)return '';if(c.kind==='income')return 'pl-g';const top=(c.path||'').split(':')[0].trim().toLowerCase();
@@ -3107,7 +3108,7 @@ function bindInline(r,focusId){
    toast(r?(ruled?'Saved. Future downloads of "'+r.p+'" will come in as '+p+'.':msp?'Saved, filled in from the memorized payee':'Saved'):msp?'Added, filled in from the memorized payee':'Added');
    if(r)INL=null;else{INL='new';INLDATE=d;INLFOCUS='iD'}
    await reloadQuiet();window.scrollTo(0,r?y:0);
-   if(xb&&ACCTS[xb.from]){XBACK=null;if(await ask('Saved','You came here from '+acctName(xb.from)+'. Stay here in '+acctName(xb.to)+', or go back to '+acctName(xb.from)+'?','Go back to '+acctName(xb.from),'','Stay here'))goToTxn(xb.from,xb.fromLine)}
+   if(xb&&ACCTS[xb.from]){XBACK=null;if(await ask('Saved','You came here from '+acctName(xb.from)+'. Stay here in '+acctName(xb.to)+', or go back to '+acctName(xb.from)+'?','Back to '+acctName(xb.from),'','Stay here'))goToTxn(xb.from,xb.fromLine)}
   }catch(e){err.textContent=e.message;busy=false;if($('iSave'))$('iSave').disabled=false}
  }
  updOdo();
@@ -6923,7 +6924,7 @@ function memDone(ok){$('ovMem').classList.remove('show');const f=MEMR;MEMR=null;
 $('memOk').onclick=()=>memDone(true);$('memNo').onclick=()=>memDone(false);$('memX').onclick=()=>memDone(false);
 $('ovMem').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();memDone(false)}else if(e.key==='Enter'&&e.target.tagName!=='INPUT'||e.key==='Enter'&&e.target.type==='checkbox'){e.preventDefault();e.stopPropagation();memDone(document.activeElement!==$('memNo'))}},true);
 let ASKR=null;
-function ask(title,msg,ok,extra,no){return new Promise(res=>{ASKR=res;$('askNo').textContent=no||'Cancel';$('askT').textContent=title;$('askM').textContent=msg||'';$('askExtra').innerHTML=extra||'';$('askOk').textContent=ok||'OK';$('ovAsk').classList.add('show');setTimeout(()=>$('askOk').focus(),30)})}
+function ask(title,msg,ok,extra,no){return new Promise(res=>{ASKR=res;$('askNo').textContent=no||'Cancel';$('ovAsk').classList.toggle('askwide',!!no);$('askT').textContent=title;$('askM').textContent=msg||'';$('askExtra').innerHTML=extra||'';$('askOk').textContent=ok||'OK';$('ovAsk').classList.add('show');setTimeout(()=>$('askOk').focus(),30)})}
 function askDone(v){$('ovAsk').classList.remove('show');const f=ASKR;ASKR=null;f&&f(v)}
 $('askOk').onclick=()=>askDone(true);$('askNo').onclick=()=>askDone(false);$('askX').onclick=()=>askDone(false);
 $('ovAsk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();askDone(false)}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();askDone(document.activeElement!==$('askNo'))}},true);
