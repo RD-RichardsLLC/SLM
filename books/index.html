@@ -481,7 +481,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .rbh h3{font-size:21px!important;color:#0c447c!important;border-bottom:3px solid #dce8f4;padding-bottom:5px;margin-bottom:4px!important}.rbg{color:#0c447c}.rbsub{background:#eef4fb;border-radius:0 0 6px 6px}.rbtot{background:#e6f1fb;border-radius:6px;color:#0c447c}.rbtot .rba.neg{color:#a32d2d}
 #rbOut,#rbOut *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* 0.4.50: Create a report window */
-#ovRB .sheet{max-width:1180px;height:94vh;max-height:94vh}.rbbody{display:flex;flex:1;min-height:0;border-top:1px solid var(--line)}
+#ovRB .sheet{max-width:1180px;height:94vh;max-height:94vh}#ovRB.full .sheet{max-width:none!important;width:98vw!important;height:97vh!important;max-height:97vh!important}#ovRB.full #rbList,#ovRB.full #rbCtl,#ovRB.full .wgrip{display:none}#ovRB.full #rbOut{margin-top:12px}#ovRB.full #rbOut>*{max-width:1000px;margin-left:auto;margin-right:auto}.rbbody{display:flex;flex:1;min-height:0;border-top:1px solid var(--line)}
 #rbList{width:190px;flex:none;overflow-y:auto;padding:10px;border-right:1px solid var(--line);background:#f8fafc}.rbl{font-size:12px;color:var(--sub);font-weight:600;margin:2px 4px 6px}
 .rbsv{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:7px;font-size:14px;color:var(--txt);cursor:pointer}.rbsv:hover{background:#eef3f9}.rbsv.on{background:#dce8f4;color:#0c447c;font-weight:600}
 .rbnone{font-size:13px;color:var(--sub);padding:4px}.rbnew{display:block;width:100%;margin-top:10px;border:1px solid #c5d2e0;background:#fff;border-radius:8px;padding:8px;font-size:14px;color:#0c447c;cursor:pointer}
@@ -878,7 +878,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div id="minDock"><button type="button" class="mda" id="minL" hidden aria-label="Show the tabs to the left" title="More tabs this way">‹</button><div id="minRow"></div><button type="button" class="mda" id="minR" hidden aria-label="Show the tabs to the right" title="More tabs this way">›</button></div>
 <div class="ov" id="ovRB"><div class="sheet"><div class="sh"><h2>Create a report</h2><button type="button" class="mnb" data-min="ovRB" aria-label="Shrink this window down to the bottom of the screen" title="Shrink this window down to the bottom of the screen. Click it there to bring it back.">–</button><button class="x" data-close="ovRB">×</button></div>
  <div class="rbbody"><div id="rbList"></div><div class="rbmain"><div id="rbCtl"></div><div id="rbOut"></div>
-  <div class="rbfoot"><button type="button" id="rbSave">Save report</button><button type="button" id="rbPrint">Print</button><button type="button" id="rbCsv">Export to Excel</button><button type="button" id="rbDel">Delete this report</button><button type="button" id="rbClose">Close</button></div></div></div>
+  <div class="rbfoot"><button type="button" id="rbFull">Full page</button><button type="button" id="rbSave">Save report</button><button type="button" id="rbPrint">Print</button><button type="button" id="rbCsv">Export to Excel</button><button type="button" id="rbDel">Delete this report</button><button type="button" id="rbClose">Close</button></div></div></div>
 </div></div>
 
 <!-- reimbursables -->
@@ -932,7 +932,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.176';
+const VERSION='0.4.177';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -941,6 +941,7 @@ const VERSION='0.4.176';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.177',d:'Dec 23, 2026',items:[['<b>A saved report opens full page.</b>','Pick one under My saved reports and the report fills the window. Click Show settings at the bottom to get the dates, categories and the list of reports back.'],['<b>Any report can go full page.</b>','While you are setting one up, the same button says Full page.']]},
  {v:'0.4.176',d:'Dec 23, 2026',items:[['<b>A personal report made for your tax preparer.</b>','In Create a report, the Layout box has a new choice, Personal taxes. It shows income, what is not taxable (per diem and distributions, each with the reason), your donations, and personal card interest as one line for your preparer to decide on. Household spending stays off it.'],['<b>The full personal report is now called Income and expense.</b>','It still shows everything that came in and everything you spent.'],['<b>The Lines column is gone</b>','from the Company taxes, Personal taxes and Income and expense layouts.']]},
  {v:'0.4.175',d:'Dec 23, 2026',items:[['<b>Reports can be laid out for taxes.</b>','In Create a report there is a new Layout box. Company taxes puts income first, then expenses, then what the company paid the owner (paychecks, truck rent and per diem), and works out what is left. Distributions are listed below that, because they are not an expense. Personal shows the money that came to you from the company, your other income, and what you spent.'],['<b>Subtotal by main category.</b>','Pick Main category and every subcategory is added into the one above it, so all of Maintenance is one line.'],['<b>Lines with no category are shown by themselves.</b>','In the two new layouts they are listed at the bottom and are not counted in any total until you give them a category.']]},
  {v:'0.4.174',d:'Dec 23, 2026',items:[['<b>Find can look for more than one thing at a time.</b>','In Transaction find, press + beside the Find box to add another row. Each added row starts with a box that says and. Leave it on and to narrow the list down, like payee Pilot and amount more than 500. Switch it to or to widen it, like payee Pilot or payee Flying J. You can add up to five rows, and the minus button takes one out.'],['<b>Mixing and with or goes from the top down.</b>','Pilot, or Flying J, and more than 500 finds the lines from either one that are over 500.'],['<b>Replace still only says and,</b>','because every field you list there gets changed.'],['<b>Picking a name low on the list no longer closes the window.</b>','When the list of names hung down past the bottom of the Find window, clicking one there shut the whole window. Now it just picks the name.']]},
@@ -5849,8 +5850,11 @@ function crDates(s){const T=new Date(),y=T.getFullYear(),m=T.getMonth();
  let a=s.from||y+'-01-01',b=s.to||isoD(T);if(a>b)[a,b]=[b,a];return [a,b]}
 const crPK=r=>String(r.p||'').trim().toLowerCase(),crGK=r=>String(r.g||'').trim().toLowerCase();
 const crSaved=()=>(RPTS||[]).filter(r=>r.s&&r.s.type==='cr');
+/* 0.4.177: full page hides the settings and the list of reports so the report has the whole window */
+function crFull(on){const o=$('ovRB');o.classList.toggle('full',on);o.querySelector('.sh h2').textContent=on?'Report':'Create a report';$('rbFull').textContent=on?'Show settings':'Full page'}
 async function openCR(id,pre){if(RPTS===null)await loadRpts();CRID=null;CRPK=pre||'';CRU=pre?crPreset(pre):crDefault();CROPEN={};
  if(id){const r=crSaved().find(x=>x.id===id);if(r){CRID=r.id;CRU=Object.assign(crDefault(),r.s)}}
+ crFull(!!CRID);
  $('ovRpt').classList.remove('show');$('ovRB').classList.add('show');crCtl();await crRun(true)}
 const CRPRE=[['Spending',[['sp_cat','By category'],['sp_pay','By payee'],['sp_tag','By tag'],['sp_mon','By month']]],['Income',[['in_cat','By category'],['in_pay','By payee'],['in_mon','By month']]],['Transactions',[['tx_all','All transactions'],['tx_unc','Not cleared yet'],['tx_mon','This month']]]];
 const CRMORE=[['rpt','Profit and loss'],['tax','Tax summary'],['nw','Net worth'],['bot','Balance over time'],['bud','Budget'],['proj','Projected balance'],['pf','Crypto portfolio'],['rbl','Reimbursables owed'],['dt','Downtime claim'],['pdy','Per diem'],['mpg','Miles per gallon'],['gph','Hours per gallon']];
@@ -6002,7 +6006,7 @@ function crCsv(){const m=CRMODEL;if(!m)return;const s=CRU,q=x=>{x=String(x??'');
  else{L.push([CRGRP[s.grp],'Lines','Amount']);m.groups.forEach(g=>L.push([g.l,g.rows.length,n(g.tot)]));L.push(['Total',m.n,n(m.tot)])}
  const blob=new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download=(title.replace(/[^\w\s.-]/g,'').trim()||'Report')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-async function crSave(){crRead();const n=$('rbName').value.trim();if(!n){$('rbName').focus();toast('Type a name for the report first.');return}
+async function crSave(){crRead();const n=$('rbName').value.trim();if(!n){crFull(false);$('rbName').focus();toast('Type a name for the report first.');return}
  const cur=crSaved().find(r=>r.id===CRID),same=(RPTS||[]).find(r=>r.name.toLowerCase()===n.toLowerCase()&&r.id!==CRID);
  if(same&&!(await ask('Replace '+same.name+'?','You already have a saved report with that name. Its settings will be replaced with these.','Replace')))return;
  const keep=cur&&cur.name.toLowerCase()===n.toLowerCase();
@@ -6031,7 +6035,7 @@ MINOK.forEach(id=>{const o=$(id);if(!o)return;const x=o.querySelector(':scope > 
 document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>minWin(b.dataset.min));
 /* the Bank button brings a shrunk bank window back instead of starting over */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bankBtn,#wBank');if(!b||!document.querySelector('#minRow [data-mw="ovImp"]')||!IMP||IMP.acct!==REGACCT)return;e.preventDefault();e.stopPropagation();minBack('ovImp')},true);
-$('rbSave').onclick=crSave;$('rbDel').onclick=crDel;$('rbCsv').onclick=crCsv;$('rbClose').onclick=()=>$('ovRB').classList.remove('show');
+$('rbFull').onclick=()=>crFull(!$('ovRB').classList.contains('full'));$('rbSave').onclick=crSave;$('rbDel').onclick=crDel;$('rbCsv').onclick=crCsv;$('rbClose').onclick=()=>$('ovRB').classList.remove('show');
 $('rbPrint').onclick=()=>{document.body.classList.add('prt2');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('prt2'),300)},30)};
 /* ---------- downtime claim report ---------- */
 function dtDefault(){return {type:'dt',acc:'',back:'',lb:6,wd:'',mi:'',tow:'',rent:'',hot:'',oth:'',othd:''}}
