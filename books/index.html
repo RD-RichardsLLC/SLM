@@ -937,7 +937,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.182';
+const VERSION='0.4.183';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -946,6 +946,7 @@ const VERSION='0.4.182';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.183',d:'Dec 24, 2026',items:[['Quick-fill goes off the first letter only.','When you type in a category box or the pick-a-category window, the list now shows only names that start with what you typed. It no longer brings up names that just have those letters somewhere in the middle. For a sub-category, type the main category first, like Maint, then the colon and the sub-category.']]},
  {v:'0.4.182',d:'Dec 24, 2026',items:[['You can edit the category in the pick-a-category window.','Clicking a category now puts it in the box at the top instead of sending it straight off. Change the words there if you want, like backing out the sub-category and typing a new one, and Books offers to set it up. Then click Use this category. A double-click still picks it in one go. This is the same window everywhere it opens: receipts to review, Review, bank lines, New entry, splits, and Find.'],['The list stays put after you click.','It only narrows down when you type, so you can still scroll the whole list after picking one.']]},
  {v:'0.4.181',d:'Dec 24, 2026',items:[['Books installs with its own picture.','When you install Books from the browser onto your taskbar, desktop or phone, it now comes with the blue Books picture and opens in a window by itself. Before, the browser made up a plain letter B.']]},
  {v:'0.4.180',d:'Dec 24, 2026',items:[['The bank lines split can set up a new category.','Typing a category that is not in your list, like Auto (Personal): Registration, used to be thrown out with Line 1 needs a category. Now when you leave the box Books asks to set it up, the same as the register does, and the line keeps what you typed.'],['If you say no, the note names what you typed','so you can see why the line is still waiting.'],['Change category to, in the bank lines window, does the same.','A new name typed there and followed by a click on Change was dropped without a word. Now it asks to set the category up, and a name that is neither a category nor an account says so.']]},
@@ -1733,6 +1734,8 @@ const odoTxt=o=>o==null||o===''?'':Number(o).toLocaleString('en-US');
 function setCats(list){CATS={};CATN={};(list||[]).forEach(c=>{CATN[c.id]=c;if(!c.h)CATS[c.id]=c})}
 /* v0.1.97: category names compare the same with or without spaces around the colon, any capitals */
 const catNorm=t=>String(t||'').toLowerCase().replace(/\s*:\s*/g,':').replace(/\s+/g,' ').replace(/^ /,'');
+/* 0.4.183: quick-fill goes off the first character only. What is typed has to be the start of the category's full name, never the middle or the end. */
+const catStarts=(path,typed)=>{const p=catNorm(path),n=catNorm(typed);return p.startsWith(n)||p.replace(/[()]/g,'').startsWith(n.replace(/[()]/g,''))};
 const catHead=(c,nq)=>{const p=catNorm(c.path);return p.startsWith(nq)?2:p.split(':').pop().startsWith(nq)?1:0};
 /* v0.3.40: a category list opens where it fits on the screen (above the box if there's no room below) and is never cut off by the window it's in */
 function placeDrop(inp,drop){if(!inp||!drop)return;drop._inp=inp;const r=inp.getBoundingClientRect(),vh=innerHeight,vw=innerWidth,below=vh-r.bottom-10,above=r.top-10,up=below<220&&above>below,
@@ -1922,7 +1925,7 @@ function drawCats(){
  if(catOwn){const W=xNorm(q).split(' ').filter(Boolean),ac=Object.values(ACCTS).filter(a=>a.id!==catOwn&&!a.closed&&(!q||'transfer'.startsWith(q)||W.every(w=>acctWords(a).some(x=>x.startsWith(w)))));
   if(ac.length){h+='<div class="hd">Transfer to or from an account</div>';ac.forEach(a=>h+='<button class="acc'+(hit.id==='acct:'+a.id?' on':'')+'" data-id="acct:'+a.id+'">['+esc(a.name)+']</button>')}}
  Object.values(CATS).forEach(c=>{
-  if(q&&!catNorm(c.path).includes(catNorm(q)))return;
+  if(q&&!catStarts(c.path,q))return;
   if(c.side!==side){side=c.side;const co=(BADGE&&BADGE.name)||(META&&META.book&&(META.book.bn||META.book.name))||'';h+='<div class="hd">'+(side==='business'?'Company'+(co?' ('+esc(co)+')':''):'Personal')+'</div>'}
   h+='<button class="'+(c.path.includes(': ')?'sub':'')+(hit.id===c.id?' on':'')+'" data-id="'+c.id+'">'+esc(q?c.path:c.path.split(': ').pop())+'</button>';
  });
@@ -2620,7 +2623,7 @@ function spRowEl(i){
  // category cell (v0.1.97, like Quicken): it fills in the rest of the name as you type; a name that isn't there asks to be set up
  const ci=d.querySelector('[data-pc]'),drop=d.querySelector('.clistbox');let items=[],hi=0,dirty=false,busy=false;
  const show=()=>{const q=ci.value.slice(0,ci.selectionStart??ci.value.length).trim(),nq=catNorm(q);
-  items=Object.values(CATS).filter(c=>!nq||catNorm(c.path).includes(nq)||catNorm(c.path).replace(/[()]/g,'').includes(nq.replace(/[()]/g,'')));
+  items=Object.values(CATS).filter(c=>!nq||catStarts(c.path,q));
   items.sort((a,b)=>nq?(catHead(b,nq)-catHead(a,nq))||a.path.localeCompare(b.path):a.path.localeCompare(b.path));
   items=xferSug(q.replace(/[\[\]]/g,''),SP.acct).map(a=>({id:'acct:'+a.id,path:'['+a.name+']'})).concat(items).slice(0,50);hi=0;
   drop.innerHTML=items.length?items.map((c,k)=>'<button data-k="'+k+'" class="'+(k?'':'hi')+'">'+esc(c.path)+'</button>').join(''):'<div class="none">Not in your list. Press Tab and it asks to set it up.</div>';
@@ -2865,7 +2868,7 @@ function bindInline(r,focusId){
  /* v0.1.97 (like Quicken): fills in the rest of a name as you type; a category that isn't there asks to be set up */
  function showCats(){const nq=catNorm(ci.value.slice(0,ci.selectionStart??ci.value.length).trim()).replace(/^\[/,'').replace(/\]$/,'');
   const lab=x=>catNorm(x.label).replace(/^\[/,'');
-  items=allItems().filter(x=>!nq||lab(x).includes(nq));
+  items=allItems().filter(x=>!nq||lab(x).startsWith(nq)||lab(x).replace(/[()]/g,'').startsWith(nq.replace(/[()]/g,'')));
   if(nq)items.sort((x,y)=>((lab(y).startsWith(nq)?2:lab(y).split(':').pop().startsWith(nq)?1:0)-(lab(x).startsWith(nq)?2:lab(x).split(':').pop().startsWith(nq)?1:0)));
   items=items.slice(0,60);hi=0;
   drop.innerHTML=items.length?items.map((x,i)=>'<button data-i="'+i+'" class="'+(i===hi?'hi ':'')+(x.acc?'acc':'')+'">'+esc(x.label)+'</button>').join(''):'<div class="none">Not in your list. Press Tab and it asks to set it up.</div>';
@@ -2990,7 +2993,7 @@ function bindInline(r,focusId){
 
 function combo(inp,drop,arrow,getItems,curLabel,onPick){let hi=0,list=[];
  function show(all){const q=all?'':inp.value.trim().toLowerCase();
-  list=getItems().filter(a=>!q||a.label.toLowerCase().includes(q)).sort((x,y)=>q?(y.label.toLowerCase().startsWith(q))-(x.label.toLowerCase().startsWith(q)):0);
+  list=getItems().filter(a=>!q||a.label.toLowerCase().startsWith(q)).sort((x,y)=>q?(y.label.toLowerCase().startsWith(q))-(x.label.toLowerCase().startsWith(q)):0);
   hi=Math.max(0,all?list.findIndex(a=>a.cur):0);drop.innerHTML=list.length?list.map((a,i)=>'<button data-i="'+i+'" class="'+(i===hi?'hi':'')+(a.cur?' cur':'')+'">'+esc(a.label)+(a.right?'<span>'+a.right+'</span>':'')+'</button>').join(''):'<div class="none">Nothing matches.</div>';
   drop.style.display='block';drop.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(list[+b.dataset.i])});mark();}
  function hide(){drop.style.display='none'}
