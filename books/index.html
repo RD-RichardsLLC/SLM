@@ -18,6 +18,7 @@ input,select{font:inherit}
 .top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:12px 16px calc(12px);padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
 .top h1{margin:0;font-size:20px;font-weight:700;flex:1}
 .top .ver{font-size:12px;opacity:.8;font-weight:400;margin-left:6px}
+#ovCmp{z-index:310}.cmpnote{padding:0 16px 8px;font-size:13.5px;color:var(--sub);margin:0}.cmpnote:empty{display:none}#cmpNx{background:none;border:0;padding:6px 0 0;color:#1471b3;font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;text-align:left}#ovPic{z-index:400}#ovCmp .sheet{max-width:680px}#cmpBody{padding:0 16px;overflow:auto}.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmpc{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.cmph{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--sub);margin-bottom:8px}.cmpth{width:100%;height:170px;border-radius:8px;background:#efe3c6 center/contain no-repeat;border:1px solid var(--line);cursor:zoom-in;display:flex;align-items:center;justify-content:center;font-weight:700;color:#7a6650;margin-bottom:8px}.cmpl{font-size:17px;overflow-wrap:anywhere}.cmpa{font-size:22px;font-weight:800;margin:2px 0 6px}.cmpm{font-size:14px;color:var(--sub);line-height:1.5}.cmpq{font-size:13.5px;color:var(--sub);margin:10px 0 0}.cmpft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px 16px}.cmpft .btn,.cmpft .btn2{flex:1 1 auto;width:auto}@media(max-width:560px){.cmpgrid{grid-template-columns:1fr}}
 #ovBin .sheet{max-width:760px;height:min(86vh,720px)}#ovBin #binBody{flex:1;min-height:0}.binset{display:flex;align-items:center;gap:10px;padding:0 16px 10px;font-size:14px;font-weight:600}.binset .inp{width:auto;min-width:130px;padding:7px 10px}.binnote{padding:0 16px 8px;font-size:13.5px;color:var(--sub);line-height:1.4}.binft{border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:flex-end}.binft .btn2{width:auto;min-width:120px;margin:0}
 .binr{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}.binr .bm{flex:1;min-width:0}.binr .b1{display:flex;justify-content:space-between;gap:10px;font-weight:700}.binr .b1 span:first-child{overflow-wrap:anywhere}.binr .ba{white-space:nowrap}.binr .ba.pos{color:var(--green)}.binr .b2{font-size:13.5px;color:var(--sub);margin-top:2px;overflow-wrap:anywhere}.binr .btn{width:auto;margin:0;padding:9px 14px;font-size:14px;white-space:nowrap}
 .iconbtn{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px;line-height:1}
@@ -901,6 +902,9 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 
 <!-- 0.4.185: deleted transactions -->
 <div class="ov" id="ovBin"><div class="sheet"><div class="sh"><h2 id="binT">Deleted transactions</h2><button class="x" data-close="ovBin">×</button></div>
+<div class="ov" id="ovCmp"><div class="sheet"><div class="sh"><h2 id="cmpT">Is this receipt for this line?</h2><button class="x" id="cmpX" aria-label="Close">×</button></div>
+<p class="cmpnote" id="cmpN"></p><div id="cmpBody"></div>
+<div class="cmpft"><button class="btn" id="cmpYes">Yes, put the receipt on it</button><button class="btn2" id="cmpNo">No, it's a different one</button><button class="btn2" id="cmpLater">Close, decide later</button></div></div></div>
  <div class="binnote">Lines you delete from a register land here and stay <span id="binKeep">90 days</span>. Bring it back puts a line back exactly the way it was. After that a line is gone for good.</div>
  <div class="binset"><label for="binDays">Keep deleted lines for</label><select class="inp" id="binDays"><option value="7">A week</option><option value="30">30 days</option><option value="90">90 days</option></select></div>
  <div class="sb" id="binBody"></div>
@@ -946,7 +950,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.185';
+const VERSION='0.4.186';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -955,6 +959,7 @@ const VERSION='0.4.185';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.186',d:'Dec 24, 2026',items:[['Nothing from Receipt Box goes into the register by itself.','Every receipt you send from Receipt Box now waits in Receipts to review until you send it in from there. Books no longer adds the line for you.'],['A receipt that is already in the register comes up to compare.','If a receipt you sent lines up with a line already in Books, a window opens with the receipt on one side and the line on the other, and asks: Is this receipt for this line? Yes puts the picture on that line. No leaves the line alone and keeps the receipt in Receipts to review, to go in as a new line. Close, decide later asks again next time.']]},
  {v:'0.4.185',d:'Dec 24, 2026',items:[['Deleted transactions.','A line you delete from a register is now kept, 90 days unless you change it. Click Tools, Deleted transactions. It lists every deleted line from every account, newest first, with the account, category and when it was deleted. Bring it back puts a line back exactly the way it was, with its splits, its receipt and the other side of a transfer. At the top of that window you pick how long deleted lines are kept: a week, 30 days or 90 days. After that a line is gone for good.']]},
  {v:'0.4.184',d:'Dec 24, 2026',items:[['Rename a category right in the pick-a-category window.','Click a category, change its name in the box, and Books now asks: Rename it, or Set up new category. Rename changes that one category everywhere, and it tells you first how many lines use it. Example: click Maint & Repairs: Repairs & Parts, back out Repairs & Parts, type Parts, click Rename it.'],['A receipt you send again stops for review.','If you delete a line that came from a receipt and then send that receipt again from Receipt Box, it now waits in Receipts to review. It no longer goes straight into the register.']]},
  {v:'0.4.183',d:'Dec 24, 2026',items:[['Quick-fill goes off the first letter only.','When you type in a category box or the pick-a-category window, the list now shows only names that start with what you typed. It no longer brings up names that just have those letters somewhere in the middle. For a sub-category, type the main category first, like Maint, then the colon and the sub-category.']]},
@@ -1983,22 +1988,57 @@ async function loadReceipts(){
  bellDraw();if(TAB==='review'&&$('main')&&!$('rbBan')&&RCPTS.length)drawReview();
  if($('ovRcpt').classList.contains('show'))drawReceipts();
 }
-/* 0.1.54: receipts the driver already OK'd in Receipt Box go straight in, no second review.
-   Bank line found -> the receipt is attached to it. No bank line -> a new line in the account it was paid from.
-   Only when Books can't tell the account (or there's no total) does it stay in "to review". */
-let AUTOING=false;
+/* 0.4.186: nothing from Receipt Box goes into the register by itself any more. Every receipt waits in Receipts to review.
+   One the driver OK'd on the phone that lines up with a line already in the register comes up in its own window, receipt beside line:
+   Yes puts the picture on that line. No leaves it in Receipts to review, set to go in as a new line. */
+let CMPQ=[],CMPI=0,CMPMI=0,CMPBUSY=false;
+const cmpNoGet=()=>{try{return JSON.parse(localStorage.getItem('bk_cmpno')||'[]')}catch(e){return []}};
+const cmpNoAdd=id=>{try{const a=cmpNoGet().filter(x=>x!==id);a.push(id);localStorage.setItem('bk_cmpno',JSON.stringify(a.slice(-300)))}catch(e){}};
+const dYear=d=>d?fd(d)+', '+String(d).slice(0,4):'No date';
 async function autoReceipts(){
- if(AUTOING||!Object.keys(ACCTS).length)return;AUTOING=true;let n=0;
- try{for(const x of RCPTS.filter(r=>r.ok)){
-  try{const g=rcGuess(x),m=x.m&&x.m[0];
-   if(m){await rpc('books_receipt_attach',{p_receipt:x.id,p_txn:m.id,p_cat:m.xfer?null:(m.c||g.cat||null)});n++}
-   else if(g.acct&&+x.a>0){await rpc('books_receipt_new',{p_receipt:x.id,p_acct:g.acct,p_date:x.d||String(x.taken).slice(0,10),p_payee:(g.payee||x.store||'Receipt').trim(),p_amount:+x.a,p_cat:g.cat||null,p_memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':''].filter(Boolean).join(' · ')});n++}
-   else continue;
-   RCPTS=RCPTS.filter(r=>r.id!==x.id);
-  }catch(e){console.log('receipt stays in review',x.id,e.message)}
- }}finally{AUTOING=false}
- if(n){toast(n+(n===1?' receipt':' receipts')+' from Receipt Box went into your register');if(TAB==='review')drawReview();else if(TAB==='reg')drawReg(true);reloadMetaQuiet()}
+ if(!Object.keys(ACCTS).length||$('ovCmp').classList.contains('show'))return;
+ const no=new Set(cmpNoGet());
+ CMPQ=RCPTS.filter(r=>r.ok&&r.m&&r.m.length&&!no.has(r.id)).map(r=>r.id);CMPI=0;CMPMI=0;
+ if(!CMPQ.length)return;
+ document.body.appendChild($('ovCmp'));$('ovCmp').classList.add('show');drawCmp();
+ picUrls(RCPTS.filter(r=>CMPQ.includes(r.id)).map(x=>x.thumb||x.photo).filter(p=>p&&!/\.pdf$/i.test(p))).then(()=>{if($('ovCmp').classList.contains('show'))drawCmp()});
 }
+function cmpCur(){while(CMPI<CMPQ.length){const x=RCPTS.find(r=>r.id===CMPQ[CMPI]);if(x&&x.m&&x.m.length)return x;CMPI++;CMPMI=0}return null}
+function cmpClose(){$('ovCmp').classList.remove('show');bellDraw();if(TAB==='review')drawReview();else if(TAB==='reg')drawReg(true);if($('ovRcpt').classList.contains('show'))drawReceipts()}
+function drawCmp(){
+ const x=cmpCur();if(!x){cmpClose();return}
+ if(CMPMI>=x.m.length)CMPMI=0;const m=x.m[CMPMI],g=rcGuess(x),left=CMPQ.length-CMPI;
+ const pk=x.thumb||x.photo,th=pk&&PICS[pk],pdf=/\.pdf$/i.test(x.photo||''),cat=m.xfer?'':catName(m.c||g.cat);
+ $('cmpT').textContent='Is this receipt for this line?';
+ $('cmpN').textContent=left>1?left+' receipts to check. This is the first.':'';
+ $('cmpBody').innerHTML='<div class="cmpgrid"><div class="cmpc"><div class="cmph">Your receipt</div>'+
+   '<div class="cmpth" id="cmpPic" '+(th?'style="background-image:url(\''+th+'\')"':'')+' title="Click to see it bigger">'+(th?'':pdf?'PDF':CLIPSVG)+'</div>'+
+   '<div class="cmpl"><b>'+esc(x.store||'Receipt')+'</b></div><div class="cmpa">'+(x.a!=null?money(-x.a):'')+'</div>'+
+   '<div class="cmpm">'+dYear(x.d)+(x.city?'<br>'+esc(x.city)+(x.st?', '+esc(x.st):''):'')+(x.pw?'<br>'+esc(x.pw)+(x.l4?' ··'+esc(x.l4):''):'')+(x.inv?'<br>Receipt no. '+esc(x.inv):'')+'</div></div>'+
+  '<div class="cmpc"><div class="cmph">Already in Books</div>'+
+   '<div class="cmpl"><b>'+esc(m.p||'(no payee)')+'</b></div><div class="cmpa">'+money(m.a)+'</div>'+
+   '<div class="cmpm">'+dYear(m.d)+'<br>'+esc(acctName(m.acct))+(cat?'<br>'+esc(cat):'')+'</div>'+
+   (x.m.length>1?'<button class="lk" id="cmpNx">Show the next line it could be ('+(CMPMI+1)+' of '+x.m.length+')</button>':'')+'</div></div>'+
+  '<p class="cmpq">Yes puts the receipt picture on that line. No leaves the line alone and keeps the receipt in Receipts to review, to go in as a new line.</p><p class="err" id="cmpErr"></p>';
+ $('cmpPic').onclick=()=>showPic(x.photo);
+ if($('cmpNx'))$('cmpNx').onclick=()=>{CMPMI=(CMPMI+1)%x.m.length;drawCmp()};
+ $('cmpYes').disabled=$('cmpNo').disabled=false;
+}
+async function cmpYes(){
+ const x=cmpCur();if(!x||CMPBUSY)return;const m=x.m[CMPMI],g=rcGuess(x);CMPBUSY=true;$('cmpYes').disabled=$('cmpNo').disabled=true;
+ try{await rpc('books_receipt_attach',{p_receipt:x.id,p_txn:m.id,p_cat:m.xfer?null:(m.c||g.cat||null)});
+  RCPTS=RCPTS.filter(r=>r.id!==x.id);delete RCX[x.id];
+  /* a line can only carry one receipt: drop it from the other receipts' matches */
+  RCPTS.forEach(r=>{if(r.m)r.m=r.m.filter(t=>t.id!==m.id)});
+  toast('The receipt is on the '+(m.p||'line')+' line in '+acctName(m.acct)+'.');CMPI++;CMPMI=0;reloadMetaQuiet();drawCmp();
+ }catch(e){$('cmpErr').textContent=e.message;$('cmpYes').disabled=$('cmpNo').disabled=false}
+ finally{CMPBUSY=false}
+}
+function cmpNo(){
+ const x=cmpCur();if(!x||CMPBUSY)return;cmpNoAdd(x.id);if(RCX[x.id])RCX[x.id].mode='new';
+ toast('Left in Receipts to review, to go in as a new line.');CMPI++;CMPMI=0;drawCmp();
+}
+$('cmpYes').onclick=cmpYes;$('cmpNo').onclick=cmpNo;$('cmpX').onclick=$('cmpLater').onclick=cmpClose;
 function rbBanner(){
  if(!RCPTS.length)return '';
  return '<button class="rbban" id="rbBan"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>'+RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' to review</b><small>From Receipt Box</small></div><span class="go">Review ›</span></button>';
@@ -2070,7 +2110,7 @@ function rcGuess(x){
  return {acct,payee:hist?hist.p:(x.store||''),cat:x.cid||(hist&&hist.c)||catByPath(x.cat||'')||catByPath(RBCAT[x.cat]||'')||null};
 }
 function openReceipts(){
- RCX={};RCPG=0;RCAC=null;RCPTS.forEach(x=>{const g=rcGuess(x),m=x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':'',+x.rg>0?'reefer '+x.rg+' gal':''].filter(Boolean).join(' · ')}});
+ RCX={};RCPG=0;RCAC=null;const cno=new Set(cmpNoGet());RCPTS.forEach(x=>{const g=rcGuess(x),m=!cno.has(x.id)&&x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':'',+x.rg>0?'reefer '+x.rg+' gal':''].filter(Boolean).join(' · ')}});
  $('ovRcpt').classList.add('show');drawReceipts();
  picUrls(RCPTS.map(x=>x.thumb||x.photo).filter(p=>p&&!/\.pdf$/i.test(p))).then(drawReceipts);
 }
