@@ -932,7 +932,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.179';
+const VERSION='0.4.180';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -941,6 +941,7 @@ const VERSION='0.4.179';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.180',d:'Dec 24, 2026',items:[['<b>The bank lines split can set up a new category.</b>','Typing a category that is not in your list, like Auto (Personal): Registration, used to be thrown out with Line 1 needs a category. Now when you leave the box Books asks to set it up, the same as the register does, and the line keeps what you typed.'],['<b>If you say no, the note names what you typed</b>','so you can see why the line is still waiting.'],['<b>Change category to, in the bank lines window, does the same.</b>','A new name typed there and followed by a click on Change was dropped without a word. Now it asks to set the category up, and a name that is neither a category nor an account says so.']]},
  {v:'0.4.179',d:'Dec 24, 2026',items:[['<b>Replace can set up a new category.</b>','In Find and replace, typing a category that is not in your list left the Replace button grey with nothing to say why. Now the button stays lit, a note says the category is new, and pressing Replace asks to set it up first and then goes on to the change.']]},
  {v:'0.4.178',d:'Dec 24, 2026',items:[['<b>Tax reports have their own spot.</b>','In Create a report, the list on the left has a new group called Tax reports, kept apart from My saved reports. The Save in box beside the report name picks which one a report goes in.'],['<b>Subtotal by main category with subcategories.</b>','In the Company taxes, Personal taxes and Income and expense layouts, this shows each main category with its subcategories listed under it, like Interest with Business Loan and Credit Card under it.']]},
  {v:'0.4.177',d:'Dec 23, 2026',items:[['<b>A saved report opens full page.</b>','Pick one under My saved reports and the report fills the window. Click Show settings at the bottom to get the dates, categories and the list of reports back.'],['<b>Any report can go full page.</b>','While you are setting one up, the same button says Full page.']]},
@@ -3278,7 +3279,7 @@ function drawImport(){
  $('impDelB').disabled=!IMP.delL.length;$('impDelB').textContent=IMP.delL.length?'Delete '+IMP.delL.length+(IMP.sel&&IMP.sel.size?' selected':' checked'):'Delete';
  $('impSplit').disabled=tg.length!==1;
  $('impSplit').title=tg.length===1?'Split this line into more than one category':(tg.length?'Split works on one line at a time \u2014 tick just one ('+tg.length+' are picked now)':'Split works on one line at a time \u2014 tick the line you want');
- $('impApply').disabled=rdy||plainN?false:!(tg.length&&(doN||IMP.fc));$('impApply').classList.toggle('send',!!(rdy||plainN));$('impReadyX').hidden=!rdy;
+ $('impApply').disabled=rdy||plainN?false:!(tg.length&&(doN||IMP.fc||ispRawNew($('impCat').value)));$('impApply').classList.toggle('send',!!(rdy||plainN));$('impReadyX').hidden=!rdy;
  $('impApply').textContent=rdy?'Send '+IMP.ready.length+(IMP.ready.length===1?' line':' lines')+' to register':plainN?'Send '+plainN+(plainN===1?' line':' lines')+' to register':'Change '+tg.length+(IMP.sel.size?' selected':(tg.length===1?' line':' lines'));
  const qaSkip=qa?IMP.rows.filter(o=>(o.dup||o.match)&&impAmtHit(o)).length:0;
  if(q)h+='<div class="fbar impshow">Showing '+sh.length+' of '+nw.length+' lines'+(IMP.qs&&IMP.qs.size?' for '+IMP.qs.size+' payees':(IMP.q||'').trim()?' with “'+esc(IMP.q.trim())+'” in the payee':'')+esc(impAmtTxt())+'</div>';
@@ -4146,10 +4147,18 @@ function ispFind(t){t=String(t||'').trim();if(!t)return null;
  const mx=t.match(/^Transfer:\s*\[(.+)\]$/);
  if(mx){const a=Object.values(ACCTS).find(x=>x&&x.name===mx[1]);return a?'acct:'+a.id:null}
  const q=catNorm(t),c=Object.values(CATS).find(x=>catNorm(x.path)===q);return c?c.id:null}
+/* 0.4.180: a category typed on a split line that is not in the list. Offer to set it up, once per name */
+function ispRawNew(t){const raw=String(t||'').trim().replace(/\s*:\s*/g,': ');return raw&&!ispFind(raw)&&!/[\[\]]/.test(raw)&&!/^transfers?(:|$)/i.test(raw)?raw:null}
+async function ispNewCat(i){const pt=ISP.parts[i],raw=pt&&ispRawNew(pt.t);if(!raw||ISP.asking||pt.askd===raw)return;
+ ISP.asking=true;pt.askd=raw;let id=null;try{id=await catSetUp(raw)}catch(er){toast(er.message)}ISP.asking=false;
+ if(!ISP.parts.includes(pt))return;const at=ISP.parts.indexOf(pt);
+ if(id){pt.t=catName(id)||raw;pt.seen=true;ispCatList();ispDraw();const f=$('ispRows').querySelector('[data-im="'+at+'"]');if(f)f.focus()}
+ else{pt.seen=true;ispSum();const f=$('ispRows').querySelector('[data-ic2="'+at+'"]');if(f)f.focus()}}
 function ispDraw(){
  $('ispRows').innerHTML=ISP.parts.map((pt,i)=>'<div class="isprow"><input class="inp" list="ispCatL" data-ic2="'+i+'" placeholder="Category" autocomplete="off" value="'+esc(pt.t||'')+'"><input class="inp" list="impMemoL" data-im="'+i+'" placeholder="Memo" autocomplete="off" value="'+esc(pt.m||'')+'"><input class="inp" list="impTagL" data-ig="'+i+'" placeholder="Tag" autocomplete="off" value="'+esc(pt.g||'')+'"><input class="inp" data-ia="'+i+'" inputmode="decimal" placeholder="0.00" autocomplete="off" value="'+esc(pt.a||'')+'"><button type="button" class="xrow" data-ix="'+i+'" title="Take this line out" aria-label="Take this line out">&times;</button></div>').join('');
  $('ispRows').querySelectorAll('[data-ic2]').forEach(e=>{e.oninput=()=>{ISP.parts[+e.dataset.ic2].t=e.value;ispSum()};
-  e.onblur=()=>{const pt=ISP.parts[+e.dataset.ic2];if(pt){pt.seen=true;ispSum()}}});
+  e.onblur=()=>{const pt=ISP.parts[+e.dataset.ic2];if(pt){pt.seen=true;ispSum()}};
+  e.onchange=()=>ispNewCat(+e.dataset.ic2)});
  $('ispRows').querySelectorAll('[data-ia]').forEach(e=>{
   /* 0.4.145: while you are still typing an amount the figures keep up, but the remainder
      holds off going red and the add-a-line button stays away until you tab out */
@@ -4200,7 +4209,8 @@ function ispSum(){
  const miss=[];ISP.parts.forEach((pt,i)=>{
   const txt=String(pt.t||'').trim(),amt=Math.abs(ispNum(pt.a))>0;
   if(pt.seen&&(amt||txt)&&!ispFind(pt.t))miss.push(i+1)});
- const lines=miss.length===1?'Line '+miss[0]+' needs a category'
+ const one=miss.length===1?ispRawNew(ISP.parts[miss[0]-1].t):null;
+ const lines=miss.length===1?(one?'Line '+miss[0]+': "'+esc(one)+'" is not in your category list':'Line '+miss[0]+' needs a category')
    :'Lines '+miss.slice(0,-1).join(', ')+' and '+miss[miss.length-1]+' need a category';
  if(over>0)tail='<span class="left">'+money(over)+' too much</span>';
  else if(miss.length)tail='<span class="left">'+lines+'</span>';
@@ -4238,6 +4248,9 @@ $('ispMem').onchange=ispSum;
 $('ispNo').onclick=()=>$('ovIsp').classList.remove('show');
 $('cgkNo').onclick=()=>{$('ovCgk').classList.remove('show');CGKQ.shift();setTimeout(cgkNext,300)};
 $('ispGo').onclick=async()=>{
+ if(ISP.asking)return;
+ /* a new name that was never offered (typed, then straight to Save) gets its offer now */
+ for(let i=0;i<ISP.parts.length;i++){const pt=ISP.parts[i];if(ispRawNew(pt.t)&&Math.abs(ispNum(pt.a))>0&&pt.askd!==ispRawNew(pt.t)){await ispNewCat(i);if(ispRawNew(pt.t))return}}
  if(ispSum()!==0)return;
  const sgn=ISP.amt<0?-1:1,tot=Math.abs(ISP.amt);
  const parts=ISP.parts.filter(pt=>String(pt.t||'').trim()&&Math.abs(ispNum(pt.a))>0).map(pt=>({c:ispFind(pt.t),a:Math.round(Math.abs(ispNum(pt.a))*100)/100*sgn,m:String(pt.m||'').trim(),g:String(pt.g||'').trim()}));
@@ -4255,7 +4268,13 @@ $('ispGo').onclick=async()=>{
   flash('Split into '+parts.length+' lines'+($('ispMem').checked?', and remembered for '+ISP.row.p:''));
   IMP.ready=null;drawImport();}
  catch(e){$('ispErr').textContent=e.message;$('ispGo').disabled=false}};
-$('impApply').onclick=async()=>{const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$('impTag').value.trim(),mmv=$('impMemo').value.trim(),rfv=$('impRef').value.trim();
+$('impApply').onclick=async()=>{
+ /* 0.4.180: a category typed in Change category to and never picked from the list. It used to be dropped without a word */
+ {const t=$('impCat').value.trim();if(t&&!IMP.fc){const raw=ispRawNew(t);$('impCatSug').hidden=true;
+   if(!raw){$('impErr').textContent='"'+t+'" is not a category or an account in your list. Pick one from the list, or clear the box.';$('impCat').focus();return}
+   let id=null;try{id=await catSetUp(raw)}catch(er){toast(er.message)}
+   if(!id){$('impCat').focus();return}IMP.fc=id;$('impCat').value=catName(id)||raw;$('impErr').textContent=''}}
+ const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$('impTag').value.trim(),mmv=$('impMemo').value.trim(),rfv=$('impRef').value.trim();
  if(!nm&&!fc&&!tgv&&!mmv&&!rfv&&!$('impCat').value.trim()&&!(IMP.ready&&IMP.ready.length)){const P=impTargets().filter(o=>!o.off);if(P.length)IMP.ready=P.slice()}
  if(!nm&&!fc&&!tgv&&!mmv&&!rfv&&IMP.ready&&IMP.ready.length){const R=IMP.ready.filter(o=>!o.dup),bt=crypto.randomUUID();$('impApply').disabled=true;$('impErr').textContent='';
   try{let n=0;for(let i=0;i<R.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:R.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x,g:o.g||'',s:o.s&&o.s.length>1?o.s:null})),p_batch:bt});
