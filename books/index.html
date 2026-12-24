@@ -620,7 +620,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #ovImp .closebar{justify-content:flex-start;flex-wrap:wrap;row-gap:6px}#ovImp .closebar .imptools{flex-wrap:nowrap}
 .wgrip{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:90px;height:12px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;z-index:5}.wgrip:before{content:'';width:46px;height:4px;border-radius:3px;background:#b8c3d4}.wgrip:hover:before{background:#1471b3}.sheet>.sb{flex:1 1 auto;min-height:0}
 #bankBtn{position:relative}.bkn{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#d62828;color:#fff;font-size:12px;font-weight:700;text-align:center}
-.wreg .line,.reg .line,.cln[data-cl]{cursor:default}.cln[data-cl]{user-select:none}.wreg .wl.here,.reg .line.here,.creg .cln.here{box-shadow:inset 3px 0 0 #9fb3cc}.lockhint{margin-left:16px;color:var(--sub);font-weight:400}.lockhint.on{background:#fff3bf;color:#7a4b00;font-weight:700;border-radius:6px;padding:3px 8px}/* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}.top{z-index:9}@media (min-width:900px){.tabs{z-index:10}}
+.wreg .line,.reg .line,.cln[data-cl]{cursor:default}.cln[data-cl]{user-select:none}.wreg .wl.here,.reg .line.here,.creg .cln.here{box-shadow:inset 3px 0 0 #9fb3cc}.locktip{position:fixed;left:0;top:0;z-index:60;max-width:min(320px,calc(100vw - 16px));background:#fff3bf;color:#7a4b00;border:1px solid #e6c65a;font-weight:700;font-size:14px;line-height:1.35;border-radius:8px;padding:7px 11px;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none}.locktip[hidden]{display:none}/* 0.4.36: the Showing N of N bar stays at the bottom of the screen, and the drop-downs above open over it */.reglist{display:flex;flex-direction:column;min-height:calc(100vh - var(--tbh,61px) - 56px)}.reglist>.regcount{margin-top:auto}.reglist>.regbar{z-index:8}.top{z-index:9}@media (min-width:900px){.tabs{z-index:10}}
 /* 0.4.38: new look */
 .impbtn{border:1px solid #c9d6e6!important;border-style:solid!important;background:#fff!important;color:var(--blue2,#1471b3)}.impbtn:hover{background:#f1f6fc!important;border-color:#9bbcd9!important}
 #bankBtn{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}#bankBtn:hover{filter:brightness(1.08)}
@@ -931,7 +931,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.172';
+const VERSION='0.4.173';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -940,6 +940,7 @@ const VERSION='0.4.172';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.173',d:'Dec 23, 2026',items:[['<b>The locked-line message pops up by your mouse now.</b>','Click a saved line once and a small note right by the pointer says to use Ctrl + double-click to open it. It goes away by itself. The message that used to sit in the bar at the bottom is gone.'],['<b>Half of a split tells you where to open it.</b>','Some lines, like the per diem half of a paycheck, can only be changed from the other account. The note by the mouse now names that account and the line to open there.'],['<b>On a phone or tablet the note comes up where you tap,</b>','and says to double-tap.']]},
  {v:'0.4.172',d:'Dec 23, 2026',items:[['<b>Saved lines in every register are locked.</b>','A stray tap on the touchpad can no longer open one. Hold Ctrl and double-click a line to change it. One click only marks it, and a double-click without Ctrl lights up the reminder at the bottom. This goes for every bank, card, loan and crypto register, any account you add later, and lines that come in from the bank or a statement. New lines you are typing in work the way they always have.'],['<b>An open line locks itself again.</b>','Saving it, or clicking off it when you have not changed anything, closes it. If you have typed something it stays open until you save or cancel. Going to the other side of a transfer now takes you to the line without opening it.'],['<b>On a phone or tablet it is a double tap,</b>','since there is no Ctrl key.']]},
  {v:'0.4.171',d:'Dec 23, 2026',items:[['<b>A plus button in Find and Replace changes several fields at once.</b>','After Find all, the Replace row at the bottom has a + at the end. Press it and another row opens under it, starting with and. Pick a field there and what to change it to, and press + again for more, up to every field there is. The minus takes a row out. Pressing Replace shows you every change before anything is saved, and one Undo puts all of them back.'],['<b>The green message after a Replace can be read again.</b>','It was green writing on a blue bar. It is now plain green, and a field that was blank before shows as (blank) in the window that asks first.']]},
  {v:'0.4.170',d:'Dec 22, 2026',items:[['<b>A new category made from a personal account is personal.</b>','Setting up a new category always made it a company category on a tax line, no matter which account you were in, unless you changed the box yourself. Now, when you are in a personal account (its register, its bank window, or Find opened from it), the box comes up already set to Personal, not on a tax form, and says so. In a company account it works as before. You can still change it in the box either way.']]},
@@ -2179,17 +2180,16 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
  $('main').querySelectorAll('[data-docs]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=REGROWS.find(x=>x.id===b.dataset.docs);const d=lineDocs(r);if(d.length===1)showDoc(d[0]);else openDocs(b.dataset.docs)});
  $('main').querySelectorAll('[data-r]').forEach(b=>{b.onmousedown=e=>{if(e.shiftKey&&WIDE())e.preventDefault();if(WIDE()&&INL&&INL!==b.dataset.r&&$('iRow'))e.preventDefault()};b.onclick=e=>{const r=REGROWS.find(x=>x.id===b.dataset.r);
   if(e.target.closest('button,a,input'))return;
-  if(tapTwice(b.dataset.r)){regOpen(r,b,e.target);return}
+  if(tapTwice(b.dataset.r)){regOpen(r,b,e.target,e);return}
   if(WIDE()&&(e.ctrlKey||e.metaKey||e.shiftKey)&&!b.classList.contains('iline')){selClick(b.dataset.r,e.shiftKey,!e.shiftKey);return}
   /* v0.3.38: while a line is open, a click on another line does nothing, so a stray tap can't throw away what you're typing */
   if(regBusy()){regNag();return}
   /* 0.4.172: a saved line is locked. One click only marks it; Ctrl and a double-click opens it. */
   if(INL&&INL!=='new'&&$('iRow')){INL=null;drawReg(false);return}
   if(SEL.size){SEL.clear();SELA=null;$('main').querySelectorAll('.wl.sel').forEach(x=>x.classList.remove('sel'));drawSelBar()}
-  $('main').querySelectorAll('.line.here').forEach(x=>x.classList.remove('here'));b.classList.add('here')};
+  $('main').querySelectorAll('.line.here').forEach(x=>x.classList.remove('here'));b.classList.add('here');lockNote(e,r)};
   b.ondblclick=e=>{if(e.target.closest('button,a,input')||TOUCH())return;
-   if(e.ctrlKey||e.metaKey){regOpen(REGROWS.find(x=>x.id===b.dataset.r),b,e.target);return}
-   if(!e.shiftKey&&!regBusy())lockNote()}});
+   if(e.ctrlKey||e.metaKey)regOpen(REGROWS.find(x=>x.id===b.dataset.r),b,e.target,e)}});
  {const ids=new Set([...$('main').querySelectorAll('[data-r]')].map(x=>x.dataset.r));[...SEL].forEach(i=>{if(!ids.has(i))SEL.delete(i)});drawSelBar()}
  if($('iRow')){const f=INLFOCUS;INLFOCUS=null;bindInline(INL==='new'?null:REGROWS.find(x=>x.id===INL),f)}
 }
@@ -2197,17 +2197,25 @@ async function drawReg(fetchRows){if(fetchRows&&drawReg._a!==REGACCT){REGFILT=''
    A stray tap on the touchpad used to open a line. Now it takes Ctrl and a double-click, in every
    register. A phone or tablet has no Ctrl key, so there it is a double tap. */
 const TOUCH=()=>matchMedia('(hover: none) and (pointer: coarse)').matches;
-const lockHint=()=>'<span class="lockhint">\uD83D\uDD12 '+(TOUCH()?'Double-tap':'Ctrl + double-click')+' a line to change it</span>';
-function lockNote(){const h=document.querySelector('.lockhint');if(!h)return;h.classList.remove('on');void h.offsetWidth;h.classList.add('on');clearTimeout(lockNote._t);lockNote._t=setTimeout(()=>h.classList.remove('on'),2500)}
+/* 0.4.173: the reminder pops up by the mouse on the first click, not down in the bottom bar */
+function lockHide(){clearTimeout(lockNote._t);const t=$('lockTip');if(t)t.hidden=true}
+function lockNote(e,r){let t=$('lockTip');if(!t){t=document.createElement('div');t.id='lockTip';t.className='locktip';t.setAttribute('role','status');document.body.appendChild(t)}
+ const how=TOUCH()?'Double-tap':'Ctrl + double-click';
+ t.textContent='\uD83D\uDD12 '+(r&&r.so?'Part of a split. To change it, go to '+acctName(r.t)+' and open the '+(r.p||'split')+' line there.':how+' to open this line.');
+ t.hidden=false;const w=t.offsetWidth,h=t.offsetHeight,W=document.documentElement.clientWidth,H=window.innerHeight;
+ let x=e.clientX+14,y=e.clientY+18;if(x+w>W-8)x=Math.max(8,W-8-w);if(y+h>H-8)y=Math.max(8,e.clientY-h-12);
+ t.style.left=x+'px';t.style.top=y+'px';clearTimeout(lockNote._t);lockNote._t=setTimeout(lockHide,r&&r.so?6000:3000)}
+document.addEventListener('scroll',lockHide,true);document.addEventListener('keydown',e=>{if(e.key!=='Control'&&e.key!=='Meta')lockHide()});
+document.addEventListener('mousedown',lockHide,true);
 let TAP1={id:null,t:0};
 function tapTwice(id){if(!TOUCH())return false;const t=Date.now(),yes=TAP1.id===id&&t-TAP1.t<500;TAP1=yes?{id:null,t:0}:{id,t};return yes}
 /* a line that is open with something typed in it is never thrown away by a click somewhere else */
 function regBusy(){const o=$('iRow');return !!(WIDE()&&INL&&o&&o._dirty&&o._dirty())}
 function regNag(){const o=$('iRow');o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash');toast('Finish this line first: Enter saves it, Esc cancels.')}
-function regOpen(r,b,t){if(!r)return;clearTimeout(SELT);
+function regOpen(r,b,t,e){if(!r)return;clearTimeout(SELT);lockHide();
  if(regBusy()){regNag();return}
  if(SEL.size){SEL.clear();SELA=null}
- if(r.so){drawReg(false);toast('This line is part of a split in '+acctName(r.t)+'. Open that account and change the split there.');return}
+ if(r.so){drawReg(false);lockNote(e,r);return}
  if(WIDE()){INL=r.id;INLFOCUS=clickField(t,b);drawReg(false)}else openEntry(r)}
 /* clicking off an open line that was not changed locks it again */
 document.addEventListener('click',e=>{if(!INL||INL==='new'||TAB!=='reg'||document.querySelector('.ov.show'))return;
@@ -4198,7 +4206,7 @@ $('impGo').onclick=async()=>{
    Coins sent to your own wallets carry what they cost with them (no gain). Nothing here touches the money register. */
 /* 0.3.70: how many transactions, like Quicken shows under its register */
 function tcount(n){n=+n||0;return n.toLocaleString('en-US')+(n===1?' transaction':' transactions')}
-function regCount(shown,all,end,lock){return '<div class="regcount" id="regCount">'+(shown===all?'<b>'+tcount(all)+'</b>':'Showing <b>'+shown.toLocaleString('en-US')+'</b> of '+tcount(all))+(lock?lockHint():'')+(end!=null?'<span class="regend" id="regEnd">Ending balance <b>'+end+'</b></span>':'')+'</div>'}
+function regCount(shown,all,end){return '<div class="regcount" id="regCount">'+(shown===all?'<b>'+tcount(all)+'</b>':'Showing <b>'+shown.toLocaleString('en-US')+'</b> of '+tcount(all))+(end!=null?'<span class="regend" id="regEnd">Ending balance <b>'+end+'</b></span>':'')+'</div>'}
 const isInv=a=>!!a&&/^(invest|crypto|brokerage)$/.test(a.kind||'');
 const COINNM={FLR:'Flare',XRP:'XRP',USD:'Cash (dollars)',SGB:'Songbird',KAVA:'Kava',XCN:'Onyxcoin',ACH:'Alchemy Pay',RLUSD:'RLUSD',USDC:'USDC',USBC:'USBC',EXFI:'EXFI',BTC:'Bitcoin',ETH:'Ether',SOLO:'Sologenic',USDT:'USDT',XLM:'Stellar',JASMY:'JasmyCoin',SWFTC:'SwftCoin',CSC:'CasinoCoin',XDC:'XDC',XCORE:'XCORE'};
 const STABLE=new Set(['USD','USDC','USDT','RLUSD']);
@@ -4320,8 +4328,8 @@ async function drawCoinReg(fetchRows,wrap,side,PICK){
  a.cn=COIN.lines.length;pinVars();dbl2($('cwNow'),()=>showPick(a.id,coins,C.hold,()=>drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)));bindAcctPills();if($('chkBtn'))$('chkBtn').onclick=e=>walletCheck(a,e.currentTarget);
  if($('clnBtn'))$('clnBtn').onclick=()=>openCln(null);
  $('main').querySelectorAll('.cln[data-cl]').forEach(b=>{const go=()=>{const l=(COIN.lines||[]).find(x=>String(x.id)===b.dataset.cl);if(l)openCln(l)};
-  b.onclick=e=>{if(e.target.closest('button,a,input'))return;if(tapTwice(b.dataset.cl))go();else{$('main').querySelectorAll('.cln.here').forEach(x=>x.classList.remove('here'));b.classList.add('here')}};
-  b.ondblclick=e=>{if(e.target.closest('button,a,input')||TOUCH())return;if(e.ctrlKey||e.metaKey)go();else lockNote()}});$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
+  b.onclick=e=>{if(e.target.closest('button,a,input'))return;if(tapTwice(b.dataset.cl))go();else{$('main').querySelectorAll('.cln.here').forEach(x=>x.classList.remove('here'));b.classList.add('here');if(!e.ctrlKey&&!e.metaKey)lockNote(e)}};
+  b.ondblclick=e=>{if(e.target.closest('button,a,input')||TOUCH())return;if(e.ctrlKey||e.metaKey){lockHide();go()}}});$('nwBtn').onclick=newWallet;if($('impBtn'))$('impBtn').onclick=coinImportPick;livePxStart(coins.filter(c=>!STABLE.has(c)));
  $('cfK').onchange=e=>{COIN.fk=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy,k:COIN.fk});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfC').onchange=e=>{COIN.fc=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy,k:COIN.fk});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};$('cfY').onchange=e=>{COIN.fy=e.target.value;cfPut(a.id,{c:COIN.fc,y:COIN.fy,k:COIN.fk});drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)};
  if(stale.length&&!drawCoinReg._busy){drawCoinReg._busy=true;fnCall('books-coins',{action:'load',syms:stale}).then(async r=>{drawCoinReg._busy=false;if(r&&r.ok&&REGACCT===a.id){await coinLoad(a.id);drawCoinReg(false,wrap,'<div id="badgeBox"></div>',PICK)}}).catch(()=>{drawCoinReg._busy=false})}
 }
