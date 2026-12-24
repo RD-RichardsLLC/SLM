@@ -87,7 +87,8 @@ input[type=file]{display:none}
 .tag.wait{background:#e2ecf6;color:#245a8a}
 .srow{display:flex;gap:8px;align-items:center}
 .delrow{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}.delrow.big{justify-content:center;margin:0 0 10px}.delb{display:inline-block;background:#c0392b;color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:20px;border:0;cursor:pointer;box-shadow:0 2px 0 #8e281d}.delrow.big .delb{font-size:16px;padding:10px 16px}.delnote{font-size:12px;color:var(--mute);font-weight:600}.delrow.big .delnote{font-size:13.5px}
-.rc .st{white-space:normal;overflow-wrap:anywhere}.st .to{display:inline-block;font-size:12.5px;font-weight:700;color:#1f5d8f;margin-left:6px;white-space:nowrap}.st .to.none{color:var(--red)}
+/* 0.1.40: the account sits to the right of the store name on the same line; the amount moved beside the date so the top line has the whole width */
+.rc .st{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}.rc .st .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.st .to{flex:none;font-size:12px;font-weight:700;color:#1f5d8f;white-space:nowrap}.rc .row2{display:flex;align-items:center;gap:10px}.rc .r2l{flex:1;min-width:0}.st .to.none{color:var(--red)}
 .waitban{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #d9a441;background:#fff4d6;color:#7a5200;font-weight:800;font-size:16px;text-align:center}.waitban.red{border-color:#c0392b;background:#fde4e1;color:#c0392b}
 .findbtn{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #1471b3;background:#fff;color:#1471b3;font-weight:800;font-size:16px}
 .fdlb{display:block;font-weight:800;font-size:14px;margin-top:10px;color:var(--wood)}.fdnote{font-size:12.5px;color:var(--mute);margin:2px 0 8px}#fdSum{font-size:16px;font-weight:800;margin:6px 0}#fdSum small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
@@ -338,8 +339,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.39';
+const VERSION='0.1.40';
 const NEWS=[
+ {v:'0.1.40',d:'Dec 24, 2026',items:[
+  ['The account is always to the right of the store name.','The arrow and account now stay on the same line as the store, like Love\'s → Business · EFS Fuel Card, instead of dropping underneath on some receipts. To give that line the full width, the dollar amount now sits to the right of the date.']]},
  {v:'0.1.39',d:'Dec 24, 2026',items:[
   ['Look up a payment in Books.','A new button at the top, Look up a payment in Books. Type a payee, a store or an amount, like Bestpass, and it shows the last time it was paid and every line under it, newest first, with the account and category. It finds lines you typed into Books too, not just ones that came through a receipt. It is for looking only. Nothing can be changed there, unless the line came through Receipt Box. A line with a receipt has a paper clip button to see the picture, and one that came through Receipt Box can also be opened to change it.'],
   ['Waiting for review count.','When receipts are waiting to be looked over, a bar at the top says how many. It turns red at 10 or more. Tap it to go through them. There is no limit on how many you can take.']]},
@@ -1159,7 +1162,7 @@ async function draw(keepErr){
   g.forEach(r=>{
    const t=THUMBS[r.thumb_path];
    const dupT=!r.deleted&&!r.sent_at&&!r.txn_id&&dupOf(r)?'<span class="tag bad">Looks like a double</span>':'';const tag=dupT+(r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>':r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':delInBooks(r)?'<span class="delrow"><span class="delb" role="button" data-resend="'+r.id+'">Deleted in Books</span><span class="delnote">Tap again to resend to Books</span></span>':r.books_skip?'<span class="tag">'+backLab(r)+'</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'');
-   h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+toLab(r)+'</div><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></button>';
+   h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st"><span class="nm">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</span>'+toLab(r)+'</div><div class="row2"><div class="r2l"><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></div></div></button>';
   });
  });
  if(!h&&!keepErr&&VIEW!=='all'&&!q)h='<div class="empty">'+(VIEW==='del'?'No deleted receipts.':VIEW==='rev'?'Nothing to look over. Every receipt has been OK\'d.':'Nothing sent yet.')+'</div>';
