@@ -96,6 +96,7 @@ input[type=file]{display:none}
 @media print{body>*:not(#ovRpt){display:none!important}#ovRpt{position:static!important;display:block!important;background:#fff;overflow:visible}.noprint{display:none!important}#ovRpt .wrap{max-width:none;padding:0}.rpt{font-size:11pt}.rpt tr{break-inside:avoid}body{background:#fff}}
 .findbtn{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #1471b3;background:#fff;color:#1471b3;font-weight:800;font-size:16px}
 .fdlb{display:block;font-weight:800;font-size:14px;margin-top:10px;color:var(--wood)}.fdnote{font-size:12.5px;color:var(--mute);margin:2px 0 8px}#fdSum{font-size:16px;font-weight:800;margin:6px 0}#fdSum small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.fdr[data-ln]{cursor:pointer}.lncard{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}.lnp{font:700 20px Georgia,serif}.lna{font-size:26px;font-weight:800;margin:2px 0 8px}.lna.in{color:var(--ok)}.lnr{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}.lnr span{color:var(--mute)}.lnr b{text-align:right;overflow-wrap:anywhere}.lnh{font-weight:800;font-size:15px;margin:14px 0 4px}#lnImg{display:block;width:100%;border-radius:10px;border:2px solid var(--line);background:#fff}
 .fdsp{margin:6px 0 0 10px;padding:4px 0 0 10px;border-left:3px solid var(--line);font-size:13.5px}.fdsp div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.fdsp span:last-child{white-space:nowrap;font-weight:700}
 .fdr{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.fdr .t{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:16px}.fdr .t span:first-child{overflow-wrap:anywhere}.fdr .a{white-space:nowrap}.fdr .a.in{color:var(--ok)}.fdr .s{font-size:13.5px;color:#6b5a4a;margin-top:2px;overflow-wrap:anywhere}.fdb{display:flex;gap:8px;flex-wrap:wrap}.fdr .pic.ed{color:#1471b3;border-color:#1471b3}.fdr .pic{margin-top:8px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:14px}
 .dupwarn.back{background:#eef5ff;border-color:#1471b3}.dupwarn.back .del{border-color:#1471b3;color:#1471b3}.dupwarn.back .del:disabled{opacity:.6}
@@ -243,7 +244,7 @@ input[type=file]{display:none}
  <div class="bar"><button id="fdX" aria-label="Close">✕ Close</button><h2>Look up in Books</h2></div>
  <div class="wrap"><label class="fdlb" for="fdQ">Payee, store or amount</label>
   <input class="search" id="fdQ" type="search" placeholder="Like Bestpass, or 75.36" autocomplete="off">
-  <div class="fdnote">For looking only. Nothing can be changed here, unless it came through Receipt Box. Tap the paper clip to see a receipt.</div>
+  <div class="fdnote">For looking only. Tap a line to open it and see its splits and its receipt picture.</div>
   <div id="fdSum"></div><div id="fdList"></div></div>
 </div>
 <!-- 0.1.44: expense report from the receipts in the box -->
@@ -256,6 +257,11 @@ input[type=file]{display:none}
    <button class="findbtn" id="rpPdf" type="button">Save a PDF with the receipt pictures</button>
    <div class="fdnote" id="rpMsg">The PDF has the report first, then each receipt picture full size on its own page.</div></div>
  </div>
+</div>
+<!-- 0.1.48: one line from Books as a little report, to look at only -->
+<div class="ov" id="ovLine">
+ <div class="bar"><button id="lnX" aria-label="Close">✕ Close</button><h2>Payment in Books</h2></div>
+ <div class="wrap" id="lnBody"></div>
 </div>
 <!-- one receipt -->
 <div class="ov" id="ovRec">
@@ -356,8 +362,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.47';
+const VERSION='0.1.48';
 const NEWS=[
+ {v:'0.1.48',d:'Dec 24, 2026',items:[
+  ['Tap a payment to open it.','In Look up a payment in Books, tap any line and it opens as a little report: payee, amount, date, account, category, tag, ref and memo, each part of a split, and the receipt picture right there. Tap the picture to make it bigger. It is for looking only.'],
+  ['The picture shows even after the receipt is deleted here.','If a line in Books has a receipt picture, the lookup shows it, even when that receipt was deleted in Receipt Box.']]},
  {v:'0.1.47',d:'Dec 24, 2026',items:[
   ['A split payment shows its parts.','In Look up a payment in Books, a payment that was split now lists each part under it, with its category, its tag and its amount. It is for looking only.']]},
  {v:'0.1.46',d:'Dec 24, 2026',items:[
@@ -584,6 +593,7 @@ addEventListener('popstate',()=>{
  if($('zoom').classList.contains('show')){$('zoom').classList.remove('show','big');return}
  const top=['ovRec','ovNews'].filter(id=>$(id).classList.contains('show'));
  if(top.length){top.forEach(id=>$(id).classList.remove('show'));OPENID=null;if($('ovLook').classList.contains('show'))drawLook();return}
+ if($('ovLine').classList.contains('show')){$('ovLine').classList.remove('show');return}
  if($('ovFind').classList.contains('show')){$('ovFind').classList.remove('show');OPENID=null;return}
  if($('ovRpt').classList.contains('show')){$('ovRpt').classList.remove('show');return}
  $('ovLook').classList.remove('show');OPENID=null;
@@ -1141,10 +1151,30 @@ async function findRun(){const q=$('fdQ').value.trim(),my=++FDN;
  if(my!==FDN)return;
  if(!L.length){$('fdList').innerHTML='<div class="empty">Nothing in Books starts with "'+esc(q)+'".</div>';return}
  const f=L[0];$('fdSum').innerHTML='Last one: '+fd(f.d)+' · '+money(Math.abs(+f.a))+'<small>'+esc(f.p||'')+' · '+(L.length>=60?'showing the newest 60':L.length+(L.length===1?' line':' lines')+' found')+'</small>';
- $('fdList').innerHTML=L.map((x,i)=>'<div class="fdr"><div class="t"><span>'+esc(x.p||'(no payee)')+'</span><span class="a'+(+x.a>0?' in':'')+'">'+(+x.a>0?'+':'')+money(Math.abs(+x.a))+'</span></div><div class="s">'+fd(x.d)+' · '+(x.side==='personal'?'Personal':'Business')+' · '+esc(x.acct||'')+'</div><div class="s">'+esc(x.cat||'No category')+(x.num?' · Ref '+esc(x.num):'')+(x.m?' · '+esc(x.m):'')+'</div>'+(Array.isArray(x.sp)&&x.sp.length?'<div class="fdsp">'+x.sp.map(k=>'<div><span>'+esc([k.cat||'No category',k.tag,k.m].filter(Boolean).join(' · '))+'</span><span>'+money(Math.abs(+k.a))+'</span></div>').join('')+'</div>':'')+((x.photo||x.rid)?'<div class="fdb">'+(x.photo?'<button class="pic" type="button" data-pic="'+i+'">📎 See the receipt</button>':'')+(x.rid&&REC.some(q=>q.id===x.rid)?'<button class="pic ed" type="button" data-rec="'+x.rid+'">Open it to change it</button>':'')+'</div>':'')+'</div>').join('');
- $('fdList').querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>picOpen(L[+b.dataset.pic].photo,b));
+ $('fdList').innerHTML=L.map((x,i)=>'<div class="fdr" data-ln="'+i+'" role="button" tabindex="0"><div class="t"><span>'+esc(x.p||'(no payee)')+'</span><span class="a'+(+x.a>0?' in':'')+'">'+(+x.a>0?'+':'')+money(Math.abs(+x.a))+'</span></div><div class="s">'+fd(x.d)+' · '+(x.side==='personal'?'Personal':'Business')+' · '+esc(x.acct||'')+'</div><div class="s">'+esc(x.cat||'No category')+(x.num?' · Ref '+esc(x.num):'')+(x.m?' · '+esc(x.m):'')+'</div>'+(Array.isArray(x.sp)&&x.sp.length?'<div class="fdsp">'+x.sp.map(k=>'<div><span>'+esc([k.cat||'No category',k.tag,k.m].filter(Boolean).join(' · '))+'</span><span>'+money(Math.abs(+k.a))+'</span></div>').join('')+'</div>':'')+((x.photo||x.rid)?'<div class="fdb">'+(x.photo?'<button class="pic" type="button" data-pic="'+i+'">📎 See the receipt</button>':'')+(x.rid&&REC.some(q=>q.id===x.rid)?'<button class="pic ed" type="button" data-rec="'+x.rid+'">Open it to change it</button>':'')+'</div>':'')+'</div>').join('');
+ $('fdList').querySelectorAll('[data-pic]').forEach(b=>b.onclick=e=>{e.stopPropagation();picOpen(L[+b.dataset.pic].photo,b)});
+ /* 0.1.48: tap a line and it opens as a little report: what it was, how it was split, and the receipt picture */
+ $('fdList').querySelectorAll('[data-ln]').forEach(d=>d.onclick=e=>{if(e.target.closest('button'))return;openLine(L[+d.dataset.ln])});
  /* a line that came through Receipt Box opens as its receipt, where it can be changed the usual way */
- $('fdList').querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>openRec(b.dataset.rec));
+ $('fdList').querySelectorAll('[data-rec]').forEach(b=>b.onclick=e=>{e.stopPropagation();openRec(b.dataset.rec)});
+}
+let LNN=0;
+async function openLine(x){const my=++LNN,R=(k,v)=>v==null||v===''?'':'<div class="lnr"><span>'+k+'</span><b>'+v+'</b></div>';
+ const sp=Array.isArray(x.sp)&&x.sp.length?x.sp:null,pdf=/\.pdf$/i.test(x.photo||'');
+ $('lnBody').innerHTML='<div class="lncard"><div class="lnp">'+esc(x.p||'(no payee)')+'</div><div class="lna'+(+x.a>0?' in':'')+'">'+(+x.a>0?'+':'')+money(Math.abs(+x.a))+'</div>'+
+  R('Date',fd(x.d))+R('Account',(x.side==='personal'?'Personal':'Business')+' · '+esc(x.acct||''))+(sp?'':R('Category',esc(x.cat||'No category')))+R('Tag',esc(x.tag||''))+R('Ref',esc(x.num||''))+R('Memo',esc(x.m||''))+
+  (sp?'<div class="lnh">Split '+sp.length+' ways</div>'+sp.map(k=>'<div class="lnr"><span>'+esc([k.cat||'No category',k.tag,k.m].filter(Boolean).join(' · '))+'</span><b>'+money(Math.abs(+k.a))+'</b></div>').join(''):'')+'</div>'+
+  '<div class="lnh">Receipt</div><div id="lnPic">'+(x.photo?'<div class="empty">Getting the picture…</div>':'<div class="empty">No receipt picture on this line.</div>')+'</div>'+
+  (x.rid&&REC.some(q=>q.id===x.rid)?'<button class="findbtn" id="lnEd" type="button">Open the receipt to change it</button>':'')+
+  '<div class="fdnote">For looking only. Nothing here can be changed.</div>';
+ if($('lnEd'))$('lnEd').onclick=()=>openRec(x.rid);
+ openOv('ovLine');$('ovLine').scrollTop=0;
+ if(!x.photo)return;
+ try{const res=await api('/storage/v1/object/sign/'+BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600,paths:[x.photo]})});
+  const j=await res.json(),u=j&&j[0]&&j[0].signedURL?SB+'/storage/v1'+j[0].signedURL:null;if(my!==LNN)return;if(!u)throw 0;
+  if(pdf){$('lnPic').innerHTML='<button class="findbtn" id="lnPdf" type="button">📎 Open the receipt pages</button>';$('lnPdf').onclick=()=>window.open(u,'_blank')}
+  else{$('lnPic').innerHTML='<img id="lnImg" alt="Receipt picture"><div class="fdnote">Tap the picture to make it bigger.</div>';const im=$('lnImg');im.onerror=()=>{$('lnPic').innerHTML='<div class="empty">The picture couldn\'t be opened.</div>'};im.onclick=()=>showPages([u]);im.src=u}
+ }catch(e){if(my===LNN)$('lnPic').innerHTML='<div class="empty">The picture couldn\'t be opened.</div>'}
 }
 async function picOpen(path,b){const was=b.textContent;b.disabled=true;b.textContent='Opening…';
  try{const res=await api('/storage/v1/object/sign/'+BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600,paths:[path]})});
@@ -1252,6 +1282,7 @@ async function rpSavePdf(){
 }
 $('rptBtn').onclick=openRpt;$('rpX').onclick=()=>history.back();$('rpFrom').onchange=$('rpTo').onchange=drawRpt;
 $('rpPrint').onclick=()=>window.print();$('rpPdf').onclick=rpSavePdf;
+$('lnX').onclick=()=>history.back();
 $('findBtn').onclick=openFind;$('fdX').onclick=()=>history.back();$('waitBan').onclick=()=>openLook();
 $('fdQ').oninput=()=>{clearTimeout(FDT);FDT=setTimeout(findRun,300)};
 /* ---------- the list ---------- */
