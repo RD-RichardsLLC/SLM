@@ -43,7 +43,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .chip.xfer{background:#f2f2f5;border-color:#d9dbe2;color:#555}
 .chip.link{background:#eef6ee;border-color:#bfdcc0;color:#1f6b2a}
 #catList button.acc{font-weight:600;color:#1f6b2a}
-#catList button.on{background:#dcebfa;font-weight:700;box-shadow:inset 4px 0 0 #1471b3}.catlb{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:3px}.cathelp{font-size:12.5px;color:var(--sub);margin-top:5px;line-height:1.35}#ovCat .sheet{min-height:min(520px,86vh)}#ovCat #catList{flex:1;min-height:120px}.catft{border-top:1px solid var(--line);padding:10px 16px 12px;background:#fff;border-radius:0 0 14px 14px}#catMsg{font-size:14px;min-height:20px;margin-bottom:8px;color:var(--txt)}#catMsg b{color:#1471b3}#catMsg.new b{color:#13803d}.catbt{display:flex;gap:10px;justify-content:flex-end}.catbt .btn,.catbt .btn2{width:auto;min-width:130px;margin:0}.catbt .btn:disabled{opacity:.45;cursor:default}
+#catList button.on{background:#dcebfa;font-weight:700;box-shadow:inset 4px 0 0 #1471b3}.catlb{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:3px}.cathelp{font-size:12.5px;color:var(--sub);margin-top:5px;line-height:1.35}#ovCat .sheet{min-height:min(520px,86vh)}#ovCat #catList{flex:1;min-height:120px}.catft{border-top:1px solid var(--line);padding:10px 16px 12px;background:#fff;border-radius:0 0 14px 14px}#catMsg{font-size:14px;min-height:20px;margin-bottom:8px;color:var(--txt)}#catMsg b{color:#1471b3}#catMsg.new b{color:#13803d}.catbt{display:flex;gap:10px;justify-content:flex-end}.catbt .btn,.catbt .btn2{width:auto;min-width:130px;margin:0}.catbt .btn:disabled{opacity:.45;cursor:default}.catbt .btn.ren{background:#13803d}.catbt{flex-wrap:wrap}
 .ok{background:var(--blue);color:#fff;border:0;border-radius:20px;padding:7px 16px;font-weight:600;font-size:14px}
 .more{background:none;border:0;color:var(--blue);font-size:13px;padding:4px 0}
 .items{margin-top:8px;border-top:1px solid var(--line);max-height:340px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#9aa7b8 #eef1f5}
@@ -465,7 +465,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #recFoot .nums{display:grid;grid-template-columns:repeat(4,auto);gap:4px 22px;font-size:14px}#recFoot .nums b{font-size:16px}
 #recFoot .diff b{color:#b42318}#recFoot .diff.zero b{color:#15803d}
 #recFoot .btns{display:flex;gap:8px}#recFoot .btns .btn,#recFoot .btns .btn2{width:auto;margin:0;padding:10px 16px}
-#ovAsk{z-index:200}#ovMem{z-index:190}
+#ovAsk{z-index:320}#ovMem{z-index:190}
 .mrow{display:grid;grid-template-columns:28px 90px minmax(0,1fr);gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}.mrow input{width:18px;height:18px}.mrow .l{color:var(--sub);font-size:13px}.mrow .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow.payee{cursor:default}
 .ks h3{margin:16px 0 6px;font-size:15px}.ks h3:first-child{margin-top:0}
 .ks .kr{display:grid;grid-template-columns:1fr 170px 150px;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
@@ -672,7 +672,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovCat"><div class="sheet"><div class="sh"><h2 id="catTitle">Pick a category</h2><button class="x" data-close="ovCat">×</button></div>
  <div style="padding:0 16px 8px"><label class="catlb" for="catQ">Category</label><input class="inp" id="catQ" placeholder="Type to find one, or click one below" autocomplete="off"><div class="cathelp">Click a category and it goes in this box, where you can change the words. To add a new sub-category, type the main category, a colon, then the new name.</div></div>
  <div class="sb clist" id="catList"></div>
- <div class="catft"><div id="catMsg"></div><div class="catbt"><button class="btn2" id="catCancel" type="button">Cancel</button><button class="btn" id="catUse" type="button" disabled>Use this category</button></div></div></div></div>
+ <div class="catft"><div id="catMsg"></div><div class="catbt"><button class="btn2" id="catCancel" type="button">Cancel</button><button class="btn ren" id="catRen" type="button" hidden>Rename it</button><button class="btn" id="catUse" type="button" disabled>Use this category</button></div></div></div></div>
 
 <!-- entry add/edit -->
 <div class="ov" id="ovAcList"><div class="sheet"><div class="sh"><h2>Manage accounts</h2><button class="x" data-close="ovAcList">×</button></div><div class="sb" id="alBody"></div></div></div>
@@ -937,7 +937,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.183';
+const VERSION='0.4.184';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -946,6 +946,7 @@ const VERSION='0.4.183';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.184',d:'Dec 24, 2026',items:[['Rename a category right in the pick-a-category window.','Click a category, change its name in the box, and Books now asks: Rename it, or Set up new category. Rename changes that one category everywhere, and it tells you first how many lines use it. Example: click Maint & Repairs: Repairs & Parts, back out Repairs & Parts, type Parts, click Rename it.'],['A receipt you send again stops for review.','If you delete a line that came from a receipt and then send that receipt again from Receipt Box, it now waits in Receipts to review. It no longer goes straight into the register.']]},
  {v:'0.4.183',d:'Dec 24, 2026',items:[['Quick-fill goes off the first letter only.','When you type in a category box or the pick-a-category window, the list now shows only names that start with what you typed. It no longer brings up names that just have those letters somewhere in the middle. For a sub-category, type the main category first, like Maint, then the colon and the sub-category.']]},
  {v:'0.4.182',d:'Dec 24, 2026',items:[['You can edit the category in the pick-a-category window.','Clicking a category now puts it in the box at the top instead of sending it straight off. Change the words there if you want, like backing out the sub-category and typing a new one, and Books offers to set it up. Then click Use this category. A double-click still picks it in one go. This is the same window everywhere it opens: receipts to review, Review, bank lines, New entry, splits, and Find.'],['The list stays put after you click.','It only narrows down when you type, so you can still scroll the whole list after picking one.']]},
  {v:'0.4.181',d:'Dec 24, 2026',items:[['Books installs with its own picture.','When you install Books from the browser onto your taskbar, desktop or phone, it now comes with the blue Books picture and opens in a window by itself. Before, the browser made up a plain letter B.']]},
@@ -1905,9 +1906,9 @@ function selNewCat(sel){if(!sel||sel._nc)return;sel._nc=1;const o=document.creat
   pickCat('',id=>{if(String(id).startsWith('acct:'))return;let op=[...sel.options].find(x=>x.value===id);if(!op){op=document.createElement('option');op.value=id;op.textContent=catName(id)||'';sel.insertBefore(op,o)}sel.value=id;was=id;sel.dispatchEvent(new Event('change'))})})}
 /* 0.4.182: the category pop-up can be edited. A click puts the category in the box instead of sending it straight off, so the words can be changed
    (back the sub-category out and type a new one). Use this category sends it; a double-click still sends in one go. The list only narrows when you type. */
-let catFilt='',catLast={};
+let catFilt='',catLast={},catBase=null;
 function pickCat(title,cb,own){
- document.body.appendChild($('ovCat'));catCb=cb;catOwn=own||null;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';catFilt='';catLast={};drawCats();$('ovCat').classList.add('show');$('catQ').focus();
+ document.body.appendChild($('ovCat'));catCb=cb;catOwn=own||null;$('catTitle').textContent=title?('Category for '+title):'Pick a category';$('catQ').value='';catFilt='';catLast={};catBase=null;drawCats();$('ovCat').classList.add('show');$('catQ').focus();
 }
 const catClean=t=>String(t||'').split(':').map(x=>x.trim()).filter(Boolean).join(': ');
 /* what the words in the box are right now: a category or account already in the list, a new name, or nothing usable */
@@ -1915,10 +1916,25 @@ function catHit(){const raw=$('catQ').value.trim();if(!raw)return{raw,kind:'none
  const c=Object.values(CATS).find(c=>catNorm(c.path)===catNorm(raw));if(c)return{raw,kind:'cat',id:c.id,label:c.path};
  if(raw.startsWith('[')){const nm=raw.replace(/^\[|\]$/g,'').trim().toLowerCase(),a=catOwn&&Object.values(ACCTS).find(a=>a.id!==catOwn&&!a.closed&&a.name.toLowerCase()===nm);return a?{raw,kind:'acct',id:'acct:'+a.id,label:'['+a.name+']'}:{raw,kind:'bad'}}
  return{raw,kind:'new',label:catClean(raw)}}
+/* 0.4.184: a category that was clicked and then had its last name changed can be renamed in place, instead of only set up as a new one */
+function catRenTo(){const b=catBase&&CATS[catBase],h=catHit();if(!b||h.kind!=='new')return null;
+ const was=b.path.split(':').map(x=>x.trim()),now=h.raw.split(':').map(x=>x.trim()).filter(Boolean);
+ if(was.length!==now.length||/[\[\]]/.test(h.raw))return null;
+ for(let i=0;i<was.length-1;i++)if(catNorm(was[i])!==catNorm(now[i]))return null;
+ const nm=now[now.length-1];return nm&&catNorm(nm)!==catNorm(was[was.length-1])?{id:b.id,from:b.path,name:nm,to:was.slice(0,-1).concat(nm).join(': ')}:null}
+async function catRename(){const t=catRenTo();if(!t)return;const b=$('catRen');b.disabled=true;
+ try{let n=0;try{n=+(await rpc('cats_uses',{p_id:t.id}))||0}catch(e){}
+  const kids=Object.values(CATN).filter(c=>c.path.startsWith(t.from+': ')).length;
+  const go=await ask('Rename this category?','"'+t.from+'" becomes "'+t.to+'". '+(n?n+(n===1?' line uses':' lines use')+' this category. '+(n===1?'It':'They')+' will all read "'+t.to+'".':'No lines use it yet.')+(kids?' Its '+kids+(kids===1?' sub-category comes':' sub-categories come')+' along.':''),'Rename it');
+  if(!go){b.disabled=false;$('catQ').focus();return}
+  await rpc('cats_rename',{p_id:t.id,p_name:t.name});
+  try{const m=await rpc('books_meta');META.cats=m.cats;setCats(m.cats)}catch(e){}
+  toast('Renamed to '+t.to+(n?'. '+n+(n===1?' line':' lines')+' changed.':'.'));catDone(t.id)}
+ catch(e){toast(e.message);b.disabled=false}}
 function catDone(id){$('ovCat').classList.remove('show');catCb&&catCb(id)}
 async function catGo(){const h=catHit();if(h.kind==='cat'||h.kind==='acct'){catDone(h.id);return}
  if(h.kind!=='new')return;let id=null;try{id=await catSetUp(h.raw)}catch(e){toast(e.message)}if(id)catDone(id);else{drawCats();$('catQ').focus()}}
-function catFill(id){const v=String(id).startsWith('acct:')?'['+((ACCTS[id.slice(5)]||{}).name||'')+']':((CATS[id]||{}).path||'');const q=$('catQ');q.value=v;drawCats();q.focus();try{q.setSelectionRange(v.length,v.length)}catch(_){}
+function catFill(id){catBase=String(id).startsWith('acct:')?null:id;const v=String(id).startsWith('acct:')?'['+((ACCTS[id.slice(5)]||{}).name||'')+']':((CATS[id]||{}).path||'');const q=$('catQ');q.value=v;drawCats();q.focus();try{q.setSelectionRange(v.length,v.length)}catch(_){}
  const on=$('catList').querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
 function drawCats(){
  const q=catFilt.trim().toLowerCase();let h='',side=null;const hit=catHit();
@@ -1936,14 +1952,15 @@ function drawCats(){
  if(q&&hit.kind!=='cat'&&hit.kind!=='acct'){const f=$('catList').querySelector('[data-id]');if(f)f.classList.add('first')}
  /* the list is redrawn on the first click, so a double-click is two quick clicks on the same row */
  $('catList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id,t=Date.now();if(catLast.id===id&&t-catLast.t<450){catLast={};catDone(id);return}catLast={id,t};catFill(id)});
- const u=$('catUse'),m=$('catMsg');m.className=hit.kind==='new'?'new':'';
+ const u=$('catUse'),m=$('catMsg'),ren=catRenTo(),rb=$('catRen');rb.hidden=!ren;rb.disabled=false;
+ m.className=hit.kind==='new'?'new':'';
  if(hit.kind==='cat'||hit.kind==='acct'){u.disabled=false;u.textContent='Use this category';m.innerHTML='Picked: <b>'+esc(hit.label)+'</b>. Change the words in the box if you want a different one.'}
- else if(hit.kind==='new'){u.disabled=false;u.textContent='Set up new category';m.innerHTML='<b>'+esc(hit.label)+'</b> is not in your category list yet.'}
+ else if(hit.kind==='new'){u.disabled=false;u.textContent='Set up new category';m.innerHTML='<b>'+esc(hit.label)+'</b> is not in your category list yet.'+(ren?' Rename <b>'+esc(ren.from)+'</b> to it, or set it up as a new one?':'')}
  else if(hit.kind==='bad'){u.disabled=true;u.textContent='Use this category';m.textContent='That account is not in the list. Click the account you want.'}
  else{u.disabled=true;u.textContent='Use this category';m.textContent='Click a category, or type one in the box.'}
 }
 $('catQ').oninput=()=>{catFilt=$('catQ').value;drawCats()};
-$('catUse').onclick=catGo;$('catCancel').onclick=()=>$('ovCat').classList.remove('show');
+$('catUse').onclick=catGo;$('catRen').onclick=catRename;$('catCancel').onclick=()=>$('ovCat').classList.remove('show');
 /* Enter: words that are already a category send it. Otherwise the first match goes in the box (Enter again sends it), or a new name gets set up. */
 $('catQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const h=catHit();if(h.kind==='cat'||h.kind==='acct'){catGo();return}const b=$('catList').querySelector('[data-id]');if(b)catFill(b.dataset.id);else if(h.kind==='new')catGo()}else if(e.key==='Escape')$('ovCat').classList.remove('show')});
 
