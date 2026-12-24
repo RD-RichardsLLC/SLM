@@ -322,8 +322,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.36';
+const VERSION='0.1.37';
 const NEWS=[
+ {v:'0.1.37',d:'Dec 24, 2026',items:[
+  ['Sent back from Books.','A receipt you clicked "Not for Books" on now reads Sent back from Books here. If it gets sent back more than once, the tag counts them, like Sent back from Books (2), so you can see it has already been tried.']]},
  {v:'0.1.36',d:'Dec 24, 2026',items:[
   ['Send a set-aside receipt to Books after all.','If you clicked "Not for Books" on a receipt and change your mind, open that receipt here. A blue box at the top has a button, Send to Books after all. Tap it and the receipt shows up again in Books under Receipts to review.']]},
  {v:'0.1.35',d:'Dec 17, 2026',items:[
@@ -1054,6 +1056,8 @@ async function openDel(id){const r=DEL.find(x=>x.id===id);if(!r)return;
   const j=await res.json(),u=j&&j[0]&&j[0].signedURL?SB+'/storage/v1'+j[0].signedURL:null;if(!u)throw new Error('Couldn\'t open that picture');
   if(/\.pdf$/.test(r.photo_path))window.open(u,'_blank');else showPages([u])}catch(e){toast(e.message)}}
 /* ---------- the list ---------- */
+/* 0.1.37: a receipt Books set aside reads Sent back from Books, with how many times once it is more than one */
+const backLab=r=>'Sent back from Books'+(+r.books_back>1?' ('+(+r.books_back)+')':'');
 let REC=[],THUMBS={},WAIT=[],OPENID=null,PICK=null,SHOWN=[];
 async function signUrls(paths){
  paths=paths.filter(p=>p&&!THUMBS[p]);if(!paths.length)return;
@@ -1092,7 +1096,7 @@ async function draw(keepErr){
   h+='<div class="mon">'+MONL[+k.slice(5)-1]+' '+k.slice(0,4)+'<span>'+g.length+' · '+money(tot)+'</span></div>';
   g.forEach(r=>{
    const t=THUMBS[r.thumb_path];
-   const dupT=!r.deleted&&!r.sent_at&&!r.txn_id&&dupOf(r)?'<span class="tag bad">Looks like a double</span>':'';const tag=dupT+(r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>':r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.books_skip?'<span class="tag">Not for Books</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'');
+   const dupT=!r.deleted&&!r.sent_at&&!r.txn_id&&dupOf(r)?'<span class="tag bad">Looks like a double</span>':'';const tag=dupT+(r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>':r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':r.books_skip?'<span class="tag">'+backLab(r)+'</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'');
    h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</div><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></button>';
   });
  });
@@ -1233,7 +1237,7 @@ async function openRec(id,refresh){
  $('recBody').innerHTML=
   (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" id="recImg" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'<button class="from" id="recImg" type="button" style="border:0;background:none">Show the pages</button>')+'<div class="hint">Tap the picture to see every page</div>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
   ((!r.sent_at&&!r.txn_id&&dupOf(r))?'<div class="dupwarn"><b>Looks like the same receipt twice.</b> Another '+esc(r.store)+' receipt for '+money(+r.amount)+' on '+fd(day(r))+' is already in the box.<button class="del" id="recDup">Delete this copy</button></div>':'')+
-  (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':r.books_skip?'<div class="dupwarn back"><b>Not for Books.</b> You set this one aside in Books, so it isn\'t on the Books list.<button class="del" id="recUnskip">Send to Books after all</button></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
+  (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':r.books_skip?'<div class="dupwarn back"><b>'+backLab(r)+'.</b> '+(+r.books_back>1?'Books has sent this one back '+(+r.books_back)+' times.':'You clicked Not for Books on this one, so it isn\'t on the Books list.')+'<button class="del" id="recUnskip">Send to Books after all</button></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
   (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
   (rptOk(r)?rptHtml(r):'')+'<div id="recEdit"'+(rptOk(r)?' hidden':'')+'>'+
   fld('store','Store',r.store)+
