@@ -583,8 +583,10 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .ffnote{color:var(--sub);font-size:13px;margin-top:8px}
 @media print{body.prtf>*{display:none!important}body.prtf>#ovFf{display:block!important;position:static;background:none}body.prtf #ovFf .sh,body.prtf .ffitems,body.prtf .rbbtns,body.prtf .ffnote.np{display:none!important}body.prtf #ovFf .sheet{height:auto;max-height:none;box-shadow:none;max-width:none}body.prtf .fform{border:0;padding:0}}
 .mtip table{border-collapse:collapse}.mtip td{padding:1px 0;vertical-align:top}.mtip td.a{text-align:right;padding:1px 14px 1px 14px;white-space:nowrap}.mtip tr.tot td{border-top:1px solid #6b7280;padding-top:4px;font-weight:700}.mtip tr.sub td{border-top:1px solid #6b7280;padding-top:4px}.mtip tr.sub+tr+tr.tot td{border-top:1px solid #6b7280}.mtip{position:fixed;z-index:9999;display:none;max-width:420px;white-space:pre-wrap;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
-#noticeBox{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:31;display:none;align-items:center;gap:12px;max-width:min(640px,92vw);background:#1f2937;color:#fff;padding:12px 12px 12px 18px;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:14.5px;line-height:1.4}
-#noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:#3b82f6;color:#fff;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
+#noticeBox{position:fixed;left:0;top:0;z-index:9000;display:none;align-items:center;gap:12px;flex-wrap:wrap;width:max-content;max-width:min(520px,92vw);background:#1f2937;color:#fff;padding:16px 14px 20px 20px;border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.4);font-size:16px;line-height:1.4;overflow:hidden}
+#noticeBox{pointer-events:none}#noticeBox button{pointer-events:auto}
+#noticeBox .nbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.18)}#noticeBox .nbar i{display:block;height:100%;width:0;background:#3b82f6}#noticeBox.run .nbar i{animation:nbar var(--nsec,5s) linear forwards}@keyframes nbar{from{width:0}to{width:100%}}
+#noticeBox .ntx{flex:1}#noticeBox .nop{background:#fff;color:#1f2937;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}#noticeBox .nx{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;white-space:nowrap}
 #catList .newcat{display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px dashed #9db4d6;border-radius:10px;background:#f5f9ff;color:#1d5fa8;font-size:15px;cursor:pointer}
 #impBody .rbbtns{position:sticky;bottom:0;background:#fff;padding:10px 0 4px;z-index:2;border-top:1px solid var(--line)}
 .closebar{display:flex;justify-content:flex-end;margin-top:auto;padding:10px 16px 14px;border-top:1px solid var(--line);flex:none}.closebar button{background:#1d6fd6;color:#fff;border:0;border-radius:10px;padding:9px 22px;font-size:15px;font-weight:700;cursor:pointer}
@@ -634,7 +636,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 #bankBtn{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}#bankBtn:hover{filter:brightness(1.08)}
 .wreg .wl:nth-child(even){background:#f7f9fc}.wreg .wl:hover{background:#eaf3fb}
 #ovImp .improw[data-ir]{border-bottom:1px solid #e3e7ee}.improw[data-ir]:hover{background:#f3f8fd}.improw{transition:opacity .25s,transform .25s}.improw.going{opacity:0;transform:translateX(24px)}
-#noticeBox{left:14px!important;right:auto;bottom:18px!important;transform:none!important;max-width:240px!important;flex-wrap:wrap}body:has(.ov.show) #noticeBox{bottom:86px!important}
+
 .imphq{width:24px;height:24px;border-radius:50%;border:1px solid #c9d2e0;background:#fff;color:var(--sub);font-weight:700;font-size:14px;cursor:pointer;margin-left:8px;flex:none;line-height:1}.imphq:hover{border-color:var(--blue);color:var(--blue)}
 .imphelp{display:flex;gap:10px;align-items:flex-start;margin:6px 16px 0;padding:8px 10px 8px 12px;background:#f4f8fd;border:1px solid #d6e3f1;border-radius:10px;font-size:13.5px;color:#1d3557}.imphelp[hidden]{display:none}.imphelp span{flex:1}.imphelp button{border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--sub);line-height:1}
 #ovImp .closebar .imptools button{border-color:#dfe5ec!important;color:var(--sub)!important;font-weight:500!important}
@@ -957,7 +959,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.191';
+const VERSION='0.4.192';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -966,6 +968,7 @@ const VERSION='0.4.191';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.192',d:'Dec 24, 2026',items:[['No more Got it buttons.','A note from Books, like Saved or what a change did, now comes up right where you are working, just under the spot you last clicked or the box you are typing in, so you see it. A blue bar runs across the bottom of it for 5 seconds and then it goes away by itself. The small X closes it sooner. If a few come at once they show one after the other, and none of them has to be clicked.'],['Notes that wait in the bell still do.','A note with a button, like new IRS numbers to look over, shows the same way with its button, and is still in the bell after it goes away.']]},
  {v:'0.4.191',d:'Dec 24, 2026',items:[['Live and By hand tags on the coin list.','In Add a crypto wallet, every coin now has a tag. Live means Books reads that wallet from its address and keeps it up to date with Check for new. By hand means you bring its history in by file or type it in.']]},
  {v:'0.4.190',d:'Dec 24, 2026',items:[['The coin list shows each coin\'s picture.','In Add a crypto wallet, the coins are now a list with each coin\'s logo beside its name. Click the one you want. The arrow keys move up and down, and typing a letter jumps to the first coin that starts with it.'],['Tried on real public wallets.','Bitcoin, Litecoin, Dogecoin, Ethereum and its tokens, Arbitrum, Polygon, Optimism, TRON and Hedera were each run against a real public wallet and brought history back. Optimism needed its lookup address fixed, and TRON now waits and tries again when its lookup is busy.'],['Base came off the list.','Its lookup can\'t be reached from the browser, so Books no longer offers it.']]},
  {v:'0.4.189',d:'Dec 24, 2026',items:[['Install Books with one click.','When Books can be put on the computer, an Install Books button shows at the top, next to Sign out. Click it, say yes, and Books gets its own blue icon you can pin to the taskbar. The button goes away once Books is installed. Help, Install Books on this computer does the same thing, and tells you what to do on an iPhone, where Apple only allows Share, then Add to Home Screen.']]},
@@ -1656,12 +1659,25 @@ function loadSeen(){if(!SEENP)SEENP=(async()=>{try{JSON.parse(localStorage.getIt
 function noticeSeen(k){return SEEN.has(k)}
 function noticeMark(k){if(SEEN.has(k))return;SEEN.add(k);try{localStorage.setItem('books_seen',JSON.stringify([...SEEN].slice(-300)))}catch(_){}rpc('books_seen_add',{p_keys:[k]}).catch(()=>{})}
 let NQ=[];
-function notice(t,open,label,key,done){if(key&&noticeSeen(key))return;let n=$('noticeBox');if(!n){n=document.createElement('div');n.id='noticeBox';document.body.appendChild(n)}
- if(n.style.display==='flex'&&n._busy){if(!NQ.some(q=>q[0]===t))NQ.push([t,open,label,key,done]);return}
- n._busy=1;const fin=()=>{n.style.display='none';n._busy=0;if(key)noticeMark(key);done&&done();const nx=NQ.shift();if(nx)notice(...nx)};
- n.innerHTML='<div class="ntx"></div>'+(open?'<button class="nop"></button>':'')+'<button class="nx">Got it</button>';n.querySelector('.ntx').textContent=t;
+/* 0.4.192: no more Got it. A notice comes up where you are working, a bar runs across it for 5 seconds, then it goes away by itself.
+   The X closes it sooner. Clicks go straight through the note to what is under it, so it never blocks a button. One with a key still waits in the bell afterwards, as before. */
+const NSEC=5;
+/* it comes up where you are working: just under the spot you last clicked or the box you are typing in (kept on the screen); the middle of the screen when there is no such spot yet */
+let NAT=null;
+document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('#noticeBox'))return;NAT={x:e.clientX,y:e.clientY,t:Date.now()}},true);
+function noticePlace(n){let x=null,y=null;const a=document.activeElement;
+ const age=NAT?Date.now()-NAT.t:1e9,box=a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.offsetParent?a.getBoundingClientRect():null;
+ if(age<15000){x=NAT.x;y=NAT.y}else if(box){x=box.left+Math.min(box.width/2,160);y=box.bottom}else if(age<120000){x=NAT.x;y=NAT.y}
+ const w=n.offsetWidth,h=n.offsetHeight,W=innerWidth,H=innerHeight;
+ if(x==null){n.style.left=Math.round((W-w)/2)+'px';n.style.top=Math.round((H-h)/2)+'px';return}
+ let L=x-w/2,T=y+14;if(T+h>H-10)T=y-h-22;L=Math.max(10,Math.min(L,W-w-10));T=Math.max(10,Math.min(T,H-h-10));n.style.left=Math.round(L)+'px';n.style.top=Math.round(T)+'px'}
+function notice(t,open,label,key,done){if(key&&noticeSeen(key))return;let n=$('noticeBox');if(!n){n=document.createElement('div');n.id='noticeBox';n.setAttribute('role','status');document.body.appendChild(n)}
+ if(n.style.display==='flex'&&n._busy){if(n._t!==t&&!NQ.some(q=>q[0]===t))NQ.push([t,open,label,key,done]);return}
+ n._busy=1;n._t=t;const fin=()=>{clearTimeout(n._tm);n.style.display='none';n.classList.remove('run');n._busy=0;n._t=null;if(key)noticeMark(key);done&&done();const nx=NQ.shift();if(nx)notice(...nx)};
+ n.innerHTML='<div class="ntx"></div>'+(open?'<button class="nop"></button>':'')+'<button class="nx" aria-label="Close this note" title="Close">\u2715</button><div class="nbar"><i></i></div>';n.querySelector('.ntx').textContent=t;
  if(open){const bt=n.querySelector('.nop');bt.textContent=label||'Open';bt.onclick=()=>{fin();open()}}
- n.querySelector('.nx').onclick=fin;n.style.display='flex'}
+ n.querySelector('.nx').onclick=fin;n.style.setProperty('--nsec',NSEC+'s');n.classList.remove('run');n.style.display='flex';noticePlace(n);void n.offsetWidth;n.classList.add('run');
+ clearTimeout(n._tm);n._tm=setTimeout(fin,NSEC*1000)}
 function toast(t){const e=$('toast');e.textContent=t;notice(t)}
 $('ver').textContent='v'+VERSION;
 
