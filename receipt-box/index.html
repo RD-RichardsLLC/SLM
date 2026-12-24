@@ -86,7 +86,7 @@ input[type=file]{display:none}
 .tag.ok{background:#dcefdc;color:var(--ok)}
 .tag.wait{background:#e2ecf6;color:#245a8a}
 .srow{display:flex;gap:8px;align-items:center}
-.delrow{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}.delrow.big{justify-content:center;margin:0 0 10px}.delb{display:inline-block;background:#c0392b;color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:20px;border:0;cursor:pointer;box-shadow:0 2px 0 #8e281d}.delrow.big .delb{font-size:16px;padding:10px 16px}.delb.sure{background:#fff;color:#c0392b;box-shadow:inset 0 0 0 2px #c0392b}.delnote{font-size:12px;color:var(--mute);font-weight:600}.delrow.big .delnote{font-size:13.5px}
+.delrow{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}.delrow.big{justify-content:center;margin:0 0 10px}.delb{display:inline-block;background:#c0392b;color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:20px;border:0;cursor:pointer;box-shadow:0 2px 0 #8e281d}.delrow.big .delb{font-size:16px;padding:10px 16px}.delb.sure{background:#fff;color:#c0392b;box-shadow:inset 0 0 0 2px #c0392b}.backb{display:inline-block;background:#fff;color:#1471b3;font-weight:800;font-size:13px;padding:5px 11px;border-radius:20px;box-shadow:inset 0 0 0 2px #1471b3;cursor:pointer}.delnote{font-size:12px;color:var(--mute);font-weight:600}.delrow.big .delnote{font-size:13.5px}
 /* 0.1.40: the account sits to the right of the store name on the same line; the amount moved beside the date so the top line has the whole width */
 .rc .st{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}.rc .st .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.st .to{flex:none;font-size:12px;font-weight:700;color:#1f5d8f;white-space:nowrap}.rc .row2{display:flex;align-items:center;gap:10px}.rc .r2l{flex:1;min-width:0}.st .to.none{color:var(--red)}
 .waitban{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #d9a441;background:#fff4d6;color:#7a5200;font-weight:800;font-size:16px;text-align:center}.waitban.red{border-color:#c0392b;background:#fde4e1;color:#c0392b}
@@ -339,8 +339,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.42';
+const VERSION='0.1.43';
 const NEWS=[
+ {v:'0.1.43',d:'Dec 24, 2026',items:[
+  ['The Deleted tab is a recycle bin.','Each deleted receipt now has a Bring it back button, and shows how many days it has left. Tap the receipt itself to look at the picture, same as before.'],
+  ['Gone for good after 90 days.','A receipt that has sat in Deleted for 90 days is erased, picture and all, as long as no line in Books uses it. One that a Books line still uses is kept.']]},
  {v:'0.1.42',d:'Dec 24, 2026',items:[
   ['One more check before deleting a red one.','A receipt marked Deleted in Books is not in Books anywhere. If you delete one, or pick several and some are red, it tells you how many and asks if you are sure. Green ones delete the same as before.'],
   ['A red one turns green when the charge shows up in Books.','If you type that charge into Books or it comes in from the bank, with the same amount and a date near the receipt, Books puts the receipt on that line and it reads In Books here.'],
@@ -1091,6 +1094,17 @@ async function openDel(id){const r=DEL.find(x=>x.id===id);if(!r)return;
  try{const res=await api('/storage/v1/object/sign/'+BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600,paths:[r.photo_path]})});
   const j=await res.json(),u=j&&j[0]&&j[0].signedURL?SB+'/storage/v1'+j[0].signedURL:null;if(!u)throw new Error('Couldn\'t open that picture');
   if(/\.pdf$/.test(r.photo_path))window.open(u,'_blank');else showPages([u])}catch(e){toast(e.message)}}
+/* ---------- 0.1.43: the Deleted tab is a recycle bin. Bring one back, or after 90 days it is erased for good, picture and all ---------- */
+const KEEPDAYS=90;
+function keepNote(r){if(r.txn_id)return 'kept, a line in Books uses it';const t=new Date(r.deleted_at||r.updated_at||Date.now()),left=Math.max(0,KEEPDAYS-Math.floor((Date.now()-t)/864e5));return left<=0?'last day, then gone for good':left+(left===1?' day':' days')+' left, then gone for good'}
+async function bringBack(el){const id=el.dataset.back;el.textContent='Bringing it back…';
+ try{await rpc('rb_restore',{p_id:id});DEL=DEL.filter(x=>x.id!==id);toast('It is back in your Receipt Box.');await load(true);if(VIEW==='del')draw()}
+ catch(e){toast('Couldn\'t bring it back: '+e.message);el.textContent='Bring it back'}}
+/* erases receipts deleted more than 90 days ago that nothing in Books uses: the pictures first, then the record */
+async function purgeOld(){let L;try{L=await rpc('rb_purge_list')||[]}catch(e){return}if(!L.length)return;
+ const paths=[];L.forEach(x=>{[x.photo,x.thumb].forEach(p=>{if(p)paths.push(p)});if(x.photo){const m=String(x.photo).match(/^(.*?)(_s)?\.([a-z0-9]+)$/i);if(m)paths.push(m[1]+'_orig.'+m[3],m[1]+'_orig.jpg')}});
+ try{const res=await api('/storage/v1/object/'+BUCKET,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[...new Set(paths)]})});if(!res.ok)return}catch(e){return}
+ try{await rpc('rb_purge_done',{p_ids:L.map(x=>x.id)})}catch(e){}}
 /* ---------- 0.1.39: look up a line in Books (view only) ---------- */
 let FDT=null,FDN=0;
 function openFind(){openOv('ovFind');$('fdQ').value='';$('fdSum').innerHTML='';$('fdList').innerHTML='<div class="empty">Type a payee, a store or an amount.</div>';setTimeout(()=>$('fdQ').focus(),50)}
@@ -1145,6 +1159,7 @@ async function load(quiet){
  try{
   REC=await rpc('rb_list')||[];
   await loadAccts();
+  if(!quiet)purgeOld();
   if(!CATL.length)await loadCats();
   await signUrls(REC.map(r=>r.thumb_path));
   await draw();
@@ -1170,7 +1185,7 @@ async function draw(keepErr){
   h+='<div class="mon">'+MONL[+k.slice(5)-1]+' '+k.slice(0,4)+'<span>'+g.length+' · '+money(tot)+'</span></div>';
   g.forEach(r=>{
    const t=THUMBS[r.thumb_path];
-   const dupT=!r.deleted&&!r.sent_at&&!r.txn_id&&dupOf(r)?'<span class="tag bad">Looks like a double</span>':'';const tag=dupT+(r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>':r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':delInBooks(r)?'<span class="delrow">'+delBtn(r)+'</span>':r.books_skip?'<span class="tag">'+backLab(r)+'</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'');
+   const dupT=!r.deleted&&!r.sent_at&&!r.txn_id&&dupOf(r)?'<span class="tag bad">Looks like a double</span>':'';const tag=dupT+(r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>'+(VIEW==='del'?'<span class="delrow"><span class="backb" role="button" data-back="'+r.id+'">Bring it back</span><span class="delnote">'+keepNote(r)+'</span></span>':''):r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':delInBooks(r)?'<span class="delrow">'+delBtn(r)+'</span>':r.books_skip?'<span class="tag">'+backLab(r)+'</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'');
    h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st"><span class="nm">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</span>'+toLab(r)+'</div><div class="row2"><div class="r2l"><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></div></div></button>';
   });
  });
@@ -1179,7 +1194,7 @@ async function draw(keepErr){
  if(h)$('list').innerHTML=h;
  SHOWN=list.map(r=>r.id);revChip();
  if(PICK)PICK.forEach(id=>{if(!REC.some(r=>r.id===id))PICK.delete(id)});
- $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=e=>{const rs=e.target.closest&&e.target.closest('[data-resend]');if(rs&&VIEW!=='del'&&!PICK){e.stopPropagation();resendTap(rs);return}if(VIEW==='del'){openDel(b.dataset.id);return}if(PICK){selTap(b);return}openRec(b.dataset.id)});
+ $('list').querySelectorAll('[data-id]').forEach(b=>b.onclick=e=>{const bk=e.target.closest&&e.target.closest('[data-back]');if(bk&&VIEW==='del'){e.stopPropagation();bringBack(bk);return}const rs=e.target.closest&&e.target.closest('[data-resend]');if(rs&&VIEW!=='del'&&!PICK){e.stopPropagation();resendTap(rs);return}if(VIEW==='del'){openDel(b.dataset.id);return}if(PICK){selTap(b);return}openRec(b.dataset.id)});
  selShow();
 }
 /* ---------- pick several receipts and delete them together ---------- */
