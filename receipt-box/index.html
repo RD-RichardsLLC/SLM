@@ -86,7 +86,7 @@ input[type=file]{display:none}
 .tag.ok{background:#dcefdc;color:var(--ok)}
 .tag.wait{background:#e2ecf6;color:#245a8a}
 .srow{display:flex;gap:8px;align-items:center}
-.delrow{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}.delrow.big{justify-content:center;margin:0 0 10px}.delb{display:inline-block;background:#c0392b;color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:20px;border:0;cursor:pointer;box-shadow:0 2px 0 #8e281d}.delrow.big .delb{font-size:16px;padding:10px 16px}.delnote{font-size:12px;color:var(--mute);font-weight:600}.delrow.big .delnote{font-size:13.5px}
+.delrow{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}.delrow.big{justify-content:center;margin:0 0 10px}.delb{display:inline-block;background:#c0392b;color:#fff;font-weight:800;font-size:13px;padding:5px 11px;border-radius:20px;border:0;cursor:pointer;box-shadow:0 2px 0 #8e281d}.delrow.big .delb{font-size:16px;padding:10px 16px}.delb.sure{background:#fff;color:#c0392b;box-shadow:inset 0 0 0 2px #c0392b}.delnote{font-size:12px;color:var(--mute);font-weight:600}.delrow.big .delnote{font-size:13.5px}
 /* 0.1.40: the account sits to the right of the store name on the same line; the amount moved beside the date so the top line has the whole width */
 .rc .st{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}.rc .st .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.st .to{flex:none;font-size:12px;font-weight:700;color:#1f5d8f;white-space:nowrap}.rc .row2{display:flex;align-items:center;gap:10px}.rc .r2l{flex:1;min-width:0}.st .to.none{color:var(--red)}
 .waitban{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #d9a441;background:#fff4d6;color:#7a5200;font-weight:800;font-size:16px;text-align:center}.waitban.red{border-color:#c0392b;background:#fde4e1;color:#c0392b}
@@ -339,8 +339,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.40';
+const VERSION='0.1.41';
 const NEWS=[
+ {v:'0.1.41',d:'Dec 24, 2026',items:[
+  ['Tap again to resend stays put.','After you tap the red Deleted in Books button it changes to Tap again to resend and stays that way until you tap it. It used to change back by itself after a few seconds.']]},
  {v:'0.1.40',d:'Dec 24, 2026',items:[
   ['The account is always to the right of the store name.','The arrow and account now stay on the same line as the store, like Love\'s → Business · EFS Fuel Card, instead of dropping underneath on some receipts. To give that line the full width, the dollar amount now sits to the right of the date.']]},
  {v:'0.1.39',d:'Dec 24, 2026',items:[
@@ -1116,11 +1118,14 @@ function rcAcct(r){const A=ACC||[],by=id=>id&&A.find(a=>a.id===id)||null,l4=Stri
  return by(r.bk_acct)||by(r.acct_id)||(r.paid_with==='Fuel card'&&A.find(a=>a.kind==='fuel'||/efs|fuel card/i.test(a.name)))||(r.paid_with==='Cash'&&A.find(a=>/cash business/i.test(a.name)))||(l4&&A.find(a=>a.name.includes(l4)))||by(fuelAcct(r))||null}
 function toLab(r){if(!ACC||!ACC.length||r.deleted||r.status==='reading')return'';const a=rcAcct(r);
  return a?'<span class="to">→ '+(a.side==='personal'?'Personal':'Business')+' · '+esc(a.name)+'</span>':'<span class="to none">→ No account read</span>'}
-async function resendTap(el){const id=el.dataset.resend,r=REC.find(x=>x.id===id);if(!r)return;
- if(el.dataset.sure!=='1'){el.dataset.sure='1';el.textContent='Tap again to resend';const n=el.nextElementSibling;if(n&&n.classList.contains('delnote'))n.textContent='This sends it to Books again.';setTimeout(()=>{if(el.isConnected&&el.dataset.sure==='1'){el.dataset.sure='';el.textContent='Deleted in Books';if(n&&n.isConnected)n.textContent='Tap again to resend to Books'}},5000);return}
- el.dataset.sure='';el.textContent='Sending…';
- try{await loadAccts();const msg=await okSend(r,true);toast(msg||'Sent to Books again.');draw();if($('ovRec').classList.contains('show')&&OPENID===id)openRec(id,true)}
- catch(e){toast('Didn\'t send: '+e.message);draw();if($('ovRec').classList.contains('show')&&OPENID===id)openRec(id,true)}}
+/* 0.1.41: after the first tap the button says Tap again to resend and stays that way until it is tapped; it used to change back by itself after 5 seconds */
+let RESURE=null;
+const delBtn=(r,big)=>{const sure=RESURE===r.id;return '<'+(big?'button type="button" id="recResend"':'span role="button"')+' class="delb'+(sure?' sure':'')+'" data-resend="'+r.id+'">'+(sure?'Tap again to resend':'Deleted in Books')+'</'+(big?'button':'span')+'><span class="delnote">'+(sure?'One more tap sends it to Books.':'Tap to resend to Books')+'</span>'};
+async function resendTap(el){const id=el.dataset.resend,r=REC.find(x=>x.id===id);if(!r)return;const open=()=>$('ovRec').classList.contains('show')&&OPENID===id;
+ if(RESURE!==id){RESURE=id;await draw();if(open())openRec(id,true);return}
+ RESURE=null;el.textContent='Sending…';
+ try{await loadAccts();const msg=await okSend(r,true);toast(msg||'Sent to Books again.')}catch(e){toast('Didn\'t send: '+e.message)}
+ await draw();if(open())openRec(id,true)}
 const backLab=r=>'Sent back from Books'+(+r.books_back>1?' ('+(+r.books_back)+')':'');
 let REC=[],THUMBS={},WAIT=[],OPENID=null,PICK=null,SHOWN=[];
 async function signUrls(paths){
@@ -1161,7 +1166,7 @@ async function draw(keepErr){
   h+='<div class="mon">'+MONL[+k.slice(5)-1]+' '+k.slice(0,4)+'<span>'+g.length+' · '+money(tot)+'</span></div>';
   g.forEach(r=>{
    const t=THUMBS[r.thumb_path];
-   const dupT=!r.deleted&&!r.sent_at&&!r.txn_id&&dupOf(r)?'<span class="tag bad">Looks like a double</span>':'';const tag=dupT+(r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>':r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':delInBooks(r)?'<span class="delrow"><span class="delb" role="button" data-resend="'+r.id+'">Deleted in Books</span><span class="delnote">Tap again to resend to Books</span></span>':r.books_skip?'<span class="tag">'+backLab(r)+'</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'');
+   const dupT=!r.deleted&&!r.sent_at&&!r.txn_id&&dupOf(r)?'<span class="tag bad">Looks like a double</span>':'';const tag=dupT+(r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>':r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':delInBooks(r)?'<span class="delrow">'+delBtn(r)+'</span>':r.books_skip?'<span class="tag">'+backLab(r)+'</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'');
    h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st"><span class="nm">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</span>'+toLab(r)+'</div><div class="row2"><div class="r2l"><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></div></div></button>';
   });
  });
@@ -1302,7 +1307,7 @@ async function openRec(id,refresh){
  $('recBody').innerHTML=
   (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" id="recImg" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'<button class="from" id="recImg" type="button" style="border:0;background:none">Show the pages</button>')+'<div class="hint">Tap the picture to see every page</div>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
   ((!r.sent_at&&!r.txn_id&&dupOf(r))?'<div class="dupwarn"><b>Looks like the same receipt twice.</b> Another '+esc(r.store)+' receipt for '+money(+r.amount)+' on '+fd(day(r))+' is already in the box.<button class="del" id="recDup">Delete this copy</button></div>':'')+
-  (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':delInBooks(r)?'<div class="delrow big"><button class="delb" type="button" id="recResend" data-resend="'+r.id+'">Deleted in Books</button><span class="delnote">Tap again to resend to Books</span></div>':r.books_skip?'<div class="dupwarn back"><b>'+backLab(r)+'.</b> '+(+r.books_back>1?'Books has sent this one back '+(+r.books_back)+' times.':'You clicked Not for Books on this one, so it isn\'t on the Books list.')+'<button class="del" id="recUnskip">Send to Books after all</button></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
+  (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':delInBooks(r)?'<div class="delrow big">'+delBtn(r,true)+'</div>':r.books_skip?'<div class="dupwarn back"><b>'+backLab(r)+'.</b> '+(+r.books_back>1?'Books has sent this one back '+(+r.books_back)+' times.':'You clicked Not for Books on this one, so it isn\'t on the Books list.')+'<button class="del" id="recUnskip">Send to Books after all</button></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
   (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
   (rptOk(r)?rptHtml(r):'')+'<div id="recEdit"'+(rptOk(r)?' hidden':'')+'>'+
   fld('store','Store',r.store)+
