@@ -98,6 +98,7 @@ input[type=file]{display:none}
 .findbtn{display:block;width:100%;margin:8px 0 0;padding:11px 12px;border-radius:12px;border:2px solid #1471b3;background:#fff;color:#1471b3;font-weight:800;font-size:16px}
 .search[hidden]{display:none}select.search{appearance:auto;font-weight:700}
 .fdlb{display:block;font-weight:800;font-size:14px;margin-top:10px;color:var(--wood)}.fdnote{font-size:12.5px;color:var(--mute);margin:2px 0 8px}#fdSum{font-size:16px;font-weight:800;margin:6px 0}#fdSum small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.lnacts{display:flex;gap:10px;padding-bottom:0}.lnacts .findbtn{margin-top:10px}#lnMsg{font-size:14px;padding-top:6px;padding-bottom:0;min-height:0}#lnMsg:empty{display:none}
 .fdr[data-ln]{cursor:pointer}.lncard{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}.lnp{font:700 20px Georgia,serif}.lna{font-size:26px;font-weight:800;margin:2px 0 8px}.lna.in{color:var(--ok)}.lnr{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}.lnr span{color:var(--mute)}.lnr b{text-align:right;overflow-wrap:anywhere}.lnh{font-weight:800;font-size:15px;margin:14px 0 4px}#lnImg{display:block;width:100%;border-radius:10px;border:2px solid var(--line);background:#fff}
 .fdsp{margin:6px 0 0 10px;padding:4px 0 0 10px;border-left:3px solid var(--line);font-size:13.5px}.fdsp div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.fdsp span:last-child{white-space:nowrap;font-weight:700}
 .fdr{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.fdr .t{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:16px}.fdr .t span:first-child{overflow-wrap:anywhere}.fdr .a{white-space:nowrap}.fdr .a.in{color:var(--ok)}.fdr .s{font-size:13.5px;color:#6b5a4a;margin-top:2px;overflow-wrap:anywhere}.fdb{display:flex;gap:8px;flex-wrap:wrap}.fdr .pic.ed{color:#1471b3;border-color:#1471b3}.fdr .pic{margin-top:8px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:14px}
@@ -268,6 +269,8 @@ input[type=file]{display:none}
 <!-- 0.1.48: one line from Books as a little report, to look at only -->
 <div class="ov" id="ovLine">
  <div class="bar"><button id="lnX" aria-label="Close">✕ Close</button><h2>Payment in Books</h2></div>
+ <div class="wrap noprint lnacts"><button class="findbtn" id="lnShare" type="button">Share</button></div>
+ <div class="wrap noprint" id="lnMsg" role="status"></div>
  <div class="wrap" id="lnBody"></div>
 </div>
 <!-- one receipt -->
@@ -369,8 +372,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.50';
+const VERSION='0.1.51';
 const NEWS=[
+ {v:'0.1.51',d:'Dec 24, 2026',items:[
+  ['Share a looked-up payment.','Open a payment from Look up a payment in Books and there is now a Share button at the top. It makes a PDF of the payment, its splits and its receipt picture, and opens your phone\'s share list so you can text it, email it or print it. On a computer with no share list it saves the PDF to your downloads.']]},
  {v:'0.1.50',d:'Dec 24, 2026',items:[
   ['Pick which field to look in.','Look up a payment in Books now has a Look in list above the search box, the same one as Find and change in Books: Any field, Amount, Category, Ref, Cleared, Date, Memo, Payee and Tag. Pick Category and type insurance, and every insurance line comes up, split ones too. Date gives you a date to pick, and Cleared gives you Not cleared, Cleared or Reconciled. It remembers the one you used last.'],
   ['Splits are looked in too.','A split payment is found by any of its parts: its categories, its tags, its memos and its amounts.']]},
@@ -1190,15 +1195,54 @@ async function findRun(){const f=$('fdF').value,q=fdVal(),my=++FDN,need=f==='a'|
  /* a line that came through Receipt Box opens as its receipt, where it can be changed the usual way */
  $('fdList').querySelectorAll('[data-rec]').forEach(b=>b.onclick=e=>{e.stopPropagation();openRec(b.dataset.rec)});
 }
-let LNN=0;
-async function openLine(x){const my=++LNN,R=(k,v)=>v==null||v===''?'':'<div class="lnr"><span>'+k+'</span><b>'+v+'</b></div>';
+let LNN=0,LNX=null,LNF=null;
+/* 0.1.51: the little report has one Share button. It makes a PDF of it (the receipt picture on its own page)
+   and hands it to the phone's share sheet: text, email, print, Drive. Where there is no share sheet it is saved to downloads. */
+async function lnBuildPdf(x){
+ const L=await loadPdfLib(),doc=await L.PDFDocument.create(),F=await doc.embedFont(L.StandardFonts.Helvetica),B=await doc.embedFont(L.StandardFonts.HelveticaBold);
+ let e=null;
+ if(x.photo){const ph=(await rpPhotos([{r:{photo_path:x.photo}}],()=>{}))[0];
+  if(ph){try{e=ph.ext==='pdf'?{pdf:await L.PDFDocument.load(ph.bytes,{ignoreEncryption:true})}:{img:ph.ext==='png'?await doc.embedPng(ph.bytes):await doc.embedJpg(ph.bytes)}}
+   catch(_){e=null;if(ph.ext!=='pdf'){try{const bm=await createImageBitmap(new Blob([ph.bytes])),k=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+     c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();e={img:await doc.embedJpg(await (await jpg(c,.9)).arrayBuffer())}}catch(z){e=null}}}}}
+ const W=612,H=792,M=48;let pg=doc.addPage([W,H]),y=H-M;
+ const T=(t,xx,sz,f,right)=>{t=rpTxt(t);const w=(f||F).widthOfTextAtSize(t,sz);pg.drawText(t,{x:right?xx-w:xx,y,size:sz,font:f||F})};
+ const fit=(t,w,sz,f)=>{t=rpTxt(t);f=f||F;if(f.widthOfTextAtSize(t,sz)<=w)return t;while(t.length>1&&f.widthOfTextAtSize(t+'...',sz)>w)t=t.slice(0,-1);return t+'...'};
+ const row=(k,v,bold)=>{if(v==null||v==='')return;if(y<M+20){pg=doc.addPage([W,H]);y=H-M}T(fit(k,300,11),M,11);T(fit(v,W-2*M-150,11,B),W-M,11,B,true);y-=6;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.4,opacity:.4});y-=16};
+ const amt=(+x.a>0?'+':'')+money(Math.abs(+x.a)),sp=Array.isArray(x.sp)&&x.sp.length?x.sp:null;
+ T('Payment',M,11);y-=24;T(fit(x.p||'(no payee)',W-2*M,20,B),M,20,B);y-=28;T(amt,M,22,B);y-=30;
+ row('Date',fd(x.d));row('Account',(x.side==='personal'?'Personal':'Business')+' - '+(x.acct||''));if(!sp)row('Category',x.cat||'No category');row('Tag',x.tag);row('Cleared',x.clr==='R'?'Reconciled':x.clr==='c'?'Cleared':'');row('Ref',x.num);row('Memo',x.m);
+ if(sp){y-=8;T('Split '+sp.length+' ways',M,12,B);y-=20;sp.forEach(k=>row([k.cat||'No category',k.tag,k.m].filter(Boolean).join(' - '),money(Math.abs(+k.a))));row('Total',money(Math.abs(+x.a)))}
+ y-=10;T(e?'The receipt picture is on the next page.':x.photo?'The receipt picture could not be added.':'No receipt picture on this payment.',M,9);
+ if(e&&e.pdf){const cp=await doc.copyPages(e.pdf,e.pdf.getPageIndices());cp.forEach(c=>doc.addPage(c))}
+ else if(e){pg=doc.addPage([W,H]);y=H-M;T(fit(fd(x.d)+'  -  '+(x.p||'')+'  -  '+money(Math.abs(+x.a)),W-2*M,11,B),M,11,B);y-=14;
+  const bw=W-2*M,bh=y-M,k=Math.min(bw/e.img.width,bh/e.img.height),w=e.img.width*k,h=e.img.height*k;pg.drawImage(e.img,{x:M+(bw-w)/2,y:y-h,width:w,height:h})}
+ doc.setTitle((x.p||'Payment')+' '+x.d);
+ return {bytes:await doc.save(),pic:!!e,pages:doc.getPageCount()};
+}
+function lnName(x){return (String(x.p||'Payment').replace(/[^\w .-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,40)||'Payment')+' '+x.d+' '+Math.abs(+x.a).toFixed(2)+'.pdf'}
+function lnSave(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('lnMsg').textContent='Saved "'+f.name+'" to your downloads.'}
+async function lnShare(){const x=LNX,b=$('lnShare'),say=t=>{$('lnMsg').textContent=t};if(!x)return;
+ if(!LNF){b.disabled=true;say('Making the PDF…');
+  try{const out=await lnBuildPdf(x);if(x!==LNX)return;LNF=new File([out.bytes],lnName(x),{type:'application/pdf'});LNF.note=x.photo&&!out.pic?' The receipt picture could not go in.':''}
+  catch(e){b.disabled=false;say('Couldn\'t make the PDF: '+(e.message||e));return}
+  b.disabled=false}
+ const f=LNF;
+ if(!(navigator.canShare&&navigator.canShare({files:[f]}))){lnSave(f);$('lnMsg').textContent+=f.note||'';return}
+ try{await navigator.share({files:[f],title:f.name.replace(/\.pdf$/,'')});say('');b.textContent='Share'}
+ catch(e){if(e&&e.name==='AbortError'){say('');return}
+  /* the phone only opens its share list right after a tap; making the PDF can take longer than that, so it asks for one more tap */
+  if(e&&e.name==='NotAllowedError'){b.textContent='Ready. Tap to share';say('The PDF is ready.'+(f.note||''));return}
+  lnSave(f)}
+}
+async function openLine(x){LNX=x;LNF=null;$('lnMsg').textContent='';$('lnShare').textContent='Share';$('lnShare').disabled=false;const my=++LNN,R=(k,v)=>v==null||v===''?'':'<div class="lnr"><span>'+k+'</span><b>'+v+'</b></div>';
  const sp=Array.isArray(x.sp)&&x.sp.length?x.sp:null,pdf=/\.pdf$/i.test(x.photo||'');
  $('lnBody').innerHTML='<div class="lncard"><div class="lnp">'+esc(x.p||'(no payee)')+'</div><div class="lna'+(+x.a>0?' in':'')+'">'+(+x.a>0?'+':'')+money(Math.abs(+x.a))+'</div>'+
   R('Date',fd(x.d))+R('Account',(x.side==='personal'?'Personal':'Business')+' · '+esc(x.acct||''))+(sp?'':R('Category',esc(x.cat||'No category')))+R('Tag',esc(x.tag||''))+R('Cleared',x.clr==='R'?'Reconciled':x.clr==='c'?'Cleared':'')+R('Ref',esc(x.num||''))+R('Memo',esc(x.m||''))+
   (sp?'<div class="lnh">Split '+sp.length+' ways</div>'+sp.map(k=>'<div class="lnr"><span>'+esc([k.cat||'No category',k.tag,k.m].filter(Boolean).join(' · '))+'</span><b>'+money(Math.abs(+k.a))+'</b></div>').join(''):'')+'</div>'+
   '<div class="lnh">Receipt</div><div id="lnPic">'+(x.photo?'<div class="empty">Getting the picture…</div>':'<div class="empty">No receipt picture on this line.</div>')+'</div>'+
   (x.rid&&REC.some(q=>q.id===x.rid)?'<button class="findbtn" id="lnEd" type="button">Open the receipt to change it</button>':'')+
-  '<div class="fdnote">For looking only. Nothing here can be changed.</div>';
+  '<div class="fdnote">For looking only. Nothing here can be changed. Share makes a PDF of this page with the receipt picture.</div>';
  if($('lnEd'))$('lnEd').onclick=()=>openRec(x.rid);
  openOv('ovLine');$('ovLine').scrollTop=0;
  if(!x.photo)return;
@@ -1314,7 +1358,7 @@ async function rpSavePdf(){
 }
 $('rptBtn').onclick=openRpt;$('rpX').onclick=()=>history.back();$('rpFrom').onchange=$('rpTo').onchange=drawRpt;
 $('rpPrint').onclick=()=>window.print();$('rpPdf').onclick=rpSavePdf;
-$('lnX').onclick=()=>history.back();
+$('lnX').onclick=()=>history.back();$('lnShare').onclick=lnShare;
 $('findBtn').onclick=openFind;$('fdX').onclick=()=>history.back();$('waitBan').onclick=()=>openLook();
 $('fdQ').oninput=()=>{clearTimeout(FDT);FDT=setTimeout(findRun,300)};
 $('fdF').onchange=()=>{fdMode();findRun();if(!$('fdQ').hidden)$('fdQ').focus()};$('fdD').onchange=findRun;$('fdC').onchange=findRun;
