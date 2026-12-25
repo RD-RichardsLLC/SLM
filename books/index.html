@@ -970,7 +970,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.215';
+const VERSION='0.4.216';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -979,6 +979,7 @@ const VERSION='0.4.215';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.216',d:'Dec 25, 2026',items:[['Bank balances for 5171 and 7419 are on the right cards.','Navy Federal sends those two under each other, so each one was showing the other card\'s balance.'],['The date under the bank balance is clearer.','When the bank has not sent new lines today, it says what day the lines are through. The balance can be newer than that.']]},
  {v:'0.4.215',d:'Dec 25, 2026',items:[['The bank balance is in the left panel.','It is a third line under Cleared and Not cleared yet, for every account hooked to a bank. Books asks the banks when it opens. It is the posted balance, so it leaves out pending and should match Cleared. If the bank has not updated today, the line shows the date it is from. Accounts with no bank hookup do not have the line.']]},
  {v:'0.4.214',d:'Dec 25, 2026',items:[['Find in this account checks your other accounts.','If the account you are in has nothing that matches, it shows the lines in your other accounts, with the account name. Click one to go to it. It also reads the newest lines each time you open it.'],['Find offers memos and tags as you type.','With Any field picked, the list that drops down has payees, categories, memos and tags. Before, it had only payees and categories.']]},
  {v:'0.4.213',d:'Dec 25, 2026',items:[['Replace no longer locks up in Receipt review.','A row you leave empty is skipped and changes nothing. Before, one empty row kept Replace gray.'],['Receipts stay ticked after Replace.','You can press Send to register right away without ticking them again.']]},
@@ -5816,8 +5817,8 @@ function bkBals(){try{return JSON.parse(localStorage.getItem('books_bkbal')||'{}
 function bkBalPut(o){const m=bkBals();Object.keys(o||{}).forEach(k=>{const v=o[k];if(v&&typeof v.posted==='number')m[k]={p:v.posted,at:v.as_of||new Date().toISOString()}});try{localStorage.setItem('books_bkbal',JSON.stringify(m))}catch(_){}bkBalDraw()}
 function bkBalDraw(){const e=$('bkBalRow'),a=ACCTS[REGACCT];if(!e||!a)return;const v=bkBals()[REGACCT];if(!v){e.hidden=true;e.textContent='';return}
  const t=new Date(v.at),ok=!isNaN(t),pad=n=>String(n).padStart(2,'0'),d=ok?t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()):today(),owe=a.kind==='card'||a.kind==='loan';
- e.hidden=false;e.title='What the bank says, not counting pending. It should match Cleared.'+(ok?' From '+isoToUS(d)+', '+t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'');
- e.innerHTML='<span>'+(d===today()?'Bank balance today':'Bank balance<small>from '+isoToUS(d)+'</small>')+'</span><b>'+money(owe?-v.p||0:v.p)+'</b>'}
+ e.hidden=false;e.title='What the bank says, not counting pending. It should match Cleared.'+(ok?' The bank last sent new lines '+isoToUS(d)+', '+t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'');
+ e.innerHTML='<span>'+(d===today()?'Bank balance today':'Bank balance<small>lines to '+isoToUS(d)+'</small>')+'</span><b>'+money(owe?-v.p||0:v.p)+'</b>'}
 let BKBAL={t:0,day:'',busy:false};
 async function bkBal(){if(BKBAL.busy||!S||!META)return;if(BKBAL.day===today()&&Date.now()-BKBAL.t<4*3600e3)return;BKBAL.busy=true;
  try{const r=await fnCall('books-bank',{action:'balances'});if(r&&r.ok){BKBAL.t=Date.now();BKBAL.day=today();bkBalPut(r.bals)}}catch(_){}finally{BKBAL.busy=false}}
