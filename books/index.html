@@ -265,7 +265,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .frc{min-width:150px;max-width:200px;font-size:13px;color:var(--sub);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rcmenu{position:fixed;z-index:9000;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:190px}.rcmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer}.rcmenu button:hover{background:#eef4fb}.rcmenu #rcX{color:var(--sub)}
 .sgfoot{padding:9px 12px;border-top:1px solid #e3e8f0;background:#f4f8fd;color:#1d3557;font-size:14px}.impfind{display:flex;flex-direction:column;gap:8px;padding:10px 16px 0}/* 0.4.58: on a short screen the boxes scroll instead of pushing the buttons off the bottom */
-#ovFix .impfind{flex:0 1 auto;min-height:0;overflow-y:auto}#ovFix #fixBody{flex:1 1 90px;min-height:70px}.impfind .inp{flex:1;margin:0}.impqw{position:relative}.impqw .inp{width:100%}.impsug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:50;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px;max-height:260px;overflow:auto}.impsug button{display:flex;width:100%;justify-content:space-between;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer;text-align:left}.impsug button:hover{background:#eef4fb}.impsug button span{color:var(--sub);font-size:13px}.impsug .sgx{color:var(--sub)}.impsug .sgtip{font-size:12px;color:var(--sub);padding:4px 12px 2px}.impsug button.on{background:#dcebfa;font-weight:600}.implab{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 3px 2px}.implw{flex:1}.implw .inp{width:100%}.impfr{display:flex;gap:8px;align-items:flex-end}.impfr .impcw{flex:1}.impaw{width:120px;flex:none}.fixrw{max-width:220px}
+.impsug [data-pn].hi{background:#dcebfb;outline:2px solid #1471b3}#ovFix .impfind{flex:0 1 auto;min-height:0;overflow-y:auto}#ovFix #fixBody{flex:1 1 90px;min-height:70px}.impfind .inp{flex:1;margin:0}.impqw{position:relative}.impqw .inp{width:100%}.impsug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:50;background:#fff;border:1px solid #c9d2e0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px;max-height:260px;overflow:auto}.impsug button{display:flex;width:100%;justify-content:space-between;border:0;background:none;padding:9px 12px;font-size:15px;border-radius:7px;cursor:pointer;text-align:left}.impsug button:hover{background:#eef4fb}.impsug button span{color:var(--sub);font-size:13px}.impsug .sgx{color:var(--sub)}.impsug .sgtip{font-size:12px;color:var(--sub);padding:4px 12px 2px}.impsug button.on{background:#dcebfa;font-weight:600}.implab{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:0 0 3px 2px}.implw{flex:1}.implw .inp{width:100%}.impfr{display:flex;gap:8px;align-items:flex-end}.impfr .impcw{flex:1}.impaw{width:120px;flex:none}.fixrw{max-width:220px}
 /* 0.4.59: one Look in drop-down and one box, Quicken style, so the list of lines gets the room */
 .fixone{align-items:flex-end}.fixlk{width:150px;flex:none}.fixfld{flex:1;min-width:0;display:flex;gap:10px}.fixfld[hidden]{display:none}.fixfld>div{flex:1;min-width:0}.fixfld>.impaw{flex:none}.impqp{flex:1}.impaw .inp{width:100%}.impfr .fbbtn{flex:none;padding:9px 14px}.impfind .chip{flex:none;font-size:14px;padding:9px 12px;white-space:nowrap}
 .fbbtn:disabled{opacity:.45;cursor:default}
@@ -965,7 +965,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.202';
+const VERSION='0.4.203';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -974,6 +974,7 @@ const VERSION='0.4.202';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.203',d:'Dec 25, 2026',items:[['The payee you type is the payee you get.','The list under a payee box only offers names now. If you type PrePASS and press Tab, it stays PrePASS, even if there is a longer name that starts the same. To use a name on the list, click it, or go to it with the arrow keys and press Enter. This is fixed in the bank window, the register and scheduled bills. The Ref box in the register works that way too.']]},
  {v:'0.4.202',d:'Dec 25, 2026',items:[['Shrinking Find and change or Receipt review works now.','There is one minus button. It drops the window to a tab at the bottom of the screen and you can use your register. Clicking the register behind the window does the same thing. Click the tab to bring it back just as you left it.'],['Ctrl+F brings back what you had.','If Find and change is shrunk at the bottom, Ctrl+F opens that one again with your list and your changes still in it. It used to start over and wipe them out.'],['Pick an account to review.','Review them on the bell now lists each account and how many receipts it has. Click one account, or All together.'],['Receipts to review goes by account.','The number in the left panel only counts the receipts for the account you have open, and clicking it goes right to those.'],['A Receipt column.','Receipt review shows a small picture of each receipt. Click it to see it big.'],['Receipt review is under Tools.','You can open it from there too.']]},
  {v:'0.4.201',d:'Dec 25, 2026',items:[['Receipt review.','Clicking Receipts to review on a computer now opens Receipt review. It is the same window as Find and change, with your receipts in it from every account, and nothing is in the register yet. Click the paper clip to see a receipt.'],['Fix them there, a bunch at a time.','Find narrows the list, tick the ones you want, and Replace changes the account, payee, category, memo, tag, ref, date or amount. Your fixes are kept, even if you close the window.'],['Send to register.','Tick the ones that are ready and press Send to register. Each one goes to the account on its line. If it says Already in, the picture goes on the line that is there and no second line is made. Not for Books sets the ticked ones aside.'],['Find and change is the same as before.','Receipt review borrows the window. Nothing about Find and change itself was changed.']]},
  {v:'0.4.200',d:'Dec 24, 2026',items:[['A refund receipt comes in as money back.','When a receipt from Receipt Box is a return or refund, Receipts to review marks it refund, and it goes into the register as money in instead of money out. It also only lines up with money-in lines that are already there.']]},
@@ -2475,7 +2476,7 @@ function bilForm(x,from){x=x||{};const accts=META.accounts||[];
   '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px">'+(x.id?'<button class="btn2" id="bfDel" style="width:auto;margin:0;padding:8px 16px">Delete</button>':'<span></span>')+'<div style="display:flex;gap:8px"><button class="btn2" id="bfNo" style="width:auto;margin:0;padding:8px 16px;color:var(--sub);border-color:#c9d2e0">Cancel</button><button class="btn" id="bfOk" style="width:auto;margin:0;padding:8px 22px">Save</button></div></div>';
  $('bfNo').onclick=()=>bilDraw('list');
  if($('bfDel'))$('bfDel').onclick=async()=>{if(!(await ask('Delete '+(x.p||'this')+'?','Lines already entered stay in your books.','Delete')))return;try{await rpc('books_sched_del',{p_id:x.id});openBills();dueCheck()}catch(e){$('bfErr').textContent=e.message}};
- quickFill($('bfP'),()=>PAYEES.map(y=>y.p));selNewCat($('bfC'));
+ selNewCat($('bfC'));
  $('bfOk').onclick=async()=>{const a=parseFloat($('bfAmt').value.replace(/[$,\s]/g,''));
   try{await rpc('books_sched_save',{p:{id:x.id||'',acct:$('bfA').value,p:$('bfP').value,a:isFinite(a)?Math.abs(a)*(+$('bfS').value):0,c:$('bfC').value,m:$('bfMm').value,s:$('bfC').value?null:(x.s||from&&from.s||null),f:$('bfF').value,nd:$('bfD').value,ed:$('bfE').value,mode:$('bfM').value,rd:$('bfR').value}});
    toast('Saved');openBills();dueCheck()}catch(e){$('bfErr').textContent=e.message}}}
@@ -3070,7 +3071,7 @@ function bindInline(r,focusId){
   else if(e.key==='Escape'){e.stopPropagation();if(drop.style.display==='block'){drop.style.display='none';ci.value=inlCatLabel(catVal);dirtyCat=false}else cancel()}};
  }
  // payee memory for new lines
- quickFill($('iP'),()=>PAYEES.map(x=>x.p));if($('iN'))quickFill($('iN'),refWords);
+ /* 0.4.203: payee and ref no longer fill themselves in, so a shorter name than one already used can be typed. The drop-down still lists them. */
  /* 0.4.64: tab out of the payee and a remembered split shows as Split (n) right away, the way Quicken does. The parts go in when the line is saved. */
  const clearPend=()=>{if(ci.dataset.pend){delete ci.dataset.pend;ci.readOnly=false;ci.value='';ci.title='';const t=$('iT');t.readOnly=false;t.placeholder=''}};
  $('iP').addEventListener('input',clearPend);
@@ -3562,7 +3563,9 @@ function impNmSug(){const q=$('impNm').value.trim().toLowerCase(),b=$('impNmSug'
 $('impNm').oninput=()=>{drawImport();impNmSug()};
 $('impNm').onblur=()=>setTimeout(()=>{$('impNmSug').hidden=true},150);
 $('impNm').addEventListener('keydown',e=>{const b=$('impNmSug');if(e.key==='Escape'&&!b.hidden){e.stopPropagation();b.hidden=true}
- else if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-pn]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}}});
+ /* 0.4.203: the list only offers. What he typed stays unless he clicks a name or goes to one with the arrow keys */
+ else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!b.hidden){e.preventDefault();const L=[...b.querySelectorAll('[data-pn]')];let i=L.findIndex(x=>x.classList.contains('hi'));i=e.key==='ArrowDown'?Math.min(i+1,L.length-1):i-1;L.forEach((x,k)=>x.classList.toggle('hi',k===i));if(L[i])L[i].scrollIntoView({block:'nearest'})}
+ else if((e.key==='Enter'||e.key==='Tab')&&!b.hidden){const f=b.querySelector('[data-pn].hi');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('mousedown'))}else{b.hidden=true;if(e.key==='Enter')e.preventDefault()}}});
 /* 0.4.19: the payee list under Find payee closes when you go to another box, so it can't cover Change payee name to and Change category to */
 ['impNm','impCat','impQA','impQB','impTag'].forEach(id=>$(id).addEventListener('focus',()=>{$('impSug').hidden=true}));
 /* 0.3.56: the category box fills in as you type, like everywhere else: a short list of categories whose name
