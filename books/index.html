@@ -968,7 +968,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.209';
+const VERSION='0.4.210';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -977,6 +977,7 @@ const VERSION='0.4.209';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.210',d:'Dec 25, 2026',items:[['Delete tags you do not use.','Under Tools, Tag list. The tags that are not on any line are at the top with a Delete button. The ones in use show how many lines have them, and those drop off by themselves once nothing uses them.']]},
  {v:'0.4.209',d:'Dec 25, 2026',items:[['Pick from how you entered a payee before.','On a new line in any register, type the payee and leave the box. If you have used that payee more than one way, a small window lists the different ones. Pick one and it fills in the category, memo and tag. You type the amount.'],['Esc skips it.','Press Esc or Something new and you fill in the line yourself. A payee you memorized fills in like it always did, with no window.']]},
  {v:'0.4.208',d:'Dec 25, 2026',items:[['What you type in Receipt review goes with the receipt.','When a receipt matched a line already in the register, the memo, payee or tag you typed got left behind. They go onto that line now. A blank one never wipes out what the line already has.'],['The Memo box remembers.','Start typing a memo in Receipt review or Find and change and it offers the ones you have used before.'],['It tells you where they went.','After Send to register, the note says how many receipts went to each account.']]},
  {v:'0.4.207',d:'Dec 25, 2026',items:[['The Tag box knows all your tags.','In Receipt review and Find and change, start typing a tag and it offers the ones you have used before, like KW-W900. In Receipt review it only knew the tags on the receipts that were waiting.']]},
@@ -7185,7 +7186,15 @@ $('goOk').onclick=()=>{const d=usToISO($('goD').value);if(!d)return $('goErr').t
  REGMON=r.d.slice(0,7);INL=null;drawReg(false);setTimeout(()=>{const el=document.querySelector('[data-r="'+r.id+'"]');if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}},40)};
 $('goD').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('goOk').click()}});
 async function openTags(){$('lsT').textContent='Tag list';$('lsBody').innerHTML='<div class="loading">Loading…</div>';$('ovList').classList.add('show');
- try{const t=await rpc('books_tags')||[];$('lsBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Tags you\'ve used or kept. Type a new tag on any line to add one.</p>'+(t.length?t.map(x=>'<div class="lsr"><div>'+esc(x)+'</div><div></div></div>').join(''):'<div class="empty">No tags yet.</div>')}catch(e){$('lsBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
+ try{const t=await rpc('books_tag_uses')||[],un=t.filter(x=>!+x.n),us=t.filter(x=>+x.n);
+  /* 0.4.210: a tag no line uses can be deleted; one that is on a line goes away by itself once nothing uses it */
+  const hd=x=>'<div style="font-weight:700;font-size:14px;margin:14px 0 2px">'+x+'</div>';
+  $('lsBody').innerHTML='<p class="note" style="margin-top:0;color:var(--sub)">Type a new tag on any line to add one. Delete takes an unused one off the list. Your lines are never changed.</p>'+(!t.length?'<div class="empty">No tags yet.</div>':
+   (un.length?hd('Not on any line ('+un.length+')')+un.map((x,k)=>'<div class="lsr"><div>'+esc(x.t)+'</div><button type="button" data-td="'+k+'" aria-label="Delete the tag '+esc(x.t)+'">Delete</button></div>').join(''):'')+
+   (us.length?hd('In use ('+us.length+')')+us.map(x=>'<div class="lsr"><div>'+esc(x.t)+'</div><div class="s">'+x.n+(+x.n===1?' line':' lines')+'</div></div>').join(''):''));
+  $('lsBody').querySelectorAll('[data-td]').forEach(b=>b.onclick=async()=>{b.disabled=true;const x=un[+b.dataset.td],top=$('lsBody').scrollTop;
+   try{await rpc('books_tag_del',{p_tag:x.t});IMPTAGS=null;await openTags();$('lsBody').scrollTop=top;toast('Deleted the tag '+x.t+'.')}catch(e){b.disabled=false;toast(e.message)}})}
+ catch(e){$('lsBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
 async function openMemo(){$('lsT').textContent='Memorized payees';$('lsBody').innerHTML='<div class="loading">Loading…</div>';$('ovList').classList.add('show');
  try{const t=await rpc('books_memorized')||[];
   const rule=x=>[x.ac?'only in '+acctName(x.ac):'',x.mn!=null&&x.mx!=null?'only for '+money(+x.mn)+' to '+money(+x.mx):x.mn!=null?'only for '+money(+x.mn)+' or more':x.mx!=null?'only up to '+money(+x.mx):''].filter(Boolean).join(', ');
