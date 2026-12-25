@@ -171,6 +171,7 @@ input[type=file]{display:none}
 .save:active{transform:translateY(3px);box-shadow:0 1px 0 #1f5527}
 .save:disabled{opacity:.75}
 .row{display:flex;gap:10px;margin-top:12px}
+.svrow{display:flex;gap:10px}.svrow .save{flex:1.6}.svonly{flex:1;margin-top:14px;padding:16px 8px;border:2px solid var(--ok);border-radius:14px;background:#fff;color:var(--ok);font-size:20px;font-weight:800}.svonly:disabled{opacity:.6}
 .row button{flex:1;padding:13px;border-radius:12px;font-weight:700;border:2px solid var(--wood);background:var(--paper);color:var(--wood)}
 .row button.del{border-color:var(--red);color:var(--red)}
 .row button.del.sure{background:var(--red);color:#fff}
@@ -373,8 +374,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.52';
+const VERSION='0.1.53';
 const NEWS=[
+ {v:'0.1.53',d:'Dec 24, 2026',items:[
+  ['Save without sending.','When you fix a receipt there are two buttons now. Save keeps your changes and leaves the receipt in the box, so you can come back to it. Save and send still saves it and sends it on.'],
+  ['It works out the card from part of the number.','When only two or three of the card\'s last four digits can be read, Receipt Box looks at the cards you have in Books. If just one fits, it fills that one in and marks it as a guess, so you know to check it. If more than one fits, it uses the one you\'ve had on other receipts, or leaves it blank if it can\'t tell.']]},
  {v:'0.1.52',d:'Dec 24, 2026',items:[
   ['The total is at the bottom now.','When you open a payment from Look up a payment in Books, the amount is on a Total line at the bottom, under the details and the split parts, the same place Books puts it. Single payments and split ones both. The PDF from the Share button matches.']]},
  {v:'0.1.51',d:'Dec 24, 2026',items:[
@@ -1068,10 +1072,10 @@ function okNext(){
 }
 const okRow=(k,v)=>v!=null&&v!==''?'<dt>'+k+'</dt><dd>'+esc(String(v))+'</dd>':'';
 function okRows(r,kind){const tr=+r.gallons>0?r.gallons+' gal'+(r.amount!=null?' · '+money(+r.amount-(+r.ref_amt||0)):''):'';
- const base=okRow('Store',r.store)+okRow('Date',r.rdate?fd(r.rdate):'');
+ const gc=cardGuess(r)?okRow('Card',guessTxt(r)):'',base=okRow('Store',r.store)+okRow('Date',r.rdate?fd(r.rdate):'');
  if(kind==='reefer')return base+okRow('Reefer',r.ref_gal+' gal'+(r.ref_amt!=null?' · '+money(r.ref_amt):''))+okRow('Ticket total',r.amount!=null?money(r.amount):'');
- if(kind==='truck')return base+okRow('Total',r.amount!=null?money(r.amount):'')+okRow('Truck',tr)+okRow('State',r.state)+okRow('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'');
- return base+okRow('Total',r.amount!=null?money(r.amount):'')+okRow('Category',r.category)+okRow('Gallons',r.gallons)+okRow('State',r.state)+okRow('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'')}
+ if(kind==='truck')return base+okRow('Total',r.amount!=null?money(r.amount):'')+gc+okRow('Truck',tr)+okRow('State',r.state)+okRow('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'');
+ return base+okRow('Total',r.amount!=null?money(r.amount):'')+gc+okRow('Category',r.category)+okRow('Gallons',r.gallons)+okRow('State',r.state)+okRow('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'')}
 let OKCUR=null;
 function okHead(r,title,bad,rows){const t=THUMBS[r.thumb_path];OKCUR=r;
  return '<div class="hd'+(bad?' bad':'')+'" id="okHd">'+title+'</div><div class="rw"><div class="pic" '+(t?'style="background-image:url(\''+t+'\')"':'')+'></div><dl>'+rows+'</dl></div>'}
@@ -1375,7 +1379,7 @@ const delInBooks=r=>!!r.books_del&&!r.txn_id&&!r.sent_at&&!r.books_skip&&!r.dele
 function rcAcct(r){const A=ACC||[],by=id=>id&&A.find(a=>a.id===id)||null,l4=String(r.card_last4||'');
  return by(r.bk_acct)||by(r.acct_id)||(r.paid_with==='Fuel card'&&A.find(a=>a.kind==='fuel'||/efs|fuel card/i.test(a.name)))||(r.paid_with==='Cash'&&A.find(a=>/cash business/i.test(a.name)))||(l4&&A.find(a=>a.name.includes(l4)))||by(fuelAcct(r))||null}
 function toLab(r){if(!ACC||!ACC.length||r.deleted||r.status==='reading')return'';const a=rcAcct(r);
- return a?'<span class="to">→ '+(a.side==='personal'?'Personal':'Business')+' · '+esc(a.name)+'</span>':'<span class="to none">→ No account read</span>'}
+ return a?'<span class="to">→ '+(a.side==='personal'?'Personal':'Business')+' · '+esc(a.name)+(cardGuess(r)?' (guess)':'')+'</span>':'<span class="to none">→ No account read</span>'}
 /* 0.1.41: after the first tap the button says Tap again to resend and stays that way until it is tapped; it used to change back by itself after 5 seconds */
 let RESURE=null;
 const delBtn=(r,big)=>{const sure=RESURE===r.id;return '<'+(big?'button type="button" id="recResend"':'span role="button"')+' class="delb'+(sure?' sure':'')+'" data-resend="'+r.id+'">'+(sure?'Tap again to resend':'Deleted in Books')+'</'+(big?'button':'span')+'><span class="delnote">'+(sure?'One more tap sends it to Books.':'Tap to resend to Books')+'</span>'};
@@ -1467,13 +1471,16 @@ $('q').oninput=()=>draw();
 /* ---------- one receipt ---------- */
 /* 0.1.28: To look over opens one page with every waiting receipt: picture + short report, check the good ones, send them from the top */
 const LKC=new Set(),LKF={};let LKI=0;
+/* 0.1.53: the reader could make out only part of the card number and picked the one card it fits */
+const cardGuess=r=>!!r.rd_guess&&String(r.card_last4||'')===String(r.rd_guess);
+const guessTxt=r=>r.rd_guess+' is a guess (it read '+String(r.rd_seen||'').replace(/\?/g,'_')+')';
 /* 0.1.33: red flags — a missing date, amount or card's last four, or the reader saying the date, total or card was hard to make out.
    A note-based flag goes away once that box is changed from what the reader got. */
 function rbFlags(r){const F=[],note=String(r.rd_note||''),same=(a,b)=>String(a??'')===String(b??'');
  const card=/card/i.test(r.paid_with||'');
  if(!r.rdate)F.push('No date');else if(/\bdate\b/i.test(note)&&same(r.rdate,r.rd_date))F.push('Date not clear');
  if(r.amount==null)F.push('No amount');else if(/total|amount/i.test(note)&&Number(r.amount)===Number(r.rd_amt))F.push('Amount not clear');
- if(card&&!r.card_last4)F.push('No card last four');else if(card&&/card|last ?(4|four)|digits/i.test(note)&&same(r.card_last4,r.rd_l4))F.push('Card last four not clear');
+ if(cardGuess(r))F.push('Card '+guessTxt(r));else if(card&&!r.card_last4)F.push('No card last four');else if(card&&/card|last ?(4|four)|digits/i.test(note)&&same(r.card_last4,r.rd_l4))F.push('Card last four not clear');
  return F}
 async function openLook(){LKI=0;LKC.clear();for(const k in LKF)delete LKF[k];openOv('ovLook');await drawLook()}
 function lkVals(r){const v=(x,cl)=>x==null||x===''?'':'<div class="lkl'+(cl?' '+cl:'')+'">'+x+'</div>';
@@ -1555,6 +1562,7 @@ function rptHtml(r,noBtn){const L=(k,v)=>v==null||v===''?'':'<div class="rp"><sp
   (fuel?L('Gallons',esc(r.gallons)+(r.fill===true?' · fill-up':r.fill===false?' · partial':'')):'')+
   (+r.ref_gal>0?L('Reefer',esc(r.ref_gal)+' gal'+(r.ref_amt!=null?' · '+money(+r.ref_amt):'')):'')+
   (r.odo!=null?L('Odometer',Number(r.odo).toLocaleString('en-US')):'')+
+  (cardGuess(r)?L('Card',esc(guessTxt(r))):'')+
   L('Goes to',(done?'✓ Sent to ':'')+sendTo(r))+
   (noBtn?'':done?'<div class="row"><button id="rpEdit">Edit</button><button id="rpClose">Close</button></div>'
    :'<div class="rpb"><button class="save" id="rpGo">OK</button><button class="rpe" id="rpEdit">Edit</button></div>')+'</div>'}
@@ -1584,7 +1592,8 @@ async function openRec(id,refresh){
   ((+r.gallons>0||+r.ref_gal>0||/^Fuel/.test(r.category||''))?'<div class="two">'+fld('ref_gal','Reefer gallons',r.ref_gal,'text','inputmode="decimal" placeholder="If any"')+fld('ref_amt','Reefer $',r.ref_amt!=null?(+r.ref_amt).toFixed(2):'','text','inputmode="decimal" placeholder="That line\'s amount"')+'</div>'+fld('hours','Reefer hour meter',r.hours,'text','inputmode="decimal" placeholder="Like 7640.7"'):'')+
   (+r.gallons>0?'<div class="f"><label for="f_fill">Fill-up?</label><select id="f_fill"><option value=""'+(r.fill==null?' selected':'')+'></option><option value="true"'+(r.fill===true?' selected':'')+'>Yes, a fill-up</option><option value="false"'+(r.fill===false?' selected':'')+'>No, a partial</option></select></div>':'')+
   fld('memo','Notes',r.memo)+
-  '<button class="save" id="recSave">'+(r.sent_at||r.txn_id?'Save':'Save and send')+'</button>'+
+  /* 0.1.53: Save keeps the fixes and leaves the receipt in the box; Save and send is for when it is ready */
+  (r.sent_at||r.txn_id?'<button class="save" id="recSave">Save</button>':'<div class="svrow"><button class="svonly" id="recKeep">Save</button><button class="save" id="recSave">Save and send</button></div><div class="hint" style="margin-top:12px">Save keeps your changes and leaves it in the box.</div>')+
   '<div class="row"><button id="recRead">Read again</button><button class="del" id="recDel">Delete</button></div></div>';
  if($('rpEdit'))$('rpEdit').onclick=()=>{$('recRpt').hidden=true;$('recEdit').hidden=false};
  if($('rpGo'))$('rpGo').onclick=()=>{$('rpGo').disabled=true;$('rpGo').textContent='Sending…';saveRec(r).finally(()=>{if($('rpGo')){$('rpGo').disabled=false;$('rpGo').textContent='OK'}})};
@@ -1593,7 +1602,7 @@ async function openRec(id,refresh){
  $('f_category').onchange=()=>{const n=$('f_category').value==='__new';$('newCat').hidden=!n;if(n)$('nc_name').focus()};
  $('nc_add').onclick=async()=>{const nm=$('nc_name').value.trim();if(!nm){toast('Type a name for the new category');return}
   try{const id=await rpc('cats_add',{p_name:nm,p_parent:$('nc_parent').value||null,p_side:''});await loadCats();$('f_category').innerHTML=catOptions(id,'');$('newCat').hidden=true;toast('Added '+catPath(id)+' — it\'s in Books too')}catch(e){toast('Couldn\'t add it: '+e.message)}};
- $('recSave').onclick=()=>saveRec(r);
+ $('recSave').onclick=()=>saveRec(r);if($('recKeep'))$('recKeep').onclick=()=>saveRec(r,true);
  $('recRead').onclick=async()=>{
   $('recRead').disabled=true;$('recRead').textContent='Reading…';
   try{await rpc('rb_save',{p_id:r.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});await load(true);openRec(r.id,true);readIt(r.id)}
@@ -1612,30 +1621,33 @@ async function openRec(id,refresh){
   try{await rpc('rb_delete',{p_id:r.id});REC=REC.filter(x=>x.id!==r.id);history.back();draw();toast('Receipt deleted')}catch(e){toast(e.message)}
  };
 }
-async function saveRec(r){
- const b=$('recSave');b.disabled=true;b.textContent='Saving…';soundOn();
+async function saveRec(r,keep){
+ const b=$(keep?'recKeep':'recSave'),lab=b.textContent,both=[$('recSave'),$('recKeep')].filter(Boolean),back=()=>{both.forEach(x=>x.disabled=false);b.textContent=lab};
+ both.forEach(x=>x.disabled=true);b.textContent='Saving…';if(!keep)soundOn();
  const v=k=>$('f_'+k).value.trim();
  const amt=v('amount').replace(/[$,\s]/g,''),gal=v('gallons').replace(/[,\s]/g,'');
- if(amt&&!isFinite(+amt)){toast('The total should be a number, like 412.37');b.disabled=false;b.textContent='Save';return}
- if(gal&&!isFinite(+gal)){toast('Gallons should be a number');b.disabled=false;b.textContent='Save';return}
+ if(amt&&!isFinite(+amt)){toast('The total should be a number, like 412.37');back();return}
+ if(gal&&!isFinite(+gal)){toast('Gallons should be a number');back();return}
  const odo=v('odo').replace(/\D/g,'');
- if(odo&&(+odo<1||odo.length>7)){toast('The odometer should be the truck miles, like 317211');b.disabled=false;b.textContent='Save';return}
+ if(odo&&(+odo<1||odo.length>7)){toast('The odometer should be the truck miles, like 317211');back();return}
  const cid=$('f_category').value==='__new'?'':$('f_category').value;
  const f={store:v('store'),rdate:v('rdate'),amount:amt,category_id:cid,category:cid?catPath(cid):'',tag:v('tag'),paid_with:v('paid_with'),card_last4:v('card_last4').replace(/\D/g,''),gallons:gal,odo,city:v('city'),state:v('state').toUpperCase(),receipt_no:v('receipt_no'),memo:v('memo')};
  if($('f_fill'))f.fill=$('f_fill').value;
  if($('f_ref_gal')){const rg=v('ref_gal').replace(/[,\s]/g,''),ra=v('ref_amt').replace(/[$,\s]/g,''),hr=v('hours').replace(/[,\s]/g,'');
-  if((rg&&!isFinite(+rg))||(ra&&!isFinite(+ra))||(hr&&!isFinite(+hr))){toast('Reefer gallons, dollars and hours should be numbers');b.disabled=false;b.textContent='Save';return}
-  if(ra&&amt&&+ra>+amt){toast('The reefer amount is more than the whole ticket');b.disabled=false;b.textContent='Save';return}
+  if((rg&&!isFinite(+rg))||(ra&&!isFinite(+ra))||(hr&&!isFinite(+hr))){toast('Reefer gallons, dollars and hours should be numbers');back();return}
+  if(ra&&amt&&+ra>+amt){toast('The reefer amount is more than the whole ticket');back();return}
   f.ref_gal=rg;f.ref_amt=ra;f.hours=hr}
- if(+gal>0&&r.status!=='reading'&&!r.sent_at&&!r.txn_id&&!f.fill){const a=await askFill();if(a==null){b.disabled=false;b.textContent='Save and send';return}f.fill=String(a);if($('f_fill'))$('f_fill').value=f.fill}
- if(r.status!=='reading')f.status='checked';
+ if(!keep&&+gal>0&&r.status!=='reading'&&!r.sent_at&&!r.txn_id&&!f.fill){const a=await askFill();if(a==null){back();return}f.fill=String(a);if($('f_fill'))$('f_fill').value=f.fill}
+ if(r.rd_guess)f.card_ok='1';/* he has looked at the card number, so it is not a guess any more */
+ if(keep){if(r.status==='failed'&&(f.amount||f.store))f.status='read'}else if(r.status!=='reading')f.status='checked';
  try{
   const s=await rpc('rb_save',{p_id:r.id,f});
-  const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...s};
+  const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...s,rd_guess:null};
+  if(keep){history.back();draw();toast('Saved. It\'s still in the box.');return}
   let msg='';if(!r.sent_at&&!r.txn_id&&r.status!=='reading'){try{msg=await okSend(REC[i]||r,true)}catch(e){msg='Saved, but it didn\'t send: '+e.message}}
   await cigarBox(1,'Back in the box');history.back();draw();if(msg)okDone(msg);
   if(VIEW==='rev'&&!$('ovLook').classList.contains('show')){const nx=REC.filter(needsLook).sort((a,b)=>day(a).localeCompare(day(b)))[0];if(nx)setTimeout(()=>openRec(nx.id),350);else toast('All looked over. They\'re on their way to Books.')}
- }catch(e){toast('Didn\'t save: '+e.message);b.disabled=false;b.textContent='Save'}
+ }catch(e){toast('Didn\'t save: '+e.message);back()}
 }
 $('recBack').onclick=()=>history.back();
 $('zoomX').onclick=()=>history.back();
