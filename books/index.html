@@ -160,6 +160,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix [hidden]{display:none!important}
 #ovPp{z-index:60}#ovPp .sheet{display:flex;flex-direction:column;max-height:80vh}#ppList{overflow-y:auto;padding:2px 16px;min-height:0}.ppb{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:12px;padding:10px 14px;margin:0 0 7px;font-size:16px;text-align:left;cursor:pointer}.ppb span{flex:1;min-width:0}.ppb b{display:block;font-weight:700}.ppb i{display:block;font-style:normal;font-size:14px;color:var(--sub)}.ppb em{font-style:normal;font-size:13px;font-weight:600;background:#f1e8fb;color:#6b3fa0;border-radius:8px;padding:2px 8px;flex:none}.ppb small{color:var(--sub);font-size:13px;flex:none}.ppb:hover,.ppb:focus{border-color:#1471b3;background:#eef5fb;outline:2px solid #1471b3}
 #ovFix #fixSend:disabled,#ovFix #fixGo:disabled{background:#e5e9ef!important;border-color:#d5dbe4!important;color:#8a94a3!important;box-shadow:none!important;cursor:default;opacity:1}
+#tagPop{position:fixed;z-index:9000;background:#fff;color:#1f2937;border:1px solid #9fb6d3;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.22);padding:4px;font-size:14px}#tagPop[hidden]{display:none}#tagPop .tph{display:flex;align-items:center;gap:8px;padding:4px 4px 6px 9px;font-size:12px;color:#5b6675;font-weight:600}#tagPop .tph span{flex:1;min-width:0}#tagPop button{border:0;background:none;font:inherit;cursor:pointer;color:inherit}#tagPop .tpx{font-size:18px;line-height:1;padding:2px 7px;border-radius:6px;color:#5b6675}#tagPop .tpl{max-height:230px;overflow:auto}#tagPop .tpr{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:7px 9px;border-radius:7px}#tagPop .tpr b{font-weight:600}#tagPop .tpr span{color:#6b7686;font-size:12px}#tagPop .tpr:hover,#tagPop .tpr.hi,#tagPop .tpx:hover,#tagPop .tpa:hover{background:#dcebfb}#tagPop .tps{font-size:12px;color:#5b6675;padding:7px 9px 3px;border-top:1px solid #e5eaf1;margin-top:3px}#tagPop .tpa{width:100%;padding:7px 9px;margin-top:3px;border-top:1px solid #e5eaf1;color:#1471b3;font-weight:600;text-align:left}
 #fixDel:not(:disabled){color:#b42318!important;border-color:#f0c2b5!important;background:#fff!important}
 @keyframes mpop{0%{transform:translateY(0)}20%{transform:translateY(-14px);background:#2e7d4f}45%{transform:translateY(0)}65%{transform:translateY(-7px);background:#2e7d4f}100%{transform:translateY(0)}}#rvpBody .rvpb{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);background:var(--card,#fff);color:var(--txt);border-radius:12px;padding:13px 16px;margin:0 0 8px;font-size:16px;font-weight:600;cursor:pointer;text-align:left}#rvpBody .rvpb:hover{border-color:#1471b3}#rvpBody .rvpb b{background:#d62828;color:#fff;border-radius:12px;min-width:26px;text-align:center;padding:2px 9px;font-size:14px}#rvpBody .rvpb.all{background:#1471b3;color:#fff;border-color:#1471b3}#rvpBody .rvpb.all b{background:#fff;color:#1471b3}#rvpBody .rvpb.no span{color:#b42318}#ovFix .sheet.rv .sh h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rvpBody .rvpr{display:flex;align-items:center;gap:12px;margin:0 0 8px}#rvpBody .rvpr input{width:22px;height:22px;flex:none;margin:0;cursor:pointer}#rvpBody .rvpr .rvpb{margin:0}#ovFix .rvclip img{display:block;width:30px;height:36px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:#fff}
 #ovFix .sheet.rv label:has(#fixOneAcc),#ovFix .sheet.rv label:has(#fixSplits){display:none!important}#ovFix #fixSend{background:#2e7d4f;border-color:#2e7d4f}#ovFix .fixtab .rvno{color:#b42318;font-weight:600}#ovFix .fixtab .rvclip{border:0;background:none;cursor:pointer;padding:0 4px;color:var(--blue2,#1471b3)}#ovFix .fixtab .rvm{border:1px solid #9cc7ab;background:#eaf6ee;color:#22633d;border-radius:6px;font-size:12px;font-weight:600;padding:1px 7px;margin-left:6px;cursor:pointer}
@@ -970,7 +971,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.220';
+const VERSION='0.4.221';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -979,6 +980,7 @@ const VERSION='0.4.220';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.221',d:'Dec 25, 2026',items:[['Tags pop up for the category.','The tag box pops up a list of the tags you have used with that category, most used first. Click one and it goes in. It works in the register, on split lines, in Replace and in the bank lines window. In Replace and the bank lines window it comes up as soon as you pick the category. Show all tags has the rest, and you can still type a new one.'],['In Replace, the Tag row adds itself.','Picking a tag from the list adds the Tag row, so you do not have to press the plus first.'],['Short lists in Replace are not hidden any more.','A short list of categories, payees or memos could open behind the buttons at the bottom of the window. It opens upward now.']]},
  {v:'0.4.220',d:'Dec 25, 2026',items:[['Spell check in the memo and payee boxes.','A misspelled word gets a wavy red line under it. Right-click the word and pick the right spelling. It is your browser\'s own spell check, so it does not slow Books down.']]},
  {v:'0.4.219',d:'Dec 25, 2026',items:[['Not cleared yet is black.','The orange was too close to the red. In the left panel, red is for money below zero and green is the bank balance.']]},
  {v:'0.4.218',d:'Dec 25, 2026',items:[['In and Out stay on one line.','In the left panel, a long amount gets a little smaller so its last digit does not drop to the next line.']]},
@@ -4148,7 +4150,8 @@ $('fixAllOff').onclick=()=>{FIX.off=fixAllKeys();FIXLAST=-1;drawFix()};
 function fixDrop(btn,menu){if(!btn||!menu||menu.hidden)return;
  menu.classList.remove('up');
  const b=btn.getBoundingClientRect(),h=menu.offsetHeight||menu.scrollHeight;
- const room=innerHeight-b.bottom-10;
+ /* 0.4.221: in the Replace rows the list also has to stop above the buttons, or a short one hides behind them */
+ const ft=btn.closest('.fixrep')&&document.querySelector('#ovFix .fixfoot'),room=(ft?ft.getBoundingClientRect().top:innerHeight)-b.bottom-10;
  if(h>room&&b.top-10>room)menu.classList.add('up')}
 function selSkin(id){const s=$(id);if(!s||s._skinned)return;s._skinned=1;
  const w=document.createElement('span');w.className='selwrap';
@@ -5716,6 +5719,49 @@ $('frGo').onclick=async()=>{const ids=frRows().filter(r=>!r.x&&!(r.s&&r.s.length
 /* right-click a register line */
 let RC=null;
 function rcHide(){$('rcMenu').hidden=true;RC=null}
+/* 0.4.221: a tag box pops up the tags he has used with the category on that line, most used first. Click one and it goes in; no typing.
+   Picking a category in Replace or in the bank window pops it up too, without taking the cursor out of the category box. */
+let CTAG=[],CTAGT=0,CTAGA=[],TP=null;
+function ctLoad(){if(Date.now()-CTAGT<20000)return Promise.resolve();CTAGT=Date.now();return Promise.all([rpc('books_cat_tags').then(x=>{if(Array.isArray(x))CTAG=x}),rpc('books_tags').then(x=>{if(Array.isArray(x))CTAGA=x.map(String)})]).catch(()=>{CTAGT=0})}
+const tpCatOf=t=>{const q=catNorm(t);return q?Object.keys(CATN).find(i=>catNorm(CATN[i].path)===q)||null:null};
+/* the tags for these categories; when there are none, the ones used under the same main category */
+function ctFor(ids){const sum=f=>{const m={};CTAG.forEach(x=>{if(f(x.c))m[x.g]=(m[x.g]||0)+x.n});return Object.keys(m).sort((a,b)=>m[b]-m[a]||a.localeCompare(b)).map(g=>[g,m[g]])};
+ const L=sum(c=>ids.includes(c));if(L.length)return L;const main=ids.map(i=>CATN[i]&&catNorm(CATN[i].path).split(':')[0]).filter(Boolean);return sum(c=>CATN[c]&&main.includes(catNorm(CATN[c].path).split(':')[0]))}
+const tpBox=e=>!!e&&e.tagName==='INPUT'&&!e.readOnly&&(e.id==='iT'||e.id==='fixTg'||e.id==='impTag'||'pg' in e.dataset||'ig' in e.dataset);
+function tpCats(e){const one=x=>{const i=tpCatOf(x);return i?[i]:[]};
+ if(e.id==='iT')return one($('iC')?$('iC').value:'');
+ if('pg' in e.dataset)return one(e.closest('.sprow').querySelector('[data-pc]').value);
+ if('ig' in e.dataset){const c=e.closest('.isprow').querySelector('[data-ic2]');return one(c?c.value:'')}
+ if(e.id==='impTag'||e.id==='impCat')return one($('impCat').value);
+ const f=fixKeys().includes('c')?one($('fixCat').value):[];if(f.length||e.id==='fixCat')return f;
+ return FIXHIT.length?[...new Set(fixPicked().txns.map(r=>r.c).filter(c=>c&&CATN[c]))]:[]}
+function tpHide(){const p=$('tagPop');if(p)p.hidden=true;TP=null}
+function tpOpen(e,o){o=o||{};ctLoad().then(()=>{if(!e.isConnected||!e.offsetHeight||(!o.quiet&&document.activeElement!==e))return;TP={e,cats:tpCats(e),typed:false,all:false,hi:-1,cat:!tpBox(e)};if(o.quiet&&!ctFor(TP.cats).length){TP=null;return}tpDraw()})}
+function tpDraw(){if(!TP)return;let p=$('tagPop');if(!p){p=document.createElement('div');p.id='tagPop';p.setAttribute('role','listbox');document.body.appendChild(p);['pointerdown','mousedown','mouseup','click','dblclick'].forEach(k=>p.addEventListener(k,ev=>{ev.stopPropagation();if(k==='mousedown'||k==='pointerdown')ev.preventDefault();if(k==='click'){const b=ev.target.closest('button');if(!b)return;if(b.dataset.tg!==undefined)tpPick(b.dataset.tg);else if(b.dataset.ta){TP.all=true;tpDraw()}else tpHide()}}))}
+ const v=TP.typed?TP.e.value.trim().toLowerCase():'',used=ctFor(TP.cats),U=used.filter(x=>x[0].toLowerCase().startsWith(v)),has=new Set(used.map(x=>x[0].toLowerCase()));
+ const A=[...new Set(CTAGA)].filter(g=>!has.has(g.toLowerCase())&&g.toLowerCase().startsWith(v)).sort((a,b)=>a.localeCompare(b)),rest=v||TP.all||!used.length?A:[];
+ if(!U.length&&!rest.length){p.hidden=true;TP.L=[];return}
+ const nm=TP.cats.length===1?CATN[TP.cats[0]].path:'these';TP.L=U.map(x=>x[0]).concat(rest);TP.hi=Math.min(TP.hi,TP.L.length-1);let k=0;const row=(g,n)=>'<button type="button" class="tpr'+(k===TP.hi?' hi':'')+'" data-tg="'+esc(g)+'" data-k="'+(k++)+'"><b>'+esc(g)+'</b>'+(n?'<span>'+n+'</span>':'')+'</button>';
+ p.innerHTML='<div class="tph"><span>'+(U.length?'Tags used with '+esc(nm):'Tags')+'</span><button type="button" class="tpx" aria-label="Close" title="Close">\u00d7</button></div><div class="tpl">'+U.map(x=>row(x[0],x[1])).join('')+(U.length&&rest.length?'<div class="tps">Other tags</div>':'')+rest.map(g=>row(g)).join('')+'</div>'+(!v&&!TP.all&&used.length&&A.length?'<button type="button" class="tpa" data-ta="1">Show all tags</button>':'');
+ p.hidden=false;const b=TP.e.getBoundingClientRect(),w=Math.max(220,Math.min(b.width,340));p.style.width=w+'px';const h=p.offsetHeight,dn=innerHeight-b.bottom-8,up=b.top-8;p.style.left=Math.max(6,Math.min(b.left,innerWidth-w-6))+'px';p.style.top=(h<=dn||dn>=up?b.bottom+4:Math.max(6,b.top-h-4))+'px';
+ const hi=p.querySelector('.hi');if(hi)hi.scrollIntoView({block:'nearest'})}
+function tpPick(g){if(!TP)return;let e=TP.e;if(TP.cat){/* picked right after a category: the tag goes in the Tag box, adding the Tag row in Replace if it is not there */
+  if(e.id==='impCat')e=$('impTag');else{if(!fixKeys().includes('g')){const at=fixSels().find(s=>s.value==='c').closest('.fixrep');fixAddRow(at);const s=at.nextElementSibling.querySelector('select[data-xf]');if(s.value!=='g'){s.value='g';s.dispatchEvent(new Event('change',{bubbles:true}))}}e=$('fixTg')}}
+ e.value=g;TPMUTE=true;e.focus();e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));TPMUTE=false;if(e.id==='fixTg')fixGoTxt();tpHide()}
+let TPMUTE=false,TPCAT={};
+document.addEventListener('focusin',e=>{if(tpBox(e.target)){e.target.removeAttribute('list');if(!TPMUTE)tpOpen(e.target)}else if(TP&&e.target!==TP.e)tpHide()});
+document.addEventListener('focusout',e=>{if(TP&&e.target===TP.e)setTimeout(()=>{if(TP&&document.activeElement!==TP.e&&TP.e===e.target)tpHide()},0)});
+document.addEventListener('input',e=>{if(TPMUTE||!tpBox(e.target))return;if(TP&&TP.e===e.target){TP.typed=true;TP.hi=-1;tpDraw()}else{TP={e:e.target,cats:tpCats(e.target),typed:true,all:false,hi:-1};tpDraw()}});
+addEventListener('keydown',e=>{const p=$('tagPop');if(!TP||!p||p.hidden||(TP.cat&&e.key!=='Escape'))return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();const n=TP.L.length;TP.hi=TP.hi<0?(e.key==='ArrowDown'?0:n-1):(TP.hi+(e.key==='ArrowDown'?1:n-1))%n;tpDraw()}
+ else if(e.key==='Enter'&&TP.hi>=0){e.preventDefault();e.stopImmediatePropagation();tpPick(TP.L[TP.hi])}
+ else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();tpHide()}},true);
+/* a category just picked in Replace or in the bank window */
+const tpWatch=()=>setTimeout(()=>{[['fixCat','ovFix','fixCatSug','fixTg'],['impCat','ovImp','impCatSug','impTag']].forEach(([c,o,sg,t])=>{const e=$(c);if(!e)return;const id=$(o).classList.contains('show')&&e.offsetHeight?tpCatOf(e.value):null;if(id===TPCAT[c])return;if(id&&$(sg)&&!$(sg).hidden)return;TPCAT[c]=id;
+ if(!id){if(TP&&TP.cat)tpHide();return}if($(t).value.trim())return;const box=c==='impCat'?e:e;tpOpen(box,{quiet:true})})},90);
+['mouseup','keyup'].forEach(k=>addEventListener(k,tpWatch,true));
+['resize','wheel'].forEach(k=>addEventListener(k,e=>{if(TP&&!(e.target.closest&&e.target.closest('#tagPop')))tpHide()},{capture:true,passive:true}));
+setInterval(()=>{if(TP&&(!TP.e.isConnected||!TP.e.offsetHeight))tpHide()},400);
 /* 0.4.220: spell check in the memo and payee boxes, using the browser's own. The find boxes are left out. A right-click in a box always gets the browser's menu, where the right spellings are */
 const SPELLNO=/^(fixQ|fixQM|fixQX|frQ|fq|impQ|rpPay)$/,SPELLID=/^(iP|iM|eP|eM|bfP|bfMm|clnN|fixNm|fixMm|impNm|impMemo|rnIn|ivNote|adDesc)$/;
 const spellBox=e=>!!e&&e.tagName==='INPUT'&&(!e.type||e.type==='text')&&!e.readOnly&&!SPELLNO.test(e.id)&&!e.classList.contains('fxm1')&&(SPELLID.test(e.id)||['payee','memo','sm','im'].some(k=>k in e.dataset)||e.dataset.x==='desc'||/\b(memo|payee)\b/i.test((e.getAttribute('aria-label')||'')+' '+(e.placeholder||'')));
