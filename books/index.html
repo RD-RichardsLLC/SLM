@@ -961,7 +961,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.196';
+const VERSION='0.4.197';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -970,6 +970,7 @@ const VERSION='0.4.196';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.197',d:'Dec 24, 2026',items:[['Sign in to the bank again, on the connection you already have.','When a bank asks you to sign in again, the bank window now shows a Sign in to the bank again button. It opens the sign-in for the connection that account already has, so it does not use up a new connection. When you finish signing in, Books goes on and gets the bank lines. Before this the only choices were Try again, which could not work, and a brand new Connect.']]},
  {v:'0.4.196',d:'Dec 24, 2026',items:[['A charge the bank sends in pieces is no longer brought in twice.','Chase sends a month of interest as two bank lines, where the statement and your register have it as one. Books now sees that the pieces add up to the line you already have and leaves them off the bank list, the same as any other line that is already in. It works for two to four bank lines of the same day and the same payee that add up to one register line within 3 days.']]},
  {v:'0.4.195',d:'Dec 24, 2026',items:[['The X came off the Saved note.','A note like Saved is gone in 5 seconds and you can click right through it, so it needs no X. With the X on it, a window opening under the note could put a button right under that X. A note that has a button of its own, like IRS numbers to look over, still has its X.']]},
  {v:'0.4.194',d:'Dec 24, 2026',items:[['One note on a transfer line, not two.','The yellow double-click note came up behind the black one, so you could not read it. Now the black note for the line has it as its last line: Double-click the account name to edit this transfer. Only transfer lines have it.'],['Enter saves right away after the double-click.','When the double-click takes you to the other side of a transfer, the cursor is already in the line, so Enter saves it without clicking in first.'],['Stay here and Back to buttons fit.','The question after the save is wider, the buttons say Stay here and Back to and the account name, and the words stay inside the buttons on one line.'],['Saved notes are shorter and longer.','A note like Saved is now one line tall and about two inches wide, like a field, with the bar still running across the bottom.']]},
@@ -5502,7 +5503,7 @@ async function openBank(){
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('')}
 }
 function bkWire(){$('bkBody').querySelectorAll('[data-close]').forEach(b=>b.onclick=bkClose);if($('bkCon'))$('bkCon').onclick=bkConnect;if($('bkPull'))$('bkPull').onclick=bkPull;
- if($('bkOld'))$('bkOld').onclick=bkItems;if($('bkMore'))$('bkMore').onclick=bkAddMore;if($('bkBack'))$('bkBack').onclick=bkDraw;
+ if($('bkOld'))$('bkOld').onclick=bkItems;if($('bkMore'))$('bkMore').onclick=bkAddMore;if($('bkSign'))$('bkSign').onclick=bkSignAgain;if($('bkBack'))$('bkBack').onclick=bkDraw;
  $('bkBody').querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>bkUseItem(b.dataset.item))}
 /* 0.3.93: use a bank connection already made, so a savings account (or anything else at the same sign-in) doesn't use up a new Plaid connection */
 async function bkItems(){
@@ -5518,6 +5519,17 @@ async function bkUseItem(id){
  $('bkBody').innerHTML='<div class="loading">Asking the bank which accounts are on this connection…</div>';
  try{const r=await fnCall('books-bank',{action:'item_accounts',item:id});if(!r.ok)throw new Error(r.error);BK.x=r;BK.upd=id;bkMatch()}
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('<button class="fbbtn" id="bkBack">Back</button>');bkWire()}
+}
+/* 0.4.197: the bank asks for the sign-in again. Plaid opens on the connection this account already has (update mode), so no new connection is used. */
+function bkNeedSign(msg){const a=ACCTS[BK.acct];
+ $('bkBody').innerHTML='<p class="rbp"><b>The bank wants you to sign in again.</b></p><p class="rbp">Banks ask for this now and then. Tap Sign in to the bank again and sign in to it in Plaid\'s window. It is the same connection '+esc(a?a.name:'this account')+' already has, so it doesn\'t use up a new one. Books never sees your bank password.</p>'+(msg?'<div class="err">'+esc(msg)+'</div>':'')+bkBtns('<button class="fbbtn pri" id="bkSign">Sign in to the bank again</button>');bkWire()}
+async function bkSignAgain(){
+ $('bkBody').innerHTML='<div class="loading">Opening Plaid…</div>';
+ try{await bkScript();const t=await fnCall('books-bank',{action:'link_token',relink:true,account_id:BK.acct});if(!t.ok)throw new Error(t.error);
+  let done=false;
+  const h=Plaid.create({token:t.link_token,onSuccess:()=>{done=true;bkPull()},onExit:(err)=>{if(done)return;bkNeedSign(err?(err.display_message||err.error_message||'Plaid closed before the sign-in finished.'):'')}});
+  h.open()}
+ catch(e){bkNeedSign(e.message)}
 }
 async function bkAddMore(){
  const id=BK.upd;$('bkBody').innerHTML='<div class="loading">Opening Plaid…</div>';
@@ -5574,7 +5586,7 @@ async function bkDaily(){const a=REGACCT;if(!a||!$('bankBtn'))return;bkBadge();c
   const r=await fnCall('books-bank',{action:'pull',account_id:a});if(!r||!r.ok)return;const n=await bkRows(r.rows||[],r.pending,a);if(n!=null)bkSet(a,n)}catch(_){}finally{bkDaily._busy=null}}
 async function bkPull(){
  $('bkBody').innerHTML='<div class="loading">Getting lines from the bank…</div>';
- try{const r=await fnCall('books-bank',{action:'pull',account_id:BK.acct});if(!r.ok)throw new Error(r.error);
+ try{const r=await fnCall('books-bank',{action:'pull',account_id:BK.acct});if(!r.ok&&r.relink){bkNeedSign();return}if(!r.ok)throw new Error(r.error);
   bkClose();IMP={acct:BK.acct,rows:[],bank:true};$('impFind').hidden=true;impReset();$('impTitle').textContent='Live bank transactions \u2014 '+ACCTS[BK.acct].name;$('impFoot').style.display='none';$('impErr').textContent='';
   $('impBody').innerHTML='<div class="loading">Looking them over…</div>';$('ovImp').classList.add('show');await bkRows(r.rows,r.pending)}
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns(BK.st&&BK.st.link?'<button class="fbbtn pri" id="bkPull">Try again</button>':'');bkWire()}
