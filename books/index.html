@@ -966,7 +966,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.207';
+const VERSION='0.4.208';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -975,6 +975,7 @@ const VERSION='0.4.207';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.208',d:'Dec 25, 2026',items:[['What you type in Receipt review goes with the receipt.','When a receipt matched a line already in the register, the memo, payee or tag you typed got left behind. They go onto that line now. A blank one never wipes out what the line already has.'],['The Memo box remembers.','Start typing a memo in Receipt review or Find and change and it offers the ones you have used before.'],['It tells you where they went.','After Send to register, the note says how many receipts went to each account.']]},
  {v:'0.4.207',d:'Dec 25, 2026',items:[['The Tag box knows all your tags.','In Receipt review and Find and change, start typing a tag and it offers the ones you have used before, like KW-W900. In Receipt review it only knew the tags on the receipts that were waiting.']]},
  {v:'0.4.206',d:'Dec 25, 2026',items:[['Notes come up where you can see them.','The little notes with the blue timer line used to show right by your click, even at the very bottom of the screen. When you click something low on the screen, the note now comes up in the middle of the page. Receipt review shows one after each Replace and Send to register too.'],['An arrow in the Receipt review header.','It reads Receipt review \u2192 3274 and Cash Business now.']]},
  {v:'0.4.205',d:'Dec 25, 2026',items:[['Plus and minus on the receipt picture.','They are at the top center and stay there while the receipt gets bigger. Only the receipt grows. Drag it to move around. Ctrl with plus or minus, and spreading two fingers on the touchpad, size the receipt too now, instead of the page behind it.'],['Click behind a window to get to your register.','Pressing anywhere behind Receipt review or Find and change drops it to the tab at the bottom. The bank window does it now too.']]},
@@ -3708,7 +3709,9 @@ function fixHit(r,k,op,v,v2){
 /* 0.4.204: the big window comes back the size he left it. Receipt review and Find and change each keep their own */
 /* 0.4.207: the tag boxes offer every tag he has ever used, from the first letter typed, not just the ones in this list */
 let FIXTAGP=[];
-function fixTagList(){const mk=X=>{FIXTAGP=[...new Set(FIXALL.map(r=>r.g).concat(X||[]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));poolFill('fixTags',FIXTAGP,$('fixTg').value)};mk();rpc('books_tags').then(mk).catch(()=>{})}
+function fixTagList(){const mk=X=>{FIXTAGP=[...new Set(FIXALL.map(r=>r.g).concat(X||[]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));poolFill('fixTags',FIXTAGP,$('fixTg').value)};mk();rpc('books_tags').then(mk).catch(()=>{});
+ rpc('books_memos').then(m=>{FIXMEMOP=(m||[]).map(String)}).catch(()=>{})}
+let FIXMEMOP=[];
 const fixSzGet=()=>{try{return JSON.parse(localStorage.getItem(RV?'books_rvsz':'books_fcsz')||'{}')||{}}catch(_){return {}}},fixSzPut=z=>{try{localStorage.setItem(RV?'books_rvsz':'books_fcsz',JSON.stringify(Object.assign(fixSzGet(),z)))}catch(_){}};
 let FIXSZ=['',''];
 function fixSize(){const s=$('fixSheet');if(!s.classList.contains('big')){s.style.removeProperty('width');s.classList.remove('full');return}
@@ -4215,10 +4218,12 @@ function fixMmSug(){const q=$('fixMm').value.trim().toLowerCase(),b=$('fixMmSug'
  const C={};
  Object.keys(FIXBY).forEach(id=>FIXBY[id].forEach(r=>{const m=(r.m||'').trim();
   if(m&&m.toLowerCase().startsWith(q))C[m]=(C[m]||0)+1}));
+ /* 0.4.208: every memo he has used before, not just the ones in this list */
+ FIXMEMOP.forEach(m=>{if(m&&m.toLowerCase().startsWith(q)&&!(m in C))C[m]=0});
  const L=Object.keys(C).sort().slice(0,40);
  if(!L.length||(L.length===1&&L[0].toLowerCase()===q)){b.hidden=true;return}
  b.classList.remove('up');
- b.innerHTML=L.map(x=>'<button type="button" data-mm="'+esc(x)+'">'+esc(x)+'<span>'+C[x]+'</span></button>').join('')
+ b.innerHTML=L.map(x=>'<button type="button" data-mm="'+esc(x)+'">'+esc(x)+(C[x]?'<span>'+C[x]+'</span>':'')+'</button>').join('')
   +'<button type="button" class="sgx" id="fixMmX">Close</button>';
  b.hidden=false;fixDrop($('fixMm'),b);
  b.querySelectorAll('[data-mm]').forEach(e=>e.onmousedown=ev=>{ev.preventDefault();$('fixMm').value=e.dataset.mm;b.hidden=true;fixGoTxt()});
@@ -4308,15 +4313,15 @@ $('fixSend').onclick=()=>{const L=fixPicked().txns;if(!L.length)return;const go=
  $('fixOkGo').textContent=go.length?'Send to register':'OK';$('fixOkNo').hidden=!go.length;
  FIXJOB=go.length?{rv:()=>rvSend(go,no.length)}:null;$('ovFixOk').classList.add('show');setTimeout(()=>$('fixOkGo').focus(),40)};
 async function rvSend(L,stay){const b=$('fixOkGo');b.disabled=true;let ok=0;const bad=[],used=new Set();
- for(const r of L){const x=r._rc;b.textContent='Sending '+(ok+bad.length+1)+' of '+L.length+'\u2026';
+ const into={};for(const r of L){const x=r._rc;b.textContent='Sending '+(ok+bad.length+1)+' of '+L.length+'\u2026';
   try{let m=r._mt;if(m&&used.has(m.id))m=null;
    if(m){await rpc('books_receipt_attach',{p_receipt:r.id,p_txn:m.id,p_cat:m.xfer?null:(r.c||null)});used.add(m.id)}
    else await rpc('books_receipt_new',{p_receipt:r.id,p_acct:r.ac,p_date:r.d,p_payee:(r.p||x.store||'Receipt').trim(),p_amount:Math.abs(r.a),p_cat:r.c||null,p_memo:r.m||''});
-   ok++;RCPTS=RCPTS.filter(q=>q.id!==r.id)}
+   ok++;{const k=acctName(m?m.acct:r.ac);into[k]=(into[k]||0)+1}RCPTS=RCPTS.filter(q=>q.id!==r.id)}
   catch(e){bad.push(e.message)}}
  b.disabled=false;$('ovFixOk').classList.remove('show');
  try{await rvFetch()}catch(e){rvLoad()}rvAll();
- rvOk(ok+(ok===1?' receipt':' receipts')+' went in'+(stay?'. '+stay+' stayed here':'')+(bad.length?'. '+bad.length+' did not go: '+bad[0]:''),!bad.length);
+ rvOk(ok+(ok===1?' receipt':' receipts')+' went in'+(ok?': '+Object.keys(into).sort().map(k=>into[k]+' to '+k).join(', '):'')+(stay?'. '+stay+' stayed here':'')+(bad.length?'. '+bad.length+' did not go: '+bad[0]:''),!bad.length);
  if(TAB==='review')drawReview();else if(TAB==='reg')drawReg(true);reloadMetaQuiet()}
 $('fixSkip').onclick=()=>{const L=fixPicked().txns;if(!L.length)return;
  $('fixOkTitle').textContent='Not for Books?';$('fixOkMsg').textContent=L.length+(L.length===1?' receipt':' receipts')+' will be set aside.';$('fixOkSub').textContent=(L.length===1?'It stays':'They stay')+' in Receipt Box, and you can send '+(L.length===1?'it':'them')+' again from there.';
