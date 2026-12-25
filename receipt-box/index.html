@@ -374,8 +374,12 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.53';
+const VERSION='0.1.54';
 const NEWS=[
+ {v:'0.1.54',d:'Dec 24, 2026',items:[
+  ['Doubles are checked by the time.','When two receipts have the same store, date and amount, Receipt Box looks at the time printed on them. Different times are two purchases, so nothing is flagged. The same time is a double, so it keeps one and puts the other in Deleted, where you can bring it back. It keeps the first one, unless only the new picture got the card number. If a time can\'t be read it still says Looks like a double and leaves it to you.'],
+  ['Read again is on the first screen.','Open a receipt and Read again is right under OK and Edit. What it reads fills in right there under the picture.'],
+  ['The card shows on the first screen.','The report under the picture has a Card line now, with the number and the account it goes to, or No card number read in red.']]},
  {v:'0.1.53',d:'Dec 24, 2026',items:[
   ['Save without sending.','When you fix a receipt there are two buttons now. Save keeps your changes and leaves the receipt in the box, so you can come back to it. Save and send still saves it and sends it on.'],
   ['It works out the card from part of the number.','When only two or three of the card\'s last four digits can be read, Receipt Box looks at the cards you have in Books. If just one fits, it fills that one in and marks it as a guess, so you know to check it. If more than one fits, it uses the one you\'ve had on other receipts, or leaves it blank if it can\'t tell.']]},
@@ -1031,6 +1035,7 @@ async function readIt(id){
   await r.json().catch(()=>null);
  }catch(e){}
  await load(true);
+ if(FRESH.has(id)){const gone=await dropDouble(id);if(gone&&OPENID===gone)history.back();if(gone===id){FRESH.delete(id);return}}
  if(OPENID===id)openRec(id,true);
  if(FRESH.has(id)){FRESH.delete(id);if(!batchOn())okAsk(id)}
 }
@@ -1156,7 +1161,23 @@ $('vrow').querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{if(b.datas
  draw()});
 /* 0.1.26: a receipt with the same store, date and total as another one in the box is probably the same receipt taken twice */
 const nStore=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const dupOf=r=>r.amount==null||!r.store?null:REC.find(x=>x.id!==r.id&&!x.deleted&&x.amount!=null&&+x.amount===+r.amount&&day(x)===day(r)&&nStore(x.store)===nStore(r.store));
+/* 0.1.54: same store, date and amount, then the time printed on them. Two different times are two purchases, not a double. */
+const sameRc=(x,r)=>x.id!==r.id&&!x.deleted&&x.amount!=null&&r.amount!=null&&+x.amount===+r.amount&&day(x)===day(r)&&nStore(x.store)===nStore(r.store);
+const dupOf=r=>r.amount==null||!r.store?null:REC.find(x=>sameRc(x,r)&&!(x.rd_time&&r.rd_time&&x.rd_time!==r.rd_time));
+/* A receipt just taken that has the same time too is a double for sure, so only one copy is kept. The first one stays, unless it is still
+   waiting here with no card number and the new picture got it. The other goes to Deleted, where it can be brought back. One at a time, so two never drop each other. */
+let DBLQ=Promise.resolve();
+const dropDouble=id=>DBLQ=DBLQ.then(()=>dropOne(id)).catch(()=>false);
+async function dropOne(id){
+ const r=REC.find(x=>x.id===id);if(!r||!r.store||!r.rdate||!r.rd_time||r.sent_at||r.txn_id||r.status!=='read')return false;
+ const o=REC.find(x=>sameRc(x,r)&&x.rdate&&x.rd_time===r.rd_time);if(!o)return false;
+ const better=!o.sent_at&&!o.txn_id&&!o.books_skip&&!o.books_del&&!o.card_last4&&!!r.card_last4,keep=better?r:o,drop=better?o:r;
+ if(better){const f={};for(const k of ['tag','memo','city','state','receipt_no','odo','gallons','hours','acct_id','fill','ref_gal','ref_amt','ref_fill'])if((r[k]==null||r[k]==='')&&o[k]!=null&&o[k]!=='')f[k]=String(o[k]);
+  if(o.category_id&&o.category_id!==r.category_id){f.category_id=o.category_id;f.category=o.category||''}
+  if(Object.keys(f).length){const sv=await rpc('rb_save',{p_id:r.id,f});Object.assign(r,sv||f)}}
+ await rpc('rb_delete',{p_id:drop.id});REC=REC.filter(x=>x.id!==drop.id);draw();
+ okDone('Double: '+(keep.store||'')+' '+money(+keep.amount)+', same date and time. '+(better?'Kept the new one, it got the card number.':'Kept the first one.')+' The other is in Deleted.');
+ return drop.id}
 /* 0.1.25: To look over — read receipts not OK'd yet. OK one and the next one opens; once OK'd it goes straight into Books */
 const needsLook=r=>!r.sent_at&&!r.txn_id&&!r.books_skip&&r.status!=='reading';
 const viewBase=()=>VIEW==='del'?DEL:VIEW==='sent'?REC.filter(r=>r.sent_at||r.txn_id):VIEW==='rev'?REC.filter(needsLook).sort((a,b)=>day(a).localeCompare(day(b))):REC;
@@ -1473,6 +1494,10 @@ $('q').oninput=()=>draw();
 const LKC=new Set(),LKF={};let LKI=0;
 /* 0.1.53: the reader could make out only part of the card number and picked the one card it fits */
 const cardGuess=r=>!!r.rd_guess&&String(r.card_last4||'')===String(r.rd_guess);
+/* 0.1.54: the report always says which card it read, so you can see it without tapping Edit */
+function cardLine(r){if(r.paid_with==='Cash')return 'Cash';if(cardGuess(r))return esc(guessTxt(r));
+ const a=r.card_last4&&(ACC||[]).find(x=>x.name.includes(r.card_last4));
+ return r.card_last4?esc(a?r.card_last4+' · '+a.name:r.card_last4+' (not a card in Books)'):r.paid_with&&!/card/i.test(r.paid_with)?esc(r.paid_with):r.paid_with==='Fuel card'?'Fuel card':'<span style="color:var(--red)">No card number read</span>'}
 const guessTxt=r=>r.rd_guess+' is a guess (it read '+String(r.rd_seen||'').replace(/\?/g,'_')+')';
 /* 0.1.33: red flags — a missing date, amount or card's last four, or the reader saying the date, total or card was hard to make out.
    A note-based flag goes away once that box is changed from what the reader got. */
@@ -1562,10 +1587,10 @@ function rptHtml(r,noBtn){const L=(k,v)=>v==null||v===''?'':'<div class="rp"><sp
   (fuel?L('Gallons',esc(r.gallons)+(r.fill===true?' · fill-up':r.fill===false?' · partial':'')):'')+
   (+r.ref_gal>0?L('Reefer',esc(r.ref_gal)+' gal'+(r.ref_amt!=null?' · '+money(+r.ref_amt):'')):'')+
   (r.odo!=null?L('Odometer',Number(r.odo).toLocaleString('en-US')):'')+
-  (cardGuess(r)?L('Card',esc(guessTxt(r))):'')+
+  L('Card',cardLine(r))+
   L('Goes to',(done?'✓ Sent to ':'')+sendTo(r))+
   (noBtn?'':done?'<div class="row"><button id="rpEdit">Edit</button><button id="rpClose">Close</button></div>'
-   :'<div class="rpb"><button class="save" id="rpGo">OK</button><button class="rpe" id="rpEdit">Edit</button></div>')+'</div>'}
+   :'<div class="rpb"><button class="save" id="rpGo">OK</button><button class="rpe" id="rpEdit">Edit</button></div><div class="row"><button id="rpRead">Read again</button></div>')+'</div>'}
 async function openRec(id,refresh){
  const r=REC.find(x=>x.id===id);if(!r)return;
  if(!refresh){OPENID=id;openOv('ovRec')}
@@ -1579,8 +1604,8 @@ async function openRec(id,refresh){
   (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" id="recImg" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'<button class="from" id="recImg" type="button" style="border:0;background:none">Show the pages</button>')+'<div class="hint">Tap the picture to see every page</div>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
   ((!r.sent_at&&!r.txn_id&&dupOf(r))?'<div class="dupwarn"><b>Looks like the same receipt twice.</b> Another '+esc(r.store)+' receipt for '+money(+r.amount)+' on '+fd(day(r))+' is already in the box.<button class="del" id="recDup">Delete this copy</button></div>':'')+
   (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':delInBooks(r)?'<div class="delrow big">'+delBtn(r,true)+'</div>':r.books_skip?'<div class="dupwarn back"><b>'+backLab(r)+'.</b> '+(+r.books_back>1?'Books has sent this one back '+(+r.books_back)+' times.':'You clicked Not for Books on this one, so it isn\'t on the Books list.')+'<button class="del" id="recUnskip">Send to Books after all</button></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
-  (r.status==='reading'?'<div class="hint"><span class="tag busy">Reading the receipt…</span></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
-  (rptOk(r)?rptHtml(r):'')+'<div id="recEdit"'+(rptOk(r)?' hidden':'')+'>'+
+  (r.status==='reading'?'<div class="rpt" id="rdBusy"><div class="hint"><span class="tag busy">Reading the receipt…</span><br>What it reads will show right here.</div><div class="row"><button id="rdSelf">Fill it in myself</button></div></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
+  (rptOk(r)?rptHtml(r):'')+'<div id="recEdit"'+(rptOk(r)||r.status==='reading'?' hidden':'')+'>'+
   fld('store','Store',r.store)+
   '<div class="two">'+fld('rdate','Date',r.rdate,'date')+fld('amount','Total',r.amount!=null?(+r.amount).toFixed(2):'','text','inputmode="decimal"')+'</div>'+
   '<div class="f"><label for="f_category">Category</label><select id="f_category">'+catOptions(r.category_id||'',r.category||'')+'</select></div>'+
@@ -1603,11 +1628,12 @@ async function openRec(id,refresh){
  $('nc_add').onclick=async()=>{const nm=$('nc_name').value.trim();if(!nm){toast('Type a name for the new category');return}
   try{const id=await rpc('cats_add',{p_name:nm,p_parent:$('nc_parent').value||null,p_side:''});await loadCats();$('f_category').innerHTML=catOptions(id,'');$('newCat').hidden=true;toast('Added '+catPath(id)+' — it\'s in Books too')}catch(e){toast('Couldn\'t add it: '+e.message)}};
  $('recSave').onclick=()=>saveRec(r);if($('recKeep'))$('recKeep').onclick=()=>saveRec(r,true);
- $('recRead').onclick=async()=>{
-  $('recRead').disabled=true;$('recRead').textContent='Reading…';
+ const again=async b=>{b.disabled=true;b.textContent='Reading…';
   try{await rpc('rb_save',{p_id:r.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});await load(true);openRec(r.id,true);readIt(r.id)}
-  catch(e){toast(e.message);$('recRead').disabled=false;$('recRead').textContent='Read again'}
- };
+  catch(e){toast(e.message);b.disabled=false;b.textContent='Read again'}};
+ $('recRead').onclick=()=>again($('recRead'));if($('rpRead'))$('rpRead').onclick=()=>again($('rpRead'));
+ if($('rdSelf'))$('rdSelf').onclick=()=>{$('rdBusy').hidden=true;$('recEdit').hidden=false};
+
  if($('recResend'))$('recResend').onclick=()=>resendTap($('recResend'));
  if($('recUnskip'))$('recUnskip').onclick=async()=>{const b=$('recUnskip');b.disabled=true;b.textContent='Sending…';
   try{const ok=await rpc('rb_unskip',{p_id:r.id});if(!ok)throw new Error('it was not set aside any more');const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],books_skip:false};toast('Back in Books, under Receipts to review.');draw();openRec(r.id,true)}
