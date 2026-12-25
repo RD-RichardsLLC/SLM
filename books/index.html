@@ -961,7 +961,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.198';
+const VERSION='0.4.199';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -970,6 +970,7 @@ const VERSION='0.4.198';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.199',d:'Dec 24, 2026',items:[['Receipts to review only shows the ones you sent.','It used to list every receipt in Receipt Box that had been read, sent or not. Now a receipt shows up here only after you send it from Receipt Box.']]},
  {v:'0.4.198',d:'Dec 24, 2026',items:[['The Delete button in the bank window starts fresh each time.','If you had lines checked in one account’s bank window and then opened another account’s, the button could still say Delete 11 checked from the one before, even with no lines showing. Now every time the window opens, Delete, Split and Change start out plain and grey until you check lines in that window.']]},
  {v:'0.4.197',d:'Dec 24, 2026',items:[['Sign in to the bank again, on the connection you already have.','When a bank asks you to sign in again, the bank window now shows a Sign in to the bank again button. It opens the sign-in for the connection that account already has, so it does not use up a new connection. When you finish signing in, Books goes on and gets the bank lines. Before this the only choices were Try again, which could not work, and a brand new Connect.']]},
  {v:'0.4.196',d:'Dec 24, 2026',items:[['A charge the bank sends in pieces is no longer brought in twice.','Chase sends a month of interest as two bank lines, where the statement and your register have it as one. Books now sees that the pieces add up to the line you already have and leaves them off the bank list, the same as any other line that is already in. It works for two to four bank lines of the same day and the same payee that add up to one register line within 3 days.']]},

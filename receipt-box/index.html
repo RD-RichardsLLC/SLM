@@ -116,11 +116,13 @@ input[type=file]{display:none}
 .rc.on .ck{background:var(--red);border-color:var(--red)}
 .selbar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--cream);border-top:1.5px solid var(--line);display:none;gap:10px;z-index:40}
 .selbar.show{display:flex}
+#toast{pointer-events:none}body:has(.selbar.show) #toast{bottom:calc(100px + env(safe-area-inset-bottom))!important}
 .selbar button{padding:16px 12px;border-radius:14px;font-size:18px;font-weight:800}
 .selbar .all{flex:none;border:2px solid var(--wood);background:var(--paper);color:var(--wood)}
 .selbar .go{flex:1;border:0;background:var(--red);color:#fff}
 .selbar .go:disabled{opacity:.45}
 .selbar .go.sure{background:#7d1a1e}
+.selbar .go.send{background:var(--ok)}.selbar .go.send.sure{background:#1f5527}.selbar .go[hidden]{display:none}
 .picking{padding-bottom:90px}
 .empty{text-align:center;color:var(--mute);padding:40px 10px;line-height:1.5}
 .ov{position:fixed;inset:0;background:var(--cream);z-index:20;display:none;overflow:auto}
@@ -171,7 +173,6 @@ input[type=file]{display:none}
 .save:active{transform:translateY(3px);box-shadow:0 1px 0 #1f5527}
 .save:disabled{opacity:.75}
 .row{display:flex;gap:10px;margin-top:12px}
-.svrow{display:flex;gap:10px}.svrow .save{flex:1.6}.svonly{flex:1;margin-top:14px;padding:16px 8px;border:2px solid var(--ok);border-radius:14px;background:#fff;color:var(--ok);font-size:20px;font-weight:800}.svonly:disabled{opacity:.6}
 .row button{flex:1;padding:13px;border-radius:12px;font-weight:700;border:2px solid var(--wood);background:var(--paper);color:var(--wood)}
 .row button.del{border-color:var(--red);color:var(--red)}
 .row button.del.sure{background:var(--red);color:#fff}
@@ -370,12 +371,16 @@ input[type=file]{display:none}
  <div class="msg"><span>✓ Saved</span><small id="cbMsg"></small></div>
  <div class="skip">Tap to skip</div>
 </div>
-<div class="selbar" id="selBar"><button class="all" id="selAll">All</button><button class="go" id="selGo" disabled>Delete</button></div>
+<div class="selbar" id="selBar"><button class="all" id="selAll">All</button><button class="go send" id="selSend" disabled>Send</button><button class="go" id="selGo" disabled>Delete</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.54';
+const VERSION='0.1.55';
 const NEWS=[
+ {v:'0.1.55',d:'Dec 24, 2026',items:[
+  ['Edit just has Save.','Save and send is gone from the Edit screen, so you can\'t send one by accident. Save keeps your changes and leaves the receipt in the box.'],
+  ['Select, then Send or Delete.','On the main screen tap Select, tap the receipts you want, then tap Send or Delete at the bottom. Each one asks for a second tap. Any that can\'t go yet, like one with no total, stay in the box and it tells you why.'],
+  ['Cash sale.','When a receipt has no card number, open it and tap Cash sale. The list says Cash sale where it said No account read.']]},
  {v:'0.1.54',d:'Dec 24, 2026',items:[
   ['Doubles are checked by the time.','When two receipts have the same store, date and amount, Receipt Box looks at the time printed on them. Different times are two purchases, so nothing is flagged. The same time is a double, so it keeps one and puts the other in Deleted, where you can bring it back. It keeps the first one, unless only the new picture got the card number. If a time can\'t be read it still says Looks like a double and leaves it to you.'],
   ['Read again is on the first screen.','Open a receipt and Read again is right under OK and Edit. What it reads fills in right there under the picture.'],
@@ -1400,6 +1405,7 @@ const delInBooks=r=>!!r.books_del&&!r.txn_id&&!r.sent_at&&!r.books_skip&&!r.dele
 function rcAcct(r){const A=ACC||[],by=id=>id&&A.find(a=>a.id===id)||null,l4=String(r.card_last4||'');
  return by(r.bk_acct)||by(r.acct_id)||(r.paid_with==='Fuel card'&&A.find(a=>a.kind==='fuel'||/efs|fuel card/i.test(a.name)))||(r.paid_with==='Cash'&&A.find(a=>/cash business/i.test(a.name)))||(l4&&A.find(a=>a.name.includes(l4)))||by(fuelAcct(r))||null}
 function toLab(r){if(!ACC||!ACC.length||r.deleted||r.status==='reading')return'';const a=rcAcct(r);
+ if(r.paid_with==='Cash'&&!r.acct_id&&!r.bk_acct)return '<span class="to">→ Cash sale</span>';
  return a?'<span class="to">→ '+(a.side==='personal'?'Personal':'Business')+' · '+esc(a.name)+(cardGuess(r)?' (guess)':'')+'</span>':'<span class="to none">→ No account read</span>'}
 /* 0.1.41: after the first tap the button says Tap again to resend and stays that way until it is tapped; it used to change back by itself after 5 seconds */
 let RESURE=null;
@@ -1468,16 +1474,30 @@ function selShow(){
  $('selBtn').textContent=on?'Cancel':'Select';$('selBtn').classList.toggle('on',on);
  $('list').classList.toggle('picking',on);$('selBar').classList.toggle('show',on);
  go.disabled=!n;go.classList.remove('sure');
- go.textContent=n?'Delete '+n+' receipt'+(n>1?'s':''):'Tap receipts to pick them';
+ go.textContent=n?'Delete '+n:'Delete';
+ const sd=$('selSend');sd.hidden=VIEW==='del';sd.disabled=!n;sd.classList.remove('sure');sd.textContent=n?'Send '+n:'Send';
  $('selAll').textContent=on&&SHOWN.length&&SHOWN.every(id=>PICK.has(id))?'None':'All';
 }
 function selTap(b){const id=b.dataset.id;PICK.has(id)?PICK.delete(id):PICK.add(id);b.classList.toggle('on',PICK.has(id));selShow()}
 function selEnd(){PICK=null;$('list').querySelectorAll('.rc.on').forEach(b=>b.classList.remove('on'));selShow()}
 $('selBtn').onclick=()=>{if(PICK)selEnd();else{PICK=new Set();selShow()}};
 $('selAll').onclick=()=>{if(!PICK)return;const all=SHOWN.length&&SHOWN.every(id=>PICK.has(id));SHOWN.forEach(id=>all?PICK.delete(id):PICK.add(id));$('list').querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('on',PICK.has(b.dataset.id)));selShow()};
+/* 0.1.55: send the picked ones. The ones that can't go yet stay picked-out in the box, and it says why. */
+const cantSend=r=>r.sent_at||r.txn_id?'already sent':r.status==='reading'?'still being read':r.status==='failed'||r.amount==null?'no total':+r.gallons>0&&r.fill==null?'fill-up not answered':'';
+$('selSend').onclick=async()=>{
+ const sd=$('selSend');if(!PICK||!PICK.size)return;
+ if(!sd.classList.contains('sure')){selShow();sd.classList.add('sure');sd.textContent='Tap again to send '+PICK.size;setTimeout(()=>{if(PICK&&sd.classList.contains('sure')&&!sd.disabled)selShow()},4000);return}
+ const ids=[...PICK],why={};let ok=0;sd.disabled=true;$('selGo').disabled=true;$('selAll').disabled=true;
+ const no=w=>why[w]=(why[w]||0)+1;
+ for(const [k,id] of ids.entries()){const r=REC.find(x=>x.id===id);if(!r)continue;sd.textContent='Sending '+(k+1)+' of '+ids.length+'…';
+  const w=cantSend(r);if(w){no(w);continue}
+  try{await okSend(r,true);ok++}catch(e){no(/kept in the box/.test(e.message)?'invoice already in Books':'didn\'t go, try again')}}
+ $('selAll').disabled=false;PICK=null;await draw();
+ const left=Object.keys(why);okDone(ok+' sent to Books.'+(left.length?' Not sent: '+left.map(w=>why[w]+' '+w).join(', ')+'.':''));
+};
 $('selGo').onclick=async()=>{
  const go=$('selGo');if(!PICK||!PICK.size)return;
- if(!go.classList.contains('sure')){go.classList.add('sure');go.textContent='Tap again to delete '+PICK.size;setTimeout(()=>{if(PICK)selShow()},4000);return}
+ if(!go.classList.contains('sure')){selShow();go.classList.add('sure');go.textContent='Tap again to delete '+PICK.size;setTimeout(()=>{if(PICK)selShow()},4000);return}
  const ids=[...PICK];
  /* 0.1.42: red Deleted in Books receipts are not in Books anywhere, so deleting them gets one more check */
  const red=ids.filter(id=>{const x=REC.find(q=>q.id===id);return x&&delInBooks(x)}).length;
@@ -1495,7 +1515,9 @@ const LKC=new Set(),LKF={};let LKI=0;
 /* 0.1.53: the reader could make out only part of the card number and picked the one card it fits */
 const cardGuess=r=>!!r.rd_guess&&String(r.card_last4||'')===String(r.rd_guess);
 /* 0.1.54: the report always says which card it read, so you can see it without tapping Edit */
-function cardLine(r){if(r.paid_with==='Cash')return 'Cash';if(cardGuess(r))return esc(guessTxt(r));
+/* 0.1.55: one tap marks a receipt with no card number as a cash sale */
+const cashAsk=r=>!r.card_last4&&!['Cash','Fuel card','Check'].includes(r.paid_with||'');
+function cardLine(r){if(r.paid_with==='Cash')return 'Cash sale';if(cardGuess(r))return esc(guessTxt(r));
  const a=r.card_last4&&(ACC||[]).find(x=>x.name.includes(r.card_last4));
  return r.card_last4?esc(a?r.card_last4+' · '+a.name:r.card_last4+' (not a card in Books)'):r.paid_with&&!/card/i.test(r.paid_with)?esc(r.paid_with):r.paid_with==='Fuel card'?'Fuel card':'<span style="color:var(--red)">No card number read</span>'}
 const guessTxt=r=>r.rd_guess+' is a guess (it read '+String(r.rd_seen||'').replace(/\?/g,'_')+')';
@@ -1590,7 +1612,7 @@ function rptHtml(r,noBtn){const L=(k,v)=>v==null||v===''?'':'<div class="rp"><sp
   L('Card',cardLine(r))+
   L('Goes to',(done?'✓ Sent to ':'')+sendTo(r))+
   (noBtn?'':done?'<div class="row"><button id="rpEdit">Edit</button><button id="rpClose">Close</button></div>'
-   :'<div class="rpb"><button class="save" id="rpGo">OK</button><button class="rpe" id="rpEdit">Edit</button></div><div class="row"><button id="rpRead">Read again</button></div>')+'</div>'}
+   :'<div class="rpb"><button class="save" id="rpGo">OK</button><button class="rpe" id="rpEdit">Edit</button></div><div class="row"><button id="rpRead">Read again</button>'+(cashAsk(r)?'<button id="rpCash">Cash sale</button>':'')+'</div>')+'</div>'}
 async function openRec(id,refresh){
  const r=REC.find(x=>x.id===id);if(!r)return;
  if(!refresh){OPENID=id;openOv('ovRec')}
@@ -1617,8 +1639,8 @@ async function openRec(id,refresh){
   ((+r.gallons>0||+r.ref_gal>0||/^Fuel/.test(r.category||''))?'<div class="two">'+fld('ref_gal','Reefer gallons',r.ref_gal,'text','inputmode="decimal" placeholder="If any"')+fld('ref_amt','Reefer $',r.ref_amt!=null?(+r.ref_amt).toFixed(2):'','text','inputmode="decimal" placeholder="That line\'s amount"')+'</div>'+fld('hours','Reefer hour meter',r.hours,'text','inputmode="decimal" placeholder="Like 7640.7"'):'')+
   (+r.gallons>0?'<div class="f"><label for="f_fill">Fill-up?</label><select id="f_fill"><option value=""'+(r.fill==null?' selected':'')+'></option><option value="true"'+(r.fill===true?' selected':'')+'>Yes, a fill-up</option><option value="false"'+(r.fill===false?' selected':'')+'>No, a partial</option></select></div>':'')+
   fld('memo','Notes',r.memo)+
-  /* 0.1.53: Save keeps the fixes and leaves the receipt in the box; Save and send is for when it is ready */
-  (r.sent_at||r.txn_id?'<button class="save" id="recSave">Save</button>':'<div class="svrow"><button class="svonly" id="recKeep">Save</button><button class="save" id="recSave">Save and send</button></div><div class="hint" style="margin-top:12px">Save keeps your changes and leaves it in the box.</div>')+
+  /* 0.1.55: editing only saves. Sending is OK on the first screen, or Select and Send on the main screen. */
+  '<button class="save" id="recSave">Save</button>'+
   '<div class="row"><button id="recRead">Read again</button><button class="del" id="recDel">Delete</button></div></div>';
  if($('rpEdit'))$('rpEdit').onclick=()=>{$('recRpt').hidden=true;$('recEdit').hidden=false};
  if($('rpGo'))$('rpGo').onclick=()=>{$('rpGo').disabled=true;$('rpGo').textContent='Sending…';saveRec(r).finally(()=>{if($('rpGo')){$('rpGo').disabled=false;$('rpGo').textContent='OK'}})};
@@ -1627,11 +1649,14 @@ async function openRec(id,refresh){
  $('f_category').onchange=()=>{const n=$('f_category').value==='__new';$('newCat').hidden=!n;if(n)$('nc_name').focus()};
  $('nc_add').onclick=async()=>{const nm=$('nc_name').value.trim();if(!nm){toast('Type a name for the new category');return}
   try{const id=await rpc('cats_add',{p_name:nm,p_parent:$('nc_parent').value||null,p_side:''});await loadCats();$('f_category').innerHTML=catOptions(id,'');$('newCat').hidden=true;toast('Added '+catPath(id)+' — it\'s in Books too')}catch(e){toast('Couldn\'t add it: '+e.message)}};
- $('recSave').onclick=()=>saveRec(r);if($('recKeep'))$('recKeep').onclick=()=>saveRec(r,true);
+ $('recSave').onclick=()=>saveRec(r,!(r.sent_at||r.txn_id));
  const again=async b=>{b.disabled=true;b.textContent='Reading…';
   try{await rpc('rb_save',{p_id:r.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});await load(true);openRec(r.id,true);readIt(r.id)}
   catch(e){toast(e.message);b.disabled=false;b.textContent='Read again'}};
  $('recRead').onclick=()=>again($('recRead'));if($('rpRead'))$('rpRead').onclick=()=>again($('rpRead'));
+ if($('rpCash'))$('rpCash').onclick=async()=>{const b=$('rpCash');b.disabled=true;
+  try{const sv=await rpc('rb_save',{p_id:r.id,f:{paid_with:'Cash',card_last4:''}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...sv};draw();openRec(r.id,true);toast('Marked as a cash sale')}
+  catch(e){b.disabled=false;toast('Didn\'t save: '+e.message)}};
  if($('rdSelf'))$('rdSelf').onclick=()=>{$('rdBusy').hidden=true;$('recEdit').hidden=false};
 
  if($('recResend'))$('recResend').onclick=()=>resendTap($('recResend'));
@@ -1648,8 +1673,8 @@ async function openRec(id,refresh){
  };
 }
 async function saveRec(r,keep){
- const b=$(keep?'recKeep':'recSave'),lab=b.textContent,both=[$('recSave'),$('recKeep')].filter(Boolean),back=()=>{both.forEach(x=>x.disabled=false);b.textContent=lab};
- both.forEach(x=>x.disabled=true);b.textContent='Saving…';if(!keep)soundOn();
+ const b=$('recSave'),back=()=>{b.disabled=false;b.textContent='Save'};
+ b.disabled=true;b.textContent='Saving…';if(!keep)soundOn();
  const v=k=>$('f_'+k).value.trim();
  const amt=v('amount').replace(/[$,\s]/g,''),gal=v('gallons').replace(/[,\s]/g,'');
  if(amt&&!isFinite(+amt)){toast('The total should be a number, like 412.37');back();return}
