@@ -158,6 +158,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix{z-index:32}#ovFix .sheet{display:flex;flex-direction:column}#fixBody{flex:1;overflow:auto;min-height:0}.fixfoot .btn{width:auto;min-width:180px;margin:0}.fixsep{font-size:13px;font-weight:600;color:var(--sub);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.03em}.fixnc{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;cursor:pointer}.fixnc input{width:18px;height:18px}/* 0.4.72: Find and change sits in two panes - what you set on the left, the lines on their own on the right, each scrolling by itself */
 .fixpanes{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
 #ovFix [hidden]{display:none!important}
+#ovFix .sheet.rv label:has(#fixOneAcc),#ovFix .sheet.rv label:has(#fixSplits){display:none!important}#ovFix #fixSend{background:#2e7d4f;border-color:#2e7d4f}#ovFix .fixtab .rvno{color:#b42318;font-weight:600}#ovFix .fixtab .rvclip{border:0;background:none;cursor:pointer;padding:0 4px;color:var(--blue2,#1471b3)}#ovFix .fixtab .rvm{border:1px solid #9cc7ab;background:#eaf6ee;color:#22633d;border-radius:6px;font-size:12px;font-weight:600;padding:1px 7px;margin-left:6px;cursor:pointer}
+
 #ovFix .fxlead{font-size:14px;font-weight:700;color:#334;min-width:62px}
 #ovFix .fixtop{flex:0 0 auto;display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:11px 16px;background:#eef2f8;border-bottom:1px solid #c3ccda}
 #ovFix .fxsel{width:auto!important;min-width:140px;margin:0!important;flex:0 0 auto}
@@ -750,13 +752,13 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovFix"><div class="sheet" id="fixSheet" style="max-width:none"><div class="sh"><h2 id="fixTitle">Transaction find</h2><span class="winb"><button type="button" id="fixMin" title="Shrink to the title bar" aria-label="Minimise">&#8211;</button><button type="button" id="fixMax" title="Full window size" aria-label="Full size">&#9633;</button></span><button class="x" data-close="ovFix" aria-label="Close">×</button></div>
 
  <div class="fixpanes">
-  <div class="fixtop"><span class="fxlead">Find</span><select class="inp fxsel" id="fixLook" aria-label="Which field to look in"><option value="x" selected>Any field</option><option value="a">Amount</option><option value="c">Category</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="m">Memo</option><option value="p">Payee</option><option value="g">Tag</option></select><select class="inp fxsel" id="fixOp" aria-label="How it should match"></select><div class="fxval"><div class="fxvin"><div class="fixfld" data-lk="x"><div class="impqw"><input class="inp" id="fixQX" placeholder="Anything in the line" autocomplete="off"><div class="impsug" id="fixQXSug" hidden></div></div></div><div class="fixfld" data-lk="p" hidden><div class="impqw"><input class="inp" id="fixQ" placeholder="Start typing a payee" autocomplete="off"><div class="impsug" id="fixSug" hidden></div></div></div><div class="fixfld" data-lk="c" hidden><div class="impqw"><input class="inp" id="fixQC" placeholder="Start typing a category" autocomplete="off"><div class="impsug" id="fixQCSug" hidden></div></div></div><div class="fixfld" data-lk="m" hidden><input class="inp" id="fixQM" placeholder="Any word in the memo" autocomplete="off"></div><div class="fixfld" data-lk="g" hidden><input class="inp" id="fixQT" list="fixTags" placeholder="Any tag" autocomplete="off"></div><div class="fixfld" data-lk="n" hidden><input class="inp" id="fixQN" list="fixRefs" placeholder="Like 1042 or TRANSFER" autocomplete="off"></div><div class="fixfld" data-lk="a" hidden><input class="inp" id="fixQA" inputmode="decimal" placeholder="100.00" autocomplete="off"><span class="fxand" id="fixAnd1" hidden>and</span><input class="inp fxq2" id="fixQA2" inputmode="decimal" placeholder="500.00" autocomplete="off" hidden></div><div class="fixfld" data-lk="d" hidden><input class="inp" id="fixQD" type="date"><span class="fxand" id="fixAnd2" hidden>and</span><input class="inp fxq2" id="fixQD2" type="date" hidden></div><div class="fixfld" data-lk="l" hidden><select class="inp" id="fixQL"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div><button type="button" class="fxpm" id="fixMoreF" title="Look for another thing too" aria-label="Add another thing to look for">+</button><button class="impbtn" id="fixFind1" title="Step to the next match, one at a time">🔎 Find</button><button class="impbtn" id="fixFind">🔍 Find all</button><button class="impbtn" id="fixNew" type="button" hidden>New find</button><div class="fxticks"><label class="fixnc" title="Open this window on Any field every time"><input type="checkbox" id="fixAnyDef"> Find in any field by default</label><label class="fixnc" title="Normally every account is searched"><input type="checkbox" id="fixOneAcc"> Just this account</label><span class="fxtr"><label class="fixnc" title="Step backwards through the matches instead of forwards"><input type="checkbox" id="fixBack"> Search backward</label></span></div></div>
+  <div class="fixtop"><span class="fxlead">Find</span><select class="inp fxsel" id="fixLook" aria-label="Which field to look in"><option value="x" selected>Any field</option><option value="a">Amount</option><option value="c">Category</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="m">Memo</option><option value="p">Payee</option><option value="g">Tag</option></select><select class="inp fxsel" id="fixOp" aria-label="How it should match"></select><div class="fxval"><div class="fxvin"><div class="fixfld" data-lk="x"><div class="impqw"><input class="inp" id="fixQX" placeholder="Anything in the line" autocomplete="off"><div class="impsug" id="fixQXSug" hidden></div></div></div><div class="fixfld" data-lk="p" hidden><div class="impqw"><input class="inp" id="fixQ" placeholder="Start typing a payee" autocomplete="off"><div class="impsug" id="fixSug" hidden></div></div></div><div class="fixfld" data-lk="c" hidden><div class="impqw"><input class="inp" id="fixQC" placeholder="Start typing a category" autocomplete="off"><div class="impsug" id="fixQCSug" hidden></div></div></div><div class="fixfld" data-lk="m" hidden><input class="inp" id="fixQM" placeholder="Any word in the memo" autocomplete="off"></div><div class="fixfld" data-lk="g" hidden><input class="inp" id="fixQT" list="fixTags" placeholder="Any tag" autocomplete="off"></div><div class="fixfld" data-lk="n" hidden><input class="inp" id="fixQN" list="fixRefs" placeholder="Like 1042 or TRANSFER" autocomplete="off"></div><div class="fixfld" data-lk="a" hidden><input class="inp" id="fixQA" inputmode="decimal" placeholder="100.00" autocomplete="off"><span class="fxand" id="fixAnd1" hidden>and</span><input class="inp fxq2" id="fixQA2" inputmode="decimal" placeholder="500.00" autocomplete="off" hidden></div><div class="fixfld" data-lk="d" hidden><input class="inp" id="fixQD" type="date"><span class="fxand" id="fixAnd2" hidden>and</span><input class="inp fxq2" id="fixQD2" type="date" hidden></div><div class="fixfld" data-lk="k" hidden><select class="inp" id="fixQK" aria-label="Account to look for"></select></div><div class="fixfld" data-lk="l" hidden><select class="inp" id="fixQL"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div><button type="button" class="fxpm" id="fixMoreF" title="Look for another thing too" aria-label="Add another thing to look for">+</button><button class="impbtn" id="fixFind1" title="Step to the next match, one at a time">🔎 Find</button><button class="impbtn" id="fixFind">🔍 Find all</button><button class="impbtn" id="fixNew" type="button" hidden>New find</button><div class="fxticks"><label class="fixnc" title="Open this window on Any field every time"><input type="checkbox" id="fixAnyDef"> Find in any field by default</label><label class="fixnc" title="Normally every account is searched"><input type="checkbox" id="fixOneAcc"> Just this account</label><span class="fxtr"><label class="fixnc" title="Step backwards through the matches instead of forwards"><input type="checkbox" id="fixBack"> Search backward</label></span></div></div>
   <datalist id="fixTags"></datalist><datalist id="fixRefs"></datalist>
   
-  <div class="sb" id="fixBody"></div><div class="fixbot"><span class="fxba"><button type="button" id="fixAllOn">Select all</button><button type="button" id="fixAllOff">Clear all</button></span><label class="fixnc"><input type="checkbox" id="fixSplits"> Show matches within splits</label><span class="fxfound" id="fixFoundLab">Found</span></div><div class="fixtip">To select a range, click the first item, hold 'shift', and select the last item.</div>
-  <div id="fixReps"><div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="a">Amount</option></select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p" style="position:relative"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"><div class="impsug" id="fixNmSug" hidden></div></div><div class="fixrf" data-rf="d" hidden><input class="inp" id="fixRepD" type="date" aria-label="New date"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden style="position:relative"><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"><div class="impsug" id="fixMmSug" hidden></div></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="a" hidden><input class="inp" id="fixRepA" type="number" step="0.01" min="0" placeholder="New amount" autocomplete="off" aria-label="New amount"></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl" aria-label="New cleared"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div><button type="button" class="fxpm" id="fixAdd" title="Change another field at the same time" aria-label="Add another field to change">+</button></div></div>
+  <div class="sb" id="fixBody"></div><div class="fixbot"><span class="fxba"><button type="button" id="fixAllOn">Select all</button><button type="button" id="fixAllOff">Clear all</button><button type="button" id="fixSkip" hidden disabled title="Set the ticked receipts aside. They stay in Receipt Box.">Not for Books</button></span><label class="fixnc"><input type="checkbox" id="fixSplits"> Show matches within splits</label><span class="fxfound" id="fixFoundLab">Found</span></div><div class="fixtip">To select a range, click the first item, hold 'shift', and select the last item.</div>
+  <div id="fixReps"><div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="a">Amount</option></select><span class="fxwith">with</span><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p" style="position:relative"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"><div class="impsug" id="fixNmSug" hidden></div></div><div class="fixrf" data-rf="d" hidden><input class="inp" id="fixRepD" type="date" aria-label="New date"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden style="position:relative"><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"><div class="impsug" id="fixMmSug" hidden></div></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="a" hidden><input class="inp" id="fixRepA" type="number" step="0.01" min="0" placeholder="New amount" autocomplete="off" aria-label="New amount"></div><div class="fixrf" data-rf="k" hidden><select class="inp" id="fixRk" aria-label="New account"></select></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl" aria-label="New cleared"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div><button type="button" class="fxpm" id="fixAdd" title="Change another field at the same time" aria-label="Add another field to change">+</button></div></div>
  </div>
- <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixCancel" type="button" hidden>Cancel</button><button class="fbbtn" id="fixReset" type="button" hidden>Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button><button class="btn" id="fixGo" type="button" hidden disabled>Replace</button></div></div></div>
+ <div class="fixfoot"><div class="err" id="fixErr"></div><button class="fbbtn" id="fixCancel" type="button" hidden>Cancel</button><button class="fbbtn" id="fixReset" type="button" hidden>Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button><button class="btn" id="fixSend" type="button" hidden disabled>Send to register</button><button class="btn" id="fixGo" type="button" hidden disabled>Replace</button></div></div></div>
 <div class="ov" id="ovFixOk" style="z-index:70"><div class="sheet" id="fixOkSheet" style="max-width:430px"><div class="sh"><h2 id="fixOkTitle">Make these changes?</h2><button class="x" data-close="ovFixOk" aria-label="Close">×</button></div><div class="sb"><p id="fixOkMsg" style="font-size:16px;line-height:1.5;margin:4px 0 2px"></p><p id="fixOkSub" style="font-size:14px;color:var(--sub);margin:6px 0 0"></p></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="fixOkNo" type="button">Cancel</button><button class="btn" id="fixOkGo" type="button">Make changes</button></div></div></div><div class="ov" id="ov8949" style="z-index:75"><div class="sheet" style="max-width:860px"><div class="sh"><h2>Tax report — Form 8949</h2><button class="x" data-close="ov8949" aria-label="Close">&times;</button></div><div class="sb"><div class="cfilt" style="margin:0 0 10px"><label for="g8Y">Tax year</label><select id="g8Y"></select><button class="fbbtn" id="g8Csv" type="button">⇩ CSV</button><button class="fbbtn" id="g8Xls" type="button">⇩ Excel</button></div><div class="cfilt" style="margin:0 0 10px"><label for="g8Nm">Name on the return</label><input class="inp" id="g8Nm" style="max-width:220px" placeholder="Your name" autocomplete="off"><button class="fbbtn" id="g8SD" type="button" title="Schedule D with the crypto totals on lines 3 and 10">⇩ Schedule D</button><button class="fbbtn" id="g8Con" type="button" title="Form 8949 with the totals only — send the spreadsheet with it as the detail">⇩ 8949 consolidated</button><button class="fbbtn" id="g8Det" type="button" title="Form 8949 with every sale written in, as many sheets as it takes">⇩ 8949 detail</button></div><p class="showhint" id="g8Note"></p><div id="g8Body"></div></div><div class="closebar" style="justify-content:flex-end"><button class="fbbtn" data-close="ov8949" type="button">Close</button></div></div></div><div class="ov" id="ovNew" style="z-index:74"><div class="sheet" style="max-width:720px"><div class="sh"><h2 id="nwqTitle">New lines found</h2><button class="x" data-close="ovNew" aria-label="Close">&times;</button></div><div class="sb"><p class="showhint" id="nwqHint"></p><div style="margin:0 0 8px;display:flex;gap:8px"><button class="fbbtn" id="nwqAll" type="button">Tick all</button><button class="fbbtn" id="nwqNone" type="button">Untick all</button></div><div id="nwqList" class="nwqlist"></div></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="nwqNo" type="button">Close without adding</button><button class="btn" id="nwqGo" type="button" style="width:auto;padding:0 18px">Bring in</button></div></div></div><div class="ov" id="ovCln" style="z-index:73"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="clnTitle">Add a line</h2><button class="x" data-close="ovCln" aria-label="Close">&times;</button></div>
  <div class="sb">
   <div class="fld"><label for="clnD">Date</label><input class="inp" id="clnD" type="date"></div>
@@ -961,7 +963,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.200';
+const VERSION='0.4.201';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -970,6 +972,7 @@ const VERSION='0.4.200';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.201',d:'Dec 25, 2026',items:[['Receipt review.','Clicking Receipts to review on a computer now opens Receipt review. It is the same window as Find and change, with your receipts in it from every account, and nothing is in the register yet. Click the paper clip to see a receipt.'],['Fix them there, a bunch at a time.','Find narrows the list, tick the ones you want, and Replace changes the account, payee, category, memo, tag, ref, date or amount. Your fixes are kept, even if you close the window.'],['Send to register.','Tick the ones that are ready and press Send to register. Each one goes to the account on its line. If it says Already in, the picture goes on the line that is there and no second line is made. Not for Books sets the ticked ones aside.'],['Find and change is the same as before.','Receipt review borrows the window. Nothing about Find and change itself was changed.']]},
  {v:'0.4.200',d:'Dec 24, 2026',items:[['A refund receipt comes in as money back.','When a receipt from Receipt Box is a return or refund, Receipts to review marks it refund, and it goes into the register as money in instead of money out. It also only lines up with money-in lines that are already there.']]},
  {v:'0.4.199',d:'Dec 24, 2026',items:[['Receipts to review only shows the ones you sent.','It used to list every receipt in Receipt Box that had been read, sent or not. Now a receipt shows up here only after you send it from Receipt Box.']]},
  {v:'0.4.198',d:'Dec 24, 2026',items:[['The Delete button in the bank window starts fresh each time.','If you had lines checked in one account’s bank window and then opened another account’s, the button could still say Delete 11 checked from the one before, even with no lines showing. Now every time the window opens, Delete, Split and Change start out plain and grey until you check lines in that window.']]},
@@ -1883,7 +1886,7 @@ function drawReview(){
   '</div>';
  });
  h=rbBanner()+h;
- $('main').innerHTML=h;JUST=-1;if($('rbBan'))$('rbBan').onclick=openReceipts;
+ $('main').innerHTML=h;JUST=-1;if($('rbBan'))$('rbBan').onclick=goReceipts;
  $('main').querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{RN=+b.dataset.rn;drawReview();const r=$('rnIn');r.focus();const L=r.value.length;r.setSelectionRange(L,L)});
  if($('rnIn')){const r=$('rnIn');r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renameGroup(RN,r.value)}else if(e.key==='Escape'){RN=-1;drawReview()}};r.onblur=()=>setTimeout(()=>{if(RN>=0&&$('rnIn')===r)renameGroup(RN,r.value)},120);$('rnSave').onmousedown=e=>{e.preventDefault();renameGroup(RN,r.value)}}
  $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
@@ -2047,7 +2050,7 @@ async function autoReceipts(){
  picUrls(RCPTS.filter(r=>CMPQ.includes(r.id)).map(x=>x.thumb||x.photo).filter(p=>p&&!/\.pdf$/i.test(p))).then(()=>{if($('ovCmp').classList.contains('show'))drawCmp()});
 }
 function cmpCur(){while(CMPI<CMPQ.length){const x=RCPTS.find(r=>r.id===CMPQ[CMPI]);if(x&&x.m&&x.m.length)return x;CMPI++;CMPMI=0}return null}
-function cmpClose(){$('ovCmp').classList.remove('show');bellDraw();if(TAB==='review')drawReview();else if(TAB==='reg')drawReg(true);if($('ovRcpt').classList.contains('show'))drawReceipts()}
+function cmpClose(){$('ovCmp').classList.remove('show','rvtop');if(RV&&$('ovFix').classList.contains('show')){rvLoad();rvAll()}bellDraw();if(TAB==='review')drawReview();else if(TAB==='reg')drawReg(true);if($('ovRcpt').classList.contains('show'))drawReceipts()}
 function drawCmp(){
  const x=cmpCur();if(!x){cmpClose();return}
  if(CMPMI>=x.m.length)CMPMI=0;const m=x.m[CMPMI],g=rcGuess(x),left=CMPQ.length-CMPI;
@@ -2151,10 +2154,13 @@ function rcGuess(x){
  if(!acct&&x.l4){const a=accts.find(a=>a.name.includes(x.l4));if(a)acct=a.id}
  if(!acct&&x.pw==='Cash'){const a=accts.find(a=>/cash business/i.test(a.name));if(a)acct=a.id}
  if(!acct&&hist&&ACCTS[hist.acct])acct=hist.acct;
- return {acct,payee:hist?hist.p:(x.store||''),cat:x.cid||(hist&&hist.c)||catByPath(x.cat||'')||catByPath(RBCAT[x.cat]||'')||null};
+ return {acct,payee:x.rv&&x.rv.p?x.rv.p:hist?hist.p:(x.store||''),cat:x.cid||(hist&&hist.c)||catByPath(x.cat||'')||catByPath(RBCAT[x.cat]||'')||null};
 }
+const rcMemo=x=>x.rv&&x.rv.m!=null?x.rv.m:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':'',+x.rg>0?'reefer '+x.rg+' gal':''].filter(Boolean).join(' · ');
+/* 0.4.201: on a computer the receipts come up in Receipt review; a phone keeps the card list */
+const goReceipts=()=>WIDE()?openRv():openReceipts();
 function openReceipts(){
- RCX={};RCPG=0;RCAC=null;const cno=new Set(cmpNoGet());RCPTS.forEach(x=>{const g=rcGuess(x),m=!cno.has(x.id)&&x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:[x.city&&x.st?x.city+', '+x.st:'',x.gal?x.gal+' gal':'',+x.rg>0?'reefer '+x.rg+' gal':''].filter(Boolean).join(' · ')}});
+ RCX={};RCPG=0;RCAC=null;const cno=new Set(cmpNoGet());RCPTS.forEach(x=>{const g=rcGuess(x),m=!cno.has(x.id)&&x.m&&x.m[0];RCX[x.id]={mi:0,mode:m?'match':'new',acct:g.acct,payee:g.payee,cat:m&&m.c?m.c:g.cat,memo:rcMemo(x)}});
  $('ovRcpt').classList.add('show');drawReceipts();
  picUrls(RCPTS.map(x=>x.thumb||x.photo).filter(p=>p&&!/\.pdf$/i.test(p))).then(drawReceipts);
 }
@@ -2317,7 +2323,7 @@ async function drawReg(fetchRows){if(XBACK&&(REGACCT!==XBACK.to||INL!==XBACK.lin
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
  const h=wrap(side+waitCard(),'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length,money(sh(bal)),true):''));
- $('main').innerHTML=h;pinVars();bindAcctPills();if($('wBank'))$('wBank').onclick=openBank;if($('wRc'))$('wRc').onclick=openReceipts;if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;setTimeout(bkDaily,400);if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
+ $('main').innerHTML=h;pinVars();bindAcctPills();if($('wBank'))$('wBank').onclick=openBank;if($('wRc'))$('wRc').onclick=goReceipts;if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;setTimeout(bkDaily,400);if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
  /* 0.4.13: a loan register gets its own Loan button: rate, payment, record a payment, schedule it monthly, all in one window */
  {const la=ACCTS[REGACCT];if(la&&la.kind==='loan'&&$('fixBtn')&&!$('loanBtn')){const lb=document.createElement('button');lb.className='impbtn';lb.id='loanBtn';lb.textContent='💲 Loan payments';$('fixBtn').after(lb);lb.onclick=()=>{LOANI=REGACCT;LOANTAB='det';openLoans()}}}
  if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
@@ -3368,7 +3374,7 @@ function openImport(){
   '<button class="rbban" id="impSt" style="cursor:pointer;border-style:solid;margin-top:8px"><div style="width:40px;height:40px;border-radius:10px;background:#0e5a91;color:#fff;display:grid;place-items:center;font-weight:800;flex:none">ST</div><div><b>From your settlement statements</b><small>The weekly statements that come in by email. Look one over, then enter it.</small></div></button>'+
   '<p style="color:var(--sub);font-size:14px">For a bank account, download the transactions from your bank as a CSV file (Navy Federal calls it "Export, CSV"), then pick it here. Only lines that aren’t already in this account get added, so it’s fine if the dates overlap.</p>';
  $('impFile').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length>1&&fs.every(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf'))stPdfMany(fs);else if(fs[0])readImport(fs[0])};
- $('impRb').onclick=()=>{$('ovImp').classList.remove('show');openReceipts()};
+ $('impRb').onclick=()=>{$('ovImp').classList.remove('show');goReceipts()};
  $('impSt').onclick=stList;
  $('ovImp').classList.add('show');
 }
@@ -3592,14 +3598,15 @@ function dcolRev(sel){const box=document.querySelector(sel);if(!box)return;
  const rows=[...box.children].filter(n=>!n.classList.contains('chead')&&!n.classList.contains('empty'));
  rows.reverse().forEach(n=>box.appendChild(n))}
 /* 0.4.81: Find and replace in one window - search on top, what it found in the middle, replace underneath */
-const FIXNAME={p:'Payee',c:'Category',m:'Memo',g:'Tag',n:'Ref',a:'Amount',d:'Date',l:'Cleared',x:'Any field'};
-const FIXIN={p:'fixQ',c:'fixQC',m:'fixQM',g:'fixQT',n:'fixQN',a:'fixQA',d:'fixQD',l:'fixQL',x:'fixQX'};
+const FIXNAME={p:'Payee',c:'Category',m:'Memo',g:'Tag',n:'Ref',a:'Amount',d:'Date',l:'Cleared',k:'Account',x:'Any field'};
+const FIXIN={p:'fixQ',c:'fixQC',m:'fixQM',g:'fixQT',n:'fixQN',a:'fixQA',d:'fixQD',l:'fixQL',k:'fixQK',x:'fixQX'};
 const FIXREPIN={p:'fixNm',c:'fixCat',m:'fixMm',g:'fixTg',n:'fixRn',l:'fixRl',d:'fixRepD',a:'fixRepA'};
-const FIXKIND={p:'txt',c:'txt',m:'txt',g:'txt',n:'txt',x:'txt',a:'num',d:'num',l:'one'};
+const FIXKIND={p:'txt',c:'txt',m:'txt',g:'txt',n:'txt',x:'txt',a:'num',d:'num',l:'one',k:'one'};
 const FIXOPS={txt:[['c','Has in it'],['e','Is exactly'],['s','Starts with'],['n','Ends with']],
  num:[['eq','Is exactly'],['bt','Is between'],['ge','Is at least'],['gt','More than'],['le','Is at most'],['lt','Less than']],
  one:[['eq','Is']]};
 let FIXALL=[],FIXHIT=[],FIXLAST=-1;
+var RV=false;/* true while the window is Receipt review */
 function fixCatOf(r){return r.x&&r.xa?'Transfer: ['+acctName(r.xa)+']':r._split?'--Split--':r.c?catName(r.c):''}
 /* 0.4.167: Find was rebuilt so it finds what is there however it was typed.
    - capitals, extra spaces, curly quotes and accents never matter
@@ -3637,6 +3644,7 @@ function fixTxtOf(r,k){if(k==='p')return r.p||'';if(k==='m')return r.m||'';if(k=
  if(k==='c')return fixCatOf(r);
  return [r.p,r.m,r.g,r.n,fixCatOf(r),Math.abs(+r.a||0).toFixed(2)].filter(Boolean).join('\u0001')}
 function fixHit(r,k,op,v,v2){
+ if(k==='k')return (r.ac||'')===v;
  if(FIXKIND[k]==='one')return (r.cl||'')===v;
  if(k==='a'){const x=Math.abs(+r.a||0),y=fixAmtQ(v);if(isNaN(y))return false;
   if(op==='bt'){const z=fixAmtQ(v2===undefined?$('fixQA2').value:v2);if(isNaN(z))return false;
@@ -3667,7 +3675,7 @@ function fixMode(small){const s=$('fixSheet');setTimeout(fixAlign,0);
   if(fits){s.style.setProperty('height',Math.min(v,innerHeight-12)+'px','important');
    s.style.setProperty('max-height','calc(100vh - 10px)','important')}
   else{s.style.removeProperty('height');s.style.removeProperty('max-height')}}
- $('fixTitle').textContent=small?'Transaction find':'Transaction results';
+ $('fixTitle').textContent=RV?'Receipt review':small?'Transaction find':'Transaction results';$('fixSend').hidden=$('fixSkip').hidden=!RV||!!small;
  $('fixReset').hidden=!!small;$('fixGo').hidden=!!small;if($('fixCancel'))$('fixCancel').hidden=!!small;if($('fixNew'))$('fixNew').hidden=!!small;
  $('fixClose').textContent=small?'Close':'Done'}
 async function fixStepOne(){const back=$('fixBack').checked;
@@ -3722,6 +3730,7 @@ function fixMoreAdd(after){if(fixMoreEls().length>=FIXMMAX)return;
  K.value=$('fixLook').value;
  const boxes=()=>{const k=K.value,was=[...box.querySelectorAll('.inp')].map(e=>e.value);
   if(k==='l')box.innerHTML='<select class="inp fxm1" aria-label="Cleared"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select>';
+  else if(k==='k')box.innerHTML='<select class="inp fxm1" aria-label="Account">'+$('fixQK').innerHTML+'</select>';
   else if(k==='a'||k==='d'){const bt=O.value==='bt',at=k==='a'?' inputmode="decimal"':' type="date"',keep=box._k===k;
    box.innerHTML='<input class="inp fxm1"'+at+(k==='a'?' placeholder="100.00"':'')+' aria-label="'+FIXNAME[k]+' to look for" autocomplete="off">'
     +(bt?'<span class="fxand">and</span><input class="inp fxm2 fxq2"'+at+(k==='a'?' placeholder="500.00"':'')+' aria-label="Second '+FIXNAME[k].toLowerCase()+'" autocomplete="off">':'');
@@ -3754,11 +3763,12 @@ function fixMoreSug(e,k){const q=e.value.trim().toLowerCase(),b=e.parentNode.que
  b.querySelector('.sgx').onmousedown=ev=>{ev.preventDefault();b.hidden=true}}
 /* one row in plain words, for the found line and the nothing-found message */
 function fixRowTxt(x){const one=v=>x.k==='d'?isoToUS(v):x.k==='a'?money(fixAmtQ(v)||0):v;
+ if(x.k==='k')return x.v?acctName(x.v):'No account yet';
  if(x.k==='l')return {'':'Not cleared',c:'Cleared (c)',R:'Reconciled (R)'}[x.v];
  return one(x.v)+(x.op==='bt'&&x.v2?' and '+one(x.v2):'')}
 const fixRowSay=x=>esc(FIXNAME[x.k])+' '+esc(((FIXOPS[FIXKIND[x.k]].find(o=>o[0]===x.op)||['',''])[1]).toLowerCase())+' <b>'+esc(fixRowTxt(x))+'</b>';
 function fixRows(){const Q=fixQNow(),k=Q.k,v=Q.v;FIXELSE=0;
- if(FIXKIND[k]!=='one'&&!v)return [];
+ if(FIXKIND[k]!=='one'&&!v)return RV&&!Q.more.length?FIXALL.slice().sort((a,b)=>b.d.localeCompare(a.d)):[];
  const one=$('fixOneAcc').checked,ac=FIX.acct;
  const hit=r=>fixTxnHit(r,Q);
  const all=FIXALL.filter(hit);
@@ -3774,6 +3784,7 @@ function fixBad(){const Q=fixQNow(),els=fixMoreEls();FIXBADEL=null;
    if(Q.op==='bt'&&isNaN(fixAmtQ(Q.v2)))return 'Type the second amount too, like 500.00';}
   if(k==='d'&&Q.op==='bt'&&!Q.v2)return 'Pick the second date too.';
   return ''};
+ if(RV&&!Q.v&&!Q.more.length)return '';/* nothing typed shows every receipt */
  const m=chk(Q);if(m)return m;
  for(let i=0;i<Q.more.length;i++){const x=chk(Q.more[i]);if(x){FIXBADEL=els[i];return !Q.more[i].v?'Row '+(i+2)+' is empty. Fill it in, or press \u2212 to take it out.':'Row '+(i+2)+': '+x}}
  return ''}
@@ -3783,6 +3794,7 @@ function fixBad(){const Q=fixQNow(),els=fixMoreEls();FIXBADEL=null;
    anything changed; only then does it fetch the lines again. */
 let FIXSTAMP=null,FIXBUSY=false;
 async function fixFresh(){
+ if(RV){await rvFetch();return}
  try{const st=await rpc('books_stamp');
   if(FIXSTAMP!==null&&st===FIXSTAMP&&FIXALL.length)return;
   const [rows,m]=await Promise.all([rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}),rpc('books_meta')]);
@@ -3826,7 +3838,7 @@ function fixRowOut(w,keep){const s=w.querySelector('select[data-xf]'),home=$('fi
  if(!keep)fixDropVal(s.value);w.remove()}
 function fixOneRow(){document.querySelectorAll('#fixReps .fxmore').forEach(w=>fixRowOut(w))}
 function fixAddRow(after){const used=fixKeys();
- const k=['c','p','m','g','n','l','d','a'].find(x=>!used.includes(x));if(!k)return;
+ const k=(RV?['k','c','p','m','g','n','d','a']:['c','p','m','g','n','l','d','a']).find(x=>!used.includes(x));if(!k)return;
  const id='fixRepX'+(++FIXN),w=document.createElement('div');w.className='fixrep fxmore';
  w.innerHTML='<span class="fxlead">and</span><select class="inp fxsel" id="'+id+'" data-xf="1" aria-label="Another field to replace">'
   +[...$('fixRepF').options].map(o=>'<option value="'+o.value+'">'+esc(o.text)+'</option>').join('')
@@ -3839,8 +3851,8 @@ function fixAddRow(after){const used=fixKeys();
  w.querySelector('.fxpm:not(.fxmn)').onclick=()=>fixAddRow(w);
  fixRepLook();const e=$(FIXREPIN[k]);if(e)e.focus()}
 function fixClear(){FIXHIT=[];FIX.off=new Set();FIXLAST=-1;FIXCUR=-1;$('fixErr').textContent='';
- FIXTERM='';FIXQ=null;$('fixFoundLab').textContent='Found in 0 transactions';
- $('fixBody').innerHTML='<p class="fixhint">Pick what to look in, how it should match, and what to look for, then press Find all.</p>';
+ FIXTERM='';FIXQ=null;$('fixFoundLab').textContent='Found in 0 '+(RV?'receipts':'transactions');
+ $('fixBody').innerHTML='<p class="fixhint">Pick what to look in, how it should match, and what to look for, then press Find all.'+(RV?' With nothing typed, Find all shows every receipt.':'')+'</p>';
  fixGoTxt()}
 const fixListsOff=()=>document.querySelectorAll('#ovFix .fixtop .impsug').forEach(b=>b.hidden=true);
 async function fixFindAll(){const k=$('fixLook').value;FIXCUR=-1;
@@ -3861,9 +3873,9 @@ function fixTermTxt(){const k=$('fixLook').value;
  return one(v)}
 function fixTermAll(Q){return fixTermTxt()+(Q.more||[]).map(x=>'" '+x.j+' "'+fixRowTxt(x)).join('')}
 function fixFoundTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,t=FIXHIT.length;
- const q=FIXTERM?'"'+FIXTERM+'" ':'';
+ const q=FIXTERM?'"'+FIXTERM+'" ':RV&&t?'All waiting: ':'';
  $('fixFoundLab').textContent=!t?(q?q+'found nothing':'Found nothing')
-  :q+'found in '+t.toLocaleString()+(t===1?' transaction':' transactions')+(n&&n!==t?', '+n+' ticked':'')}
+  :q+(RV&&!FIXTERM?'':'found in ')+t.toLocaleString()+(RV?(t===1?' receipt':' receipts'):t===1?' transaction':' transactions')+(n&&n!==t?', '+n+' ticked':'')}
 function fixDisp(){const sp=$('fixSplits').checked,q=FIXQ,out=[];
  FIXHIT.slice(0,3000).forEach((r,i)=>{out.push({r:r,i:i,s:0,pt:null});
   if(!sp||!r._split||!q)return;
@@ -3877,6 +3889,7 @@ function fixElseNote(){const one=$('fixOneAcc').checked&&FIX.acct;if(!one||!FIXE
   +'<button type="button" class="impbtn" id="fixElseGo" style="display:inline-block;width:auto;margin:0 0 0 8px;padding:5px 14px">Show every account</button></p>'}
 function drawFix(){const L=FIXHIT;
  let h='';
+ if(RV&&!FIXALL.length)h='<p class="fixhint">No receipts are waiting. The ones you send from Receipt Box show up here.</p>';else if(RV&&L.length)h=rvTable();else
  if(!L.length){const Q=FIXQ||fixQNow(),opn=(FIXOPS[FIXKIND[Q.k]].find(x=>x[0]===Q.op)||['',''])[1];
   h=Q.more&&Q.more.length?fixElseNote()+'<p class="fixhint">Nothing found where '+[Q,...Q.more].map((x,i)=>(i?' <i>'+x.j+'</i> ':'')+fixRowSay(x)).join('')+($('fixOneAcc').checked&&FIX.acct?', in '+esc(acctName(FIX.acct)):', in any account')+'.'+(Q.more.some(x=>x.j==='and')?' With <i>and</i>, a line has to fit both. Try <i>or</i>, or take a row out.':'')+'</p>'
   :fixElseNote()+'<p class="fixhint">Nothing in '+esc(FIXNAME[Q.k]||'that field')+' '+esc(opn.toLowerCase())+' <b>'+esc(FIXTERM||Q.v||'')+'</b>'
@@ -3902,6 +3915,7 @@ function drawFix(){const L=FIXHIT;
   $('fixBody').querySelectorAll('[data-fx]').forEach(x=>{if(x.dataset.fx===b.dataset.fx){x.checked=b.checked;
    const tr=x.closest('tr');if(tr)tr.classList.toggle('fxon',b.checked)}});
   fixFoundTxt();fixGoTxt()});
+ if(RV)rvBind();
  $('fixBody').querySelectorAll('[data-dsk]').forEach(x=>x.onclick=()=>{DSORT.fix=!DSORT.fix;FIXHIT.reverse();FIXCUR=-1;drawFix()});
  fixFoundTxt();fixGoTxt()}
 function fixRepVal(k){k=k||$('fixRepF').value;
@@ -3939,11 +3953,11 @@ function fixGoTxt(){const n=fixPicked().n,ks=fixKeys();
   const nw=ks.includes('c')?fixCatRaw():null;
   if(nw&&!say){er.className='err fxnew';er.textContent='"'+nw+'" is not in your category list yet. Press Replace and Books will ask to set it up.'}
   else if(er.classList.contains('fxnew')){er.className='err';er.textContent=''}}
- $('fixGo').disabled=!ok;
- $('fixGo').textContent=ok?'Replace in '+n+(n===1?' line':' lines'):'Replace';
+ $('fixGo').disabled=!ok;if(RV)$('fixSend').disabled=$('fixSkip').disabled=!n;$('fixSend').textContent=RV&&n?'Send '+n+' to register':'Send to register';
+ $('fixGo').textContent=ok?'Replace in '+n+(RV?(n===1?' receipt':' receipts'):n===1?' line':' lines'):'Replace';
  if($('fixAllOn'))$('fixAllOn').disabled=!FIXHIT.length;
  if($('fixAllOff'))$('fixAllOff').disabled=!FIXHIT.length}
-function openFix(){const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new Set()};
+function openFix(){rvMode(false);const a=ACCTS[REGACCT];FIX={acct:a?a.id:null,fc:null,off:new Set()};
  $('fixTitle').textContent='Transaction results';
  let anyDef=true;try{anyDef=localStorage.getItem('bkFixAnyDef')!=='0'}catch(_){}
  $('fixAnyDef').checked=anyDef;if(anyDef)$('fixLook').value='x';selRefresh('fixLook');
@@ -4113,7 +4127,8 @@ function fixCatSug(){const q=catNorm($('fixCat').value.trim()),b=$('fixCatSug');
    Typing the whole name left Replace grey with nothing to say why. Now a name typed in
    full is taken as it stands, Enter or Tab takes the first one listed, and a name that
    is not in your list can be set up right there. */
-function fixCatTyped(){const t=$('fixCat').value.trim(),q=catNorm(t);if(!q)return null;
+function fixCatTyped(){const id=fixCatTyped0();return RV&&String(id||'').startsWith('acct:')?null:id}
+function fixCatTyped0(){const t=$('fixCat').value.trim(),q=catNorm(t);if(!q)return null;
  const id=Object.keys(CATN).find(i=>CATN[i]&&!CATN[i].h&&catNorm(CATN[i].path)===q);if(id)return id;
  const m=/^(?:transfer:)?\[(.+)\]$/.exec(q);
  if(m){const a=Object.keys(ACCTS).map(k=>ACCTS[k]).find(x=>x&&catNorm(x.name)===m[1]);if(a)return 'acct:'+a.id}
@@ -4149,15 +4164,93 @@ $('fixMm').addEventListener('input',fixMmSug);
 $('fixMm').addEventListener('blur',()=>setTimeout(()=>{$('fixMmSug').hidden=true},180));
 $('fixNm').addEventListener('input',fixNmSug);
 $('fixNm').addEventListener('blur',()=>setTimeout(()=>{$('fixNmSug').hidden=true},180));
-$('fixRl').onchange=fixGoTxt;
+$('fixRl').onchange=fixGoTxt;$('fixRk').onchange=fixGoTxt;$('fixQK').onchange=()=>{if(FIXHIT.length||FIXQ)fixClear()};
 $('fixAnyDef').onchange=()=>{try{localStorage.setItem('bkFixAnyDef',$('fixAnyDef').checked?'1':'0')}catch(_){}};
 $('fixReset').onclick=()=>{fixMoreOff();Object.values(FIXIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
  Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e&&e.tagName==='INPUT')e.value=''});
- FIX.fc=null;fixOneRow();fixRepLook();fixClear();const e=$(FIXIN[$('fixLook').value]);if(e)e.focus()};
+ FIX.fc=null;fixOneRow();fixRepLook();fixClear();if(RV)rvAll();const e=$(FIXIN[$('fixLook').value]);if(e)e.focus()};
 $('ovFix').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
  e.preventDefault();
  if(e.target.closest('.fixrep')){if(!$('fixGo').disabled)$('fixGo').click()}
  else fixFindAll()});
+/* ---------- 0.4.201: Receipt review ----------
+   The same window as Find and change, holding the receipts sent from Receipt Box instead of register lines.
+   Find narrows them, Replace fixes every ticked one before it goes in, Send to register puts them in their accounts. */
+function rvMode(on){RV=!!on;$('fixSheet').classList.toggle('rv',RV);
+ [['fixLook','x'],['fixRepF','p']].forEach(([id,d])=>{const s=$(id),K=s.querySelector('option[value=k]'),C=s.querySelector('option[value=l]');
+  if(RV){if(!K){const o=document.createElement('option');o.value='k';o.text='Account';id==='fixLook'?s.insertBefore(o,s.options[1]):s.insertBefore(o,s.options[0])}if(C)C.remove()}
+  else{if(K)K.remove();if(!C){const o=document.createElement('option');o.value='l';o.text='Cleared';s.insertBefore(o,s.querySelector('option[value=d]'))}}
+  if(!s.value||s.selectedIndex<0)s.value=d;selRefresh(id)});
+ if(RV){delete FIXREPIN.l;FIXREPIN.k='fixRk';
+  const A=Object.values(ACCTS).filter(a=>!/loan|invest|asset/i.test(a.kind||'')&&!/loan/i.test(a.name)).sort((a,b)=>a.name.localeCompare(b.name)).map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join('');
+  $('fixQK').innerHTML='<option value="">No account yet</option>'+A;$('fixRk').innerHTML='<option value="">Pick an account\u2026</option>'+A}
+ else{delete FIXREPIN.k;FIXREPIN.l='fixRl';$('fixRk').value='';$('fixSend').hidden=$('fixSkip').hidden=true}}
+/* the line already in the register this receipt goes with, if there is one he hasn't said no to */
+function rvMatch(x,no){if((no||cmpNoGet()).includes(x.id))return null;return (x.m||[]).find(m=>!x.acct||m.acct===x.acct)||null}
+function rvLoad(){const no=cmpNoGet();
+ fixLoadRows(RCPTS.map(x=>{const g=rcGuess(x),m=rvMatch(x,no);
+  return {id:x.id,d:x.d||'',ac:m?m.acct:(g.acct||null),n:x.inv||'',p:g.payee||'',c:m&&m.c&&!(x.rv&&x.rv.c)?m.c:g.cat,g:x.tag||'',m:rcMemo(x),cl:'',a:x.a==null?null:(x.rf?1:-1)*Math.abs(+x.a),_rc:x,_mt:m}}))
+ }
+async function rvFetch(){RCPTS=await rpc('books_receipts')||[];rvLoad();bellDraw()}
+function rvAll(){FIXQ=fixQNow();FIXTERM='';if(FIXQ.v||FIXQ.more.length||FIXKIND[FIXQ.k]==='one'){FIXTERM=fixTermAll(FIXQ);FIXHIT=fixRows()}else FIXHIT=FIXALL.slice().sort((a,b)=>b.d.localeCompare(a.d));
+ FIX.off=fixAllKeys();FIXLAST=-1;FIXCUR=-1;drawFix()}
+async function openRv(){FIX={acct:null,fc:null,off:new Set()};rvMode(true);
+ $('fixAnyDef').checked=true;$('fixLook').value='x';selRefresh('fixLook');
+ fixMoreOff();fixOneRow();$('fixRepF').value='k';selRefresh('fixRepF');fixRepLook();
+ Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e)e.value=''});
+ FIXALL=[];FIXBY={};fixLook();fixMode(false);$('fixSheet').classList.remove('rolled','full');$('fixMin').textContent='\u2013';
+ $('fixBody').innerHTML='<p class="fixhint">Getting your receipts\u2026</p>';$('ovFix').classList.add('show');
+ try{await rvFetch();
+  $('fixTags').innerHTML=[...new Set(FIXALL.map(r=>r.g).filter(Boolean))].sort().map(t=>'<option value="'+esc(t)+'"></option>').join('');
+  $('fixRefs').innerHTML=[...new Set(FIXALL.map(r=>r.n).filter(Boolean))].sort().map(t=>'<option value="'+esc(t)+'"></option>').join('');
+  rvAll()}catch(e){$('fixBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
+function rvTable(){return '<table class="fixtab"><thead><tr><th class="fxck"></th><th></th><th class="dsk" data-dsk="fix" title="Click to flip the order">Date'+dar('fix')+'</th><th>Account</th><th>Ref</th><th>Payee</th><th>Category</th><th>Tag</th><th>Memo</th><th class="fxr">Amount</th></tr></thead><tbody>'
+ +FIXHIT.map((r,i)=>{const ck=FIX.off.has(r.id)?'':' checked',no=t=>'<span class="rvno">'+t+'</span>';
+  return '<tr data-i="'+i+'" class="'+(ck?'fxon':'')+'"><td class="fxck"><input type="checkbox" data-fx="'+r.id+'"'+ck+' aria-label="Tick this receipt"></td>'
+   +'<td><button type="button" class="rvclip" data-rvp="'+r.id+'" title="See the receipt" aria-label="See the receipt">'+CLIPSVG+'</button></td>'
+   +'<td class="fxnw">'+(r.d?esc(isoToUS(r.d)):no('No date'))+'</td>'
+   +'<td>'+(r.ac?esc(acctName(r.ac)):no('No account'))+(r._mt?'<button type="button" class="rvm" data-rvm="'+r.id+'" title="This one is already in the register. Click to see the two side by side.">Already in</button>':'')+'</td>'
+   +'<td>'+esc(r.n)+'</td><td>'+esc(r.p)+'</td><td>'+(r.c?esc(catName(r.c)):no('No category'))+'</td><td>'+esc(r.g)+'</td><td title="'+esc(r.m)+'">'+esc(r.m)+'</td>'
+   +'<td class="fxr">'+(r.a==null?no('No total'):money(r.a)+(r._rc.rf?' refund':''))+'</td></tr>'}).join('')+'</tbody></table>'}
+function rvBind(){$('fixBody').querySelectorAll('[data-rvp]').forEach(b=>b.onclick=()=>{const r=FIXALL.find(x=>x.id===b.dataset.rvp);if(r)showPic(r._rc.photo)});
+ $('fixBody').querySelectorAll('[data-rvm]').forEach(b=>b.onclick=()=>{const r=FIXALL.find(x=>x.id===b.dataset.rvm);if(!r||!r._mt)return;
+  CMPQ=[r.id];CMPI=0;CMPMI=Math.max(0,r._rc.m.indexOf(r._mt));document.body.appendChild($('ovCmp'));$('ovCmp').classList.add('show','rvtop');drawCmp();
+  const pk=r._rc.thumb||r._rc.photo;if(pk)picUrls([pk]).then(()=>{if($('ovCmp').classList.contains('show')&&cmpCur())drawCmp()})})}
+function rvOk(msg,ok){$('fixErr').className='err'+(ok?' ok':'');$('fixErr').textContent=(ok?'\u2713 ':'')+msg;if(ok){clearTimeout(FIXOKT);FIXOKT=setTimeout(()=>{if($('fixErr').classList.contains('ok')){$('fixErr').className='err';$('fixErr').textContent=''}},8000)}}
+/* Replace: every field goes in one call, so all the ticked receipts change or none do */
+async function rvSave(job){const set={},J=job.many||[job];J.forEach(j=>{set[j.k]=j.k==='a'?Math.abs(parseFloat(j.v)||0):j.v});$('fixOkGo').disabled=true;
+ try{const n=await rpc('books_receipt_edit',{p_ids:job.ids,p_set:set}),was=FIXHIT.map(r=>r.id);
+  $('ovFixOk').classList.remove('show');Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e)e.value=''});FIX.fc=null;fixOneRow();fixRepLook();
+  await rvFetch();const by={};FIXALL.forEach(r=>by[r.id]=r);FIXHIT=was.map(i=>by[i]).filter(Boolean);FIX.off=fixAllKeys();FIXLAST=-1;drawFix();
+  rvOk(n+(n===1?' receipt':' receipts')+' changed: '+fixAnd(J.map(j=>FIXWHAT(j.k).toLowerCase())),true)}
+ catch(e){$('ovFixOk').classList.remove('show');rvOk('Nothing was changed. '+e.message)}
+ $('fixOkGo').disabled=false;fixGoTxt()}
+const rvWhy=r=>r.a==null||!(Math.abs(r.a)>0)?'no total':!r.ac?'no account':!r.d?'no date':'';
+$('fixSend').onclick=()=>{const L=fixPicked().txns;if(!L.length)return;const go=L.filter(r=>!rvWhy(r)),no=L.filter(rvWhy),by={},w={};
+ go.forEach(r=>{const k=acctName(r.ac);by[k]=by[k]||[0,0];by[k][r._mt?1:0]++});no.forEach(r=>{const k=rvWhy(r);w[k]=(w[k]||0)+1});
+ const N=n=>n+(n===1?' receipt':' receipts');
+ $('fixOkTitle').textContent='Send to register?';$('fixOkMsg').textContent=go.length?N(go.length)+' will go in.':'None of these can go in yet.';
+ $('fixOkSub').innerHTML=Object.keys(by).sort().map(k=>'<div class="okrow"><b>'+esc(k)+'</b> '+[by[k][0]?by[k][0]+' new':'',by[k][1]?by[k][1]+' onto '+(by[k][1]===1?'a line':'lines')+' already there':''].filter(Boolean).join(', ')+'</div>').join('')
+  +(no.length?'<div class="okrow">'+N(no.length)+' will stay here: '+esc(Object.keys(w).map(k=>w[k]+' with '+k).join(', '))+'.</div>':'');
+ $('fixOkGo').textContent=go.length?'Send to register':'OK';$('fixOkNo').hidden=!go.length;
+ FIXJOB=go.length?{rv:()=>rvSend(go,no.length)}:null;$('ovFixOk').classList.add('show');setTimeout(()=>$('fixOkGo').focus(),40)};
+async function rvSend(L,stay){const b=$('fixOkGo');b.disabled=true;let ok=0;const bad=[],used=new Set();
+ for(const r of L){const x=r._rc;b.textContent='Sending '+(ok+bad.length+1)+' of '+L.length+'\u2026';
+  try{let m=r._mt;if(m&&used.has(m.id))m=null;
+   if(m){await rpc('books_receipt_attach',{p_receipt:r.id,p_txn:m.id,p_cat:m.xfer?null:(r.c||null)});used.add(m.id)}
+   else await rpc('books_receipt_new',{p_receipt:r.id,p_acct:r.ac,p_date:r.d,p_payee:(r.p||x.store||'Receipt').trim(),p_amount:Math.abs(r.a),p_cat:r.c||null,p_memo:r.m||''});
+   ok++;RCPTS=RCPTS.filter(q=>q.id!==r.id)}
+  catch(e){bad.push(e.message)}}
+ b.disabled=false;$('ovFixOk').classList.remove('show');
+ try{await rvFetch()}catch(e){rvLoad()}rvAll();
+ rvOk(ok+(ok===1?' receipt':' receipts')+' went in'+(stay?'. '+stay+' stayed here':'')+(bad.length?'. '+bad.length+' did not go: '+bad[0]:''),!bad.length);
+ if(TAB==='review')drawReview();else if(TAB==='reg')drawReg(true);reloadMetaQuiet()}
+$('fixSkip').onclick=()=>{const L=fixPicked().txns;if(!L.length)return;
+ $('fixOkTitle').textContent='Not for Books?';$('fixOkMsg').textContent=L.length+(L.length===1?' receipt':' receipts')+' will be set aside.';$('fixOkSub').textContent=(L.length===1?'It stays':'They stay')+' in Receipt Box, and you can send '+(L.length===1?'it':'them')+' again from there.';
+ $('fixOkGo').textContent='Set aside';$('fixOkNo').hidden=false;
+ FIXJOB={rv:async()=>{$('fixOkGo').disabled=true;let n=0,er='';for(const r of L){try{await rpc('books_receipt_skip',{p_receipt:r.id});n++}catch(e){er=e.message}}
+  $('fixOkGo').disabled=false;$('ovFixOk').classList.remove('show');try{await rvFetch()}catch(e){}rvAll();rvOk(n+(n===1?' receipt':' receipts')+' set aside'+(er?'. '+er:''),!er)}};
+ $('ovFixOk').classList.add('show');setTimeout(()=>$('fixOkGo').focus(),40)};
 let FIXOKT=null,FIXSPQ=[],FIXSPAMT=0,FIXWAS=[],FIXNEW='',partsSkipped=0;
 /* 0.4.114: changing the total of a split opens the split window so the parts can be made to match */
 function fixSplitNext(){
@@ -4173,11 +4266,11 @@ function fixSplitNext(){
 function fixPreview(k){const PICK=fixPicked();k=k||$('fixRepF').value;const v=fixRepVal(k);
  const L=PICK.txns,PARTS=PICK.parts;
  if(!PICK.n||v===null||v===undefined)return null;
- const WAS=(r)=>({p:r.p,c:fixCatOf(r),m:r.m,g:r.g,n:r.n,l:r.cl,d:isoToUS(r.d),a:money(+r.a)})[k];
+ const WAS=(r)=>({p:r.p,c:fixCatOf(r),m:r.m,g:r.g,n:r.n,l:r.cl,d:r.d?isoToUS(r.d):'',a:r.a==null?'':money(+r.a),k:r.ac?acctName(r.ac):''})[k];
  FIXWAS=L.map(r=>WAS(r)).concat(PARTS.map(x=>WAS(x.pt)));
- FIXNEW=(k==='d')?isoToUS(v):(k==='a')?money(Math.abs(parseFloat(v)||0)):(k==='c')?(catName(v)||String(v)):String(v);
+ FIXNEW=(k==='d')?isoToUS(v):(k==='a')?money(Math.abs(parseFloat(v)||0)):(k==='c')?(catName(v)||String(v)):k==='k'?acctName(v):String(v);
  return {PICK:PICK,k:k,v:v,L:L,PARTS:PARTS,ids:L.map(r=>r.id)}}
-const FIXWHAT=k=>({p:'Payee',c:'Category',m:'Memo',g:'Tag',n:'Ref',l:'Cleared',d:'Date',a:'Amount'})[k]||'Field';
+const FIXWHAT=k=>({p:'Payee',c:'Category',m:'Memo',g:'Tag',n:'Ref',l:'Cleared',d:'Date',a:'Amount',k:'Account'})[k]||'Field';
 function fixChangeLines(k,sh){const seen=[],SH=sh||5,what=FIXWHAT(k);
  FIXWAS.forEach(w=>{const t=(w===''||w===null||w===undefined)?'(blank)':String(w);if(!seen.includes(t))seen.push(t)});
  const nw=FIXNEW===''?'(blank)':FIXNEW;
@@ -4194,7 +4287,7 @@ $('fixGo').onclick=async()=>{{const raw=fixKeys().includes('c')?fixCatRaw():null
  if(ks.length>1){const js=[];for(const k of ks){const j=fixPreview(k);if(!j)return;js.push(j);many+=fixChangeLines(k,3)}job.many=js}
  FIXJOB=job;
  $('fixOkTitle').textContent='Make these changes?';
- $('fixOkMsg').textContent=job.PICK.n+(job.PICK.n===1?' transaction will change.':' transactions will change.')
+ $('fixOkMsg').textContent=job.PICK.n+(RV?(job.PICK.n===1?' receipt will change.':' receipts will change.'):job.PICK.n===1?' transaction will change.':' transactions will change.')
   +'  Changing the '+fixAnd(ks.map(k=>FIXWHAT(k).toLowerCase()))+'.';
  $('fixOkSub').innerHTML=job.many?'<div class="okwhat">What changes</div>'+many:fixChangeLines(job.k);
  $('fixOkGo').textContent='Make changes';$('fixOkNo').hidden=false;
@@ -4214,6 +4307,8 @@ function impFlowSync(){const f=$('impFlow');if(!f)return;
 $('fixOkGo').onclick=async()=>{
  if(!FIXJOB){$('ovFixOk').classList.remove('show');return}
  const job=FIXJOB;FIXJOB=null;
+ if(job.rv){await job.rv();return}
+ if(RV){await rvSave(job);return}
  if(job.many){await fixMany(job);return}
  const k=job.k,v=job.v,L=job.L,PARTS=job.PARTS,ids=job.ids;
  $('fixOkGo').disabled=true;
@@ -6750,7 +6845,7 @@ function bellItems(){const L=[];
  const w=(STMTS||[]).filter(x=>!x.in);if(w.length)L.push({t:w.length===1?'A statement is on hold: the week ending '+isoToUS(w[0].we)+' isn\'t in your books yet.':w.length+' statements are on hold, not in your books yet. The newest is the week ending '+isoToUS(w[0].we)+'.',b:'Look them over',go:stList});
  if(TAXP&&TAXP.length)L.push({t:'New '+TAXP.map(x=>x.year).join(', ')+' IRS numbers are waiting for your okay.',b:'Look them over',go:openTaxAp});
  const due=(SCH||[]).filter(x=>x.on&&x.mode==='remind'&&daysTo(x.nd)<=x.rd);if(due.length){const late=due.filter(x=>daysTo(x.nd)<0).length;L.push({t:due.length+(due.length===1?' bill or deposit is':' bills and deposits are')+' due'+(late?', '+late+' past due':'')+'.',b:'Open bills',go:()=>openBills()})}
- if(RCPTS&&RCPTS.length)L.push({t:RCPTS.length+(RCPTS.length===1?' receipt is':' receipts are')+' waiting to go into your books.',b:'Review them',go:openReceipts});
+ if(RCPTS&&RCPTS.length)L.push({t:RCPTS.length+(RCPTS.length===1?' receipt is':' receipts are')+' waiting to go into your books.',b:'Review them',go:goReceipts});
  if(PDNEED)L.push({t:'Put in your '+PDNEED+' days away and ending odometer.',b:'Per diem',go:()=>openPd()});
  return L}
 function bellDraw(){const L=bellItems(),n=$('bellN');if(!n)return;n.textContent=L.length;n.style.display=L.length?'inline-flex':'none';$('bell').title=L.length?L.length+' notice'+(L.length===1?'':'s')+' waiting':'No notices';
