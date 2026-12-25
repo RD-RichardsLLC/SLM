@@ -970,7 +970,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.212';
+const VERSION='0.4.213';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -979,6 +979,7 @@ const VERSION='0.4.212';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.213',d:'Dec 25, 2026',items:[['Replace no longer locks up in Receipt review.','A row you leave empty is skipped and changes nothing. Before, one empty row kept Replace gray.'],['Receipts stay ticked after Replace.','You can press Send to register right away without ticking them again.']]},
  {v:'0.4.212',d:'Dec 25, 2026',items:[['The window keeps the size you give it.','Receipt review and Find and change now hold the size you drag even when the window was filling the screen, or when you close it right after sizing it.'],['Send to register is gray until you tick a receipt.','Replace is gray too until there is something to replace.']]},
  {v:'0.4.211',d:'Dec 25, 2026',items:[['Delete in Receipt review.','Tick the receipts you do not need and press Delete, next to Not for Books. It asks first. They go to Deleted in Receipt Box and you can bring them back for 90 days. Your register is not touched.'],['Receipts match card statement lines.','A receipt now finds its line when that line came in from a card statement. Before, only lines from the bank or typed in were checked.']]},
  {v:'0.4.210',d:'Dec 25, 2026',items:[['Delete tags you do not use.','Under Tools, Tag list. The tags that are not on any line are at the top with a Delete button. The ones in use show how many lines have them, and those drop off by themselves once nothing uses them.']]},
@@ -4040,8 +4041,11 @@ function fixPicked(){const T=FIXHIT.filter(r=>!FIX.off.has(r.id)),P=[];
  return {txns:T,parts:P,n:T.length+P.length}}
 /* 0.4.179: a category typed in the New category box that is not in the list yet. Replace offers to set it up */
 function fixCatRaw(){if(!FIX||FIX.fc||!$('fixCat'))return null;const raw=$('fixCat').value.trim().replace(/\s*:\s*/g,': ');return raw&&!/[\[\]]/.test(raw)&&!/^transfers?(:|$)/i.test(raw)?raw:null}
-function fixGoTxt(){const n=fixPicked().n,ks=fixKeys();
- const has=k=>{if(k==='c'&&fixCatRaw())return true;const v=fixRepVal(k);return v!==null&&v!==undefined},miss=ks.filter(k=>!has(k));
+/* 0.4.213: in Receipt review a row left empty changes nothing, so it no longer locks Replace. Only the filled rows are used */
+const fixHas=k=>{if(k==='c'&&fixCatRaw())return true;const v=fixRepVal(k);return v!==null&&v!==undefined&&!(RV&&v==='')};
+const fixUse=()=>RV&&fixKeys().some(fixHas)?fixKeys().filter(fixHas):fixKeys();
+function fixGoTxt(){const n=fixPicked().n,ks=fixUse();
+ const miss=ks.filter(k=>!fixHas(k));
  const ok=n&&!miss.length;
  /* 0.4.171: with more than one field, say which one is holding Replace back */
  {const er=$('fixErr'),say=n&&ks.length>1&&miss.length&&miss.length<ks.length;
@@ -4334,7 +4338,7 @@ function rvOk(msg,ok){$('fixErr').className='err'+(ok?' ok':'');$('fixErr').text
 async function rvSave(job){const set={},J=job.many||[job];J.forEach(j=>{set[j.k]=j.k==='a'?Math.abs(parseFloat(j.v)||0):j.v});$('fixOkGo').disabled=true;
  try{const n=await rpc('books_receipt_edit',{p_ids:job.ids,p_set:set}),was=FIXHIT.map(r=>r.id);
   $('ovFixOk').classList.remove('show');Object.values(FIXREPIN).forEach(i=>{const e=$(i);if(e)e.value=''});FIX.fc=null;fixOneRow();fixRepLook();
-  await rvFetch();const by={};FIXALL.forEach(r=>by[r.id]=r);FIXHIT=was.map(i=>by[i]).filter(Boolean);FIX.off=fixAllKeys();FIXLAST=-1;drawFix();
+  await rvFetch();const by={};FIXALL.forEach(r=>by[r.id]=r);FIXHIT=was.map(i=>by[i]).filter(Boolean);FIX.off=fixAllKeys();job.ids.forEach(i=>FIX.off.delete(i));/* 0.4.213: still ticked, ready to send */FIXLAST=-1;drawFix();
   rvOk(n+(n===1?' receipt':' receipts')+' changed: '+fixAnd(J.map(j=>FIXWHAT(j.k).toLowerCase())),true)}
  catch(e){$('ovFixOk').classList.remove('show');rvOk('Nothing was changed. '+e.message)}
  $('fixOkGo').disabled=false;fixGoTxt()}
@@ -4404,7 +4408,7 @@ const fixAnd=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.lengt
 $('fixGo').onclick=async()=>{{const raw=fixKeys().includes('c')?fixCatRaw():null;
   if(raw){$('fixCatSug').hidden=true;let id=null;try{id=await catSetUp(raw)}catch(er){toast(er.message)}
    if(!id){fixGoTxt();return}FIX.fc=id;$('fixCat').value=catName(id)||raw;fixGoTxt()}}
- const ks=fixKeys(),job=fixPreview();if(!job)return;let many='';
+ const ks=fixUse(),job=fixPreview(ks[0]);if(!job)return;let many='';
  if(ks.length>1){const js=[];for(const k of ks){const j=fixPreview(k);if(!j)return;js.push(j);many+=fixChangeLines(k,3)}job.many=js}
  FIXJOB=job;
  $('fixOkTitle').textContent='Make these changes?';
