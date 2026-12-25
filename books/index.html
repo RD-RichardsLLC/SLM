@@ -970,7 +970,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.219';
+const VERSION='0.4.220';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -979,6 +979,7 @@ const VERSION='0.4.219';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.220',d:'Dec 25, 2026',items:[['Spell check in the memo and payee boxes.','A misspelled word gets a wavy red line under it. Right-click the word and pick the right spelling. It is your browser\'s own spell check, so it does not slow Books down.']]},
  {v:'0.4.219',d:'Dec 25, 2026',items:[['Not cleared yet is black.','The orange was too close to the red. In the left panel, red is for money below zero and green is the bank balance.']]},
  {v:'0.4.218',d:'Dec 25, 2026',items:[['In and Out stay on one line.','In the left panel, a long amount gets a little smaller so its last digit does not drop to the next line.']]},
  {v:'0.4.217',d:'Dec 25, 2026',items:[['Colors in the left panel.','Cleared is red when it is below zero. Not cleared yet is orange while anything is waiting on the bank. The bank balance is green. On a card, what you owe is money below zero, so Cleared and the bank balance are red there.']]},
@@ -5715,7 +5716,11 @@ $('frGo').onclick=async()=>{const ids=frRows().filter(r=>!r.x&&!(r.s&&r.s.length
 /* right-click a register line */
 let RC=null;
 function rcHide(){$('rcMenu').hidden=true;RC=null}
-document.addEventListener('contextmenu',e=>{const l=e.target.closest&&e.target.closest('#main .line[data-r]');if(!l||TAB!=='reg')return;
+/* 0.4.220: spell check in the memo and payee boxes, using the browser's own. The find boxes are left out. A right-click in a box always gets the browser's menu, where the right spellings are */
+const SPELLNO=/^(fixQ|fixQM|fixQX|frQ|fq|impQ|rpPay)$/,SPELLID=/^(iP|iM|eP|eM|bfP|bfMm|clnN|fixNm|fixMm|impNm|impMemo|rnIn|ivNote|adDesc)$/;
+const spellBox=e=>!!e&&e.tagName==='INPUT'&&(!e.type||e.type==='text')&&!e.readOnly&&!SPELLNO.test(e.id)&&!e.classList.contains('fxm1')&&(SPELLID.test(e.id)||['payee','memo','sm','im'].some(k=>k in e.dataset)||e.dataset.x==='desc'||/\b(memo|payee)\b/i.test((e.getAttribute('aria-label')||'')+' '+(e.placeholder||'')));
+document.addEventListener('focusin',e=>{if(spellBox(e.target)){e.target.spellcheck=true;e.target.lang='en-US'}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('input,textarea,[contenteditable=true]'))return;const l=e.target.closest&&e.target.closest('#main .line[data-r]');if(!l||TAB!=='reg')return;
  const r=REGROWS.find(x=>x.id===l.dataset.r);if(!r)return;e.preventDefault();RC=r;const m=$('rcMenu');m.hidden=false;
  m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+'px'});
 document.addEventListener('click',e=>{if(!$('rcMenu').hidden&&!$('rcMenu').contains(e.target))rcHide()});
