@@ -970,7 +970,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.213';
+const VERSION='0.4.214';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -979,6 +979,7 @@ const VERSION='0.4.213';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.214',d:'Dec 25, 2026',items:[['Find in this account checks your other accounts.','If the account you are in has nothing that matches, it shows the lines in your other accounts, with the account name. Click one to go to it. It also reads the newest lines each time you open it.'],['Find offers memos and tags as you type.','With Any field picked, the list that drops down has payees, categories, memos and tags. Before, it had only payees and categories.']]},
  {v:'0.4.213',d:'Dec 25, 2026',items:[['Replace no longer locks up in Receipt review.','A row you leave empty is skipped and changes nothing. Before, one empty row kept Replace gray.'],['Receipts stay ticked after Replace.','You can press Send to register right away without ticking them again.']]},
  {v:'0.4.212',d:'Dec 25, 2026',items:[['The window keeps the size you give it.','Receipt review and Find and change now hold the size you drag even when the window was filling the screen, or when you close it right after sizing it.'],['Send to register is gray until you tick a receipt.','Replace is gray too until there is something to replace.']]},
  {v:'0.4.211',d:'Dec 25, 2026',items:[['Delete in Receipt review.','Tick the receipts you do not need and press Delete, next to Not for Books. It asks first. They go to Deleted in Receipt Box and you can bring them back for 90 days. Your register is not touched.'],['Receipts match card statement lines.','A receipt now finds its line when that line came in from a card statement. Before, only lines from the bank or typed in were checked.']]},
@@ -3852,9 +3853,9 @@ function fixMoreSug(e,k){const q=e.value.trim().toLowerCase(),b=e.parentNode.que
  if(k!=='p')Object.keys(FIXBY).forEach(id=>FIXBY[id].forEach(r=>{const t=r.x&&r.xa?'Transfer: ['+acctName(r.xa)+']':(r.c?catName(r.c):'');if(!t)return;
   const n=catNorm(t);if(n.startsWith(cq)||n.split(':').some(x=>x.trim().startsWith(cq)))C[t]=(C[t]||0)+1}));
  const pl=Object.keys(P).sort().slice(0,40),cl=Object.keys(C).sort().slice(0,k==='c'?60:20);
- if(!pl.length&&!cl.length){b.hidden=true;return}
+ const mt=k==='x'?fixMTof(q):[];if(!pl.length&&!cl.length&&!mt.length){b.hidden=true;return}
  b.innerHTML=pl.map(x=>'<button type="button" data-sm="'+esc(x)+'">'+esc(x)+'<span>'+P[x]+'</span></button>').join('')
-  +cl.map(x=>'<button type="button" data-sm="'+esc(x)+'">'+esc(x)+(k==='x'?' <i>category</i>':'')+'<span>'+C[x]+'</span></button>').join('')+'<button type="button" class="sgx">Close</button>';
+  +cl.map(x=>'<button type="button" data-sm="'+esc(x)+'">'+esc(x)+(k==='x'?' <i>category</i>':'')+'<span>'+C[x]+'</span></button>').join('')+mt.map(x=>'<button type="button" data-sm="'+esc(x[0])+'">'+esc(x[0])+' <i>'+x[1]+'</i><span>'+x[2]+'</span></button>').join('')+'<button type="button" class="sgx">Close</button>';
  b.hidden=false;fixDrop(e,b);
  b.querySelectorAll('[data-sm]').forEach(x=>x.onmousedown=ev=>{ev.preventDefault();e.value=x.dataset.sm;b.hidden=true;fixMoreStale()});
  b.querySelector('.sgx').onmousedown=ev=>{ev.preventDefault();b.hidden=true}}
@@ -4087,15 +4088,19 @@ function fixSug(){const q=$('fixQ').value.trim().toLowerCase(),b=$('fixSug');if(
  b.innerHTML=L.map(p=>'<button data-sg="'+esc(p)+'">'+esc(p)+'<span>'+C[p]+'</span></button>').join('')+'<button class="sgx" id="fixSgX">Close</button>';b.hidden=false;
  b.querySelectorAll('[data-sg]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('fixQ').value=x.dataset.sg;b.hidden=true});
  $('fixSgX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
+/* 0.4.214: Any field looks in memos and tags too, so the list that drops down offers them, from the first letter typed */
+function fixMTof(q){const M={},G={};Object.keys(FIXBY).forEach(id=>{const seen=new Set();FIXBY[id].forEach(r=>{[[M,r.m],[G,r.g]].forEach(([o,v],i)=>{v=(v||'').trim();if(v&&v.toLowerCase().startsWith(q)&&!seen.has(i+v)){seen.add(i+v);o[v]=(o[v]||0)+1}})})});
+ const f=(o,w)=>Object.keys(o).sort().slice(0,20).map(x=>[x,w,o[x]]);return f(M,'memo').concat(f(G,'tag'))}
 function fixXSug(){const q=$('fixQX').value.trim().toLowerCase(),b=$('fixQXSug');
  if(!q||!FIXALL.length){b.hidden=true;return}
- const P={},C={};FIXALL.forEach(r=>{const p=r.p||'';if(p.toLowerCase().startsWith(q))P[p]=(P[p]||0)+1;
+ const P={},C={},M=fixMTof(q);FIXALL.forEach(r=>{const p=r.p||'';if(p.toLowerCase().startsWith(q))P[p]=(P[p]||0)+1;
   const t=fixCatOf(r),tl=(t||'').toLowerCase();
   if(t&&(tl.startsWith(q)||tl.split(':').some(x=>x.trim().startsWith(q))))C[t]=(C[t]||0)+1});
  const pl=Object.keys(P).sort().slice(0,40),cl=Object.keys(C).sort().slice(0,20);
- if(!pl.length&&!cl.length){b.hidden=true;return}
+ if(!pl.length&&!cl.length&&!M.length){b.hidden=true;return}
  b.classList.remove('up');b.innerHTML=pl.map(x=>'<button data-sgx="'+esc(x)+'">'+esc(x)+'<span>'+P[x]+'</span></button>').join('')
   +cl.map(x=>'<button data-sgx="'+esc(x)+'">'+esc(x)+' <i>category</i><span>'+C[x]+'</span></button>').join('')
+  +M.map(x=>'<button data-sgx="'+esc(x[0])+'">'+esc(x[0])+' <i>'+x[1]+'</i><span>'+x[2]+'</span></button>').join('')
   +'<button class="sgx" id="fixQXX">Close</button>';b.hidden=false;fixDrop($('fixQX'),b);
  b.querySelectorAll('[data-sgx]').forEach(x=>x.onmousedown=e=>{e.preventDefault();$('fixQX').value=x.dataset.sgx;b.hidden=true});
  $('fixQXX').onmousedown=e=>{e.preventDefault();b.hidden=true}}
@@ -7191,14 +7196,25 @@ function goToTxn(acct,id){const go=async()=>{const r=REGROWS.find(x=>x.id===id);
   setTimeout(()=>{const el=$('iRow')||document.querySelector('[data-r="'+id+'"]');if(el){el.scrollIntoView({block:'center'});el.classList.add('flash','here')}},40)};
  if(acct!==REGACCT){REGACCT=acct;REGMON=null;INL=null;saveUI();if(TAB!=='reg'){TAB='reg';document.body.classList.add('onreg');$('tReview').classList.remove('on');$('tReg').classList.add('on')}
   rpc('books_register',{p_acct:acct}).then(rows=>{REGROWS=rows||[];go()}).catch(e=>toast(e.message))}else go()}
-function openFind(){$('fq').value='';$('fres').innerHTML='';$('fn').textContent='Type to search every line in '+(ACCTS[REGACCT]?ACCTS[REGACCT].name:'this account')+'.';$('ovFind').classList.add('show');setTimeout(()=>$('fq').focus(),30)}
+/* 0.4.214: opens on fresh lines, so a memo just put on by a receipt is there; and when this account has nothing, it says which account does */
+let FOTH=null;
+function openFind(){$('fq').value='';$('fres').innerHTML='';FOTH=null;$('fn').textContent='Type to search every line in '+(ACCTS[REGACCT]?ACCTS[REGACCT].name:'this account')+'.';$('ovFind').classList.add('show');setTimeout(()=>$('fq').focus(),30);
+ const a=REGACCT;if(a)rpc('books_register',{p_acct:a}).then(rows=>{if(a!==REGACCT||!Array.isArray(rows)||!rows.length)return;REGROWS=rows;if($('ovFind').classList.contains('show')&&$('fq').value.trim())findDraw()}).catch(()=>{});
+ FOTH=rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}).then(R=>{const by={};(R||[]).forEach(r=>{const o=by[r.id]||(by[r.id]={id:r.id,ac:r.ac,d:r.d,p:r.p,m:r.m,n:r.n,g:r.g,a:0,L:[]});o.a+=+r.a||0;o.L.push({c:r.c,m:r.m,g:r.g,xa:r.x?r.xa:null})});return Object.values(by)}).catch(()=>[])}
+const findOthHit=(r,q)=>[r.p,r.n,Math.abs(r.a).toFixed(2),money(r.a)].concat(r.L.map(x=>[x.m,x.g,catName(x.c),x.xa?acctName(x.xa):''].join(' \u0001 '))).join(' \u0001 ').toLowerCase().includes(q);
 function findHit(r,q){return [r.p,r.m,r.n,r.g,catName(r.c),r.t?acctName(r.t):'',Math.abs(r.a).toFixed(2),money(r.a)].concat((r.s||[]).map(x=>catName(x.c)+' '+(x.m||''))).join(' \u0001 ').toLowerCase().includes(q)}
 $('fOnly').onclick=()=>{const q=$('fq').value.trim();if(!q)return;REGFILT=q;INL=null;$('ovFind').classList.remove('show');drawReg(false)};
-$('fq').oninput=()=>{const q=$('fq').value.trim().toLowerCase();if(!q){$('fres').innerHTML='';return}
+$('fq').oninput=()=>findDraw();
+function findDraw(){const q=$('fq').value.trim().toLowerCase();if(!q){$('fres').innerHTML='';return}
  const hits=REGROWS.filter(r=>findHit(r,q)).slice().reverse();
  $('fn').textContent=hits.length+' found'+(hits.length>200?' (showing the newest 200)':'');
  $('fres').innerHTML=hits.slice(0,200).map(r=>'<div class="fr" data-f="'+r.id+'"><div>'+isoToUS(r.d)+'</div><div><div>'+esc(r.p||'')+'</div><div class="s">'+esc(catLabelOf(r).t)+(r.m?' · '+esc(r.m):'')+(r.g?' · '+esc(r.g):'')+'</div></div><div class="a">'+money(r.a,true)+'</div></div>').join('');
- $('fres').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{$('ovFind').classList.remove('show');goToTxn(REGACCT,x.dataset.f)})};
+ $('fres').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{$('ovFind').classList.remove('show');goToTxn(REGACCT,x.dataset.f)});
+ if(!hits.length&&FOTH){const here=ACCTS[REGACCT]?ACCTS[REGACCT].name:'this account';$('fn').textContent='Nothing in '+here+'. Looking in your other accounts\u2026';
+  FOTH.then(A=>{if($('fq').value.trim().toLowerCase()!==q||$('fres').querySelector('[data-f]'))return;const O=A.filter(r=>r.ac!==REGACCT&&ACCTS[r.ac]&&findOthHit(r,q)).sort((a,b)=>b.d.localeCompare(a.d));
+   $('fn').textContent=O.length?'Nothing in '+here+', but '+O.length+' in your other accounts'+(O.length>200?' (showing the newest 200)':'')+'. Click one to go to it.':'Not found in '+here+' or any other account.';
+   $('fres').innerHTML=O.slice(0,200).map(r=>'<div class="fr" data-f="'+r.id+'" data-fa="'+r.ac+'"><div>'+isoToUS(r.d)+'</div><div><div>'+esc(r.p||'')+'</div><div class="s"><b>'+esc(acctName(r.ac))+'</b>'+(r.L.length>1?' \u00b7 Split':r.L[0].xa?' \u00b7 Transfer':r.L[0].c?' \u00b7 '+esc(catName(r.L[0].c)):'')+(r.m?' \u00b7 '+esc(r.m):'')+(r.g?' \u00b7 '+esc(r.g):'')+'</div></div><div class="a">'+money(r.a,true)+'</div></div>').join('');
+   $('fres').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{$('ovFind').classList.remove('show');goToTxn(x.dataset.fa,x.dataset.f)})})}};
 $('fq').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('fres').querySelector('[data-f]');if(f)f.click()}});
 function openGo(){$('goErr').textContent='';$('goD').value=isoToUS(today());$('ovGo').classList.add('show');setTimeout(()=>{$('goD').focus();$('goD').select()},30)}
 $('goOk').onclick=()=>{const d=usToISO($('goD').value);if(!d)return $('goErr').textContent='Type a date like 12/05/2026.';
