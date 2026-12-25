@@ -158,6 +158,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix{z-index:32}#ovFix .sheet{display:flex;flex-direction:column}#fixBody{flex:1;overflow:auto;min-height:0}.fixfoot .btn{width:auto;min-width:180px;margin:0}.fixsep{font-size:13px;font-weight:600;color:var(--sub);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.03em}.fixnc{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;cursor:pointer}.fixnc input{width:18px;height:18px}/* 0.4.72: Find and change sits in two panes - what you set on the left, the lines on their own on the right, each scrolling by itself */
 .fixpanes{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
 #ovFix [hidden]{display:none!important}
+#ovPp{z-index:60}#ovPp .sheet{display:flex;flex-direction:column;max-height:80vh}#ppList{overflow-y:auto;padding:2px 16px;min-height:0}.ppb{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:12px;padding:10px 14px;margin:0 0 7px;font-size:16px;text-align:left;cursor:pointer}.ppb span{flex:1;min-width:0}.ppb b{display:block;font-weight:700}.ppb i{display:block;font-style:normal;font-size:14px;color:var(--sub)}.ppb em{font-style:normal;font-size:13px;font-weight:600;background:#f1e8fb;color:#6b3fa0;border-radius:8px;padding:2px 8px;flex:none}.ppb small{color:var(--sub);font-size:13px;flex:none}.ppb:hover,.ppb:focus{border-color:#1471b3;background:#eef5fb;outline:2px solid #1471b3}
 @keyframes mpop{0%{transform:translateY(0)}20%{transform:translateY(-14px);background:#2e7d4f}45%{transform:translateY(0)}65%{transform:translateY(-7px);background:#2e7d4f}100%{transform:translateY(0)}}#rvpBody .rvpb{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);background:var(--card,#fff);color:var(--txt);border-radius:12px;padding:13px 16px;margin:0 0 8px;font-size:16px;font-weight:600;cursor:pointer;text-align:left}#rvpBody .rvpb:hover{border-color:#1471b3}#rvpBody .rvpb b{background:#d62828;color:#fff;border-radius:12px;min-width:26px;text-align:center;padding:2px 9px;font-size:14px}#rvpBody .rvpb.all{background:#1471b3;color:#fff;border-color:#1471b3}#rvpBody .rvpb.all b{background:#fff;color:#1471b3}#rvpBody .rvpb.no span{color:#b42318}#ovFix .sheet.rv .sh h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rvpBody .rvpr{display:flex;align-items:center;gap:12px;margin:0 0 8px}#rvpBody .rvpr input{width:22px;height:22px;flex:none;margin:0;cursor:pointer}#rvpBody .rvpr .rvpb{margin:0}#ovFix .rvclip img{display:block;width:30px;height:36px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:#fff}
 #ovFix .sheet.rv label:has(#fixOneAcc),#ovFix .sheet.rv label:has(#fixSplits){display:none!important}#ovFix #fixSend{background:#2e7d4f;border-color:#2e7d4f}#ovFix .fixtab .rvno{color:#b42318;font-weight:600}#ovFix .fixtab .rvclip{border:0;background:none;cursor:pointer;padding:0 4px;color:var(--blue2,#1471b3)}#ovFix .fixtab .rvm{border:1px solid #9cc7ab;background:#eaf6ee;color:#22633d;border-radius:6px;font-size:12px;font-weight:600;padding:1px 7px;margin-left:6px;cursor:pointer}
 
@@ -823,6 +824,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovTax"><div class="sheet" style="max-width:980px"><div class="sh"><h2>Tax summary</h2><button class="x" data-close="ovTax">×</button></div><div class="sb" id="taxBody"></div></div></div>
 <div class="ov" id="ovInv"><div class="sheet" style="max-width:900px"><div class="sh"><h2 id="invT">Invoices</h2><button class="x" data-close="ovInv">×</button></div><div class="sb" id="invBody"></div></div></div>
 <div id="invPrint"></div>
+<div class="ov" id="ovPp"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="ppT"></h2><button class="x" data-close="ovPp" aria-label="Close">×</button></div><p class="impnote" style="margin:0 16px 8px">Pick one and it fills in everything but the amount.</p><div id="ppList"></div><div style="padding:8px 16px 18px"><button type="button" class="btn2" id="ppNew">Something new (Esc)</button></div></div></div>
 <div class="ov" id="ovRvp"><div class="sheet" style="max-width:460px"><div class="sh"><h2>Receipts to review</h2><button class="x" data-close="ovRvp" aria-label="Close">×</button></div><div id="rvpBody" style="overflow-y:auto;padding:6px 16px 0"></div><div style="padding:4px 16px 18px"><button type="button" class="btn2" data-close="ovRvp">Close</button></div></div></div>
 <div class="ov" id="ovPic"><div class="pich"><button type="button" class="pz" id="picOut" aria-label="Make the receipt smaller" title="Smaller">−</button><b id="picPct">100%</b><button type="button" class="pz" id="picIn" aria-label="Make the receipt bigger" title="Bigger">+</button><span id="picMsg">Press Esc or click anywhere to go back</span><button class="x" data-close="ovPic" aria-label="Close" title="Close (Esc)">×</button></div><div class="picw" id="picW"><img id="picImg" alt="Receipt" draggable="false"></div></div>
 
@@ -966,7 +968,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.208';
+const VERSION='0.4.209';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -975,6 +977,7 @@ const VERSION='0.4.208';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.209',d:'Dec 25, 2026',items:[['Pick from how you entered a payee before.','On a new line in any register, type the payee and leave the box. If you have used that payee more than one way, a small window lists the different ones. Pick one and it fills in the category, memo and tag. You type the amount.'],['Esc skips it.','Press Esc or Something new and you fill in the line yourself. A payee you memorized fills in like it always did, with no window.']]},
  {v:'0.4.208',d:'Dec 25, 2026',items:[['What you type in Receipt review goes with the receipt.','When a receipt matched a line already in the register, the memo, payee or tag you typed got left behind. They go onto that line now. A blank one never wipes out what the line already has.'],['The Memo box remembers.','Start typing a memo in Receipt review or Find and change and it offers the ones you have used before.'],['It tells you where they went.','After Send to register, the note says how many receipts went to each account.']]},
  {v:'0.4.207',d:'Dec 25, 2026',items:[['The Tag box knows all your tags.','In Receipt review and Find and change, start typing a tag and it offers the ones you have used before, like KW-W900. In Receipt review it only knew the tags on the receipts that were waiting.']]},
  {v:'0.4.206',d:'Dec 25, 2026',items:[['Notes come up where you can see them.','The little notes with the blue timer line used to show right by your click, even at the very bottom of the screen. When you click something low on the screen, the note now comes up in the middle of the page. Receipt review shows one after each Replace and Send to register too.'],['An arrow in the Receipt review header.','It reads Receipt review \u2192 3274 and Cash Business now.']]},
@@ -3102,8 +3105,16 @@ function bindInline(r,focusId){
  const clearPend=()=>{if(ci.dataset.pend){delete ci.dataset.pend;ci.readOnly=false;ci.value='';ci.title='';const t=$('iT');t.readOnly=false;t.placeholder=''}};
  $('iP').addEventListener('input',clearPend);
  /* 0.4.69: picking the same payee a second time fires no change event, so the blur runs it too. On blur it only steps in when nothing has been filled in yet, so it never writes over a category you picked yourself. */
+ let m2=[],PPSEEN=null;pastLoad();
  const payeeFill=onBlur=>{if(!row.isConnected)return;const p=$('iP').value.trim().toLowerCase();const m=PAYEES.find(x=>(x.p||'').toLowerCase()===p);
   if(onBlur&&(ci.dataset.pend||catVal||dirtyCat))return;
+  if(isSplit||r&&catVal)m2=[];else m2=pastFor($('iP').value);
+  if(m2.length>1){if(!onBlur||PPSEEN===p)return;/* the pick list decides, once he leaves the box */
+   const ae=document.activeElement;if(ae&&ae!==document.body&&!row.contains(ae)||document.querySelector('.ov.show'))return;
+   PPSEEN=p;const back=ae;pastPick($('iP').value.trim(),m2,x=>{if(!row.isConnected)return;
+    if(!x){(back&&row.contains(back)&&back!==$('iP')?back:$('iM')).focus();return}
+    catVal=x.c;ci.value=inlCatLabel(catVal);dirtyCat=false;$('iM').value=x.m||'';$('iT').value=x.g||'';updOdo();
+    const a=x.i?$('iIn'):$('iOut');a.focus();a.select()});return}
   clearPend();if(!m)return;if(r&&(catVal||isSplit))return;
   if(!isSplit&&m.s&&m.s.length>1){catVal='';ci.value='Split ('+m.s.length+')';ci.readOnly=true;ci.dataset.pend='1';dirtyCat=false;
    const mt=m.s.reduce((u,y)=>u+(+y.a||0),0);ci.title=m.s.map(x=>{const k=String(x.c||'');return (k.startsWith('acct:')?'['+acctName(k.slice(5))+']':(catName(k)||'(no category)'))+'   '+money(+spBox(x.a,mt))+(x.g?'   tag '+x.g:'')}).join('\n')+'\nIt goes in when you save the line.';
@@ -3291,7 +3302,7 @@ function openEntry(row){
  $('entTitle').textContent=row?'Change entry':'New entry';
  $('eP').value=row?row.p:'';$('eA').value=row?Math.abs(row.a).toFixed(2):'';$('eD').value=row?row.d:today();$('eM').value=row?(row.m||''):'';
  $('eErr').textContent='';$('eSugg').style.display='none';$('eDel').style.display=row?'block':'none';$('eDel').textContent='Delete';$('eDel').dataset.arm='';
- drawEntryBits();$('ovEntry').classList.add('show');if(!row)setTimeout(()=>$('eP').focus(),150);
+ if(!row)pastLoad();drawEntryBits();$('ovEntry').classList.add('show');if(!row)setTimeout(()=>$('eP').focus(),150);
  ESNAP=entSnap();
 }
 let ESNAP=null;
@@ -3326,6 +3337,21 @@ $('eAcct').onclick=()=>{
  $('acctList').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{E.acct=b.dataset.id;$('ovAcct').classList.remove('show');drawEntryBits()});
  $('ovAcct').classList.add('show');
 };
+/* ---------- 0.4.209: the ways he has entered this payee before ----------
+   Only the different ones, most used first. Picking one fills the category, memo and tag; the amount is his to type. A memorized payee skips this: that one never changes. */
+let PAST=null,PPDONE=null;
+const pastLoad=()=>rpc('books_payee_past').then(x=>{PAST=x||[]}).catch(()=>{PAST=PAST||[]});
+function pastFor(p){const lo=String(p||'').trim().toLowerCase(),k=payKey(p);if(!lo||!PAST)return [];
+ if(PAYEES.some(x=>x.mem&&(x.p||'').toLowerCase()===lo))return [];
+ const by={};PAST.forEach(x=>{if((x.p||'').toLowerCase()!==lo&&!(k&&sameKey(payKey(x.p),k)))return;if(!catName(x.c))return;const q=[x.c,(x.m||'').toLowerCase(),(x.g||'').toLowerCase()].join('|');if(by[q]){by[q].n+= +x.n;if(x.d>by[q].d)by[q].d=x.d}else by[q]={...x,n:+x.n}});
+ return Object.values(by).sort((a,b)=>b.n-a.n||String(b.d).localeCompare(a.d))}
+function pastPick(name,L,done){PPDONE=done;$('ppT').textContent=name+' before';
+ $('ppList').innerHTML=L.slice(0,60).map((x,i)=>'<button type="button" class="ppb" data-pp="'+i+'"><span><b>'+esc(catName(x.c))+'</b>'+(x.m?'<i>'+esc(x.m)+'</i>':'')+'</span>'+(x.g?'<em>'+esc(x.g)+'</em>':'')+'<small>'+(x.n===1?isoToUS(x.d):x.n+' times')+'</small></button>').join('');
+ $('ppList').querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>pastDone(L[+b.dataset.pp]));$('ovPp').classList.add('show');const f=$('ppList').querySelector('.ppb');if(f)f.focus();$('ppList').scrollTop=0}
+function pastDone(x){const d=PPDONE;PPDONE=null;$('ovPp').classList.remove('show');if(d)d(x||null)}
+$('ppNew').onclick=()=>pastDone(null);
+new MutationObserver(()=>{if(!$('ovPp').classList.contains('show')&&PPDONE)pastDone(null)}).observe($('ovPp'),{attributes:true,attributeFilter:['class']});
+$('ovPp').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const B=[...$('ppList').querySelectorAll('.ppb'),$('ppNew')],i=B.indexOf(document.activeElement),b=B[Math.max(0,Math.min(B.length-1,i+(e.key==='ArrowDown'?1:-1)))];b.focus();b.scrollIntoView({block:'nearest'})});
 $('eP').oninput=()=>{
  const q=$('eP').value.trim().toLowerCase();
  if(q.length<2){$('eSugg').style.display='none';return}
@@ -3333,7 +3359,7 @@ $('eP').oninput=()=>{
  if(!m.length){$('eSugg').style.display='none';return}
  $('eSugg').innerHTML=m.map((p,i)=>'<button data-i="'+i+'">'+esc(p.p)+'<small>'+esc([ACCTS[p.acct]&&ACCTS[p.acct].name,catName(p.c)].filter(Boolean).join(' · '))+'</small></button>').join('');
  $('eSugg').style.display='block';
- $('eSugg').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=m[+b.dataset.i];$('eP').value=p.p;if(p.c)E.cat=p.c;if(p.acct&&!E.id)E.acct=p.acct;E.sign=p.a>0?1:-1;$('eSugg').style.display='none';drawEntryBits();$('eA').focus()});
+ $('eSugg').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=m[+b.dataset.i];$('eP').value=p.p;const L=E.id?[]:pastFor(p.p);if(p.c&&L.length<2)E.cat=p.c;if(p.acct&&!E.id)E.acct=p.acct;E.sign=p.a>0?1:-1;$('eSugg').style.display='none';drawEntryBits();if(L.length>1)pastPick(p.p,L,x=>{if(x){E.cat=x.c;E.xa=null;$('eM').value=x.m||'';E.sign=x.i?1:-1;drawEntryBits()}$('eA').focus()});else $('eA').focus()});
 };
 $('eSave').onclick=async()=>{
  const p=$('eP').value.trim(),a=parseFloat(($('eA').value||'').replace(/[$,\s]/g,'')),d=$('eD').value;
