@@ -961,7 +961,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.197';
+const VERSION='0.4.198';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -970,6 +970,7 @@ const VERSION='0.4.197';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.198',d:'Dec 24, 2026',items:[['The Delete button in the bank window starts fresh each time.','If you had lines checked in one account’s bank window and then opened another account’s, the button could still say Delete 11 checked from the one before, even with no lines showing. Now every time the window opens, Delete, Split and Change start out plain and grey until you check lines in that window.']]},
  {v:'0.4.197',d:'Dec 24, 2026',items:[['Sign in to the bank again, on the connection you already have.','When a bank asks you to sign in again, the bank window now shows a Sign in to the bank again button. It opens the sign-in for the connection that account already has, so it does not use up a new connection. When you finish signing in, Books goes on and gets the bank lines. Before this the only choices were Try again, which could not work, and a brand new Connect.']]},
  {v:'0.4.196',d:'Dec 24, 2026',items:[['A charge the bank sends in pieces is no longer brought in twice.','Chase sends a month of interest as two bank lines, where the statement and your register have it as one. Books now sees that the pieces add up to the line you already have and leaves them off the bank list, the same as any other line that is already in. It works for two to four bank lines of the same day and the same payee that add up to one register line within 3 days.']]},
  {v:'0.4.195',d:'Dec 24, 2026',items:[['The X came off the Saved note.','A note like Saved is gone in 5 seconds and you can click right through it, so it needs no X. With the X on it, a window opening under the note could put a button right under that X. A note that has a button of its own, like IRS numbers to look over, still has its X.']]},
@@ -3517,7 +3518,7 @@ function showAllImp(){IMP.noPlain=false;IMP.q='';IMP.qs=null;if(IMP.sel)IMP.sel.
 $('impQ').oninput=()=>{IMP.ready=null;IMP.noPlain=false;IMP.qs=null;if(IMP.sel)IMP.sel.clear();IMP.q=$('impQ').value;drawImport();impSug()};
 $('impQ').onfocus=impSug;$('impQ').onblur=()=>setTimeout(()=>{if(document.activeElement!==$('impQ'))$('impSug').hidden=true},150);
 $('impQ').onkeydown=e=>{if(e.key==='Escape'&&!$('impSug').hidden){e.stopPropagation();$('impSug').hidden=true}};
-function impReset(){if($('impQA'))$('impQA').value='';['impQB','impTag','impQ','impNm','impCat','impMemo','impRef'].forEach(k=>$(k).value='')}
+function impReset(){/* 0.4.198: the buttons start over too, so a count from the window before (Delete 11 checked) never shows on this one */if($('impDelB')){$('impDelB').disabled=true;$('impDelB').textContent='Delete'}if($('impSplit'))$('impSplit').disabled=true;if($('impApply'))$('impApply').disabled=true;if(IMP){IMP.sel=new Set();IMP.delL=[]}if($('impQA'))$('impQA').value='';['impQB','impTag','impQ','impNm','impCat','impMemo','impRef'].forEach(k=>$(k).value='')}
 /* 0.4.27: Change only does the checked lines you found. If none of them are checked (after Uncheck all), it does all of them, like before. */
 function impTargets(){const nw=IMP.rows.filter(o=>!o.dup&&!o.match);let L;if(IMP.sel&&IMP.sel.size)L=nw.filter(o=>IMP.sel.has(o));
  else L=((IMP.q||'').trim()||impAmtV('impQA')||impAmtV('impQB'))?nw.filter(impHit):[];
@@ -5636,7 +5637,7 @@ async function bkRows(rows,pending,cnt){const A=cnt||IMP.acct;
     same thing while a memo could only ever be the word Transfer. Now that a remembered memo
     rides in on the line too, that would have wiped the category off every one of them. */
  out.forEach(o=>{if(o.m==='Transfer')o.c=null});
- if(!out.length){if(cnt)return 0;$('impBody').innerHTML='<div class="empty">No posted lines at the bank yet'+(pending?' ('+pending+' still pending)':'')+'.</div>';return}
+ if(!out.length){if(cnt)return 0;$('impFind').hidden=true;impReset();$('impBody').innerHTML='<div class="empty">No posted lines at the bank yet'+(pending?' ('+pending+' still pending)':'')+'.</div>';return}
  let have=[];try{for(let i=0;i<out.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:A,p_ext:out.slice(i,i+400).map(o=>o.x)})||[])}catch(e){if(cnt)return null;$('impBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
  const hs=new Set(have);out.forEach(o=>o.dup=hs.has(o.x));out.sort((a,b)=>b.d.localeCompare(a.d));
  /* lines already typed in from a statement: same amount within 3 days, one for one */
