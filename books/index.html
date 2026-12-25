@@ -971,7 +971,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.222';
+const VERSION='0.4.223';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -980,6 +980,7 @@ const VERSION='0.4.222';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.223',d:'Dec 25, 2026',items:[['Lines stay checked after Replace in Transaction results.','They used to come unchecked as soon as the change went through, so you had to check them all again to change something else. Now they stay checked, the same as in Receipt review. Clear all takes the checks off.']]},
  {v:'0.4.222',d:'Dec 25, 2026',items:[['Change works on the lines you check.','In the bank lines window, checking lines by hand and typing a category or tag left the button at Change 0 lines unless you had used Find payee first. Now it counts the lines you checked, like Change 5 lines, and then turns into the green Send 5 lines to register. Split works on a line you check by hand too.'],['Change only touches lines you can see.','With Need a category or Already have one picked, Change leaves the lines that are not showing alone.'],['Uncheck a changed line and Send skips it.','After Change, taking the check off a line drops it from the green Send button.'],['Receipt review button in the bank lines window.','It sits on the bottom line and shows how many receipts are waiting for that account. Click it and Receipt review opens. The bank window waits at the bottom with everything as you left it, and comes back when you close Receipt review.'],['The bank window looks again when it comes back.','If a receipt you just sent covers a bank line, that line comes off the list so it does not go in twice.']]},
  {v:'0.4.221',d:'Dec 25, 2026',items:[['Tags pop up for the category.','The tag box pops up a list of the tags you have used with that category, most used first. Click one and it goes in. It works in the register, on split lines, in Replace and in the bank lines window. In Replace and the bank lines window it comes up as soon as you pick the category. Show all tags has the rest, and you can still type a new one.'],['In Replace, the Tag row adds itself.','Picking a tag from the list adds the Tag row, so you do not have to press the plus first.'],['Short lists in Replace are not hidden any more.','A short list of categories, payees or memos could open behind the buttons at the bottom of the window. It opens upward now.']]},
  {v:'0.4.220',d:'Dec 25, 2026',items:[['Spell check in the memo and payee boxes.','A misspelled word gets a wavy red line under it. Right-click the word and pick the right spelling. It is your browser\'s own spell check, so it does not slow Books down.']]},
@@ -4455,7 +4456,7 @@ $('fixOkGo').onclick=async()=>{
  if(RV){await rvSave(job);return}
  if(job.many){await fixMany(job);return}
  const k=job.k,v=job.v,L=job.L,PARTS=job.PARTS,ids=job.ids;
- $('fixOkGo').disabled=true;
+ $('fixOkGo').disabled=true;const WAS=fixTicked();
  $('fixErr').textContent='';
  try{let n=0,kept=0;
   if(k==='p'){const bs=[...new Set(L.map(r=>(r.p||'').trim()).filter(x=>x&&x.toLowerCase()!==v.toLowerCase()))];
@@ -4502,13 +4503,16 @@ $('fixOkGo').onclick=async()=>{
      The list is only rebuilt from scratch on the next Find all or Done. */
   {const byId={};FIXALL.forEach(r=>{byId[r.id]=r});
    FIXHIT=FIXHIT.map(r=>byId[r.id]||r);
-   FIX.off=fixAllKeys();FIXLAST=-1;drawFix()}}
+   fixKeep(WAS);FIXLAST=-1;drawFix()}}
  catch(e){$('fixErr').textContent=e.message}
  $('fixOkGo').disabled=false;fixGoTxt()};
 
 /* 0.4.171: several fields in one go. They travel together, so either every one of them is
    saved or none is, and one Undo puts them all back. */
-async function fixMany(job){const L=job.L,PARTS=job.PARTS,ids=job.ids,by={};
+/* 0.4.223: what was ticked before a Replace is still ticked after it */
+function fixKeep(was){const k=fixAllKeys();was.forEach(i=>k.delete(i));FIX.off=k}
+const fixTicked=()=>[...fixAllKeys()].filter(i=>!FIX.off.has(i));
+async function fixMany(job){const WAS=fixTicked();const L=job.L,PARTS=job.PARTS,ids=job.ids,by={};
  job.many.forEach(j=>by[j.k]=j.v);
  const S=[],sids=PARTS.map(x=>x.si),left=[];let open=[];
  const amt=v=>Math.abs(parseFloat(v)||0),spl=r=>r.sp||r._split,lines=n=>n+' split '+(n===1?'line':'lines');
@@ -4534,7 +4538,7 @@ async function fixMany(job){const L=job.L,PARTS=job.PARTS,ids=job.ids,by={};
   {const st=await rpc('books_stamp').catch(()=>null);
    fixLoadRows(await rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}));FIXSTAMP=st}
   if(FIX.acct){REGROWS=(await rpc('books_register',{p_acct:FIX.acct}))||[];drawReg(false)}
-  {const byId={};FIXALL.forEach(r=>{byId[r.id]=r});FIXHIT=FIXHIT.map(r=>byId[r.id]||r);FIX.off=fixAllKeys();FIXLAST=-1;drawFix()}
+  {const byId={};FIXALL.forEach(r=>{byId[r.id]=r});FIXHIT=FIXHIT.map(r=>byId[r.id]||r);fixKeep(WAS);FIXLAST=-1;drawFix()}
   $('fixErr').className='err ok';$('fixErr').textContent='\u2713 '+msg+(left.length?'. '+left.join('. '):'')+(open.length?'. Opening the split so you can put its lines right':'');
   clearTimeout(FIXOKT);FIXOKT=setTimeout(()=>{if($('fixErr').classList.contains('ok')){$('fixErr').className='err';$('fixErr').textContent=''}},left.length?14000:8000);
   if(open.length){FIXSPQ=open;FIXSPAMT=amt(by.a);setTimeout(fixSplitNext,250)}}
