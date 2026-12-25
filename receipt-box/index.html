@@ -375,8 +375,10 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.55';
+const VERSION='0.1.56';
 const NEWS=[
+ {v:'0.1.56',d:'Dec 24, 2026',items:[
+  ['OK doesn\'t send any more.','When you open a receipt and tap OK, it goes back to your list and the receipt stays in the box. On a fuel ticket it still asks if it was a fill-up and keeps the answer. To send, tap Select on the main screen, pick the ones you want, and tap Send.']]},
  {v:'0.1.55',d:'Dec 24, 2026',items:[
   ['Edit just has Save.','Save and send is gone from the Edit screen, so you can\'t send one by accident. Save keeps your changes and leaves the receipt in the box.'],
   ['Select, then Send or Delete.','On the main screen tap Select, tap the receipts you want, then tap Send or Delete at the bottom. Each one asks for a second tap. Any that can\'t go yet, like one with no total, stay in the box and it tells you why.'],
@@ -1639,11 +1641,17 @@ async function openRec(id,refresh){
   ((+r.gallons>0||+r.ref_gal>0||/^Fuel/.test(r.category||''))?'<div class="two">'+fld('ref_gal','Reefer gallons',r.ref_gal,'text','inputmode="decimal" placeholder="If any"')+fld('ref_amt','Reefer $',r.ref_amt!=null?(+r.ref_amt).toFixed(2):'','text','inputmode="decimal" placeholder="That line\'s amount"')+'</div>'+fld('hours','Reefer hour meter',r.hours,'text','inputmode="decimal" placeholder="Like 7640.7"'):'')+
   (+r.gallons>0?'<div class="f"><label for="f_fill">Fill-up?</label><select id="f_fill"><option value=""'+(r.fill==null?' selected':'')+'></option><option value="true"'+(r.fill===true?' selected':'')+'>Yes, a fill-up</option><option value="false"'+(r.fill===false?' selected':'')+'>No, a partial</option></select></div>':'')+
   fld('memo','Notes',r.memo)+
-  /* 0.1.55: editing only saves. Sending is OK on the first screen, or Select and Send on the main screen. */
+  /* 0.1.55: editing only saves. Sending is Select, then Send, on the main screen. */
   '<button class="save" id="recSave">Save</button>'+
   '<div class="row"><button id="recRead">Read again</button><button class="del" id="recDel">Delete</button></div></div>';
  if($('rpEdit'))$('rpEdit').onclick=()=>{$('recRpt').hidden=true;$('recEdit').hidden=false};
- if($('rpGo'))$('rpGo').onclick=()=>{$('rpGo').disabled=true;$('rpGo').textContent='Sending…';saveRec(r).finally(()=>{if($('rpGo')){$('rpGo').disabled=false;$('rpGo').textContent='OK'}})};
+ /* 0.1.56: OK only says it looks right. It asks fill-up on a fuel ticket, keeps the answer, and goes back. Nothing is sent. */
+ if($('rpGo'))$('rpGo').onclick=async()=>{const b=$('rpGo');b.disabled=true;
+  try{if(+r.gallons>0&&r.fill==null){const a=await askFill();if(a==null){b.disabled=false;return}
+    const sv=await rpc('rb_save',{p_id:r.id,f:{fill:String(a)}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...sv}}
+   const L=VIEW==='rev'&&!$('ovLook').classList.contains('show')?viewBase():null,nx=L&&L[L.findIndex(x=>x.id===r.id)+1];
+   history.back();draw();if(nx)setTimeout(()=>openRec(nx.id),350);else toast('OK. It\'s still in the box, not sent.')}
+  catch(e){b.disabled=false;toast('Didn\'t save: '+e.message)}};
  if($('rpClose'))$('rpClose').onclick=()=>history.back();
  if($('recImg'))$('recImg').onclick=()=>viewRec(r);
  $('f_category').onchange=()=>{const n=$('f_category').value==='__new';$('newCat').hidden=!n;if(n)$('nc_name').focus()};
