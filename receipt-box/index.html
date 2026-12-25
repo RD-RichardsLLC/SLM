@@ -116,7 +116,7 @@ input[type=file]{display:none}
 .rc.on .ck{background:var(--red);border-color:var(--red)}
 .selbar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--cream);border-top:1.5px solid var(--line);display:none;gap:10px;z-index:40}
 .selbar.show{display:flex}
-#toast{pointer-events:none}body:has(.selbar.show) #toast{bottom:calc(100px + env(safe-area-inset-bottom))!important}
+#toast{pointer-events:none}.amt.rfd{color:var(--ok)}body:has(.selbar.show) #toast{bottom:calc(100px + env(safe-area-inset-bottom))!important}
 .selbar button{padding:16px 12px;border-radius:14px;font-size:18px;font-weight:800}
 .selbar .all{flex:none;border:2px solid var(--wood);background:var(--paper);color:var(--wood)}
 .selbar .go{flex:1;border:0;background:var(--red);color:#fff}
@@ -218,7 +218,7 @@ input[type=file]{display:none}
 <div class="wrap">
  <button class="snap" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="4"/></svg>Take photo</button>
  <input type="file" id="cam" accept="image/*" capture="environment">
- <label class="bmode" id="bModeL"><input type="checkbox" id="bMode"><span>Batch: keep snapping<small>Each picture goes straight in, no pop-ups. You look them over later in Books.</small></span></label>
+ <label class="bmode" id="bModeL"><input type="checkbox" id="bMode"><span>Batch: keep snapping<small>Each picture goes straight in, no pop-ups. They wait here in the box until you send them.</small></span></label>
  <div class="batch" id="batch">
   <div class="bhead"><b id="bCount">1 receipt</b><span>Not in the box yet</span></div>
   <div class="bstrip" id="bStrip"></div>
@@ -375,8 +375,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.56';
+const VERSION='0.1.57';
 const NEWS=[
+ {v:'0.1.57',d:'Dec 24, 2026',items:[
+  ['Cash sale is always there.','Any receipt with no card number has the Cash sale button now, even if it was read as a check or a card. Once it is marked cash, the same button says Not cash, so you can put it back.'],
+  ['Refunds are money back.','A return or refund receipt shows in green as money back, takes away from your totals, and goes into Books as money in. If one is read wrong, tap Edit and change Purchase or refund.']]},
  {v:'0.1.56',d:'Dec 24, 2026',items:[
   ['OK doesn\'t send any more.','When you open a receipt and tap OK, it goes back to your list and the receipt stays in the box. On a fuel ticket it still asks if it was a fill-up and keeps the answer. To send, tap Select on the main screen, pick the ones you want, and tap Send.']]},
  {v:'0.1.55',d:'Dec 24, 2026',items:[
@@ -568,6 +571,9 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>n==null||n===''?'':'$'+(+n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* 0.1.57: a refund counts as money back everywhere it is shown or added up */
+const sAmt=r=>(r.refund?-1:1)*(+r.amount||0);
+const rcMoney=r=>r.amount==null||r.amount===''?'':r.refund?'+'+money(r.amount)+' back':money(+r.amount);
 const fd=s=>{if(!s)return '';const[y,m,d]=s.slice(0,10).split('-');return MON[+m-1]+' '+(+d)+', '+y};
 const localDay=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
@@ -1025,7 +1031,7 @@ async function sendQueue(){
     if(x.thumb)await up(base+'_t.jpg',x.thumb,'image/jpeg');
     if(x.orig)await up(base+'_orig.'+ext,x.orig,x.type);
     await rpc('rb_add',{p_id:x.id,p_photo:base+'.'+ext,p_thumb:x.thumb?base+'_t.jpg':null});
-    if(x.again)await rpc('rb_save',{p_id:x.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});
+    if(x.again)await rpc('rb_save',{p_id:x.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:'',refund:''}});
     await qDel(x.id);
     FRESH.add(x.id);
     readIt(x.id);
@@ -1087,7 +1093,7 @@ function okRows(r,kind){const tr=+r.gallons>0?r.gallons+' gal'+(r.amount!=null?'
  const gc=cardGuess(r)?okRow('Card',guessTxt(r)):'',base=okRow('Store',r.store)+okRow('Date',r.rdate?fd(r.rdate):'');
  if(kind==='reefer')return base+okRow('Reefer',r.ref_gal+' gal'+(r.ref_amt!=null?' · '+money(r.ref_amt):''))+okRow('Ticket total',r.amount!=null?money(r.amount):'');
  if(kind==='truck')return base+okRow('Total',r.amount!=null?money(r.amount):'')+gc+okRow('Truck',tr)+okRow('State',r.state)+okRow('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'');
- return base+okRow('Total',r.amount!=null?money(r.amount):'')+gc+okRow('Category',r.category)+okRow('Gallons',r.gallons)+okRow('State',r.state)+okRow('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'')}
+ return base+okRow(r.refund?'Refund':'Total',rcMoney(r))+gc+okRow('Category',r.category)+okRow('Gallons',r.gallons)+okRow('State',r.state)+okRow('Odometer',r.odo!=null?Number(r.odo).toLocaleString('en-US'):'')}
 let OKCUR=null;
 function okHead(r,title,bad,rows){const t=THUMBS[r.thumb_path];OKCUR=r;
  return '<div class="hd'+(bad?' bad':'')+'" id="okHd">'+title+'</div><div class="rw"><div class="pic" '+(t?'style="background-image:url(\''+t+'\')"':'')+'></div><dl>'+rows+'</dl></div>'}
@@ -1169,7 +1175,7 @@ $('vrow').querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{if(b.datas
 /* 0.1.26: a receipt with the same store, date and total as another one in the box is probably the same receipt taken twice */
 const nStore=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 /* 0.1.54: same store, date and amount, then the time printed on them. Two different times are two purchases, not a double. */
-const sameRc=(x,r)=>x.id!==r.id&&!x.deleted&&x.amount!=null&&r.amount!=null&&+x.amount===+r.amount&&day(x)===day(r)&&nStore(x.store)===nStore(r.store);
+const sameRc=(x,r)=>x.id!==r.id&&!x.deleted&&x.amount!=null&&r.amount!=null&&+x.amount===+r.amount&&!x.refund===!r.refund&&day(x)===day(r)&&nStore(x.store)===nStore(r.store);
 const dupOf=r=>r.amount==null||!r.store?null:REC.find(x=>sameRc(x,r)&&!(x.rd_time&&r.rd_time&&x.rd_time!==r.rd_time));
 /* A receipt just taken that has the same time too is a double for sure, so only one copy is kept. The first one stays, unless it is still
    waiting here with no card number and the new picture got it. The other goes to Deleted, where it can be brought back. One at a time, so two never drop each other. */
@@ -1301,7 +1307,7 @@ function rpData(){
  const inR=REC.filter(r=>!r.deleted&&r.status!=='reading'&&(!a||day(r)>=a)&&(!b||day(r)<=b));
  const rows=inR.filter(r=>r.amount!=null&&r.amount!=='').sort((x,y)=>day(x)<day(y)?-1:day(x)>day(y)?1:String(x.taken_at).localeCompare(String(y.taken_at)));
  let run=0;const cents=n=>Math.round(+n*100);
- const lines=rows.map(r=>{run+=cents(r.amount);return {r,d:day(r),store:r.store||'Receipt',where:[r.city,r.state].filter(Boolean).join(', '),cat:rpCat(r),amt:+r.amount,run:run/100}});
+ const lines=rows.map(r=>{run+=cents(sAmt(r));return {r,d:day(r),store:r.store||'Receipt',where:[r.city,r.state].filter(Boolean).join(', '),cat:rpCat(r),amt:sAmt(r),run:run/100}});
  const by={};lines.forEach(l=>{const k=l.cat;by[k]=by[k]||{cat:k,n:0,c:0};by[k].n++;by[k].c+=cents(l.amt)});
  const sum=Object.values(by).map(x=>({cat:x.cat,n:x.n,t:x.c/100})).sort((x,y)=>x.cat.localeCompare(y.cat));
  return {a,b,lines,sum,total:run/100,left:inR.length-rows.length};
@@ -1454,12 +1460,12 @@ async function draw(keepErr){
  const groups={};list.forEach(r=>{const k=day(r).slice(0,7);(groups[k]=groups[k]||[]).push(r)});
  Object.keys(groups).sort().reverse().forEach(k=>{
   const g=groups[k].sort((a,b)=>day(b).localeCompare(day(a))||b.taken_at.localeCompare(a.taken_at));
-  const tot=g.reduce((s,r)=>s+(+r.amount||0),0);
+  const tot=g.reduce((s,r)=>s+sAmt(r),0);
   h+='<div class="mon">'+MONL[+k.slice(5)-1]+' '+k.slice(0,4)+'<span>'+g.length+' · '+money(tot)+'</span></div>';
   g.forEach(r=>{
    const t=THUMBS[r.thumb_path];
    const dupT=!r.deleted&&!r.sent_at&&!r.txn_id&&dupOf(r)?'<span class="tag bad">Looks like a double</span>':'';const tag=dupT+(r.deleted?'<span class="tag">Deleted'+(r.txn_id?' · still in Books':'')+'</span>'+(VIEW==='del'?'<span class="delrow"><span class="backb" role="button" data-back="'+r.id+'">Bring it back</span><span class="delnote">'+keepNote(r)+'</span></span>':''):r.status==='reading'?'<span class="tag busy">Reading…</span>':r.txn_id?'<span class="tag ok">✓ In Books</span>':delInBooks(r)?'<span class="delrow">'+delBtn(r)+'</span>':r.books_skip?'<span class="tag">'+backLab(r)+'</span>':r.sent_at?'<span class="tag ok">✓ Sent to '+sendTo(r)+'</span>':r.status==='failed'?'<span class="tag bad">Couldn\'t read — tap to fill in</span>':r.category?'<span class="tag">'+esc(r.category)+'</span>':'');
-   h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st"><span class="nm">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</span>'+toLab(r)+'</div><div class="row2"><div class="r2l"><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt">'+money(r.amount)+'</div></div></div></button>';
+   h+='<button class="rc'+(PICK&&PICK.has(r.id)?' on':'')+'" data-id="'+r.id+'"><div class="ck">✓</div><div class="th" '+(t?'style="background-image:url(\''+t+'\')"':'')+'>'+(t?'':(/\.pdf$/.test(r.photo_path)?'PDF':''))+'</div><div class="mid"><div class="st"><span class="nm">'+esc(r.store||(r.status==='reading'?'New receipt':'Receipt'))+'</span>'+toLab(r)+'</div><div class="row2"><div class="r2l"><div class="sub">'+fd(day(r))+(r.city?' · '+esc(r.city)+(r.state?', '+esc(r.state):''):'')+(r.odo!=null?' · Odo '+Number(r.odo).toLocaleString('en-US'):'')+'</div>'+tag+'</div><div class="amt'+(r.refund?' rfd':'')+'">'+rcMoney(r)+'</div></div></div></button>';
   });
  });
  if(!h&&!keepErr&&VIEW!=='all'&&!q)h='<div class="empty">'+(VIEW==='del'?'No deleted receipts.':VIEW==='rev'?'Nothing to look over. Every receipt has been OK\'d.':'Nothing sent yet.')+'</div>';
@@ -1517,8 +1523,7 @@ const LKC=new Set(),LKF={};let LKI=0;
 /* 0.1.53: the reader could make out only part of the card number and picked the one card it fits */
 const cardGuess=r=>!!r.rd_guess&&String(r.card_last4||'')===String(r.rd_guess);
 /* 0.1.54: the report always says which card it read, so you can see it without tapping Edit */
-/* 0.1.55: one tap marks a receipt with no card number as a cash sale */
-const cashAsk=r=>!r.card_last4&&!['Cash','Fuel card','Check'].includes(r.paid_with||'');
+/* 0.1.57: Cash sale is on every receipt with no card number, whatever the reader took it for. Once it is cash the same button says Not cash. */
 function cardLine(r){if(r.paid_with==='Cash')return 'Cash sale';if(cardGuess(r))return esc(guessTxt(r));
  const a=r.card_last4&&(ACC||[]).find(x=>x.name.includes(r.card_last4));
  return r.card_last4?esc(a?r.card_last4+' · '+a.name:r.card_last4+' (not a card in Books)'):r.paid_with&&!/card/i.test(r.paid_with)?esc(r.paid_with):r.paid_with==='Fuel card'?'Fuel card':'<span style="color:var(--red)">No card number read</span>'}
@@ -1533,7 +1538,7 @@ function rbFlags(r){const F=[],note=String(r.rd_note||''),same=(a,b)=>String(a??
  return F}
 async function openLook(){LKI=0;LKC.clear();for(const k in LKF)delete LKF[k];openOv('ovLook');await drawLook()}
 function lkVals(r){const v=(x,cl)=>x==null||x===''?'':'<div class="lkl'+(cl?' '+cl:'')+'">'+x+'</div>';
- return v(day(r)?fd(day(r)):'')+v(esc(r.store||''),'st')+v(r.amount!=null?money(+r.amount):'','am')+
+ return v(day(r)?fd(day(r)):'')+v(esc(r.store||''),'st')+v(rcMoney(r),'am')+
   v(esc(r.category_id&&CATL.length?catPath(r.category_id):(r.category||'')))+
   (+r.gallons>0?v(esc(r.gallons)+' gal'):'')+(+r.ref_gal>0?v('Reefer '+esc(r.ref_gal)+' gal'+(r.ref_amt!=null?' · '+money(+r.ref_amt):'')):'')+
   (r.odo!=null?v(Number(r.odo).toLocaleString('en-US')+' mi'):'')+v('→ '+sendTo(r),'to')}
@@ -1606,7 +1611,7 @@ const rptOk=r=>r.status!=='reading'&&r.status!=='failed'&&(r.store||r.amount!=nu
 function rptHtml(r,noBtn){const L=(k,v)=>v==null||v===''?'':'<div class="rp"><span>'+k+'</span><b>'+v+'</b></div>';
  const done=r.sent_at||r.txn_id,fuel=+r.gallons>0;
  return '<div '+(noBtn?'':'id="recRpt" ')+'class="rpt">'+
-  L('Date',day(r)?fd(day(r)):'')+L('Store',esc(r.store||''))+L('Amount',r.amount!=null?money(+r.amount):'')+
+  L('Date',day(r)?fd(day(r)):'')+L('Store',esc(r.store||''))+L(r.refund?'Refund':'Amount',rcMoney(r))+
   L('Category',esc(r.category_id&&CATL.length?catPath(r.category_id):(r.category||'')))+
   (fuel?L('Gallons',esc(r.gallons)+(r.fill===true?' · fill-up':r.fill===false?' · partial':'')):'')+
   (+r.ref_gal>0?L('Reefer',esc(r.ref_gal)+' gal'+(r.ref_amt!=null?' · '+money(+r.ref_amt):'')):'')+
@@ -1614,7 +1619,7 @@ function rptHtml(r,noBtn){const L=(k,v)=>v==null||v===''?'':'<div class="rp"><sp
   L('Card',cardLine(r))+
   L('Goes to',(done?'✓ Sent to ':'')+sendTo(r))+
   (noBtn?'':done?'<div class="row"><button id="rpEdit">Edit</button><button id="rpClose">Close</button></div>'
-   :'<div class="rpb"><button class="save" id="rpGo">OK</button><button class="rpe" id="rpEdit">Edit</button></div><div class="row"><button id="rpRead">Read again</button>'+(cashAsk(r)?'<button id="rpCash">Cash sale</button>':'')+'</div>')+'</div>'}
+   :'<div class="rpb"><button class="save" id="rpGo">OK</button><button class="rpe" id="rpEdit">Edit</button></div><div class="row"><button id="rpRead">Read again</button>'+(r.card_last4?'':'<button id="rpCash">'+(r.paid_with==='Cash'?'Not cash':'Cash sale')+'</button>')+'</div>')+'</div>'}
 async function openRec(id,refresh){
  const r=REC.find(x=>x.id===id);if(!r)return;
  if(!refresh){OPENID=id;openOv('ovRec')}
@@ -1632,6 +1637,7 @@ async function openRec(id,refresh){
   (rptOk(r)?rptHtml(r):'')+'<div id="recEdit"'+(rptOk(r)||r.status==='reading'?' hidden':'')+'>'+
   fld('store','Store',r.store)+
   '<div class="two">'+fld('rdate','Date',r.rdate,'date')+fld('amount','Total',r.amount!=null?(+r.amount).toFixed(2):'','text','inputmode="decimal"')+'</div>'+
+  '<div class="f"><label for="f_refund">Purchase or refund</label><select id="f_refund"><option value="">Purchase</option><option value="true"'+(r.refund?' selected':'')+'>Refund, money back</option></select></div>'+
   '<div class="f"><label for="f_category">Category</label><select id="f_category">'+catOptions(r.category_id||'',r.category||'')+'</select></div>'+
   '<div class="newcat" id="newCat" hidden><div class="two"><div class="f"><label for="nc_name">New category name</label><input id="nc_name" autocomplete="off"></div><div class="f"><label for="nc_parent">Goes under</label><select id="nc_parent"><option value="">(its own main category)</option>'+CATL.filter(c=>!c.parent&&c.kind!=='income').map(c=>'<option value="'+c.id+'">'+esc(c.path)+'</option>').join('')+'</select></div></div><button class="btn2" id="nc_add" type="button">Add it to Books and Receipt Box</button></div>'+
   '<div class="two"><div class="f"><label for="f_tag">Tag</label><input id="f_tag" list="tagList" autocomplete="off" value="'+esc(r.tag||'')+'"><datalist id="tagList">'+[...new Set(TAGL.concat(['Generator','Toyota truck','per diem']))].map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist></div><div class="f"><label for="f_paid_with">Paid with</label><select id="f_paid_with">'+opt(PAID,r.paid_with)+'</select></div></div>'+
@@ -1659,11 +1665,11 @@ async function openRec(id,refresh){
   try{const id=await rpc('cats_add',{p_name:nm,p_parent:$('nc_parent').value||null,p_side:''});await loadCats();$('f_category').innerHTML=catOptions(id,'');$('newCat').hidden=true;toast('Added '+catPath(id)+' — it\'s in Books too')}catch(e){toast('Couldn\'t add it: '+e.message)}};
  $('recSave').onclick=()=>saveRec(r,!(r.sent_at||r.txn_id));
  const again=async b=>{b.disabled=true;b.textContent='Reading…';
-  try{await rpc('rb_save',{p_id:r.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:''}});await load(true);openRec(r.id,true);readIt(r.id)}
+  try{await rpc('rb_save',{p_id:r.id,f:{status:'reading',store:'',rdate:'',amount:'',paid_with:'',card_last4:'',category:'',city:'',state:'',gallons:'',ref_gal:'',ref_amt:'',receipt_no:'',memo:'',refund:''}});await load(true);openRec(r.id,true);readIt(r.id)}
   catch(e){toast(e.message);b.disabled=false;b.textContent='Read again'}};
  $('recRead').onclick=()=>again($('recRead'));if($('rpRead'))$('rpRead').onclick=()=>again($('rpRead'));
  if($('rpCash'))$('rpCash').onclick=async()=>{const b=$('rpCash');b.disabled=true;
-  try{const sv=await rpc('rb_save',{p_id:r.id,f:{paid_with:'Cash',card_last4:''}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...sv};draw();openRec(r.id,true);toast('Marked as a cash sale')}
+  try{const sv=await rpc('rb_save',{p_id:r.id,f:{paid_with:r.paid_with==='Cash'?'':'Cash',card_last4:''}});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],...sv};draw();openRec(r.id,true);toast(r.paid_with==='Cash'?'Not cash any more':'Marked as a cash sale')}
   catch(e){b.disabled=false;toast('Didn\'t save: '+e.message)}};
  if($('rdSelf'))$('rdSelf').onclick=()=>{$('rdBusy').hidden=true;$('recEdit').hidden=false};
 
@@ -1690,7 +1696,7 @@ async function saveRec(r,keep){
  const odo=v('odo').replace(/\D/g,'');
  if(odo&&(+odo<1||odo.length>7)){toast('The odometer should be the truck miles, like 317211');back();return}
  const cid=$('f_category').value==='__new'?'':$('f_category').value;
- const f={store:v('store'),rdate:v('rdate'),amount:amt,category_id:cid,category:cid?catPath(cid):'',tag:v('tag'),paid_with:v('paid_with'),card_last4:v('card_last4').replace(/\D/g,''),gallons:gal,odo,city:v('city'),state:v('state').toUpperCase(),receipt_no:v('receipt_no'),memo:v('memo')};
+ const f={store:v('store'),rdate:v('rdate'),amount:amt,category_id:cid,category:cid?catPath(cid):'',tag:v('tag'),paid_with:v('paid_with'),card_last4:v('card_last4').replace(/\D/g,''),gallons:gal,odo,city:v('city'),state:v('state').toUpperCase(),receipt_no:v('receipt_no'),memo:v('memo'),refund:$('f_refund').value};
  if($('f_fill'))f.fill=$('f_fill').value;
  if($('f_ref_gal')){const rg=v('ref_gal').replace(/[,\s]/g,''),ra=v('ref_amt').replace(/[$,\s]/g,''),hr=v('hours').replace(/[,\s]/g,'');
   if((rg&&!isFinite(+rg))||(ra&&!isFinite(+ra))||(hr&&!isFinite(+hr))){toast('Reefer gallons, dollars and hours should be numbers');back();return}
