@@ -649,7 +649,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 .imphq{width:24px;height:24px;border-radius:50%;border:1px solid #c9d2e0;background:#fff;color:var(--sub);font-weight:700;font-size:14px;cursor:pointer;margin-left:8px;flex:none;line-height:1}.imphq:hover{border-color:var(--blue);color:var(--blue)}
 .imphelp{display:flex;gap:10px;align-items:flex-start;margin:6px 16px 0;padding:8px 10px 8px 12px;background:#f4f8fd;border:1px solid #d6e3f1;border-radius:10px;font-size:13.5px;color:#1d3557}.imphelp[hidden]{display:none}.imphelp span{flex:1}.imphelp button{border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--sub);line-height:1}
 #ovImp .closebar .imptools button{border-color:#dfe5ec!important;color:var(--sub)!important;font-weight:500!important}
-.ballines{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:13.5px}.ballines div{display:flex;justify-content:space-between;padding:3px 0;color:var(--sub)}.ballines b{color:var(--txt);font-weight:600}
+.ballines{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:13.5px}.ballines div{display:flex;justify-content:space-between;padding:3px 0;color:var(--sub)}.ballines b{color:var(--txt);font-weight:600;white-space:nowrap}.ballines div[hidden]{display:none}.ballines small{display:block;font-size:12px;line-height:1.2}
 .iocard{display:block!important;padding:12px 14px!important}.iocard .lbl{margin-bottom:8px}.iotiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.iot{background:#f4f6f9;border-radius:10px;padding:8px 10px;min-width:0}.iot small{display:block;color:var(--sub);font-size:12px}.iot b{font-size:15px;font-weight:700;word-break:break-all}.ionet{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:13.5px;color:var(--sub)}.ionet b{color:var(--txt)}
 .waitc{display:block!important;padding:12px 14px!important;margin-top:10px}.waitc .lbl{margin-bottom:4px}.waitc button{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;border:0;padding:6px 0;font-size:14px;color:var(--txt);cursor:pointer;font-family:inherit}.waitc button:hover span{color:var(--blue)}.waitc b{min-width:22px;text-align:center;border-radius:10px;padding:1px 7px;font-size:12px;color:var(--sub);font-weight:600}.waitc b.hot{background:#d62828;color:#fff}
 .badge.nameonly{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:2px 0}.badge.nameonly .binit{width:40px;height:40px;border-radius:50%;background:#dcebf8;color:#14507f;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}.badge.nameonly .bname{border:0;background:transparent;text-align:left;padding:6px 4px;font-size:15.5px;font-weight:700}.badge.nameonly .bname:focus{background:#fff;box-shadow:0 0 0 1px #c9d2e0}
@@ -970,7 +970,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.214';
+const VERSION='0.4.215';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -979,6 +979,7 @@ const VERSION='0.4.214';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.215',d:'Dec 25, 2026',items:[['The bank balance is in the left panel.','It is a third line under Cleared and Not cleared yet, for every account hooked to a bank. Books asks the banks when it opens. It is the posted balance, so it leaves out pending and should match Cleared. If the bank has not updated today, the line shows the date it is from. Accounts with no bank hookup do not have the line.']]},
  {v:'0.4.214',d:'Dec 25, 2026',items:[['Find in this account checks your other accounts.','If the account you are in has nothing that matches, it shows the lines in your other accounts, with the account name. Click one to go to it. It also reads the newest lines each time you open it.'],['Find offers memos and tags as you type.','With Any field picked, the list that drops down has payees, categories, memos and tags. Before, it had only payees and categories.']]},
  {v:'0.4.213',d:'Dec 25, 2026',items:[['Replace no longer locks up in Receipt review.','A row you leave empty is skipped and changes nothing. Before, one empty row kept Replace gray.'],['Receipts stay ticked after Replace.','You can press Send to register right away without ticking them again.']]},
  {v:'0.4.212',d:'Dec 25, 2026',items:[['The window keeps the size you give it.','Receipt review and Find and change now hold the size you drag even when the window was filling the screen, or when you close it right after sizing it.'],['Send to register is gray until you tick a receipt.','Replace is gray too until there is something to replace.']]},
@@ -2340,7 +2341,7 @@ async function drawReg(fetchRows){if(XBACK&&(REGACCT!==XBACK.to||INL!==XBACK.lin
  try{const mm=JSON.parse(localStorage.getItem('books_regmon')||'{}');if(REGACCT&&REGMON&&mm[REGACCT]!==REGMON){mm[REGACCT]=REGMON;localStorage.setItem('books_regmon',JSON.stringify(mm))}}catch(_){}
  const yr=REGMON?REGMON.slice(0,4):null;
  side+='<div class="card sum"><div style="flex:1"><div class="lbl">'+esc(longName(a.name))+(owe?' — you owe':' balance')+'</div><div class="big">'+money(sh(bal))+'</div>'+
-  '<div class="ballines">'+(Math.abs(cur-bal)>0.004?'<div><span>Today</span><b>'+money(sh(cur))+'</b></div>':'')+'<div><span>Cleared</span><b>'+money(sh(clr))+'</b></div><div><span>Not cleared yet</span><b>'+money(sh(bal-clr))+'</b></div>'+(Math.abs(cur-bal)>0.004?'<div><span>Ending</span><b>'+money(sh(bal))+'</b></div>':'')+'</div></div></div>';
+  '<div class="ballines">'+(Math.abs(cur-bal)>0.004?'<div><span>Today</span><b>'+money(sh(cur))+'</b></div>':'')+'<div><span>Cleared</span><b>'+money(sh(clr))+'</b></div><div><span>Not cleared yet</span><b>'+money(sh(bal-clr))+'</b></div><div id="bkBalRow" hidden></div>'+(Math.abs(cur-bal)>0.004?'<div><span>Ending</span><b>'+money(sh(bal))+'</b></div>':'')+'</div></div></div>';
  let bar='';
  if(years.length){
   const yi=years.indexOf(yr);
@@ -2373,7 +2374,7 @@ async function drawReg(fetchRows){if(XBACK&&(REGACCT!==XBACK.to||INL!==XBACK.lin
  }
  const fbar=REGFILT?'<div class="fbar">Showing '+rows.length+' line'+(rows.length===1?'':'s')+' with “'+esc(REGFILT)+'”, all months <button id="fClr">Show all lines</button></div>':REGSORT.k!=='d'||REGSORT.up?'<div class="fbar">Sorted by '+({d:'date, oldest first',n:'number',p:'payee',a:'amount'}[REGSORT.k])+'. Balances are in date order. <button id="sClr">Back to newest first</button></div>':'';
  const h=wrap(side+waitCard(),'<div class="regbar">'+bar+PICK+'</div>'+fbar+(WIDE()?'<div id="selBar"></div>':'')+list+(REGROWS.length?regCount(rows.length,REGROWS.length,money(sh(bal)),true):''));
- $('main').innerHTML=h;pinVars();bindAcctPills();if($('wBank'))$('wBank').onclick=openBank;if($('wRc'))$('wRc').onclick=()=>goReceipts(REGACCT);if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;setTimeout(bkDaily,400);if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
+ $('main').innerHTML=h;pinVars();bindAcctPills();if($('wBank'))$('wBank').onclick=openBank;if($('wRc'))$('wRc').onclick=()=>goReceipts(REGACCT);if($('impBtn'))$('impBtn').onclick=openImport;if($('bankBtn'))$('bankBtn').onclick=openBank;bkBalDraw();setTimeout(bkDaily,400);if($('fixBtn'))$('fixBtn').onclick=openFix;if($('findBtn'))$('findBtn').onclick=openFind;
  /* 0.4.13: a loan register gets its own Loan button: rate, payment, record a payment, schedule it monthly, all in one window */
  {const la=ACCTS[REGACCT];if(la&&la.kind==='loan'&&$('fixBtn')&&!$('loanBtn')){const lb=document.createElement('button');lb.className='impbtn';lb.id='loanBtn';lb.textContent='💲 Loan payments';$('fixBtn').after(lb);lb.onclick=()=>{LOANI=REGACCT;LOANTAB='det';openLoans()}}}
  if($('fClr'))$('fClr').onclick=()=>{REGFILT='';drawReg(false)};if($('sClr'))$('sClr').onclick=()=>{REGSORT={k:'d',up:false};drawReg(false)};
@@ -5809,12 +5810,25 @@ function bkSet(acct,n){const m=bkCache();m[acct]={day:today(),n};try{localStorag
 function bkBadge(){const b=$('bankBtn');if(!b||!REGACCT)return;const c=bkCache()[REGACCT];if($('wBankN')){$('wBankN').textContent=c?c.n:0;$('wBankN').className=c&&c.n?'hot':''}let s=b.querySelector('.bkn');
  if(c&&c.n>0){if(!s){s=document.createElement('span');s.className='bkn';b.appendChild(s)}s.textContent=c.n;b.title=c.n+(c.n===1?' new bank line is':' new bank lines are')+' waiting (checked '+(c.day===today()?'today':isoToUS(c.day))+')'}
  else{if(s)s.remove();b.title=c?'No new bank lines (checked '+(c.day===today()?'today':isoToUS(c.day))+')':''}}
+/* 0.4.215: the bank's own posted balance, under Cleared and Not cleared yet. Books asks every connected bank once when it opens,
+   and again when he comes back to it on a new day or after 4 hours. Saved in Books' sign, so what is owed on a card is a minus here. */
+function bkBals(){try{return JSON.parse(localStorage.getItem('books_bkbal')||'{}')||{}}catch(_){return {}}}
+function bkBalPut(o){const m=bkBals();Object.keys(o||{}).forEach(k=>{const v=o[k];if(v&&typeof v.posted==='number')m[k]={p:v.posted,at:v.as_of||new Date().toISOString()}});try{localStorage.setItem('books_bkbal',JSON.stringify(m))}catch(_){}bkBalDraw()}
+function bkBalDraw(){const e=$('bkBalRow'),a=ACCTS[REGACCT];if(!e||!a)return;const v=bkBals()[REGACCT];if(!v){e.hidden=true;e.textContent='';return}
+ const t=new Date(v.at),ok=!isNaN(t),pad=n=>String(n).padStart(2,'0'),d=ok?t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()):today(),owe=a.kind==='card'||a.kind==='loan';
+ e.hidden=false;e.title='What the bank says, not counting pending. It should match Cleared.'+(ok?' From '+isoToUS(d)+', '+t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.':'');
+ e.innerHTML='<span>'+(d===today()?'Bank balance today':'Bank balance<small>from '+isoToUS(d)+'</small>')+'</span><b>'+money(owe?-v.p||0:v.p)+'</b>'}
+let BKBAL={t:0,day:'',busy:false};
+async function bkBal(){if(BKBAL.busy||!S||!META)return;if(BKBAL.day===today()&&Date.now()-BKBAL.t<4*3600e3)return;BKBAL.busy=true;
+ try{const r=await fnCall('books-bank',{action:'balances'});if(r&&r.ok){BKBAL.t=Date.now();BKBAL.day=today();bkBalPut(r.bals)}}catch(_){}finally{BKBAL.busy=false}}
+{const w=setInterval(()=>{if(S&&META&&Object.keys(ACCTS).length){clearInterval(w);bkBal()}},500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkBal()});addEventListener('focus',()=>bkBal());
 async function bkDaily(){const a=REGACCT;if(!a||!$('bankBtn'))return;bkBadge();const c=bkCache()[a];if(c&&c.day===today())return;if(bkDaily._busy===a)return;bkDaily._busy=a;
  try{const st=await fnCall('books-bank',{action:'status',account_id:a});if(!st||!st.ok||!st.link){bkSet(a,0);return}
-  const r=await fnCall('books-bank',{action:'pull',account_id:a});if(!r||!r.ok)return;const n=await bkRows(r.rows||[],r.pending,a);if(n!=null)bkSet(a,n)}catch(_){}finally{bkDaily._busy=null}}
+  const r=await fnCall('books-bank',{action:'pull',account_id:a});if(!r||!r.ok)return;if(r.bal)bkBalPut({[a]:r.bal});const n=await bkRows(r.rows||[],r.pending,a);if(n!=null)bkSet(a,n)}catch(_){}finally{bkDaily._busy=null}}
 async function bkPull(){
  $('bkBody').innerHTML='<div class="loading">Getting lines from the bank…</div>';
- try{const r=await fnCall('books-bank',{action:'pull',account_id:BK.acct});if(!r.ok&&r.relink){bkNeedSign();return}if(!r.ok)throw new Error(r.error);
+ try{const r=await fnCall('books-bank',{action:'pull',account_id:BK.acct});if(!r.ok&&r.relink){bkNeedSign();return}if(!r.ok)throw new Error(r.error);if(r.bal)bkBalPut({[BK.acct]:r.bal});
   bkClose();IMP={acct:BK.acct,rows:[],bank:true};$('impFind').hidden=true;impReset();$('impTitle').textContent='Live bank transactions \u2014 '+ACCTS[BK.acct].name;$('impFoot').style.display='none';$('impErr').textContent='';
   $('impBody').innerHTML='<div class="loading">Looking them over…</div>';$('ovImp').classList.add('show');await bkRows(r.rows,r.pending)}
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns(BK.st&&BK.st.link?'<button class="fbbtn pri" id="bkPull">Try again</button>':'');bkWire()}
