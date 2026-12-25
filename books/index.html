@@ -829,7 +829,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div id="invPrint"></div>
 <div class="ov" id="ovPp"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="ppT"></h2><button class="x" data-close="ovPp" aria-label="Close">×</button></div><p class="impnote" style="margin:0 16px 8px">Pick one and it fills in everything but the amount.</p><div id="ppList"></div><div style="padding:8px 16px 18px"><button type="button" class="btn2" id="ppNew">Something new (Esc)</button></div></div></div>
 <div class="ov" id="ovRvp"><div class="sheet" style="max-width:460px"><div class="sh"><h2>Receipts to review</h2><button class="x" data-close="ovRvp" aria-label="Close">×</button></div><div id="rvpBody" style="overflow-y:auto;padding:6px 16px 0"></div><div style="padding:4px 16px 18px"><button type="button" class="btn2" data-close="ovRvp">Close</button></div></div></div>
-<div class="ov" id="ovPic"><div class="pich"><button type="button" class="pz" id="picOut" aria-label="Make the receipt smaller" title="Smaller">−</button><b id="picPct">100%</b><button type="button" class="pz" id="picIn" aria-label="Make the receipt bigger" title="Bigger">+</button><button type="button" class="pz pt" id="picTr" hidden>Whole photo</button><span id="picMsg">Press Esc or click anywhere to go back</span><button class="x" data-close="ovPic" aria-label="Close" title="Close (Esc)">×</button></div><div class="picw" id="picW"><img id="picImg" alt="Receipt" draggable="false"></div></div>
+<div class="ov" id="ovPic"><div class="pich"><button type="button" class="pz" id="picOut" aria-label="Make the receipt smaller" title="Smaller">−</button><b id="picPct">100%</b><button type="button" class="pz" id="picIn" aria-label="Make the receipt bigger" title="Bigger">+</button><button type="button" class="pz pt" id="picTr" hidden>Show background</button><span id="picMsg">Press Esc or click anywhere to go back</span><button class="x" data-close="ovPic" aria-label="Close" title="Close (Esc)">×</button></div><div class="picw" id="picW"><img id="picImg" alt="Receipt" draggable="false"></div></div>
 
 <!-- month picker -->
 <div class="ov" id="ovMon"><div class="sheet"><div class="sh"><h2 id="monTitle">Pick a month</h2><button class="x" data-close="ovMon">×</button></div><div class="sb clist" id="monList"></div></div></div>
@@ -971,7 +971,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.225';
+const VERSION='0.4.226';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -980,6 +980,7 @@ const VERSION='0.4.225';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.226',d:'Dec 25, 2026',items:[['Black behind your receipts.','The strip of counter that was left along a slanted or curled edge is now solid black, right up to the paper. It only paints from the outside in, so it never puts holes in the receipt. Where it cannot tell the edge for sure, it leaves that bit of the picture alone.'],['The button says Show background now.','It used to say Whole photo, which sounded like it would make the picture bigger. Hide background puts the trimming back.']]},
  {v:'0.4.225',d:'Dec 25, 2026',items:[['Receipt pictures are trimmed.','When you open a receipt picture, the counter or seat around it is trimmed off and the receipt is turned level, so it fills the window. It keeps every edge of the paper. If the edges are not clear, like white paper on a white counter, you get the whole photo.'],['One button switches it back.','Whole photo, at the top of the picture, shows it the way you took it, and Trim it brings the trimming back. Books remembers which one you picked. Your saved photos are never changed.'],['A fourth button when a receipt matches a line.','Don\'t attach, discard receipt leaves the line in Books exactly as it is and throws the receipt away. It goes to Deleted in Receipt Box, so you can bring it back for 90 days.']]},
  {v:'0.4.224',d:'Dec 25, 2026',items:[['Bank lines open in the same kind of window as your receipts.','Get new lines now brings them up in Bank review, with the same Find, Replace and Send to register as Receipt review. Payees Books knows come in with their usual category, tag and memo. Lines already in the register stay out, the same as before.'],['Nothing blows away.','After Replace the new category shows on the line and the line stays checked, ready to send. What you change on a line is remembered on this computer until you send or delete it, even if you close the window.'],['Send shows you what is going in.','It lists each line with its category first, tells you how many have no category, and warns you if you typed something in Replace and have not pressed Replace yet.'],['Delete, Split, Undo and Bring back are there too.','Undo shows after you send. A Receipt review button takes you to the receipts, and closing those brings the bank lines back.'],['A little picture shows where the lines came from.','The bank and the laptop for bank lines, a phone and the laptop for receipts.']]},
  {v:'0.4.223',d:'Dec 25, 2026',items:[['Lines stay checked after Replace in Transaction results.','They used to come unchecked as soon as the change went through, so you had to check them all again to change something else. Now they stay checked, the same as in Receipt review. Clear all takes the checks off.']]},
@@ -2228,10 +2229,29 @@ function paperFind(img){
  // the margin stops at the edge of the photo
  {const mu=(x0+x1)/2,mv=(y0+y1)/2;x0=Math.max(x0,(mv*b.si)/b.co);x1=Math.min(x1,(w+mv*b.si)/b.co);y0=Math.max(y0,(-mu*b.si)/b.co);y1=Math.min(y1,(h-mu*b.si)/b.co)}
  const cu=(x0+x1)/2,cv=(y0+y1)/2;
- const r=v=>Math.round(v*1e4)/1e4;return {cx:r((cu*b.co-cv*b.si)/w),cy:r((cu*b.si+cv*b.co)/h),w:r((x1-x0)/w),h:r((y1-y0)/h),a:b.a}}
-/* the cut: turned level and boxed, never stretched or squeezed. w is in photo widths, h in photo heights */
-function paperCut(img,P,max){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,pw=P.w*W,ph=P.h*H,q=Math.min(1,max/Math.max(pw,ph)),c=document.createElement('canvas');c.width=Math.round(pw*q);c.height=Math.round(ph*q);
- const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.translate(c.width/2,c.height/2);g.scale(q,q);g.rotate(-P.a*Math.PI/180);g.drawImage(img,-P.cx*W,-P.cy*H);return c}
+ // the paper's own edge along each side, measured in from the box: 0 where it isn't sure, so nothing is painted there
+ const rgbAt=(u,v)=>{const x=Math.round(u*b.co-v*b.si),y=Math.round(u*b.si+v*b.co);if(x<0||y<0||x>=w||y>=h)return null;const i=y*w+x;return [R[i],G[i],B[i]]},NE=48,mid3=L=>[0,1,2].map(c=>{const z=L.map(q=>q[c]).sort((p,q)=>p-q);return z[z.length>>1]});
+ const LEAN=.22,edge=(PQ,span,len)=>{const D=Math.max(8,Math.min(span*.3,40)),o=[];for(let i=0;i<NE;i++){const f=(i+.5)/NE,at=t=>PQ(f,t),bgS=[],pS=[];for(let t=0;t<2;t++){const q=at(t);if(q)bgS.push(q)}for(let t=D;t<D+8;t++){const q=at(t);if(q)pS.push(q)}
+   if(!bgS.length||pS.length<4){o.push(null);continue}const g0=mid3(bgS),p0=mid3(pS),dv=p0.map((z,c)=>z-g0[c]),n2=dv[0]*dv[0]+dv[1]*dv[1]+dv[2]*dv[2],up=dv[0]*.3+dv[1]*.59+dv[2]*.11;
+   if(n2<196){o.push(0);continue}if(up<3){o.push(null);continue}let hit=null;for(let t=0;t<D+4;t++){const q=at(t);if(!q)continue;const z=(dv[0]*(q[0]-g0[0])+dv[1]*(q[1]-g0[1])+dv[2]*(q[2]-g0[2]))/n2;if(z>.4){hit=t;break}}o.push(hit)}
+  const ok=o.filter(z=>z!==null).length;if(ok<NE*.55)return null;
+  // fill gaps from the neighbors (the smaller one, so paper is never painted), then smooth out single jumps
+  const fl=o.map((z,i)=>{if(z!==null)return z;let l=null,q=null;for(let j=i-1;j>=0;j--)if(o[j]!==null){l=o[j];break}for(let j=i+1;j<NE;j++)if(o[j]!==null){q=o[j];break}return l===null?q:q===null?l:Math.min(l,q)});
+  const md=fl.map((_,i)=>{const z=fl.slice(Math.max(0,i-2),i+3).sort((p,q)=>p-q);return z[z.length>>1]});
+  // paper doesn't have dents: anything that dips in and comes back out over a short stretch is print, a shadow or glare, so it is left alone
+  const win=(L,q,fn)=>L.map((_,i)=>fn(...L.slice(Math.max(0,i-q),i+q+1))),op=win(win(md,6,Math.min),6,Math.max).map((z,i)=>Math.min(z,md[i]));
+  // and its edge doesn't jump: it can only lean in gradually
+  const stp=LEAN*len/NE;for(let i=1;i<NE;i++)op[i]=Math.min(op[i],op[i-1]+stp);for(let i=NE-2;i>=0;i--)op[i]=Math.min(op[i],op[i+1]+stp);
+  return op.map((z,i)=>Math.max(0,Math.min(z,op[Math.max(0,i-1)],op[Math.min(NE-1,i+1)])-1)/span)};
+ const E=[edge((f,t)=>rgbAt(x0+t,y0+f*(y1-y0)),x1-x0,y1-y0),edge((f,t)=>rgbAt(x1-t,y0+f*(y1-y0)),x1-x0,y1-y0),edge((f,t)=>rgbAt(x0+f*(x1-x0),y0+t),y1-y0,x1-x0),edge((f,t)=>rgbAt(x0+f*(x1-x0),y1-t),y1-y0,x1-x0)].map(z=>z&&z.map(q=>Math.round(q*1e4)/1e4));
+ const r=v=>Math.round(v*1e4)/1e4;return {cx:r((cu*b.co-cv*b.si)/w),cy:r((cu*b.si+cv*b.co)/h),w:r((x1-x0)/w),h:r((y1-y0)/h),a:b.a,e:E}}
+/* the cut: turned level and boxed, never stretched or squeezed. w is in photo widths, h in photo heights.
+   What is left around the paper is painted black from the outside in, up to the paper's edge. Nothing inside is ever painted, so it can't leave holes */
+function paperCut(img,P,max){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,pw=P.w*W,ph=P.h*H,q=Math.min(1,max/Math.max(pw,ph)),c=document.createElement('canvas'),cw=c.width=Math.round(pw*q),ch=c.height=Math.round(ph*q);
+ const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,cw,ch);g.imageSmoothingQuality='high';g.save();g.translate(cw/2,ch/2);g.scale(q,q);g.rotate(-P.a*Math.PI/180);g.drawImage(img,-P.cx*W,-P.cy*H);g.restore();
+ (P.e||[]).forEach((e,k)=>{if(!e)return;const n=e.length,pt=(f,t)=>k===0?[t*cw,f*ch]:k===1?[cw-t*cw,f*ch]:k===2?[f*cw,t*ch]:[f*cw,ch-t*ch],L=(f,t)=>{const p=pt(f,t);g.lineTo(p[0],p[1])};
+  g.beginPath();g.moveTo(...pt(0,-.02));L(0,e[0]);e.forEach((t,i)=>L((i+.5)/n,t));L(1,e[n-1]);L(1,-.02);g.closePath();g.fill()});
+ return c}
 /* Only what shows on the screen is trimmed. The saved photo is never touched, and the reader still reads the whole one.
    One switch for Books and Receipt Box on this device: show receipts trimmed, or show the whole photo. */
 const TRIMC={},trimOn=()=>{try{return localStorage.getItem('rc_trim')!=='0'}catch(_){return true}},trimSet=v=>{try{localStorage.setItem('rc_trim',v?'1':'0')}catch(_){}};
@@ -2248,7 +2268,7 @@ async function showPic(key){
  $('picImg').style.width='';PICZ=1;$('picImg').onload=()=>picZoom(1);PICK1=key;$('picImg').src=u;$('ovPic').classList.add('show');picZoom(1);picTrim();
 }
 /* the photo comes up right away and the trimmed one takes its place a moment later */
-async function picTrim(){const k=PICK1,u=PICS[k],b=$('picTr');b.hidden=false;b.textContent=trimOn()?'Whole photo':'Trim it';b.title=trimOn()?'Show the photo the way it was taken':'Trim off what is around the receipt';
+async function picTrim(){const k=PICK1,u=PICS[k],b=$('picTr');b.hidden=false;b.textContent=trimOn()?'Show background':'Hide background';b.title=trimOn()?'Show the photo the way it was taken':'Trim off what is around the receipt';
  const t=await trimUrl(k,u);if(PICK1!==k||!$('ovPic').classList.contains('show'))return;if(trimOn()&&t===u)b.hidden=true;if($('picImg').getAttribute('src')!==t)$('picImg').src=t}
 /* 0.4.205: plus and minus on the receipt picture. The bar stays put at the top; only the receipt grows. 100% is the whole receipt on the screen */
 let PICZ=1;
