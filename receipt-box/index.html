@@ -375,8 +375,11 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.57';
+const VERSION='0.1.58';
 const NEWS=[
+ {v:'0.1.58',d:'Dec 25, 2026',items:[
+  ['Sending a batch doesn\'t get stuck.','If one of the receipts you picked is already in Books, that one stays in the box and the rest keep going. When it is done it tells you which one stayed. It used to stop on the first one and wait.'],
+  ['The already-in-Books question is always in front.','When you send one receipt by itself and its invoice is already in Books, the question comes up on top of everything.']]},
  {v:'0.1.57',d:'Dec 24, 2026',items:[
   ['Cash sale is always there.','Any receipt with no card number has the Cash sale button now, even if it was read as a check or a card. Once it is marked cash, the same button says Not cash, so you can put it back.'],
   ['Refunds are money back.','A return or refund receipt shows in green as money back, takes away from your totals, and goes into Books as money in. If one is read wrong, tap Edit and change Purchase or refund.']]},
@@ -1142,11 +1145,13 @@ function dupAsk(r,d){return new Promise(res=>{const sh=$('okSh');
   '<dl class="dupdl"><dt>Invoice</dt><dd>'+esc(r.receipt_no)+'</dd><dt>Date</dt><dd>'+(d.d?fd(d.d):'')+'</dd><dt>Payee</dt><dd>'+esc(d.p||'')+'</dd><dt>Amount</dt><dd>'+money(Math.abs(+d.a))+'</dd><dt>Account</dt><dd>'+esc(d.acct||'')+'</dd></dl>'+
   '<div class="hint" style="text-align:left;font-size:15px">'+(d.rc?'That line already has a receipt on it. Cancel keeps this one in the box.':'Add to that line puts this ticket\'s photo, total and gallons on the line that\'s already there. Nothing goes in twice.')+'</div>'+
   (d.rc?'':'<button class="save" id="dupAdd">Add to that line</button>')+'<div class="row"><button id="dupX">Cancel</button></div>';
- sh.classList.add('show');
- if($('dupAdd'))$('dupAdd').onclick=()=>res(true);$('dupX').onclick=()=>res(false)})}
-async function okSend(r,quiet){
+ sh.style.zIndex=400;sh.classList.add('show');/* in front of whatever is open, so the question is never hidden */
+ if($('dupAdd'))$('dupAdd').onclick=()=>{sh.style.zIndex='';res(true)};$('dupX').onclick=()=>{sh.style.zIndex='';res(false)}})}
+async function okSend(r,quiet,bulk){
  if(r.receipt_no){let d=null;try{d=await rpc('rb_invoice_check',{p_inv:r.receipt_no})}catch(e){}
-  if(d&&d.id){const go=await dupAsk(r,d);if(!go){if(quiet)throw new Error('kept in the box, nothing sent');okDone('Kept in Receipt Box. Nothing was sent.');draw();okNext();return}
+  /* 0.1.58: a batch never stops to ask. This one stays in the box and the rest go on */
+  if(d&&d.id&&bulk)throw new Error('kept in the box, nothing sent');
+  if(d&&d.id){const go=await dupAsk(r,d);if(quiet){$('okSh').classList.remove('show');$('okSh').style.zIndex=''}if(!go){if(quiet)throw new Error('kept in the box, nothing sent');okDone('Kept in Receipt Box. Nothing was sent.');draw();okNext();return}
    if(!quiet)$('okSh').classList.add('show')}}
  const b=$('okGo');if(b&&!quiet){b.disabled=true;b.textContent='Sending…'}
  try{const at=await rpc('rb_send',{p_id:r.id});const i=REC.findIndex(x=>x.id===r.id);if(i>=0)REC[i]={...REC[i],status:'checked',sent_at:at||new Date().toISOString()};
@@ -1495,13 +1500,14 @@ const cantSend=r=>r.sent_at||r.txn_id?'already sent':r.status==='reading'?'still
 $('selSend').onclick=async()=>{
  const sd=$('selSend');if(!PICK||!PICK.size)return;
  if(!sd.classList.contains('sure')){selShow();sd.classList.add('sure');sd.textContent='Tap again to send '+PICK.size;setTimeout(()=>{if(PICK&&sd.classList.contains('sure')&&!sd.disabled)selShow()},4000);return}
- const ids=[...PICK],why={};let ok=0;sd.disabled=true;$('selGo').disabled=true;$('selAll').disabled=true;
+ const ids=[...PICK],why={},held=[];let ok=0;sd.disabled=true;$('selGo').disabled=true;$('selAll').disabled=true;
  const no=w=>why[w]=(why[w]||0)+1;
  for(const [k,id] of ids.entries()){const r=REC.find(x=>x.id===id);if(!r)continue;sd.textContent='Sending '+(k+1)+' of '+ids.length+'…';
   const w=cantSend(r);if(w){no(w);continue}
-  try{await okSend(r,true);ok++}catch(e){no(/kept in the box/.test(e.message)?'invoice already in Books':'didn\'t go, try again')}}
+  try{await okSend(r,true,true);ok++}catch(e){if(/kept in the box/.test(e.message)){held.push((r.store||'A receipt')+' '+money(+r.amount))}else no('didn\'t go, try again')}}
  $('selAll').disabled=false;PICK=null;await draw();
- const left=Object.keys(why);okDone(ok+' sent to Books.'+(left.length?' Not sent: '+left.map(w=>why[w]+' '+w).join(', ')+'.':''));
+ const left=Object.keys(why);okDone(ok+' sent to Books.'+(left.length?' Not sent: '+left.map(w=>why[w]+' '+w).join(', ')+'.':'')+(held.length?' Already in Books, so '+(held.length===1?'it':'they')+' stayed here: '+held.join(', ')+'.':''));
+ if(held.length||left.length){clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').style.display='none',15000)}
 };
 $('selGo').onclick=async()=>{
  const go=$('selGo');if(!PICK||!PICK.size)return;
@@ -1603,7 +1609,7 @@ $('lkSend').onclick=async()=>{
  const b=$('lkSend');b.disabled=true;b.textContent='Sending…';let ok=0,bad=0;
  for(const id of ids){const i=REC.findIndex(x=>x.id===id);if(i<0)continue;
   try{const f={status:'checked'};if(LKF[id]!=null)f.fill=String(LKF[id]);const sv=await rpc('rb_save',{p_id:id,f});REC[i]={...REC[i],...(sv||f),fill:LKF[id]!=null?LKF[id]:REC[i].fill};
-   await okSend(REC[i],true);LKC.delete(id);ok++}catch(e){bad++}}
+   await okSend(REC[i],true,true);LKC.delete(id);ok++}catch(e){bad++}}
  draw();await drawLook();
  toast(ok+' sent to Books.'+(bad?' '+bad+' stayed in the box (didn\'t send).':'')+(REC.filter(needsLook).length?'':' All looked over.'))};
 /* 0.1.27: opening a receipt shows a short report of what it read; Edit only if something's off */
