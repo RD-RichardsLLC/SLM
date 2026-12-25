@@ -961,7 +961,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.199';
+const VERSION='0.4.200';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -970,6 +970,7 @@ const VERSION='0.4.199';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.200',d:'Dec 24, 2026',items:[['A refund receipt comes in as money back.','When a receipt from Receipt Box is a return or refund, Receipts to review marks it refund, and it goes into the register as money in instead of money out. It also only lines up with money-in lines that are already there.']]},
  {v:'0.4.199',d:'Dec 24, 2026',items:[['Receipts to review only shows the ones you sent.','It used to list every receipt in Receipt Box that had been read, sent or not. Now a receipt shows up here only after you send it from Receipt Box.']]},
  {v:'0.4.198',d:'Dec 24, 2026',items:[['The Delete button in the bank window starts fresh each time.','If you had lines checked in one account’s bank window and then opened another account’s, the button could still say Delete 11 checked from the one before, even with no lines showing. Now every time the window opens, Delete, Split and Change start out plain and grey until you check lines in that window.']]},
  {v:'0.4.197',d:'Dec 24, 2026',items:[['Sign in to the bank again, on the connection you already have.','When a bank asks you to sign in again, the bank window now shows a Sign in to the bank again button. It opens the sign-in for the connection that account already has, so it does not use up a new connection. When you finish signing in, Books goes on and gets the bank lines. Before this the only choices were Try again, which could not work, and a brand new Connect.']]},
@@ -2055,7 +2056,7 @@ function drawCmp(){
  $('cmpN').textContent=left>1?left+' receipts to check. This is the first.':'';
  $('cmpBody').innerHTML='<div class="cmpgrid"><div class="cmpc"><div class="cmph">Your receipt</div>'+
    '<div class="cmpth" id="cmpPic" '+(th?'style="background-image:url(\''+th+'\')"':'')+' title="Click to see it bigger">'+(th?'':pdf?'PDF':CLIPSVG)+'</div>'+
-   '<div class="cmpl"><b>'+esc(x.store||'Receipt')+'</b></div><div class="cmpa">'+(x.a!=null?money(-x.a):'')+'</div>'+
+   '<div class="cmpl"><b>'+esc(x.store||'Receipt')+'</b></div><div class="cmpa">'+(x.a!=null?money(x.rf?+x.a:-x.a):'')+(x.rf?' refund':'')+'</div>'+
    '<div class="cmpm">'+dYear(x.d)+(x.city?'<br>'+esc(x.city)+(x.st?', '+esc(x.st):''):'')+(x.pw?'<br>'+esc(x.pw)+(x.l4?' ··'+esc(x.l4):''):'')+(x.inv?'<br>Receipt no. '+esc(x.inv):'')+'</div></div>'+
   '<div class="cmpc"><div class="cmph">Already in Books</div>'+
    '<div class="cmpl"><b>'+esc(m.p||'(no payee)')+'</b></div><div class="cmpa">'+money(m.a)+'</div>'+
@@ -2184,7 +2185,7 @@ function drawReceipts(){
   const m=st.mode==='match'&&x.m&&x.m[st.mi];
   const c=catName(st.cat);
   h+='<div class="card rcpt"><div class="th" data-pic="'+esc(x.photo)+'" '+(th?'style="background-image:url(\''+th+'\')"':'')+'>'+(th?'':pdf?'PDF':CLIPSVG)+'</div><div class="bd">'+
-   '<div class="t1"><b>'+esc(x.store||'Receipt')+'</b><span class="amt">'+(x.a!=null?money(-x.a):'')+'</span></div>'+
+   '<div class="t1"><b>'+esc(x.store||'Receipt')+'</b><span class="amt">'+(x.a!=null?money(x.rf?+x.a:-x.a):'')+(x.rf?' refund':'')+'</span></div>'+
    '<div class="meta">'+(x.d?fd(x.d)+', '+x.d.slice(0,4):'No date')+(x.city?' · '+esc(x.city)+(x.st?', '+esc(x.st):''):'')+(x.pw?' · '+esc(x.pw):'')+(x.l4?' ··'+esc(x.l4):'')+(x.odo!=null?' · Odo '+odoTxt(x.odo):'')+'</div>';
   if(m){
    h+='<div class="found">✓ Already in '+esc(acctName(m.acct))+'<small>'+fd(m.d)+' · '+esc(m.p||'')+' · '+money(m.a)+'. The receipt goes on that line.</small></div>'+
