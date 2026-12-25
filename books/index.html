@@ -421,8 +421,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .pstamp{position:absolute;right:18%;top:150px;transform:rotate(-14deg);border:4px double #c0262d;color:#c0262d;border-radius:8px;padding:4px 16px 6px;text-align:center;opacity:.82;pointer-events:none;mix-blend-mode:multiply}
 .pstamp .pw{font:900 44px/1 Arial Black,Arial,sans-serif;letter-spacing:.12em}.pstamp .pd{font:700 13px Arial,sans-serif;letter-spacing:.06em;margin-top:2px}
 #ovPic{align-items:center;background:rgba(0,0,0,.85)}
-#ovPic{cursor:zoom-out}#ovPic .picw{display:flex;flex-direction:column;align-items:center;max-width:96vw}#ovPic .pich{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:8px;color:#fff;font-size:17px;font-weight:600}
-#ovPic img{max-width:96vw;max-height:calc(96vh - 60px);border-radius:8px;background:#fff}
+#ovPic{flex-direction:column;align-items:center;justify-content:flex-start}#ovPic .picw{flex:1 1 auto;min-height:0;width:100%;overflow:auto;padding:0 12px 12px;text-align:center}#ovPic .picw.zoomed{cursor:grab}#ovPic .pich{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:10px 12px;color:#fff;font-size:17px;font-weight:600}#ovPic #picPct{min-width:58px;text-align:center}#ovPic .pz{width:52px;height:44px;border:0;border-radius:10px;background:#1471b3;color:#fff;font-size:30px;font-weight:700;line-height:1;cursor:pointer}#ovPic .pz:disabled{opacity:.4;cursor:default}
+#ovPic img{display:inline-block;max-width:none;max-height:none;border-radius:8px;background:#fff;vertical-align:top;user-select:none}
 #ovPic .x{position:static;color:#16202c;background:#fff;border-radius:50%;width:44px;height:44px;font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;padding:0}
 #ovCR .sheet{max-width:860px;height:94vh}
 #ovGph{align-items:stretch}#ovGph .sheet{max-width:none;width:100%;height:100vh;max-height:100vh;border-radius:0}#ovGph .sb{padding:4px 24px 24px}#ovGph .mpgtop div{min-width:150px}#ovGph table{width:100%}
@@ -824,7 +824,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="ov" id="ovInv"><div class="sheet" style="max-width:900px"><div class="sh"><h2 id="invT">Invoices</h2><button class="x" data-close="ovInv">×</button></div><div class="sb" id="invBody"></div></div></div>
 <div id="invPrint"></div>
 <div class="ov" id="ovRvp"><div class="sheet" style="max-width:460px"><div class="sh"><h2>Receipts to review</h2><button class="x" data-close="ovRvp" aria-label="Close">×</button></div><div id="rvpBody" style="overflow-y:auto;padding:6px 16px 0"></div><div style="padding:4px 16px 18px"><button type="button" class="btn2" data-close="ovRvp">Close</button></div></div></div>
-<div class="ov" id="ovPic"><div class="picw"><div class="pich"><span>Press Esc or click anywhere to go back</span><button class="x" data-close="ovPic" aria-label="Close" title="Close (Esc)">×</button></div><img id="picImg" alt="Receipt"></div></div>
+<div class="ov" id="ovPic"><div class="pich"><button type="button" class="pz" id="picOut" aria-label="Make the receipt smaller" title="Smaller">−</button><b id="picPct">100%</b><button type="button" class="pz" id="picIn" aria-label="Make the receipt bigger" title="Bigger">+</button><span id="picMsg">Press Esc or click anywhere to go back</span><button class="x" data-close="ovPic" aria-label="Close" title="Close (Esc)">×</button></div><div class="picw" id="picW"><img id="picImg" alt="Receipt" draggable="false"></div></div>
 
 <!-- month picker -->
 <div class="ov" id="ovMon"><div class="sheet"><div class="sh"><h2 id="monTitle">Pick a month</h2><button class="x" data-close="ovMon">×</button></div><div class="sb clist" id="monList"></div></div></div>
@@ -966,7 +966,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.204';
+const VERSION='0.4.205';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -975,6 +975,7 @@ const VERSION='0.4.204';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.205',d:'Dec 25, 2026',items:[['Plus and minus on the receipt picture.','They are at the top center and stay there while the receipt gets bigger. Only the receipt grows. Drag it to move around. Ctrl with plus or minus, and spreading two fingers on the touchpad, size the receipt too now, instead of the page behind it.'],['Click behind a window to get to your register.','Pressing anywhere behind Receipt review or Find and change drops it to the tab at the bottom. The bank window does it now too.']]},
  {v:'0.4.204',d:'Dec 25, 2026',items:[['Receipt review says which accounts you are in.','The accounts in the list show in the header, next to Receipt review. It keeps up when you search or change an account.'],['Pick one account, a few, or all.','In the Receipts to review list, click one account to open just that one, or tick the ones you want and press the Review button under them. All together is still there. Find only looks in the accounts you picked.'],['No more pop-up about matching receipts.','Books does not stop you with Is this receipt for this line when it opens. Those receipts wait in Receipt review, marked Matches a line (that tag used to say Already in). Click that tag to see the two side by side.'],['The memo stays blank.','Receipts do not put the city and state or the gallons in the memo any more. It is empty unless you type something.'],['A receipt picture is easier to close.','Press Esc or click anywhere and you are back where you were. The X is right by the picture now, and it says so at the top.'],['The side by side window is full size.','The register line keeps a narrow strip on the right, and your receipt gets all the rest of the screen. Scroll the receipt to see the rest. Click it to switch between big and the whole receipt.'],['It remembers its size.','Receipt review and Find and change each come back the size you left them, including full size with the square button.']]},
  {v:'0.4.203',d:'Dec 25, 2026',items:[['The payee you type is the payee you get.','The list under a payee box only offers names now. If you type PrePASS and press Tab, it stays PrePASS, even if there is a longer name that starts the same. To use a name on the list, click it, or go to it with the arrow keys and press Enter. This is fixed in the bank window, the register and scheduled bills. The Ref box in the register works that way too.']]},
  {v:'0.4.202',d:'Dec 25, 2026',items:[['Shrinking Find and change or Receipt review works now.','There is one minus button. It drops the window to a tab at the bottom of the screen and you can use your register. Clicking the register behind the window does the same thing. Click the tab to bring it back just as you left it.'],['Ctrl+F brings back what you had.','If Find and change is shrunk at the bottom, Ctrl+F opens that one again with your list and your changes still in it. It used to start over and wipe them out.'],['Pick an account to review.','Review them on the bell now lists each account and how many receipts it has. Click one account, or All together.'],['Receipts to review goes by account.','The number in the left panel only counts the receipts for the account you have open, and clicking it goes right to those.'],['A Receipt column.','Receipt review shows a small picture of each receipt. Click it to see it big.'],['Receipt review is under Tools.','You can open it from there too.']]},
@@ -2113,8 +2114,22 @@ async function picUrls(keys){
 async function showPic(key){
  await picUrls([key]);const u=PICS[key];if(!u){toast('Couldn\'t open that file');return}
  if(!/\.(jpe?g|png|webp|gif|heic)$/i.test(key)){window.open(u,'_blank','noopener');return}
- $('picImg').src=u;$('ovPic').classList.add('show');
+ $('picImg').style.width='';PICZ=1;$('picImg').onload=()=>picZoom(1);$('picImg').src=u;$('ovPic').classList.add('show');picZoom(1);
 }
+/* 0.4.205: plus and minus on the receipt picture. The bar stays put at the top; only the receipt grows. 100% is the whole receipt on the screen */
+let PICZ=1;
+function picZoom(z,cx,cy){const im=$('picImg'),w=$('picW'),was=PICZ;PICZ=Math.max(1,Math.min(8,z));$('picPct').textContent=Math.round(PICZ*100)+'%';$('picOut').disabled=PICZ<=1;$('picIn').disabled=PICZ>=8;
+ w.classList.toggle('zoomed',PICZ>1);$('picMsg').textContent=PICZ>1?'Drag to move it. Press Esc to go back':'Press Esc or click anywhere to go back';
+ if(!im.naturalWidth)return;const aw=w.clientWidth-24,ah=w.clientHeight-14,fit=Math.min(aw,ah*im.naturalWidth/im.naturalHeight);
+ const r=w.getBoundingClientRect();cx=cx==null?w.clientWidth/2:cx-r.left;cy=cy==null?w.clientHeight/2:cy-r.top;const k=PICZ/was,sx=w.scrollLeft,sy=w.scrollTop;
+ im.style.width=Math.round(fit*PICZ)+'px';if(PICZ===1){w.scrollTop=w.scrollLeft=0}else{w.scrollLeft=(sx+cx)*k-cx;w.scrollTop=(sy+cy)*k-cy}}
+$('picIn').onclick=e=>{e.stopPropagation();picZoom(PICZ*1.25)};$('picOut').onclick=e=>{e.stopPropagation();picZoom(PICZ/1.25<1.05?1:PICZ/1.25)};
+/* Ctrl and plus, Ctrl and minus, Ctrl and the wheel, or two fingers on the touchpad size the receipt too, not the page behind it */
+$('ovPic').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const z=PICZ*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))/120);picZoom(z<1.04?1:z,e.clientX,e.clientY)},{passive:false});
+document.addEventListener('keydown',e=>{if(!$('ovPic').classList.contains('show')||e.altKey)return;if(e.key==='+'||e.key==='='){e.preventDefault();e.stopPropagation();picZoom(PICZ*1.25)}else if(e.key==='-'||e.key==='_'){e.preventDefault();e.stopPropagation();picZoom(PICZ/1.25<1.05?1:PICZ/1.25)}else if(e.key==='0'&&(e.ctrlKey||e.metaKey)){e.preventDefault();picZoom(1)}},true);
+{let D=null;const w=$('picW');w.addEventListener('pointerdown',e=>{if(PICZ<=1||e.pointerType==='touch'||e.button!==0)return;D={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop};e.preventDefault();w.setPointerCapture(e.pointerId);w.style.cursor='grabbing'});
+ w.addEventListener('pointermove',e=>{if(D){w.scrollLeft=D.l-(e.clientX-D.x);w.scrollTop=D.t-(e.clientY-D.y)}});const up=()=>{D=null;w.style.cursor=''};w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up)}
+addEventListener('resize',()=>{if($('ovPic').classList.contains('show'))picZoom(PICZ)});
 /* every file on a line: its Receipt Box picture, its settlement statement, and files added in Books */
 function lineDocs(r){const d=[];if(!r)return d;
  if(r.rc&&r.rc.photo)d.push({k:docKey('receipt-box',r.rc.photo),n:'Receipt picture'});
@@ -7276,7 +7291,9 @@ $('ovEntry').querySelector('[data-close]').onclick=()=>{if(ESNAP!==null&&entSnap
 /* 0.4.174: a click only closes a window when it started outside it. Picking a name low on a list
    that hangs below the window used to count as clicking outside, and the window shut. */
 let OVDOWN=null;document.addEventListener('mousedown',e=>{OVDOWN=e.target},true);
-$('ovPic').addEventListener('click',()=>$('ovPic').classList.remove('show'));
+/* 0.4.205: pressing anywhere behind Receipt review, Find and change or the bank window drops it to its tab right then */
+document.addEventListener('pointerdown',e=>{const o=e.target;if(e.button===0&&o&&(o.id==='ovFix'||o.id==='ovImp')&&o.classList.contains('show'))minWin(o.id)},true);
+$('ovPic').addEventListener('click',e=>{if(PICZ>1&&!e.target.closest('.x')||e.target.closest('.pz'))return;$('ovPic').classList.remove('show')});
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&(!OVDOWN||OVDOWN===o)&&o.id!=='ovLogin'&&o.id!=='ovImp'){if(o.id==='ovFix')minWin('ovFix');/* 0.4.202: clicking behind it shrinks it, nothing is lost */else o.classList.remove('show')}}));
 /* 0.3.61: the import review can't be lost by a stray click; closing it with lines not entered asks first */
 $('ovImp').querySelector('.sh .x').onclick=async()=>{const left=IMP&&IMP.rows?IMP.rows.filter(o=>!o.dup).length:0;
