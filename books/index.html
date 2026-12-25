@@ -966,7 +966,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.205';
+const VERSION='0.4.206';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -975,6 +975,7 @@ const VERSION='0.4.205';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.206',d:'Dec 25, 2026',items:[['Notes come up where you can see them.','The little notes with the blue timer line used to show right by your click, even at the very bottom of the screen. When you click something low on the screen, the note now comes up in the middle of the page. Receipt review shows one after each Replace and Send to register too.'],['An arrow in the Receipt review header.','It reads Receipt review \u2192 3274 and Cash Business now.']]},
  {v:'0.4.205',d:'Dec 25, 2026',items:[['Plus and minus on the receipt picture.','They are at the top center and stay there while the receipt gets bigger. Only the receipt grows. Drag it to move around. Ctrl with plus or minus, and spreading two fingers on the touchpad, size the receipt too now, instead of the page behind it.'],['Click behind a window to get to your register.','Pressing anywhere behind Receipt review or Find and change drops it to the tab at the bottom. The bank window does it now too.']]},
  {v:'0.4.204',d:'Dec 25, 2026',items:[['Receipt review says which accounts you are in.','The accounts in the list show in the header, next to Receipt review. It keeps up when you search or change an account.'],['Pick one account, a few, or all.','In the Receipts to review list, click one account to open just that one, or tick the ones you want and press the Review button under them. All together is still there. Find only looks in the accounts you picked.'],['No more pop-up about matching receipts.','Books does not stop you with Is this receipt for this line when it opens. Those receipts wait in Receipt review, marked Matches a line (that tag used to say Already in). Click that tag to see the two side by side.'],['The memo stays blank.','Receipts do not put the city and state or the gallons in the memo any more. It is empty unless you type something.'],['A receipt picture is easier to close.','Press Esc or click anywhere and you are back where you were. The X is right by the picture now, and it says so at the top.'],['The side by side window is full size.','The register line keeps a narrow strip on the right, and your receipt gets all the rest of the screen. Scroll the receipt to see the rest. Click it to switch between big and the whole receipt.'],['It remembers its size.','Receipt review and Find and change each come back the size you left them, including full size with the square button.']]},
  {v:'0.4.203',d:'Dec 25, 2026',items:[['The payee you type is the payee you get.','The list under a payee box only offers names now. If you type PrePASS and press Tab, it stays PrePASS, even if there is a longer name that starts the same. To use a name on the list, click it, or go to it with the arrow keys and press Enter. This is fixed in the bank window, the register and scheduled bills. The Ref box in the register works that way too.']]},
@@ -1693,6 +1694,8 @@ function noticePlace(n){let x=null,y=null;const a=document.activeElement;
  /* 0.4.194: its X and its button never sit on top of a button or box of the screen under it; it tries under, over, then off to each side */
  const put=(L,T)=>{L=Math.max(10,Math.min(L,W-w-10));T=Math.max(10,Math.min(T,H-h-10));n.style.left=Math.round(L)+'px';n.style.top=Math.round(T)+'px'};
  const clear=()=>[...n.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return [[r.left+2,r.top+2],[r.right-2,r.top+2],[r.left+2,r.bottom-2],[r.right-2,r.bottom-2],[(r.left+r.right)/2,(r.top+r.bottom)/2]].every(([px,py])=>!document.elementsFromPoint(px,py).some(e=>!n.contains(e)&&e.closest('button,a,input,select,textarea,[role=button],.acc,.chip')))});
+ /* 0.4.206: when the click was low on the screen, the note comes up in the middle of the page, up where it gets seen, not down at the bottom */
+ if(WIDE()&&y+14+h>H*.62){const c=(W-w)/2;for(const f of [.32,.4,.24,.48]){put(c,H*f);if(clear())return}put(c,H*.32);return}
  const tries=[[x-w/2,y+14],[x-w/2,y-h-22],[x-w-24,y+14],[x+24,y+14],[x-w-24,y-h-22],[x+24,y-h-22],[x-w/2,y+60],[x-w/2,y-h-70]];
  for(const [L,T] of tries){if(T+h>H-10||T<10)continue;put(L,T);if(clear())return}
  put(x-w/2,y+14>H-h-10?y-h-22:y+14)}
@@ -4244,8 +4247,8 @@ function rvMode(on){RV=!!on;$('fixSheet').classList.toggle('rv',RV);
 /* 0.4.204: the header says which accounts are in the list. RVA holds the ones picked; null is every account */
 let RVA=null;const rvShort=a=>{if(!a)return 'no account yet';const n=acctName(a),m=/(\d{4})$/.exec(n);return m?m[1]:n};
 function rvTitle(){const by={};FIXHIT.forEach(r=>{by[r.ac||'']=(by[r.ac||'']||0)+1});let K=Object.keys(by);if(!K.length&&RVA)K=RVA;
- K=K.slice().sort((a,b)=>(!a)-(!b)||(by[b]||0)-(by[a]||0)||acctName(a).localeCompare(acctName(b)));const L=K.map(rvShort),real=K.filter(Boolean).length;
- const t=!L.length?'':', '+(real?(real===1?'account ':'accounts '):'')+(L.length===1?L[0]:L.slice(0,-1).join(', ')+' and '+L[L.length-1]);
+ K=K.slice().sort((a,b)=>(!a)-(!b)||(by[b]||0)-(by[a]||0)||acctName(a).localeCompare(acctName(b)));const L=K.map(rvShort);
+ const t=!L.length?'':' \u2192 '+(L.length===1?L[0]:L.slice(0,-1).join(', ')+' and '+L[L.length-1]);
  $('fixTitle').innerHTML='Receipt review<span class="rvacc">'+esc(t)+'</span>';$('fixTitle').title='Receipt review'+t}
 /* the line already in the register this receipt goes with, if there is one he hasn't said no to */
 function rvMatch(x,no){if((no||cmpNoGet()).includes(x.id))return null;return (x.m||[]).find(m=>!x.acct||m.acct===x.acct)||null}
@@ -4281,7 +4284,7 @@ function rvBind(){if($('rvShowAll'))$('rvShowAll').onclick=()=>openRv();
  $('fixBody').querySelectorAll('[data-rvm]').forEach(b=>b.onclick=()=>{const r=FIXALL.find(x=>x.id===b.dataset.rvm);if(!r||!r._mt)return;
   CMPQ=[r.id];CMPI=0;CMPMI=Math.max(0,r._rc.m.indexOf(r._mt));document.body.appendChild($('ovCmp'));$('ovCmp').classList.add('show','rvtop');drawCmp();
   const pk=[r._rc.photo,r._rc.thumb].filter(k=>k&&!/\.pdf$/i.test(k));if(pk.length)picUrls(pk).then(()=>{if($('ovCmp').classList.contains('show')&&cmpCur())drawCmp()})})}
-function rvOk(msg,ok){$('fixErr').className='err'+(ok?' ok':'');$('fixErr').textContent=(ok?'\u2713 ':'')+msg;if(ok){clearTimeout(FIXOKT);FIXOKT=setTimeout(()=>{if($('fixErr').classList.contains('ok')){$('fixErr').className='err';$('fixErr').textContent=''}},8000)}}
+function rvOk(msg,ok){$('fixErr').className='err'+(ok?' ok':'');$('fixErr').textContent=(ok?'\u2713 ':'')+msg;if(ok){toast(msg);clearTimeout(FIXOKT);FIXOKT=setTimeout(()=>{if($('fixErr').classList.contains('ok')){$('fixErr').className='err';$('fixErr').textContent=''}},8000)}}
 /* Replace: every field goes in one call, so all the ticked receipts change or none do */
 async function rvSave(job){const set={},J=job.many||[job];J.forEach(j=>{set[j.k]=j.k==='a'?Math.abs(parseFloat(j.v)||0):j.v});$('fixOkGo').disabled=true;
  try{const n=await rpc('books_receipt_edit',{p_ids:job.ids,p_set:set}),was=FIXHIT.map(r=>r.id);
