@@ -425,7 +425,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .pstamp{position:absolute;right:18%;top:150px;transform:rotate(-14deg);border:4px double #c0262d;color:#c0262d;border-radius:8px;padding:4px 16px 6px;text-align:center;opacity:.82;pointer-events:none;mix-blend-mode:multiply}
 .pstamp .pw{font:900 44px/1 Arial Black,Arial,sans-serif;letter-spacing:.12em}.pstamp .pd{font:700 13px Arial,sans-serif;letter-spacing:.06em;margin-top:2px}
 #ovPic{align-items:center;background:rgba(0,0,0,.85)}
-#ovPic{flex-direction:column;align-items:center;justify-content:flex-start}#ovPic .picw{flex:1 1 auto;min-height:0;width:100%;overflow:auto;padding:0 12px 12px;text-align:center}#ovPic .picw.zoomed{cursor:grab}#ovPic .pich{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:10px 12px;color:#fff;font-size:17px;font-weight:600}#ovPic #picPct{min-width:58px;text-align:center}#ovPic .pz{width:52px;height:44px;border:0;border-radius:10px;background:#1471b3;color:#fff;font-size:30px;font-weight:700;line-height:1;cursor:pointer}#ovPic .pz:disabled{opacity:.4;cursor:default}
+#ovPic{flex-direction:column;align-items:center;justify-content:flex-start}#ovPic .picw{flex:1 1 auto;min-height:0;width:100%;overflow:auto;padding:0 12px 12px;text-align:center}#ovPic .picw.zoomed{cursor:grab}#ovPic .pich{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:10px 12px;color:#fff;font-size:17px;font-weight:600}#ovPic #picPct{min-width:58px;text-align:center}#ovPic .pz{width:52px;height:44px;border:0;border-radius:10px;background:#1471b3;color:#fff;font-size:30px;font-weight:700;line-height:1;cursor:pointer}#ovPic .pt{width:auto;padding:0 16px;font-size:16px}#ovPic .pt[hidden]{display:none}#ovPic .pz:disabled{opacity:.4;cursor:default}
 #ovPic img{display:inline-block;max-width:none;max-height:none;border-radius:8px;background:#fff;vertical-align:top;user-select:none}
 #ovPic .x{position:static;color:#16202c;background:#fff;border-radius:50%;width:44px;height:44px;font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;padding:0}
 #ovCR .sheet{max-width:860px;height:94vh}
@@ -829,7 +829,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div id="invPrint"></div>
 <div class="ov" id="ovPp"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="ppT"></h2><button class="x" data-close="ovPp" aria-label="Close">×</button></div><p class="impnote" style="margin:0 16px 8px">Pick one and it fills in everything but the amount.</p><div id="ppList"></div><div style="padding:8px 16px 18px"><button type="button" class="btn2" id="ppNew">Something new (Esc)</button></div></div></div>
 <div class="ov" id="ovRvp"><div class="sheet" style="max-width:460px"><div class="sh"><h2>Receipts to review</h2><button class="x" data-close="ovRvp" aria-label="Close">×</button></div><div id="rvpBody" style="overflow-y:auto;padding:6px 16px 0"></div><div style="padding:4px 16px 18px"><button type="button" class="btn2" data-close="ovRvp">Close</button></div></div></div>
-<div class="ov" id="ovPic"><div class="pich"><button type="button" class="pz" id="picOut" aria-label="Make the receipt smaller" title="Smaller">−</button><b id="picPct">100%</b><button type="button" class="pz" id="picIn" aria-label="Make the receipt bigger" title="Bigger">+</button><span id="picMsg">Press Esc or click anywhere to go back</span><button class="x" data-close="ovPic" aria-label="Close" title="Close (Esc)">×</button></div><div class="picw" id="picW"><img id="picImg" alt="Receipt" draggable="false"></div></div>
+<div class="ov" id="ovPic"><div class="pich"><button type="button" class="pz" id="picOut" aria-label="Make the receipt smaller" title="Smaller">−</button><b id="picPct">100%</b><button type="button" class="pz" id="picIn" aria-label="Make the receipt bigger" title="Bigger">+</button><button type="button" class="pz pt" id="picTr" hidden>Whole photo</button><span id="picMsg">Press Esc or click anywhere to go back</span><button class="x" data-close="ovPic" aria-label="Close" title="Close (Esc)">×</button></div><div class="picw" id="picW"><img id="picImg" alt="Receipt" draggable="false"></div></div>
 
 <!-- month picker -->
 <div class="ov" id="ovMon"><div class="sheet"><div class="sh"><h2 id="monTitle">Pick a month</h2><button class="x" data-close="ovMon">×</button></div><div class="sb clist" id="monList"></div></div></div>
@@ -925,7 +925,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 <div class="cmpft"><button class="btn" id="cwGoB">Add the wallet</button><button class="btn2" id="cwNo">Cancel</button></div></div></div>
 <div class="ov" id="ovCmp"><div class="sheet"><div class="sh"><h2 id="cmpT">Is this receipt for this line?</h2><button class="x" id="cmpX" aria-label="Close">×</button></div>
 <p class="cmpnote" id="cmpN"></p><div id="cmpBody"></div>
-<div class="cmpft"><button class="btn" id="cmpYes">Yes, put the receipt on it</button><button class="btn2" id="cmpNo">No, it's a different one</button><button class="btn2" id="cmpLater">Close, decide later</button></div></div></div>
+<div class="cmpft"><button class="btn" id="cmpYes">Yes, put the receipt on it</button><button class="btn2" id="cmpNo">No, it's a different one</button><button class="btn2" id="cmpDrop" title="The line in Books stays exactly as it is. The receipt goes to Deleted in Receipt Box, where you can bring it back for 90 days.">Don't attach, discard receipt</button><button class="btn2" id="cmpLater">Close, decide later</button></div></div></div>
  <div class="binnote">Lines you delete from a register land here and stay <span id="binKeep">90 days</span>. Bring it back puts a line back exactly the way it was. After that a line is gone for good.</div>
  <div class="binset"><label for="binDays">Keep deleted lines for</label><select class="inp" id="binDays"><option value="7">A week</option><option value="30">30 days</option><option value="90">90 days</option></select></div>
  <div class="sb" id="binBody"></div>
@@ -971,7 +971,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.224';
+const VERSION='0.4.225';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -980,6 +980,7 @@ const VERSION='0.4.224';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.225',d:'Dec 25, 2026',items:[['Receipt pictures are trimmed.','When you open a receipt picture, the counter or seat around it is trimmed off and the receipt is turned level, so it fills the window. It keeps every edge of the paper. If the edges are not clear, like white paper on a white counter, you get the whole photo.'],['One button switches it back.','Whole photo, at the top of the picture, shows it the way you took it, and Trim it brings the trimming back. Books remembers which one you picked. Your saved photos are never changed.'],['A fourth button when a receipt matches a line.','Don\'t attach, discard receipt leaves the line in Books exactly as it is and throws the receipt away. It goes to Deleted in Receipt Box, so you can bring it back for 90 days.']]},
  {v:'0.4.224',d:'Dec 25, 2026',items:[['Bank lines open in the same kind of window as your receipts.','Get new lines now brings them up in Bank review, with the same Find, Replace and Send to register as Receipt review. Payees Books knows come in with their usual category, tag and memo. Lines already in the register stay out, the same as before.'],['Nothing blows away.','After Replace the new category shows on the line and the line stays checked, ready to send. What you change on a line is remembered on this computer until you send or delete it, even if you close the window.'],['Send shows you what is going in.','It lists each line with its category first, tells you how many have no category, and warns you if you typed something in Replace and have not pressed Replace yet.'],['Delete, Split, Undo and Bring back are there too.','Undo shows after you send. A Receipt review button takes you to the receipts, and closing those brings the bank lines back.'],['A little picture shows where the lines came from.','The bank and the laptop for bank lines, a phone and the laptop for receipts.']]},
  {v:'0.4.223',d:'Dec 25, 2026',items:[['Lines stay checked after Replace in Transaction results.','They used to come unchecked as soon as the change went through, so you had to check them all again to change something else. Now they stay checked, the same as in Receipt review. Clear all takes the checks off.']]},
  {v:'0.4.222',d:'Dec 25, 2026',items:[['Change works on the lines you check.','In the bank lines window, checking lines by hand and typing a category or tag left the button at Change 0 lines unless you had used Find payee first. Now it counts the lines you checked, like Change 5 lines, and then turns into the green Send 5 lines to register. Split works on a line you check by hand too.'],['Change only touches lines you can see.','With Need a category or Already have one picked, Change leaves the lines that are not showing alone.'],['Uncheck a changed line and Send skips it.','After Change, taking the check off a line drops it from the green Send button.'],['Receipt review button in the bank lines window.','It sits on the bottom line and shows how many receipts are waiting for that account. Click it and Receipt review opens. The bank window waits at the bottom with everything as you left it, and comes back when you close Receipt review.'],['The bank window looks again when it comes back.','If a receipt you just sent covers a bank line, that line comes off the list so it does not go in twice.']]},
@@ -2101,8 +2102,9 @@ function drawCmp(){
   '<p class="cmpq">Yes puts the receipt picture on that line. No leaves the line alone and keeps the receipt in Receipts to review, to go in as a new line.</p><p class="err" id="cmpErr"></p>';
  /* 0.4.204: on a computer it zooms right here, so the line being compared stays in sight */
  $('cmpPic').onclick=()=>{if(WIDE()&&$('cmpPic').querySelector('img')){$('cmpPic').classList.toggle('fit');$('cmpPic').scrollTop=0}else showPic(x.photo)};
+ if(th&&!pdf)trimUrl(pk,th).then(t=>{const d=$('cmpPic');if(t===th||!d||cmpCur()!==x)return;d.style.backgroundImage="url('"+t+"')";const im=d.querySelector('img');if(im)im.src=t});
  if($('cmpNx'))$('cmpNx').onclick=()=>{CMPMI=(CMPMI+1)%x.m.length;drawCmp()};
- $('cmpYes').disabled=$('cmpNo').disabled=false;
+ $('cmpYes').disabled=$('cmpNo').disabled=$('cmpDrop').disabled=false;
 }
 async function cmpYes(){
  const x=cmpCur();if(!x||CMPBUSY)return;const m=x.m[CMPMI],g=rcGuess(x);CMPBUSY=true;$('cmpYes').disabled=$('cmpNo').disabled=true;
@@ -2114,12 +2116,20 @@ async function cmpYes(){
  }catch(e){$('cmpErr').textContent=e.message;$('cmpYes').disabled=$('cmpNo').disabled=false}
  finally{CMPBUSY=false}
 }
+/* 0.4.225: throw the receipt away and leave the line alone. It goes to Deleted in Receipt Box, not gone for good */
+async function cmpDrop(){
+ const x=cmpCur();if(!x||CMPBUSY)return;const B=['cmpYes','cmpNo','cmpDrop'];CMPBUSY=true;B.forEach(i=>$(i).disabled=true);
+ try{await rpc('rb_delete',{p_id:x.id});RCPTS=RCPTS.filter(r=>r.id!==x.id);delete RCX[x.id];CMPI++;CMPMI=0;
+  toast('Receipt discarded. The line in Books is unchanged. You can bring the receipt back from Deleted in Receipt Box.');drawCmp()}
+ catch(e){$('cmpErr').textContent=e.message;B.forEach(i=>$(i).disabled=false)}
+ finally{CMPBUSY=false}
+}
 function cmpNo(){
  const x=cmpCur();if(!x||CMPBUSY)return;cmpNoAdd(x.id);if(RCX[x.id])RCX[x.id].mode='new';
  toast('Left in Receipts to review, to go in as a new line.');CMPI++;CMPMI=0;drawCmp();
 }
 $('cwX').onclick=$('cwNo').onclick=()=>$('ovCw').classList.remove('show');$('cwGoB').onclick=cwGo;$('cwList').onkeydown=cwKey;$('cwName').oninput=()=>{$('cwName').dataset.own='1'};
-$('cmpYes').onclick=cmpYes;$('cmpNo').onclick=cmpNo;$('cmpX').onclick=$('cmpLater').onclick=cmpClose;
+$('cmpYes').onclick=cmpYes;$('cmpNo').onclick=cmpNo;$('cmpDrop').onclick=cmpDrop;$('cmpX').onclick=$('cmpLater').onclick=cmpClose;
 function rbBanner(){
  if(!RCPTS.length)return '';
  return '<button class="rbban" id="rbBan"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>'+RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' to review</b><small>From Receipt Box</small></div><span class="go">Review ›</span></button>';
@@ -2137,11 +2147,109 @@ async function picUrls(keys){
    (await r.json()||[]).forEach(x=>{if(x.signedURL)PICS[docKey(b,x.path)]=SB+'/storage/v1'+x.signedURL})}
  }catch(e){}
 }
+/* Find the sheet of paper in a photo. Returns a box around ALL of it (a curled edge is never cut) and how far to turn it to be level:
+   {x,y,w,h} are parts of the photo's width and height, a is degrees. null when it isn't sure, and then the photo is shown whole. */
+function paperFind(img){
+ const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height,k=Math.min(1,400/Math.max(W0,H0)),w=Math.max(8,Math.round(W0*k)),h=Math.max(8,Math.round(H0*k)),n=w*h;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);
+ const d=g.getImageData(0,0,w,h).data;let R=new Float32Array(n),G=new Float32Array(n),B=new Float32Array(n);
+ for(let i=0;i<n;i++){R[i]=d[i*4];G[i]=d[i*4+1];B[i]=d[i*4+2]}
+ const tmp=new Float32Array(n);
+ const blur=(A,r)=>{for(let y=0;y<h;y++){let s=0,m=0;const o=y*w;for(let x=-r;x<w;x++){if(x+r<w){s+=A[o+x+r];m++}if(x-r-1>=0){s-=A[o+x-r-1];m--}if(x>=0)tmp[o+x]=s/m}}
+  for(let x=0;x<w;x++){let s=0,m=0;for(let y=-r;y<h;y++){if(y+r<h){s+=tmp[(y+r)*w+x];m++}if(y-r-1>=0){s-=tmp[(y-r-1)*w+x];m--}if(y>=0)A[y*w+x]=s/m}}};
+ // widest-spot filter: lifts print off the paper before anything is measured
+ const mx=(A,r,s)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=-1e9;for(let q=Math.max(0,x-r);q<=Math.min(w-1,x+r);q++)v=Math.max(v,s*A[y*w+q]);tmp[y*w+x]=v}
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++){let v=-1e9;for(let q=Math.max(0,y-r);q<=Math.min(h-1,y+r);q++)v=Math.max(v,tmp[q*w+x]);A[y*w+x]=s*v}};
+ [R,G,B].forEach(A=>{blur(A,1);mx(A,3,1);mx(A,3,-1);blur(A,1)});
+ const L=new Float32Array(n),S=new Float32Array(n),YB=new Float32Array(n);
+ for(let i=0;i<n;i++){L[i]=.3*R[i]+.59*G[i]+.11*B[i];S[i]=(Math.max(R[i],G[i],B[i])-Math.min(R[i],G[i],B[i]))/(L[i]+20);YB[i]=(R[i]-B[i])/(L[i]+20)}
+ const otsu=(A,lo,hi)=>{const H=new Float64Array(256);for(let i=0;i<n;i++)H[Math.max(0,Math.min(255,((A[i]-lo)/(hi-lo)*255)|0))]++;let sum=0;for(let t=0;t<256;t++)sum+=t*H[t];let sB=0,wB=0,b=-1,T=128;
+  for(let t=0;t<256;t++){wB+=H[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*H[t];const v=wB*wF*((sB/wB-(sum-sB)/wF)**2);if(v>b){b=v;T=t}}return lo+(T+.5)/255*(hi-lo)};
+ const T0=otsu(L,0,255),TY=otsu(YB,-.6,.6),BL=L.slice();blur(BL,Math.round(Math.max(w,h)/6));
+ const masks=[],EG=9,GS=1.5,GM=.62,PE=11;
+ for(const t of [T0,T0-14,T0-28,T0+14,T0+28,T0+42])masks.push(i=>L[i]>t&&S[i]<.42);
+ for(const t of [4,10,18])masks.push(i=>L[i]>BL[i]+t&&S[i]<.42);
+ masks.push(i=>YB[i]>TY&&L[i]>T0-34&&S[i]<.42);
+ masks.push(i=>L[i]+140*(YB[i]-TY)>T0&&S[i]<.42);masks.push(i=>L[i]+140*(YB[i]-TY)>T0-14&&S[i]<.42);
+ const lab=new Int32Array(n),st=new Int32Array(n);let best=null;const seen=[];
+ const test=f=>{lab.fill(0);let cur=0;const comps=[];
+  for(let i=0;i<n;i++){if(lab[i]||!f(i))continue;cur++;let sp=0,m=0,cx=0,cy=0;st[sp++]=i;lab[i]=cur;
+   while(sp){const j=st[--sp];m++;const x=j%w,y=(j/w)|0;cx+=x;cy+=y;
+    if(x>0&&!lab[j-1]&&f(j-1)){lab[j-1]=cur;st[sp++]=j-1}if(x<w-1&&!lab[j+1]&&f(j+1)){lab[j+1]=cur;st[sp++]=j+1}
+    if(y>0&&!lab[j-w]&&f(j-w)){lab[j-w]=cur;st[sp++]=j-w}if(y<h-1&&!lab[j+w]&&f(j+w)){lab[j+w]=cur;st[sp++]=j+w}}
+   if(m>n*.05)comps.push([m,cur])}
+  comps.sort((a,b)=>b[0]-a[0]);comps.slice(0,2).forEach(([m,id])=>one(m,id))};
+ function one(m,id){
+  // thin whiskers hanging off the sheet (glare, a counter edge) don't count: keep pixels with solid company
+  const M=new Float32Array(n);for(let i=0;i<n;i++)M[i]=lab[i]===id?1:0;blur(M,3);
+  const P=[];let area=0;for(let y=0;y<h;y++){let a=-1,b=-1;for(let x=0;x<w;x++)if(M[y*w+x]>.5){if(a<0)a=x;b=x}if(a>=0){P.push([a,y],[b,y]);area+=b-a+1}}
+  if(P.length<40)return;
+  P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  const hull=lo.slice(0,-1).concat(up.slice(0,-1));let bx=null;
+  for(let a=-30;a<=30;a+=.5){const t=a*Math.PI/180,co=Math.cos(t),si=Math.sin(t);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+   for(const [x,y] of hull){const u=x*co+y*si,v=-x*si+y*co;if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}
+   const A=(x1-x0+1)*(y1-y0+1)*(1+Math.abs(a)*.0008);if(!bx||A<bx.A)bx={A,a,co,si,x0,x1:x1+1,y0,y1:y1+1}}
+  let bw=bx.x1-bx.x0,bh=bx.y1-bx.y0;const LG=bh>bw*1.25,WD=bw>bh*1.25;const fill=area/(bw*bh);if(Math.min(bw,bh)<Math.min(w,h)*.12||fill<.72)return;
+  const at=(u,v)=>{const x=u*bx.co-v*bx.si,y=u*bx.si+v*bx.co;return x<1||y<1||x>w-2||y>h-2?-1:(y|0)*w+(x|0)};
+  // A shadow across the sheet can fool the brightness test into stopping halfway. If both long edges keep going in line with the box, follow them to the real end
+  {const df=(a,b)=>[R[a]-R[b],G[a]-G[b],B[a]-B[b]],go=PQ=>{let k=0,t=0;const sx=[0,0,0];for(let s=2;s<=16;s+=2){let bst=0,bv=null,n0=0;for(const o of [-3,0,3]){const p=PQ(-4+o,s),q=PQ(5+o,s),a=at(p[0],p[1]),b=at(q[0],q[1]);if(a<0||b<0)continue;const v=df(a,b),m=v[0]*.4+v[1]*.45+v[2]*.15;n0++;if(m>bst){bst=m;bv=v}}
+     if(!n0)continue;t++;if(bst>EG){k++;for(let c=0;c<3;c++)sx[c]+=bv[c]/Math.hypot(bv[0],bv[1],bv[2])}}return t<4?0:Math.hypot(sx[0],sx[1],sx[2])/t};
+   const grow=(f1,f2,step)=>{let far=0,miss=0;for(let e=0;e<Math.max(w,h);e+=4){const a=go((o,s)=>f1(o,s+e)),b=go((o,s)=>f2(o,s+e));if(a+b>GS&&Math.min(a,b)>GM){far=e+16;miss=0}else if(++miss>2)break}return far};
+   const {x0:X0,x1:X1,y0:Y0,y1:Y1}=bx,dn=WD?0:grow((o,s)=>[X0-o,Y1+s],(o,s)=>[X1+o,Y1+s]),upw=WD?0:grow((o,s)=>[X0-o,Y0-s],(o,s)=>[X1+o,Y0-s]),rt=LG?0:grow((o,s)=>[X1+s,Y0-o],(o,s)=>[X1+s,Y1+o]),lf=LG?0:grow((o,s)=>[X0-s,Y0-o],(o,s)=>[X0-s,Y1+o]);
+   if(dn)bx.y1+=dn;if(upw)bx.y0-=upw;if(rt)bx.x1+=rt;if(lf)bx.x0-=lf;bw=bx.x1-bx.x0;bh=bx.y1-bx.y0;
+   if(dn+upw+rt+lf){const mu=(bx.x0+bx.x1)/2,mv=(bx.y0+bx.y1)/2;bx.x0=Math.max(bx.x0,mv*bx.si/bx.co);bx.x1=Math.min(bx.x1,(w+mv*bx.si)/bx.co);bx.y0=Math.max(bx.y0,-mu*bx.si/bx.co);bx.y1=Math.min(bx.y1,(h-mu*bx.si)/bx.co);bw=bx.x1-bx.x0;bh=bx.y1-bx.y0}}
+  // every side needs a real edge: paper inside, something else outside (or the side runs off the photo)
+  const side=(p,q)=>{let ok=0,tot=0,off=0;for(let i=1;i<40;i++){const f=i/40;tot++;let o=-1,oi=1e9,hit=false,isOff=false;
+    for(let s=3;s<=9;s+=2){const [ou,ov]=p(f,s);o=at(ou,ov);if(o<0){isOff=true;break}
+     for(let r=4;r<=Math.min(bw,bh)*.16+4;r+=3){const [iu,iv]=q(f,r),j=at(iu,iv);if(j<0)continue;const dl=L[j]-L[o],dy=Math.abs(YB[j]-YB[o])*130;if(dl>9||dl+dy>15&&dl>-4){hit=true;break}}
+     if(hit)break}
+    if(isOff){off++;ok++}else if(hit)ok++}return [ok/tot,off/tot]};
+  const e=[side((f,s)=>[bx.x0-s,bx.y0+f*bh],(f,s)=>[bx.x0+s,bx.y0+f*bh]),side((f,s)=>[bx.x1+s,bx.y0+f*bh],(f,s)=>[bx.x1-s,bx.y0+f*bh]),side((f,s)=>[bx.x0+f*bw,bx.y0-s],(f,s)=>[bx.x0+f*bw,bx.y0+s]),side((f,s)=>[bx.x0+f*bw,bx.y1+s],(f,s)=>[bx.x0+f*bw,bx.y1-s])];
+  const mn=Math.min(...e.map(z=>z[0])),off=e.filter(z=>z[1]>.6).length;if(mn<.7||off>2)return;
+  // last check: straight out past an end should look like what lies beside it. If it stands out from both sides, that is more paper, so don't trust this cut
+  {const med=q=>[R,G,B].map(A=>{const z=q.map(j=>A[j]).sort((x,y)=>x-y);return z[z.length>>1]}),pastEnd=(PQ,len)=>{let k=0,t=0;for(const s of [8,12,16,20]){const m=[],e1=[],e2=[];
+     for(let i=3;i<=17;i++){const p=PQ(len*i/20,s),j=at(p[0],p[1]);if(j>=0)m.push(j)}for(let r=7;r<=19;r+=3){let p=PQ(-r,s),j=at(p[0],p[1]);if(j>=0)e1.push(j);p=PQ(len+r,s);j=at(p[0],p[1]);if(j>=0)e2.push(j)}
+     if(m.length<10||e1.length<3||e2.length<3)continue;t++;const M=med(m),d1=M.map((z,c)=>z-med(e1)[c]),d2=M.map((z,c)=>z-med(e2)[c]),n1=Math.hypot(...d1),n2=Math.hypot(...d2);
+     if(n1>PE&&n2>PE&&(d1[0]*d2[0]+d1[1]*d2[1]+d1[2]*d2[2])>.6*n1*n2)k++}return t>1&&k>=t*.75};
+   if(!WD&&(pastEnd((u,s)=>[bx.x0+u,bx.y1+s],bw)||pastEnd((u,s)=>[bx.x0+u,bx.y0-s],bw))||!LG&&(pastEnd((v,s)=>[bx.x1+s,bx.y0+v],bh)||pastEnd((v,s)=>[bx.x0-s,bx.y0+v],bh)))return}
+  // the middle of the photo should be on the sheet, more or less
+  const mu=w/2*bx.co+h/2*bx.si,mv=-w/2*bx.si+h/2*bx.co,pad=.12;if(mu<bx.x0-bw*pad||mu>bx.x1+bw*pad||mv<bx.y0-bh*pad||mv>bx.y1+bh*pad)return;
+  const all=bw*bh/n;if(all<.06)return;
+  const sc=fill*1.2+mn+e.reduce((t,z)=>t+z[0],0)/4-off*.25+Math.min(.5,all)*.6;
+  seen.push({sc,bx,bw,bh,fill,mn,off,all});if(!best||sc>best.sc)best=seen[seen.length-1]}
+ masks.forEach(test);
+ if(!best)return null;
+ // two good answers that disagree: take the bigger one when it holds the smaller, so nothing is lost
+ for(const s of seen)if(s.sc>best.sc-.25&&s.all>best.all*1.04&&s.all<best.all*1.6)best=s;
+ if(best.all>.97)return null;
+ const b=best.bx,m=Math.max(2,Math.min(best.bw,best.bh)*.018);let x0=b.x0-m,x1=b.x1+m,y0=b.y0-m,y1=b.y1+m;
+ // the margin stops at the edge of the photo
+ {const mu=(x0+x1)/2,mv=(y0+y1)/2;x0=Math.max(x0,(mv*b.si)/b.co);x1=Math.min(x1,(w+mv*b.si)/b.co);y0=Math.max(y0,(-mu*b.si)/b.co);y1=Math.min(y1,(h-mu*b.si)/b.co)}
+ const cu=(x0+x1)/2,cv=(y0+y1)/2;
+ const r=v=>Math.round(v*1e4)/1e4;return {cx:r((cu*b.co-cv*b.si)/w),cy:r((cu*b.si+cv*b.co)/h),w:r((x1-x0)/w),h:r((y1-y0)/h),a:b.a}}
+/* the cut: turned level and boxed, never stretched or squeezed. w is in photo widths, h in photo heights */
+function paperCut(img,P,max){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,pw=P.w*W,ph=P.h*H,q=Math.min(1,max/Math.max(pw,ph)),c=document.createElement('canvas');c.width=Math.round(pw*q);c.height=Math.round(ph*q);
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.translate(c.width/2,c.height/2);g.scale(q,q);g.rotate(-P.a*Math.PI/180);g.drawImage(img,-P.cx*W,-P.cy*H);return c}
+/* Only what shows on the screen is trimmed. The saved photo is never touched, and the reader still reads the whole one.
+   One switch for Books and Receipt Box on this device: show receipts trimmed, or show the whole photo. */
+const TRIMC={},trimOn=()=>{try{return localStorage.getItem('rc_trim')!=='0'}catch(_){return true}},trimSet=v=>{try{localStorage.setItem('rc_trim',v?'1':'0')}catch(_){}};
+/* gives back the trimmed picture, or the photo as it is when trimming is off or the paper's edges aren't clear */
+async function trimUrl(key,u){if(!u||!trimOn()||!/\.(jpe?g|png|webp)$/i.test(String(key||'')))return u;
+ if(!TRIMC[key])TRIMC[key]=(async()=>{try{const r=await fetch(u);if(!r.ok){delete TRIMC[key];return null}const b=URL.createObjectURL(await r.blob()),im=new Image();
+   try{await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=b});const P=paperFind(im);if(!P)return null;const c=paperCut(im,P,2600),o=await new Promise(z=>c.toBlob(z,'image/jpeg',.9));return o?URL.createObjectURL(o):null}
+   finally{URL.revokeObjectURL(b)}}catch(_){delete TRIMC[key];return null}})();
+ return (await TRIMC[key])||u}
+let PICK1=null;
 async function showPic(key){
  await picUrls([key]);const u=PICS[key];if(!u){toast('Couldn\'t open that file');return}
  if(!/\.(jpe?g|png|webp|gif|heic)$/i.test(key)){window.open(u,'_blank','noopener');return}
- $('picImg').style.width='';PICZ=1;$('picImg').onload=()=>picZoom(1);$('picImg').src=u;$('ovPic').classList.add('show');picZoom(1);
+ $('picImg').style.width='';PICZ=1;$('picImg').onload=()=>picZoom(1);PICK1=key;$('picImg').src=u;$('ovPic').classList.add('show');picZoom(1);picTrim();
 }
+/* the photo comes up right away and the trimmed one takes its place a moment later */
+async function picTrim(){const k=PICK1,u=PICS[k],b=$('picTr');b.hidden=false;b.textContent=trimOn()?'Whole photo':'Trim it';b.title=trimOn()?'Show the photo the way it was taken':'Trim off what is around the receipt';
+ const t=await trimUrl(k,u);if(PICK1!==k||!$('ovPic').classList.contains('show'))return;if(trimOn()&&t===u)b.hidden=true;if($('picImg').getAttribute('src')!==t)$('picImg').src=t}
 /* 0.4.205: plus and minus on the receipt picture. The bar stays put at the top; only the receipt grows. 100% is the whole receipt on the screen */
 let PICZ=1;
 function picZoom(z,cx,cy){const im=$('picImg'),w=$('picW'),was=PICZ;PICZ=Math.max(1,Math.min(8,z));$('picPct').textContent=Math.round(PICZ*100)+'%';$('picOut').disabled=PICZ<=1;$('picIn').disabled=PICZ>=8;
@@ -2149,6 +2257,7 @@ function picZoom(z,cx,cy){const im=$('picImg'),w=$('picW'),was=PICZ;PICZ=Math.ma
  if(!im.naturalWidth)return;const aw=w.clientWidth-24,ah=w.clientHeight-14,fit=Math.min(aw,ah*im.naturalWidth/im.naturalHeight);
  const r=w.getBoundingClientRect();cx=cx==null?w.clientWidth/2:cx-r.left;cy=cy==null?w.clientHeight/2:cy-r.top;const k=PICZ/was,sx=w.scrollLeft,sy=w.scrollTop;
  im.style.width=Math.round(fit*PICZ)+'px';if(PICZ===1){w.scrollTop=w.scrollLeft=0}else{w.scrollLeft=(sx+cx)*k-cx;w.scrollTop=(sy+cy)*k-cy}}
+$('picTr').onclick=e=>{e.stopPropagation();trimSet(!trimOn());picTrim();if($('ovCmp').classList.contains('show'))drawCmp()};
 $('picIn').onclick=e=>{e.stopPropagation();picZoom(PICZ*1.25)};$('picOut').onclick=e=>{e.stopPropagation();picZoom(PICZ/1.25<1.05?1:PICZ/1.25)};
 /* Ctrl and plus, Ctrl and minus, Ctrl and the wheel, or two fingers on the touchpad size the receipt too, not the page behind it */
 $('ovPic').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const z=PICZ*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))/120);picZoom(z<1.04?1:z,e.clientX,e.clientY)},{passive:false});

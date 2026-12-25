@@ -155,7 +155,7 @@ input[type=file]{display:none}
 .onenav{display:flex;justify-content:space-between;align-items:center;margin:0 8px 10px 0;font-weight:800;font-size:17px}.onenav button{min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-weight:800;font-size:16px}.onenav button:disabled{opacity:.35}
 .onebtn{display:flex;gap:10px;margin-top:12px}.onebtn .save{flex:2;margin:0}.onebtn .lked{flex:1}
 .lkpic{width:100%;max-height:52vh;overflow-y:auto;background:#000;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.lkimg{display:block;width:100%;height:auto}
+.trsw{margin-top:8px;border:1px solid #9db4cc;background:#fff;color:#0e5a91;border-radius:9px;padding:9px 16px;font:inherit;font-weight:700}.lkimg{display:block;width:100%;height:auto}
 .lkv{min-width:0;padding:8px 0 0 10px!important}.lkv .rpt{margin:0;padding:2px 10px 6px;border-radius:10px}.lkv .rp{display:block;padding:5px 0;font-size:15px}.lkv .rp span{display:block;font-size:12px}.lkv .rp b{display:block;text-align:left;font-size:16px;overflow-wrap:anywhere}
 .lkc .dupwarn{margin:0 0 8px}.rbflag b{color:#c0392b}.rbnote{font-size:14px;color:#6b5a4a;margin-top:4px}.lkv{padding-top:2px}.lkl{font-size:16px;font-weight:700;padding:3px 0;overflow-wrap:anywhere}.lkl.st{font-size:19px;font-weight:800}.lkl.am{font-size:20px;font-weight:800}.lkl.to{font-size:14px;color:var(--mute);font-weight:600}
 .lkb{display:flex;gap:10px;margin-top:10px}.lkb>*{flex:1;justify-content:center;text-align:center}.lkchk{display:flex;align-items:center;gap:8px;padding:10px;border:2px solid var(--ok);border-radius:14px;font-size:19px;font-weight:800;background:#fff}.lkchk input{width:26px;height:26px}
@@ -375,8 +375,9 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.58';
+const VERSION='0.1.59';
 const NEWS=[
+ {v:'0.1.59',d:'Dec 25, 2026',items:[['Receipt pictures are trimmed, done a new way.','When you open a receipt picture, the counter or seat around it is trimmed off and the receipt is turned level, so it fills the window. It keeps every edge of the paper. If the edges are not clear, like white paper on a white counter, you get the whole photo. It no longer squeezes a curled receipt into a square, which is what cut the sides off last time.'],['Whole photo button.','It sits under the picture on an open receipt and shows it the way you took it. Trim it brings the trimming back. Your saved photos are never changed, and the reader still reads the whole photo.']]},
  {v:'0.1.58',d:'Dec 25, 2026',items:[
   ['Sending a batch doesn\'t get stuck.','If one of the receipts you picked is already in Books, that one stays in the box and the rest keep going. When it is done it tells you which one stayed. It used to stop on the first one and wait.'],
   ['The already-in-Books question is always in front.','When you send one receipt by itself and its invoice is already in Books, the question comes up on top of everything.']]},
@@ -1568,7 +1569,7 @@ async function drawLook(){
  $('lkList').querySelectorAll('.lkc').forEach(el=>{const id=el.dataset.id,r=REC.find(x=>x.id===id);
   const cb=el.querySelector('input[type=checkbox]');if(cb)cb.onchange=()=>{if(cb.checked)LKC.add(id);else LKC.delete(id);el.classList.toggle('on',cb.checked);lkCount()};
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{LKF[id]=b.dataset.f==='1';el.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))});
-  const im=el.querySelector('.lkimg');if(im)im.onclick=()=>viewRec(r);
+  const im=el.querySelector('.lkimg');if(im){im.onclick=()=>viewRec(r);trimInto(im,lkP(r))}
   el.querySelector('.lked').onclick=()=>openRec(id);
   const g=el.querySelector('.onegood');if(g)g.onclick=async()=>{
    if(+r.gallons>0&&r.fill==null&&LKF[id]==null){toast('Answer Fill-up? Yes or No first');return}
@@ -1636,7 +1637,7 @@ async function openRec(id,refresh){
  const opt=(arr,v)=>'<option value=""></option>'+arr.map(a=>'<option'+(a===v?' selected':'')+'>'+a+'</option>').join('')+(v&&!arr.includes(v)?'<option selected>'+esc(v)+'</option>':'');
  const fld=(k,lab,v,type,extra)=>'<div class="f"><label for="f_'+k+'">'+lab+'</label><input id="f_'+k+'" type="'+(type||'text')+'" value="'+esc(v??'')+'" '+(extra||'')+'></div>';
  $('recBody').innerHTML=
-  (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" id="recImg" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'<button class="from" id="recImg" type="button" style="border:0;background:none">Show the pages</button>')+'<div class="hint">Tap the picture to see every page</div>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger</div>')+
+  (pdf?(r.thumb_path&&THUMBS[r.thumb_path]?'<img class="photo" id="recImg" src="'+THUMBS[r.thumb_path]+'" alt="First page">':'<button class="from" id="recImg" type="button" style="border:0;background:none">Show the pages</button>')+'<div class="hint">Tap the picture to see every page</div>':'<img class="photo" id="recImg" src="'+src+'" alt="Receipt"><div class="hint">Tap the picture to make it bigger<br><button type="button" class="trsw" id="recTr">'+(trimOn()?'Whole photo':'Trim it')+'</button></div>')+
   ((!r.sent_at&&!r.txn_id&&dupOf(r))?'<div class="dupwarn"><b>Looks like the same receipt twice.</b> Another '+esc(r.store)+' receipt for '+money(+r.amount)+' on '+fd(day(r))+' is already in the box.<button class="del" id="recDup">Delete this copy</button></div>':'')+
   (r.txn_id?'<div class="hint"><span class="tag ok">✓ This receipt is in Books</span></div>':delInBooks(r)?'<div class="delrow big">'+delBtn(r,true)+'</div>':r.books_skip?'<div class="dupwarn back"><b>'+backLab(r)+'.</b> '+(+r.books_back>1?'Books has sent this one back '+(+r.books_back)+' times.':'You clicked Not for Books on this one, so it isn\'t on the Books list.')+'<button class="del" id="recUnskip">Send to Books after all</button></div>':r.sent_at?'<div class="hint"><span class="tag ok">✓ Sent to '+sendTo(r)+'</span></div>':'')+
   (r.status==='reading'?'<div class="rpt" id="rdBusy"><div class="hint"><span class="tag busy">Reading the receipt…</span><br>What it reads will show right here.</div><div class="row"><button id="rdSelf">Fill it in myself</button></div></div>':r.status==='failed'?'<div class="hint"><span class="tag bad">Couldn\'t read it — fill in what you need, or try Read again</span></div>':'')+
@@ -1666,6 +1667,7 @@ async function openRec(id,refresh){
   catch(e){b.disabled=false;toast('Didn\'t save: '+e.message)}};
  if($('rpClose'))$('rpClose').onclick=()=>history.back();
  if($('recImg'))$('recImg').onclick=()=>viewRec(r);
+ if($('recTr')){trimInto($('recImg'),r.photo_path);$('recTr').onclick=()=>{trimSet(!trimOn());$('recTr').textContent=trimOn()?'Whole photo':'Trim it';$('recImg').src=src;trimInto($('recImg'),r.photo_path)}}
  $('f_category').onchange=()=>{const n=$('f_category').value==='__new';$('newCat').hidden=!n;if(n)$('nc_name').focus()};
  $('nc_add').onclick=async()=>{const nm=$('nc_name').value.trim();if(!nm){toast('Type a name for the new category');return}
   try{const id=await rpc('cats_add',{p_name:nm,p_parent:$('nc_parent').value||null,p_side:''});await loadCats();$('f_category').innerHTML=catOptions(id,'');$('newCat').hidden=true;toast('Added '+catPath(id)+' — it\'s in Books too')}catch(e){toast('Couldn\'t add it: '+e.message)}};
@@ -1735,8 +1737,103 @@ async function pdfPages(url,key){if(PDFPG[key])return PDFPG[key];
  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),sc=Math.min(2.5,1400/vp.width),v=pg.getViewport({scale:sc}),c=document.createElement('canvas');
   c.width=Math.round(v.width);c.height=Math.round(v.height);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;out.push(c.toDataURL('image/jpeg',.85))}
  return PDFPG[key]=out}
+/* Find the sheet of paper in a photo. Returns a box around ALL of it (a curled edge is never cut) and how far to turn it to be level:
+   {x,y,w,h} are parts of the photo's width and height, a is degrees. null when it isn't sure, and then the photo is shown whole. */
+function paperFind(img){
+ const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height,k=Math.min(1,400/Math.max(W0,H0)),w=Math.max(8,Math.round(W0*k)),h=Math.max(8,Math.round(H0*k)),n=w*h;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h);
+ const d=g.getImageData(0,0,w,h).data;let R=new Float32Array(n),G=new Float32Array(n),B=new Float32Array(n);
+ for(let i=0;i<n;i++){R[i]=d[i*4];G[i]=d[i*4+1];B[i]=d[i*4+2]}
+ const tmp=new Float32Array(n);
+ const blur=(A,r)=>{for(let y=0;y<h;y++){let s=0,m=0;const o=y*w;for(let x=-r;x<w;x++){if(x+r<w){s+=A[o+x+r];m++}if(x-r-1>=0){s-=A[o+x-r-1];m--}if(x>=0)tmp[o+x]=s/m}}
+  for(let x=0;x<w;x++){let s=0,m=0;for(let y=-r;y<h;y++){if(y+r<h){s+=tmp[(y+r)*w+x];m++}if(y-r-1>=0){s-=tmp[(y-r-1)*w+x];m--}if(y>=0)A[y*w+x]=s/m}}};
+ // widest-spot filter: lifts print off the paper before anything is measured
+ const mx=(A,r,s)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=-1e9;for(let q=Math.max(0,x-r);q<=Math.min(w-1,x+r);q++)v=Math.max(v,s*A[y*w+q]);tmp[y*w+x]=v}
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++){let v=-1e9;for(let q=Math.max(0,y-r);q<=Math.min(h-1,y+r);q++)v=Math.max(v,tmp[q*w+x]);A[y*w+x]=s*v}};
+ [R,G,B].forEach(A=>{blur(A,1);mx(A,3,1);mx(A,3,-1);blur(A,1)});
+ const L=new Float32Array(n),S=new Float32Array(n),YB=new Float32Array(n);
+ for(let i=0;i<n;i++){L[i]=.3*R[i]+.59*G[i]+.11*B[i];S[i]=(Math.max(R[i],G[i],B[i])-Math.min(R[i],G[i],B[i]))/(L[i]+20);YB[i]=(R[i]-B[i])/(L[i]+20)}
+ const otsu=(A,lo,hi)=>{const H=new Float64Array(256);for(let i=0;i<n;i++)H[Math.max(0,Math.min(255,((A[i]-lo)/(hi-lo)*255)|0))]++;let sum=0;for(let t=0;t<256;t++)sum+=t*H[t];let sB=0,wB=0,b=-1,T=128;
+  for(let t=0;t<256;t++){wB+=H[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*H[t];const v=wB*wF*((sB/wB-(sum-sB)/wF)**2);if(v>b){b=v;T=t}}return lo+(T+.5)/255*(hi-lo)};
+ const T0=otsu(L,0,255),TY=otsu(YB,-.6,.6),BL=L.slice();blur(BL,Math.round(Math.max(w,h)/6));
+ const masks=[],EG=9,GS=1.5,GM=.62,PE=11;
+ for(const t of [T0,T0-14,T0-28,T0+14,T0+28,T0+42])masks.push(i=>L[i]>t&&S[i]<.42);
+ for(const t of [4,10,18])masks.push(i=>L[i]>BL[i]+t&&S[i]<.42);
+ masks.push(i=>YB[i]>TY&&L[i]>T0-34&&S[i]<.42);
+ masks.push(i=>L[i]+140*(YB[i]-TY)>T0&&S[i]<.42);masks.push(i=>L[i]+140*(YB[i]-TY)>T0-14&&S[i]<.42);
+ const lab=new Int32Array(n),st=new Int32Array(n);let best=null;const seen=[];
+ const test=f=>{lab.fill(0);let cur=0;const comps=[];
+  for(let i=0;i<n;i++){if(lab[i]||!f(i))continue;cur++;let sp=0,m=0,cx=0,cy=0;st[sp++]=i;lab[i]=cur;
+   while(sp){const j=st[--sp];m++;const x=j%w,y=(j/w)|0;cx+=x;cy+=y;
+    if(x>0&&!lab[j-1]&&f(j-1)){lab[j-1]=cur;st[sp++]=j-1}if(x<w-1&&!lab[j+1]&&f(j+1)){lab[j+1]=cur;st[sp++]=j+1}
+    if(y>0&&!lab[j-w]&&f(j-w)){lab[j-w]=cur;st[sp++]=j-w}if(y<h-1&&!lab[j+w]&&f(j+w)){lab[j+w]=cur;st[sp++]=j+w}}
+   if(m>n*.05)comps.push([m,cur])}
+  comps.sort((a,b)=>b[0]-a[0]);comps.slice(0,2).forEach(([m,id])=>one(m,id))};
+ function one(m,id){
+  // thin whiskers hanging off the sheet (glare, a counter edge) don't count: keep pixels with solid company
+  const M=new Float32Array(n);for(let i=0;i<n;i++)M[i]=lab[i]===id?1:0;blur(M,3);
+  const P=[];let area=0;for(let y=0;y<h;y++){let a=-1,b=-1;for(let x=0;x<w;x++)if(M[y*w+x]>.5){if(a<0)a=x;b=x}if(a>=0){P.push([a,y],[b,y]);area+=b-a+1}}
+  if(P.length<40)return;
+  P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  const hull=lo.slice(0,-1).concat(up.slice(0,-1));let bx=null;
+  for(let a=-30;a<=30;a+=.5){const t=a*Math.PI/180,co=Math.cos(t),si=Math.sin(t);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+   for(const [x,y] of hull){const u=x*co+y*si,v=-x*si+y*co;if(u<x0)x0=u;if(u>x1)x1=u;if(v<y0)y0=v;if(v>y1)y1=v}
+   const A=(x1-x0+1)*(y1-y0+1)*(1+Math.abs(a)*.0008);if(!bx||A<bx.A)bx={A,a,co,si,x0,x1:x1+1,y0,y1:y1+1}}
+  let bw=bx.x1-bx.x0,bh=bx.y1-bx.y0;const LG=bh>bw*1.25,WD=bw>bh*1.25;const fill=area/(bw*bh);if(Math.min(bw,bh)<Math.min(w,h)*.12||fill<.72)return;
+  const at=(u,v)=>{const x=u*bx.co-v*bx.si,y=u*bx.si+v*bx.co;return x<1||y<1||x>w-2||y>h-2?-1:(y|0)*w+(x|0)};
+  // A shadow across the sheet can fool the brightness test into stopping halfway. If both long edges keep going in line with the box, follow them to the real end
+  {const df=(a,b)=>[R[a]-R[b],G[a]-G[b],B[a]-B[b]],go=PQ=>{let k=0,t=0;const sx=[0,0,0];for(let s=2;s<=16;s+=2){let bst=0,bv=null,n0=0;for(const o of [-3,0,3]){const p=PQ(-4+o,s),q=PQ(5+o,s),a=at(p[0],p[1]),b=at(q[0],q[1]);if(a<0||b<0)continue;const v=df(a,b),m=v[0]*.4+v[1]*.45+v[2]*.15;n0++;if(m>bst){bst=m;bv=v}}
+     if(!n0)continue;t++;if(bst>EG){k++;for(let c=0;c<3;c++)sx[c]+=bv[c]/Math.hypot(bv[0],bv[1],bv[2])}}return t<4?0:Math.hypot(sx[0],sx[1],sx[2])/t};
+   const grow=(f1,f2,step)=>{let far=0,miss=0;for(let e=0;e<Math.max(w,h);e+=4){const a=go((o,s)=>f1(o,s+e)),b=go((o,s)=>f2(o,s+e));if(a+b>GS&&Math.min(a,b)>GM){far=e+16;miss=0}else if(++miss>2)break}return far};
+   const {x0:X0,x1:X1,y0:Y0,y1:Y1}=bx,dn=WD?0:grow((o,s)=>[X0-o,Y1+s],(o,s)=>[X1+o,Y1+s]),upw=WD?0:grow((o,s)=>[X0-o,Y0-s],(o,s)=>[X1+o,Y0-s]),rt=LG?0:grow((o,s)=>[X1+s,Y0-o],(o,s)=>[X1+s,Y1+o]),lf=LG?0:grow((o,s)=>[X0-s,Y0-o],(o,s)=>[X0-s,Y1+o]);
+   if(dn)bx.y1+=dn;if(upw)bx.y0-=upw;if(rt)bx.x1+=rt;if(lf)bx.x0-=lf;bw=bx.x1-bx.x0;bh=bx.y1-bx.y0;
+   if(dn+upw+rt+lf){const mu=(bx.x0+bx.x1)/2,mv=(bx.y0+bx.y1)/2;bx.x0=Math.max(bx.x0,mv*bx.si/bx.co);bx.x1=Math.min(bx.x1,(w+mv*bx.si)/bx.co);bx.y0=Math.max(bx.y0,-mu*bx.si/bx.co);bx.y1=Math.min(bx.y1,(h-mu*bx.si)/bx.co);bw=bx.x1-bx.x0;bh=bx.y1-bx.y0}}
+  // every side needs a real edge: paper inside, something else outside (or the side runs off the photo)
+  const side=(p,q)=>{let ok=0,tot=0,off=0;for(let i=1;i<40;i++){const f=i/40;tot++;let o=-1,oi=1e9,hit=false,isOff=false;
+    for(let s=3;s<=9;s+=2){const [ou,ov]=p(f,s);o=at(ou,ov);if(o<0){isOff=true;break}
+     for(let r=4;r<=Math.min(bw,bh)*.16+4;r+=3){const [iu,iv]=q(f,r),j=at(iu,iv);if(j<0)continue;const dl=L[j]-L[o],dy=Math.abs(YB[j]-YB[o])*130;if(dl>9||dl+dy>15&&dl>-4){hit=true;break}}
+     if(hit)break}
+    if(isOff){off++;ok++}else if(hit)ok++}return [ok/tot,off/tot]};
+  const e=[side((f,s)=>[bx.x0-s,bx.y0+f*bh],(f,s)=>[bx.x0+s,bx.y0+f*bh]),side((f,s)=>[bx.x1+s,bx.y0+f*bh],(f,s)=>[bx.x1-s,bx.y0+f*bh]),side((f,s)=>[bx.x0+f*bw,bx.y0-s],(f,s)=>[bx.x0+f*bw,bx.y0+s]),side((f,s)=>[bx.x0+f*bw,bx.y1+s],(f,s)=>[bx.x0+f*bw,bx.y1-s])];
+  const mn=Math.min(...e.map(z=>z[0])),off=e.filter(z=>z[1]>.6).length;if(mn<.7||off>2)return;
+  // last check: straight out past an end should look like what lies beside it. If it stands out from both sides, that is more paper, so don't trust this cut
+  {const med=q=>[R,G,B].map(A=>{const z=q.map(j=>A[j]).sort((x,y)=>x-y);return z[z.length>>1]}),pastEnd=(PQ,len)=>{let k=0,t=0;for(const s of [8,12,16,20]){const m=[],e1=[],e2=[];
+     for(let i=3;i<=17;i++){const p=PQ(len*i/20,s),j=at(p[0],p[1]);if(j>=0)m.push(j)}for(let r=7;r<=19;r+=3){let p=PQ(-r,s),j=at(p[0],p[1]);if(j>=0)e1.push(j);p=PQ(len+r,s);j=at(p[0],p[1]);if(j>=0)e2.push(j)}
+     if(m.length<10||e1.length<3||e2.length<3)continue;t++;const M=med(m),d1=M.map((z,c)=>z-med(e1)[c]),d2=M.map((z,c)=>z-med(e2)[c]),n1=Math.hypot(...d1),n2=Math.hypot(...d2);
+     if(n1>PE&&n2>PE&&(d1[0]*d2[0]+d1[1]*d2[1]+d1[2]*d2[2])>.6*n1*n2)k++}return t>1&&k>=t*.75};
+   if(!WD&&(pastEnd((u,s)=>[bx.x0+u,bx.y1+s],bw)||pastEnd((u,s)=>[bx.x0+u,bx.y0-s],bw))||!LG&&(pastEnd((v,s)=>[bx.x1+s,bx.y0+v],bh)||pastEnd((v,s)=>[bx.x0-s,bx.y0+v],bh)))return}
+  // the middle of the photo should be on the sheet, more or less
+  const mu=w/2*bx.co+h/2*bx.si,mv=-w/2*bx.si+h/2*bx.co,pad=.12;if(mu<bx.x0-bw*pad||mu>bx.x1+bw*pad||mv<bx.y0-bh*pad||mv>bx.y1+bh*pad)return;
+  const all=bw*bh/n;if(all<.06)return;
+  const sc=fill*1.2+mn+e.reduce((t,z)=>t+z[0],0)/4-off*.25+Math.min(.5,all)*.6;
+  seen.push({sc,bx,bw,bh,fill,mn,off,all});if(!best||sc>best.sc)best=seen[seen.length-1]}
+ masks.forEach(test);
+ if(!best)return null;
+ // two good answers that disagree: take the bigger one when it holds the smaller, so nothing is lost
+ for(const s of seen)if(s.sc>best.sc-.25&&s.all>best.all*1.04&&s.all<best.all*1.6)best=s;
+ if(best.all>.97)return null;
+ const b=best.bx,m=Math.max(2,Math.min(best.bw,best.bh)*.018);let x0=b.x0-m,x1=b.x1+m,y0=b.y0-m,y1=b.y1+m;
+ // the margin stops at the edge of the photo
+ {const mu=(x0+x1)/2,mv=(y0+y1)/2;x0=Math.max(x0,(mv*b.si)/b.co);x1=Math.min(x1,(w+mv*b.si)/b.co);y0=Math.max(y0,(-mu*b.si)/b.co);y1=Math.min(y1,(h-mu*b.si)/b.co)}
+ const cu=(x0+x1)/2,cv=(y0+y1)/2;
+ const r=v=>Math.round(v*1e4)/1e4;return {cx:r((cu*b.co-cv*b.si)/w),cy:r((cu*b.si+cv*b.co)/h),w:r((x1-x0)/w),h:r((y1-y0)/h),a:b.a}}
+/* the cut: turned level and boxed, never stretched or squeezed. w is in photo widths, h in photo heights */
+function paperCut(img,P,max){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,pw=P.w*W,ph=P.h*H,q=Math.min(1,max/Math.max(pw,ph)),c=document.createElement('canvas');c.width=Math.round(pw*q);c.height=Math.round(ph*q);
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.translate(c.width/2,c.height/2);g.scale(q,q);g.rotate(-P.a*Math.PI/180);g.drawImage(img,-P.cx*W,-P.cy*H);return c}
+/* Only what shows on the screen is trimmed. The saved photo is never touched, and the reader still reads the whole one.
+   One switch for Books and Receipt Box on this device: show receipts trimmed, or show the whole photo. */
+const TRIMC={},trimOn=()=>{try{return localStorage.getItem('rc_trim')!=='0'}catch(_){return true}},trimSet=v=>{try{localStorage.setItem('rc_trim',v?'1':'0')}catch(_){}};
+/* gives back the trimmed picture, or the photo as it is when trimming is off or the paper's edges aren't clear */
+async function trimUrl(key,u){if(!u||!trimOn()||!/\.(jpe?g|png|webp)$/i.test(String(key||'')))return u;
+ if(!TRIMC[key])TRIMC[key]=(async()=>{try{const r=await fetch(u);if(!r.ok){delete TRIMC[key];return null}const b=URL.createObjectURL(await r.blob()),im=new Image();
+   try{await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=b});const P=paperFind(im);if(!P)return null;const c=paperCut(im,P,2600),o=await new Promise(z=>c.toBlob(z,'image/jpeg',.9));return o?URL.createObjectURL(o):null}
+   finally{URL.revokeObjectURL(b)}}catch(_){delete TRIMC[key];return null}})();
+ return (await TRIMC[key])||u}
+function trimInto(im,key){if(!im||!key)return;const u=im.getAttribute('src');trimUrl(key,u).then(t=>{if(im.isConnected&&im.getAttribute('src')===u&&t!==u)im.src=t})}
 async function viewRec(r){if(!r||!r.photo_path)return;await signUrls([r.photo_path]);const src=THUMBS[r.photo_path];if(!src){toast('Couldn\'t load the picture');return}
- if(!/\.pdf$/.test(r.photo_path))return showPages([src]);
+ if(!/\.pdf$/.test(r.photo_path))return showPages([await trimUrl(r.photo_path,src)]);
  toast('Opening the pages…');try{showPages(await pdfPages(src,r.photo_path))}catch(e){toast(e.message||'Couldn\'t open the pages')}}
 document.addEventListener('click',e=>{const p=e.target.closest&&e.target.closest('#okSh .pic');if(p&&OKCUR)viewRec(OKCUR)});
 
