@@ -971,7 +971,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.221';
+const VERSION='0.4.222';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -980,6 +980,7 @@ const VERSION='0.4.221';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.222',d:'Dec 25, 2026',items:[['Change works on the lines you check.','In the bank lines window, checking lines by hand and typing a category or tag left the button at Change 0 lines unless you had used Find payee first. Now it counts the lines you checked, like Change 5 lines, and then turns into the green Send 5 lines to register. Split works on a line you check by hand too.'],['Change only touches lines you can see.','With Need a category or Already have one picked, Change leaves the lines that are not showing alone.'],['Uncheck a changed line and Send skips it.','After Change, taking the check off a line drops it from the green Send button.'],['Receipt review button in the bank lines window.','It sits on the bottom line and shows how many receipts are waiting for that account. Click it and Receipt review opens. The bank window waits at the bottom with everything as you left it, and comes back when you close Receipt review.'],['The bank window looks again when it comes back.','If a receipt you just sent covers a bank line, that line comes off the list so it does not go in twice.']]},
  {v:'0.4.221',d:'Dec 25, 2026',items:[['Tags pop up for the category.','The tag box pops up a list of the tags you have used with that category, most used first. Click one and it goes in. It works in the register, on split lines, in Replace and in the bank lines window. In Replace and the bank lines window it comes up as soon as you pick the category. Show all tags has the rest, and you can still type a new one.'],['In Replace, the Tag row adds itself.','Picking a tag from the list adds the Tag row, so you do not have to press the plus first.'],['Short lists in Replace are not hidden any more.','A short list of categories, payees or memos could open behind the buttons at the bottom of the window. It opens upward now.']]},
  {v:'0.4.220',d:'Dec 25, 2026',items:[['Spell check in the memo and payee boxes.','A misspelled word gets a wavy red line under it. Right-click the word and pick the right spelling. It is your browser\'s own spell check, so it does not slow Books down.']]},
  {v:'0.4.219',d:'Dec 25, 2026',items:[['Not cleared yet is black.','The orange was too close to the red. In the left panel, red is for money below zero and green is the bank balance.']]},
@@ -3529,9 +3530,9 @@ function drawImport(){
  if(!IMP.sel)IMP.sel=new Set();
  const tg=impTargets(),doN=$('impNm').value.trim()||$('impTag').value.trim()||$('impMemo').value.trim()||$('impRef').value.trim();
  /* 0.4.18: after Change, the same button turns into Send N to register, for just the lines you changed */
- if(IMP.ready)IMP.ready=IMP.ready.filter(o=>IMP.rows.includes(o));const rdy=IMP.ready&&IMP.ready.length&&!doN&&!IMP.fc;
+ if(IMP.ready)IMP.ready=IMP.ready.filter(o=>IMP.rows.includes(o));const rdN=IMP.ready?IMP.ready.filter(o=>!o.off).length:0,rdy=rdN&&!doN&&!IMP.fc,fnd=!!((IMP.q||'').trim()||impAmtV('impQA')||impAmtV('impQB')||IMP.sel.size);
  /* 0.4.34: found lines with every change box blank: the button sends the checked ones as they are */
- const plainN=!rdy&&!IMP.noPlain&&!doN&&!IMP.fc&&!$('impCat').value.trim()?tg.filter(o=>!o.off).length:0;
+ const plainN=!rdy&&fnd&&!IMP.noPlain&&!doN&&!IMP.fc&&!$('impCat').value.trim()?tg.filter(o=>!o.off).length:0;
  /* 0.4.166: Split works on one line at a time, so say so instead of just going grey. */
  /* 0.4.169: one Delete button up with Split and Change. It takes the checked lines showing (or the ones picked with Ctrl or Shift). */
  IMP.delL=(IMP.sel&&IMP.sel.size)?nw.filter(o=>IMP.sel.has(o)):sh.filter(o=>!o.off);
@@ -3539,7 +3540,7 @@ function drawImport(){
  $('impSplit').disabled=tg.length!==1;
  $('impSplit').title=tg.length===1?'Split this line into more than one category':(tg.length?'Split works on one line at a time \u2014 tick just one ('+tg.length+' are picked now)':'Split works on one line at a time \u2014 tick the line you want');
  $('impApply').disabled=rdy||plainN?false:!(tg.length&&(doN||IMP.fc||ispRawNew($('impCat').value)));$('impApply').classList.toggle('send',!!(rdy||plainN));$('impReadyX').hidden=!rdy;
- $('impApply').textContent=rdy?'Send '+IMP.ready.length+(IMP.ready.length===1?' line':' lines')+' to register':plainN?'Send '+plainN+(plainN===1?' line':' lines')+' to register':'Change '+tg.length+(IMP.sel.size?' selected':(tg.length===1?' line':' lines'));
+ $('impApply').textContent=rdy?'Send '+rdN+(rdN===1?' line':' lines')+' to register':plainN?'Send '+plainN+(plainN===1?' line':' lines')+' to register':!tg.length?'Change':'Change '+tg.length+(IMP.sel.size?' selected':(tg.length===1?' line':' lines'));
  const qaSkip=qa?IMP.rows.filter(o=>(o.dup||o.match)&&impAmtHit(o)).length:0;
  if(q)h+='<div class="fbar impshow">Showing '+sh.length+' of '+nw.length+' lines'+(IMP.qs&&IMP.qs.size?' for '+IMP.qs.size+' payees':(IMP.q||'').trim()?' with “'+esc(IMP.q.trim())+'” in the payee':'')+esc(impAmtTxt())+'</div>';
  if(qaSkip)h+='<div class="impnote">'+qaSkip+(qaSkip===1?' line with that amount is':' lines with that amount are')+' already in this account, so '+(qaSkip===1?'it isn’t':'they aren’t')+' listed here.</div>';
@@ -3558,7 +3559,8 @@ function drawImport(){
  if(sh.length){const allOff=sh.every(o=>o.off);
   const nc=sh.filter(o=>!o.off&&!o.c&&!o.m).length;
   tb+='<button class="fbbtn" id="impAll">'+(allOff?'Check all':'Uncheck all')+(q?' '+sh.length+' shown':'')+'</button>'+(nc?'<button class="fbbtn" id="impNoCat">Uncheck '+nc+' with no category</button>':'')+(IMP.sel.size?'<button class="fbbtn" id="impSelX">Clear selection</button>':'')}
- $('impBody').innerHTML=h;$('impTools').innerHTML=tb;
+ if(IMP.bank&&WIDE()){const rn=rvCount(IMP.acct);tb+='<button class="fbbtn" id="impRv" title="Go to Receipt review. This window waits at the bottom and comes back when you close it.">🧾 Receipt review'+(rn?' '+rn:'')+'</button>'}
+ $('impBody').innerHTML=h;$('impTools').innerHTML=tb;if($('impRv'))$('impRv').onclick=impToRv;
  IMPWAIT=nw.length;impFlowSync();
  if($('impSortD'))$('impSortD').onclick=()=>{IMP.desc=!IMP.desc;drawImport()};
  if($('impUndel'))$('impUndel').onclick=impUndel;
@@ -3567,8 +3569,8 @@ function drawImport(){
  const showAll=()=>{IMP.q='';IMP.qs=null;$('impQ').value='';$('impQA').value='';$('impQB').value='';$('impSug').hidden=true};
  if($('impShowAll'))$('impShowAll').onclick=()=>{showAll();drawImport()};
  /* 0.3.59: after unchecking the lines you found, the whole list comes back so you can see the rest */
- if($('impAll'))$('impAll').onclick=()=>{const off=!sh.every(o=>o.off);sh.forEach(o=>o.off=off);drawImport()};
- if($('impNoCat'))$('impNoCat').onclick=()=>{sh.forEach(o=>{if(!o.c&&!o.m)o.off=true});if(q)showAll();drawImport()};
+ if($('impAll'))$('impAll').onclick=()=>{const off=!sh.every(o=>o.off);sh.forEach(o=>o.off=off);IMP.tk=true;drawImport()};
+ if($('impNoCat'))$('impNoCat').onclick=()=>{sh.forEach(o=>{if(!o.c&&!o.m)o.off=true});IMP.tk=true;if(q)showAll();drawImport()};
  if($('impSelX'))$('impSelX').onclick=()=>{IMP.sel.clear();drawImport()};
  /* 0.3.57: click a line to pick it, Ctrl+click to add or drop one, Shift+click for a run of lines */
  $('impBody').querySelectorAll('[data-ir] .p').forEach(p=>p.ondblclick=e=>{e.stopPropagation();const o=IMP.rows[+p.closest('[data-ir]').dataset.ir];if(!o)return;IMP.qs=null;if(IMP.sel)IMP.sel.clear();IMP.q=o.p;$('impQ').value=o.p;$('impSug').hidden=true;drawImport()});
@@ -3578,7 +3580,7 @@ function drawImport(){
   else{/* 0.3.62: a plain click no longer picks a line (that kept Change stuck on one line); only Ctrl or Shift picks */
    if(!IMP.sel.size)return;IMP.sel.clear();IMP.anc=null}
   drawImport()});
- $('impBody').querySelectorAll('[data-ik]').forEach(b=>b.onchange=()=>{IMP.rows[+b.dataset.ik].off=!b.checked;
+ $('impBody').querySelectorAll('[data-ik]').forEach(b=>b.onchange=()=>{IMP.rows[+b.dataset.ik].off=!b.checked;IMP.tk=true;
   const tr=b.closest('.improw');if(tr){tr.classList.toggle('on',b.checked);tr.classList.toggle('off',!b.checked)}
   drawImport()});
  $('impBody').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{const o=IMP.rows[+b.dataset.ic];pickCat(o.p,id=>{IMP.rows.filter(r=>!r.dup&&r.p===o.p).forEach(r=>{r.c=id;r.m=''});drawImport()},IMP.acct)});
@@ -3610,7 +3612,10 @@ $('impQ').onkeydown=e=>{if(e.key==='Escape'&&!$('impSug').hidden){e.stopPropagat
 function impReset(){/* 0.4.198: the buttons start over too, so a count from the window before (Delete 11 checked) never shows on this one */if($('impDelB')){$('impDelB').disabled=true;$('impDelB').textContent='Delete'}if($('impSplit'))$('impSplit').disabled=true;if($('impApply'))$('impApply').disabled=true;if(IMP){IMP.sel=new Set();IMP.delL=[]}if($('impQA'))$('impQA').value='';['impQB','impTag','impQ','impNm','impCat','impMemo','impRef'].forEach(k=>$(k).value='')}
 /* 0.4.27: Change only does the checked lines you found. If none of them are checked (after Uncheck all), it does all of them, like before. */
 function impTargets(){const nw=IMP.rows.filter(o=>!o.dup&&!o.match);let L;if(IMP.sel&&IMP.sel.size)L=nw.filter(o=>IMP.sel.has(o));
- else L=((IMP.q||'').trim()||impAmtV('impQA')||impAmtV('impQB'))?nw.filter(impHit):[];
+ else{const cf=o=>IMP.catf==='none'?!o.c:IMP.catf==='has'?!!o.c:true;
+  if((IMP.q||'').trim()||impAmtV('impQA')||impAmtV('impQB'))L=nw.filter(impHit).filter(cf);
+  /* 0.4.222: no search, but he checked the lines himself: those are the ones. Untouched, every line comes in checked, so that alone never counts. */
+  else return IMP.tk?nw.filter(o=>!o.off).filter(cf):[]}
  const on=L.filter(o=>!o.off);return on.length?on:L}
 /* 0.3.60: payees picked from the drop-down with Ctrl+click are all shown together */
 /* 0.4.4: Find amount. Typing 707 finds 707.03 and 707.63; typing 707.03 finds just that. Works with Find payee. */
@@ -4682,7 +4687,7 @@ $('impApply').onclick=async()=>{
    if(!id){$('impCat').focus();return}IMP.fc=id;$('impCat').value=catName(id)||raw;$('impErr').textContent=''}}
  const nm=$('impNm').value.trim(),fc=IMP.fc,tgv=$('impTag').value.trim(),mmv=$('impMemo').value.trim(),rfv=$('impRef').value.trim();
  if(!nm&&!fc&&!tgv&&!mmv&&!rfv&&!$('impCat').value.trim()&&!(IMP.ready&&IMP.ready.length)){const P=impTargets().filter(o=>!o.off);if(P.length)IMP.ready=P.slice()}
- if(!nm&&!fc&&!tgv&&!mmv&&!rfv&&IMP.ready&&IMP.ready.length){const R=IMP.ready.filter(o=>!o.dup),bt=crypto.randomUUID();$('impApply').disabled=true;$('impErr').textContent='';
+ if(!nm&&!fc&&!tgv&&!mmv&&!rfv&&IMP.ready&&IMP.ready.some(o=>!o.off)){const R=IMP.ready.filter(o=>!o.dup&&!o.off),bt=crypto.randomUUID();$('impApply').disabled=true;$('impErr').textContent='';
   try{let n=0;for(let i=0;i<R.length;i+=300)n+=await rpc('books_import',{p_acct:IMP.acct,p_rows:R.slice(i,i+300).map(o=>({d:o.d,a:o.a,p:o.p,c:o.c||'',m:o.m,n:o.n,x:o.x,g:o.g||'',s:o.s&&o.s.length>1?o.s:null})),p_batch:bt});
    /* 0.4.38: sent lines fade out of the list */R.forEach(o=>{const el=$('impBody').querySelector('[data-ir="'+IMP.rows.indexOf(o)+'"]');if(el)el.classList.add('going')});await new Promise(r=>setTimeout(r,280));
    IMP.rows=IMP.rows.filter(o=>!R.includes(o));IMP.ready=null;
@@ -5923,6 +5928,34 @@ async function impDel(){const L=(IMP.delL||[]).filter(r=>IMP.rows.includes(r)&&!
 async function impUndel(){const L=IMP.rows.filter(o=>o.skip);if(!L.length)return;
  try{await rpc('books_unskip',{p_acct:IMP.acct,p_ext:L.map(o=>o.x)})}catch(e){toast('Could not bring them back: '+e.message);return}
  L.forEach(o=>{o.skip=false;o.dup=false;o.off=false});drawImport();toast(L.length===1?'1 line is back in the list.':L.length+' lines are back in the list.')}
+async function impTwins(out,A){
+ /* lines already typed in from a statement: same amount within 3 days, one for one */
+ const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
+ {const ds=out.filter(o=>!o.dup).map(o=>o.d).sort();if(ds.length){const T=(await rpc('books_amount_twins',{p_acct:A,p_from:ds[0],p_to:ds[ds.length-1]}))||[],used=new Set();
+  /* 0.4.21: a bank line already in Books is skipped even when the bank gives it a new ID number (same date, same amount, one for one).
+     Lines typed in or from a statement match within 3 days. */
+  const xs=new Set(out.map(o=>o.x));
+  out.filter(o=>!o.dup).forEach(o=>{let best=null;T.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const pl=String(c.x||'').startsWith('plaid:');if(pl&&xs.has(c.x))return;const k=dd(c.d,o.d);if((pl?k===0:k<=3)&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.dup=true}});
+  /* 0.4.168: a bank line with no single line of its own amount is checked against the parts of one split that came
+     over from another account (pay split two ways lands here as two lines). When those parts add up to the bank's
+     amount, within 3 days, the bank line is already in. One bank line for one split, never two. */
+  impGroupTwins(out,T,used,dd);impSumTwins(out,T,used,dd)}}}
+/* 0.4.222: receipts sent to the register while this window sat at the bottom: look again when it comes back, so a line that is in now
+   comes off the list. What he typed, checked and changed on the other lines stays. */
+async function impRecheck(){const I=IMP;if(!I||!I.bank||!I.rows.length||I.rchk)return;I.rchk=true;
+ try{const out=I.rows.map(o=>({o,d:o.d,a:o.a,p:o.p,b:o.b,x:o.x,dup:false})),xs=out.map(z=>z.x);let have=[];
+  for(let i=0;i<xs.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:I.acct,p_ext:xs.slice(i,i+400)})||[]);
+  const hs=new Set(have);out.forEach(z=>z.dup=hs.has(z.x));await impTwins(out,I.acct);if(IMP!==I)return;
+  const got=out.filter(z=>z.dup&&!z.o.dup&&I.rows.includes(z.o));if(!got.length)return;
+  got.forEach(z=>{z.o.dup=true;if(z.grp)z.o.grp=z.grp;if(z.pcs)z.o.pcs=z.pcs;if(I.sel)I.sel.delete(z.o)});if(I.ready)I.ready=I.ready.filter(o=>!o.dup);
+  drawImport();toast(got.length===1?'1 line is in the register now, so it came off the list.':got.length+' lines are in the register now, so they came off the list.')}
+ catch(_){}finally{I.rchk=false}}
+/* 0.4.222: Receipt review button. The bank window waits at the bottom and comes back when Receipt review is closed */
+let IMPRET=false;
+async function impToRv(){const A=IMP&&IMP.acct;if(!A)return;minWin('ovImp');
+ if(fixDocked()&&RV)await minBack('ovFix');else await openRv(rvCount(A)?A:null);
+ if($('ovFix').classList.contains('show')&&RV)IMPRET=true;else minBack('ovImp')}
+new MutationObserver(()=>{if(IMPRET&&!$('ovFix').classList.contains('show'))setTimeout(()=>{if(!IMPRET||$('ovFix').classList.contains('show')||fixDocked())return;IMPRET=false;if(document.querySelector('#minRow [data-mw="ovImp"]'))minBack('ovImp')},0)}).observe($('ovFix'),{attributes:true,attributeFilter:['class']});
 /* 0.4.35: with cnt set, nothing is drawn: it just counts the new lines waiting for that account */
 async function bkRows(rows,pending,cnt){const A=cnt||IMP.acct;
  const pmem={},ptag={},pmemo={};PAYEES.forEach(p=>{if(p.p&&p.c)pmem[p.p.toLowerCase()]=p.c;/* 0.4.33: tags are remembered too */if(p.p&&p.tg&&!(p.p.toLowerCase() in ptag))ptag[p.p.toLowerCase()]=p.tg;/* 0.4.164: and the memo. Memorized payees come back first, so the first one wins. */if(p.p&&p.mm&&!(p.p.toLowerCase() in pmemo))pmemo[p.p.toLowerCase()]=p.mm});
@@ -5939,17 +5972,7 @@ async function bkRows(rows,pending,cnt){const A=cnt||IMP.acct;
  if(!out.length){if(cnt)return 0;$('impFind').hidden=true;impReset();$('impBody').innerHTML='<div class="empty">No posted lines at the bank yet'+(pending?' ('+pending+' still pending)':'')+'.</div>';return}
  let have=[];try{for(let i=0;i<out.length;i+=400)have=have.concat(await rpc('books_existing',{p_acct:A,p_ext:out.slice(i,i+400).map(o=>o.x)})||[])}catch(e){if(cnt)return null;$('impBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
  const hs=new Set(have);out.forEach(o=>o.dup=hs.has(o.x));out.sort((a,b)=>b.d.localeCompare(a.d));
- /* lines already typed in from a statement: same amount within 3 days, one for one */
- const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
- try{const ds=out.filter(o=>!o.dup).map(o=>o.d).sort();if(ds.length){const T=(await rpc('books_amount_twins',{p_acct:A,p_from:ds[0],p_to:ds[ds.length-1]}))||[],used=new Set();
-  /* 0.4.21: a bank line already in Books is skipped even when the bank gives it a new ID number (same date, same amount, one for one).
-     Lines typed in or from a statement match within 3 days. */
-  const xs=new Set(out.map(o=>o.x));
-  out.filter(o=>!o.dup).forEach(o=>{let best=null;T.forEach(c=>{if(used.has(c.id)||Math.round(+c.a*100)!==Math.round(o.a*100))return;const pl=String(c.x||'').startsWith('plaid:');if(pl&&xs.has(c.x))return;const k=dd(c.d,o.d);if((pl?k===0:k<=3)&&(!best||k<best.k))best={id:c.id,k}});if(best){used.add(best.id);o.dup=true}});
-  /* 0.4.168: a bank line with no single line of its own amount is checked against the parts of one split that came
-     over from another account (pay split two ways lands here as two lines). When those parts add up to the bank's
-     amount, within 3 days, the bank line is already in. One bank line for one split, never two. */
-  impGroupTwins(out,T,used,dd);impSumTwins(out,T,used,dd)}}catch(_){}
+ try{await impTwins(out,A)}catch(_){}
  await impSkipMark(out,A);
  if(cnt)return out.filter(o=>!o.dup).length;
  IMP.rows=out;drawImport();
@@ -6721,7 +6744,7 @@ function minDrop(id){const c=document.querySelector('#minRow [data-mw="'+id+'"]'
 /* a window that works on one account goes back to that account's register first, so nothing lands in the wrong place */
 async function minBack(id){const c=document.querySelector('#minRow [data-mw="'+id+'"]'),a=c&&c.dataset.acct;
  if(minAcc(id)&&a&&ACCTS[a]&&(a!==REGACCT||TAB!=='reg')){REGACCT=a;REGMON=null;INL=null;saveUI();if(TAB!=='reg')$('tReg').click();else await drawReg(true);toast('Back on '+ACCTS[a].name)}
- $(id).classList.add('show');if(id==='ovImp')undoSync()}
+ $(id).classList.add('show');if(id==='ovImp'){IMPRET=false;undoSync();impRecheck()}}
 /* when there are more tabs than fit, arrows on each end slide through them */
 function minFit(){const r=$('minRow'),over=r.scrollWidth>r.clientWidth+2;$('minL').hidden=$('minR').hidden=!over}
 $('minL').onclick=()=>$('minRow').scrollBy({left:-220,behavior:'smooth'});$('minR').onclick=()=>$('minRow').scrollBy({left:220,behavior:'smooth'});window.addEventListener('resize',minFit);
