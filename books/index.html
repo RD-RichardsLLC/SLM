@@ -966,7 +966,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.206';
+const VERSION='0.4.207';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -975,6 +975,7 @@ const VERSION='0.4.206';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.207',d:'Dec 25, 2026',items:[['The Tag box knows all your tags.','In Receipt review and Find and change, start typing a tag and it offers the ones you have used before, like KW-W900. In Receipt review it only knew the tags on the receipts that were waiting.']]},
  {v:'0.4.206',d:'Dec 25, 2026',items:[['Notes come up where you can see them.','The little notes with the blue timer line used to show right by your click, even at the very bottom of the screen. When you click something low on the screen, the note now comes up in the middle of the page. Receipt review shows one after each Replace and Send to register too.'],['An arrow in the Receipt review header.','It reads Receipt review \u2192 3274 and Cash Business now.']]},
  {v:'0.4.205',d:'Dec 25, 2026',items:[['Plus and minus on the receipt picture.','They are at the top center and stay there while the receipt gets bigger. Only the receipt grows. Drag it to move around. Ctrl with plus or minus, and spreading two fingers on the touchpad, size the receipt too now, instead of the page behind it.'],['Click behind a window to get to your register.','Pressing anywhere behind Receipt review or Find and change drops it to the tab at the bottom. The bank window does it now too.']]},
  {v:'0.4.204',d:'Dec 25, 2026',items:[['Receipt review says which accounts you are in.','The accounts in the list show in the header, next to Receipt review. It keeps up when you search or change an account.'],['Pick one account, a few, or all.','In the Receipts to review list, click one account to open just that one, or tick the ones you want and press the Review button under them. All together is still there. Find only looks in the accounts you picked.'],['No more pop-up about matching receipts.','Books does not stop you with Is this receipt for this line when it opens. Those receipts wait in Receipt review, marked Matches a line (that tag used to say Already in). Click that tag to see the two side by side.'],['The memo stays blank.','Receipts do not put the city and state or the gallons in the memo any more. It is empty unless you type something.'],['A receipt picture is easier to close.','Press Esc or click anywhere and you are back where you were. The X is right by the picture now, and it says so at the top.'],['The side by side window is full size.','The register line keeps a narrow strip on the right, and your receipt gets all the rest of the screen. Scroll the receipt to see the rest. Click it to switch between big and the whole receipt.'],['It remembers its size.','Receipt review and Find and change each come back the size you left them, including full size with the square button.']]},
@@ -3705,6 +3706,9 @@ function fixHit(r,k,op,v,v2){
  return false}
 
 /* 0.4.204: the big window comes back the size he left it. Receipt review and Find and change each keep their own */
+/* 0.4.207: the tag boxes offer every tag he has ever used, from the first letter typed, not just the ones in this list */
+let FIXTAGP=[];
+function fixTagList(){const mk=X=>{FIXTAGP=[...new Set(FIXALL.map(r=>r.g).concat(X||[]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));poolFill('fixTags',FIXTAGP,$('fixTg').value)};mk();rpc('books_tags').then(mk).catch(()=>{})}
 const fixSzGet=()=>{try{return JSON.parse(localStorage.getItem(RV?'books_rvsz':'books_fcsz')||'{}')||{}}catch(_){return {}}},fixSzPut=z=>{try{localStorage.setItem(RV?'books_rvsz':'books_fcsz',JSON.stringify(Object.assign(fixSzGet(),z)))}catch(_){}};
 let FIXSZ=['',''];
 function fixSize(){const s=$('fixSheet');if(!s.classList.contains('big')){s.style.removeProperty('width');s.classList.remove('full');return}
@@ -4031,7 +4035,7 @@ async function openFix(){if(fixDocked()&&!RV){await minBack('ovFix');return}
  const stp=rpc('books_stamp').catch(()=>null);
  rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}).then(async rows=>{
   fixLoadRows(rows);FIXSTAMP=await stp;
-  $('fixTags').innerHTML=[...new Set(FIXALL.map(r=>r.g).filter(Boolean))].sort().map(t=>'<option value="'+esc(t)+'"></option>').join('');
+  fixTagList();
   $('fixRefs').innerHTML=[...new Set(FIXALL.map(r=>r.n).filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true})).slice(0,400).map(t=>'<option value="'+esc(t)+'"></option>').join('');
   fixClear();const e=$(FIXIN[$('fixLook').value]);if(e)e.focus()})
  .catch(e=>{$('fixBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'})}
@@ -4220,6 +4224,7 @@ function fixMmSug(){const q=$('fixMm').value.trim().toLowerCase(),b=$('fixMmSug'
  b.querySelectorAll('[data-mm]').forEach(e=>e.onmousedown=ev=>{ev.preventDefault();$('fixMm').value=e.dataset.mm;b.hidden=true;fixGoTxt()});
  $('fixMmX').onmousedown=ev=>{ev.preventDefault();b.hidden=true}}
 $('fixMm').addEventListener('input',fixMmSug);
+$('fixTg').addEventListener('input',()=>poolFill('fixTags',FIXTAGP,$('fixTg').value));
 $('fixMm').addEventListener('blur',()=>setTimeout(()=>{$('fixMmSug').hidden=true},180));
 $('fixNm').addEventListener('input',fixNmSug);
 $('fixNm').addEventListener('blur',()=>setTimeout(()=>{$('fixNmSug').hidden=true},180));
@@ -4266,7 +4271,7 @@ async function openRv(acct){if(!(RV||await fixSwap()))return;RVA=typeof acct==='
  FIXALL=[];FIXBY={};fixLook();fixMode(false);$('fixSheet').classList.remove('rolled');$('fixMin').textContent='\u2013';
  $('fixBody').innerHTML='<p class="fixhint">Getting your receipts\u2026</p>';$('ovFix').classList.add('show');
  try{await rvFetch();
-  $('fixTags').innerHTML=[...new Set(FIXALL.map(r=>r.g).filter(Boolean))].sort().map(t=>'<option value="'+esc(t)+'"></option>').join('');
+  fixTagList();
   $('fixRefs').innerHTML=[...new Set(FIXALL.map(r=>r.n).filter(Boolean))].sort().map(t=>'<option value="'+esc(t)+'"></option>').join('');
   rvAll()}catch(e){$('fixBody').innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
 function rvTable(){return '<table class="fixtab"><thead><tr><th class="fxck"></th><th>Receipt</th><th class="dsk" data-dsk="fix" title="Click to flip the order">Date'+dar('fix')+'</th><th>Account</th><th>Ref</th><th>Payee</th><th>Category</th><th>Tag</th><th>Memo</th><th class="fxr">Amount</th></tr></thead><tbody>'
