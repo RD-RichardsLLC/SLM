@@ -961,7 +961,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.195';
+const VERSION='0.4.196';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -970,6 +970,7 @@ const VERSION='0.4.195';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.196',d:'Dec 24, 2026',items:[['A charge the bank sends in pieces is no longer brought in twice.','Chase sends a month of interest as two bank lines, where the statement and your register have it as one. Books now sees that the pieces add up to the line you already have and leaves them off the bank list, the same as any other line that is already in. It works for two to four bank lines of the same day and the same payee that add up to one register line within 3 days.']]},
  {v:'0.4.195',d:'Dec 24, 2026',items:[['The X came off the Saved note.','A note like Saved is gone in 5 seconds and you can click right through it, so it needs no X. With the X on it, a window opening under the note could put a button right under that X. A note that has a button of its own, like IRS numbers to look over, still has its X.']]},
  {v:'0.4.194',d:'Dec 24, 2026',items:[['One note on a transfer line, not two.','The yellow double-click note came up behind the black one, so you could not read it. Now the black note for the line has it as its last line: Double-click the account name to edit this transfer. Only transfer lines have it.'],['Enter saves right away after the double-click.','When the double-click takes you to the other side of a transfer, the cursor is already in the line, so Enter saves it without clicking in first.'],['Stay here and Back to buttons fit.','The question after the save is wider, the buttons say Stay here and Back to and the account name, and the words stay inside the buttons on one line.'],['Saved notes are shorter and longer.','A note like Saved is now one line tall and about two inches wide, like a field, with the bar still running across the bottom.']]},
  {v:'0.4.193',d:'Dec 24, 2026',items:[['Double-click a transfer to go to its other side.','On a transfer line in the register, hover over the other account\'s name, like [NFCU-BC-3274], and a small note says Double-click to edit this transfer. Double-click it and Books takes you straight to that account and opens the matching line, ready to edit. No more going out, hunting for it and coming back.'],['Stay here or go back.','After you save that line, Books asks if you want to stay in that account or go back to the one you came from, on the line you left. It only asks when you got there by that double-click.'],['Ctrl and double-click is the same as before.','It still opens the line you are on.']]},
@@ -5585,6 +5586,19 @@ function impGroupTwins(out,T,used,dd){const G={};T.forEach(c=>{if(!c.g||used.has
  /* the split goes to the bank line nearest its own date, so a second deposit of the same amount a day later can't take it */
  gs.forEach(g=>{let best=null;out.forEach(o=>{if(o.dup||o.match||Math.round(o.a*100)!==g.c)return;const k=dd(g.d,o.d);if(k<=3&&(!best||k<best.k))best={o,k}});
   if(best){g.L.forEach(c=>used.add(c.id));best.o.dup=true;best.o.grp=g.L.length;n++}});return n}
+/* 0.4.196: the other way round. Some banks send one charge in pieces (Chase sends a month's interest as two lines) where the
+   statement, and so the register, has it as one line. Two to four bank lines of the same day, the same way (all in or all out)
+   and the same payee (or all of them interest or fees), that add up to one line already in the register within 3 days, are
+   already in. One register line for one set of pieces. Only lines typed in or from a statement count, never one the bank sent. */
+function impSumTwins(out,T,used,dd){const c100=v=>Math.round(+v*100),isInt=o=>/interest|finance charge|\bfee\b/i.test((o.b||'')+' '+(o.p||''));
+ const D={};out.forEach(o=>{if(o.dup||o.match)return;const k=o.d+(o.a<0?'-':'+');(D[k]=D[k]||[]).push(o)});let n=0;
+ const combos=(L,k)=>{const R=[];const go=(i,pick)=>{if(pick.length===k){R.push(pick.slice());return}for(let j=i;j<L.length;j++){pick.push(L[j]);go(j+1,pick);pick.pop()}};go(0,[]);return R};
+ Object.values(D).forEach(L=>{if(L.length<2||L.length>8)return;
+  const C=T.filter(c=>!used.has(c.id)&&!c.g&&!String(c.x||'').startsWith('plaid:')&&dd(c.d,L[0].d)<=3&&(+c.a<0)===(L[0].a<0)).sort((a,b)=>dd(a.d,L[0].d)-dd(b.d,L[0].d));
+  C.forEach(c=>{if(used.has(c.id))return;const free=L.filter(o=>!o.dup);if(free.length<2)return;
+   for(let k=2;k<=Math.min(4,free.length);k++){const hit=combos(free,k).find(S=>S.reduce((t,o)=>t+c100(o.a),0)===c100(c.a)&&(S.every(o=>String(o.p||'').toLowerCase()===String(S[0].p||'').toLowerCase())||S.every(isInt)));
+    if(hit){hit.forEach(o=>{o.dup=true;o.pcs=hit.length});used.add(c.id);n++;return}}})});
+ return n}
 /* 0.4.168: lines you deleted out of this window. They are kept on a list so the bank can't send them back in. */
 async function impSkipMark(out,A){try{const xs=out.filter(o=>o.dup).map(o=>o.x);let S=[];for(let i=0;i<xs.length;i+=400)S=S.concat(await rpc('books_skipped',{p_acct:A,p_ext:xs.slice(i,i+400)})||[]);const ss=new Set(S);out.forEach(o=>{o.skip=ss.has(o.x)})}catch(_){}}
 async function impDel(){const L=(IMP.delL||[]).filter(r=>IMP.rows.includes(r)&&!r.dup&&!r.match);if(!L.length)return;
@@ -5623,7 +5637,7 @@ async function bkRows(rows,pending,cnt){const A=cnt||IMP.acct;
   /* 0.4.168: a bank line with no single line of its own amount is checked against the parts of one split that came
      over from another account (pay split two ways lands here as two lines). When those parts add up to the bank's
      amount, within 3 days, the bank line is already in. One bank line for one split, never two. */
-  impGroupTwins(out,T,used,dd)}}catch(_){}
+  impGroupTwins(out,T,used,dd);impSumTwins(out,T,used,dd)}}catch(_){}
  await impSkipMark(out,A);
  if(cnt)return out.filter(o=>!o.dup).length;
  IMP.rows=out;drawImport();
