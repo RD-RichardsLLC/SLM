@@ -219,7 +219,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix #fixReps.many .inp{height:34px!important;min-height:0!important;padding:0 10px!important;font-size:14px!important}#ovFix #fixReps.many .fxpm{height:34px;width:34px}
 #ovFix .fxpm{flex:0 0 auto;width:40px;height:40px;border:1px solid #9fb3cc;border-radius:7px;background:#fff;color:#1d4ed8;font-size:22px;line-height:1;font-weight:700;cursor:pointer;padding:0;margin:0}
 #ovFix .fxmf{flex:1 1 100%;display:flex;gap:9px;align-items:center;min-width:0}#ovFix .sheet.small .fxmf{gap:7px}#ovFix .fxmf .fxjoin{flex:0 0 72px;width:72px!important;min-width:72px!important;max-width:72px!important;margin:0!important;font-weight:700;font-size:14px!important;padding:0 4px 0 10px!important}#ovFix .fixtop.fxmany>.fxlead{min-width:72px;flex:0 0 72px}#ovFix .sheet.small .fixtop.fxmany{justify-content:flex-start}#ovFix .fxmf .fxvin{display:flex;align-items:center;gap:7px}#ovFix .fxmf .fxvin .impqw{flex:1 1 auto;min-width:0}#ovFix .fxmf .fxval{overflow:visible}
-@media(min-width:901px){#ovFix .fxpm[hidden]{display:block!important;visibility:hidden}}@media(max-width:900px){#ovFix .fxpm{order:1}}
+/* the first row leaves room for the minus the rows under it have, so the boxes line up */@media(min-width:901px){#ovFix .fixtop.fxmany>.fxval,#ovFix #fixReps:has(.fxmore) .fixrep:not(.fxmore) .fxval{margin-left:49px}#ovFix .sheet.small .fixtop.fxmany>.fxval{margin-left:47px}#ovFix #fixReps.many .fixrep:not(.fxmore) .fxval{margin-left:43px!important}#ovFix .fxpm[hidden]{display:block!important;visibility:hidden}}@media(max-width:900px){#ovFix .fxpm{order:1}}
 #ovFix .fxpm:hover{background:#eef4fb}#ovFix .fxpm.fxmn{color:#b42318}
 #ovFix .fixtop{position:relative;z-index:20}
 #ovFix .fixfoot{position:relative;z-index:5}
@@ -972,7 +972,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.228';
+const VERSION='0.4.229';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -981,6 +981,7 @@ const VERSION='0.4.228';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.229',d:'Dec 25, 2026',items:[['The minus is next to the plus now.','On rows you add in Bank review, Receipt review and Find and change, the minus that takes a row out sits right beside the plus, left of the box. Nothing is on the far right anymore.']]},
  {v:'0.4.228',d:'Dec 25, 2026',items:[['The plus buttons are closer.','In Bank review, Receipt review and Find and change, the plus now sits just to the left of the box you type in, on the Find row and on the Replace row, and on any rows you add. No more going all the way across the screen for it. The minus that takes a row out is still at the right end.']]},
  {v:'0.4.227',d:'Dec 25, 2026',items:[['Bank review shows what the lines add up to.','The dollar total of the lines in the window is at the bottom, next to how many there are. Tick just some of them and the total of the ticked ones shows too. Both change as you tick, find, send or delete.']]},
  {v:'0.4.226',d:'Dec 25, 2026',items:[['Black behind your receipts.','The strip of counter that was left along a slanted or curled edge is now solid black, right up to the paper. It only paints from the outside in, so it never puts holes in the receipt. Where it cannot tell the edge for sure, it leaves that bit of the picture alone.'],['The button says Show background now.','It used to say Whole photo, which sounded like it would make the picture bigger. Hide background puts the trimming back.']]},
@@ -3971,8 +3972,7 @@ function fixMoreAdd(after){if(fixMoreEls().length>=FIXMMAX)return;
  const id='fixMF'+(++FIXMN),w=document.createElement('div');w.className='fxmf';w.id=id;
  w.innerHTML='<select class="inp fxjoin" id="'+id+'j" aria-label="And or or" title="And narrows the list, or widens it"><option value="and" selected>and</option><option value="or">or</option></select>'
   +'<select class="inp fxsel fxmk" id="'+id+'k" aria-label="Which field to look in">'+[...$('fixLook').options].map(o=>'<option value="'+o.value+'">'+esc(o.text)+'</option>').join('')+'</select>'
-  +'<select class="inp fxsel fxmo" id="'+id+'o" aria-label="How it should match"></select><button type="button" class="fxpm" title="Look for another thing too" aria-label="Add another thing to look for">+</button><div class="fxval"><div class="fxvin"></div></div>'
-  +'<button type="button" class="fxpm fxmn" title="Take this row out" aria-label="Take this row out">&minus;</button>';
+  +'<select class="inp fxsel fxmo" id="'+id+'o" aria-label="How it should match"></select><button type="button" class="fxpm" title="Look for another thing too" aria-label="Add another thing to look for">+</button><button type="button" class="fxpm fxmn" title="Take this row out" aria-label="Take this row out">&minus;</button><div class="fxval"><div class="fxvin"></div></div>';
  after?after.after(w):$('fixLook').closest('.fixtop').insertBefore(w,document.querySelector('#ovFix .fxticks'));
  const K=w.querySelector('.fxmk'),O=w.querySelector('.fxmo'),box=w.querySelector('.fxvin');
  K.value=$('fixLook').value;
@@ -4091,8 +4091,7 @@ function fixAddRow(after){const used=fixKeys();
  const id='fixRepX'+(++FIXN),w=document.createElement('div');w.className='fixrep fxmore';
  w.innerHTML='<span class="fxlead">and</span><select class="inp fxsel" id="'+id+'" data-xf="1" aria-label="Another field to replace">'
   +[...$('fixRepF').options].map(o=>'<option value="'+o.value+'">'+esc(o.text)+'</option>').join('')
-  +'</select><span class="fxwith">with</span><button type="button" class="fxpm" title="Change another field at the same time" aria-label="Add another field to change">+</button><div class="fxval"><div class="fxvin"></div></div>'
-  +'<button type="button" class="fxpm fxmn" title="Take this one out" aria-label="Take this field out">&minus;</button>';
+  +'</select><span class="fxwith">with</span><button type="button" class="fxpm" title="Change another field at the same time" aria-label="Add another field to change">+</button><button type="button" class="fxpm fxmn" title="Take this one out" aria-label="Take this field out">&minus;</button><div class="fxval"><div class="fxvin"></div></div>';
  after.after(w);const s=$(id);s.value=k;fixDropVal(k);
  let was=k;s.onchange=()=>{fixDropVal(was);was=s.value;fixDropVal(was);fixRepLook();const e=$(FIXREPIN[was]);if(e)e.focus()};
  w.querySelector('.fxmn').onclick=()=>{fixRowOut(w);fixRepLook()};
