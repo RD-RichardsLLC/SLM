@@ -974,7 +974,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.235';
+const VERSION='0.4.236';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -983,6 +983,7 @@ const VERSION='0.4.235';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.236',d:'Dec 25, 2026',items:[['Find with an empty box works.','In Find and change, pick Category, leave the box empty and press Find all, and it brings up every line that has no category, split lines too. Before, it only put up a small note and did nothing. Payee, Memo, Tag and Ref work the same way.']]},
  {v:'0.4.235',d:'Dec 25, 2026',items:[['You pick where the backup goes.','File, Back up my books opens a folder window first. Pick a folder, or make a new one there, and all three files go in it. It opens on the folder you used last time. If there is already a backup from the same day in that folder, the new one gets the time in its name, so nothing is written over. In a browser that cannot pick folders, they go to Downloads.']]},
  {v:'0.4.234',d:'Dec 25, 2026',items:[['Net worth has the standard layout.','What you own is split into cash and bank accounts, investments, and fixed assets like property and vehicles, each with its own total, plus a total for liquid assets. What you owe is cards first, then loans. Net worth is the bottom line.']]},
  {v:'0.4.233',d:'Dec 25, 2026',items:[['No Close button on the printed page.','Net worth and Tax summary print the report and nothing else.']]},
@@ -3953,7 +3954,10 @@ function fixDateAlts(d){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');if(!m)retur
 function fixTxtOf(r,k){if(k==='p')return r.p||'';if(k==='m')return r.m||'';if(k==='g')return r.g||'';if(k==='n')return r.n==null?'':String(r.n);
  if(k==='c')return fixCatOf(r);
  return [r.p,r.m,r.g,r.n,fixCatOf(r),Math.abs(+r.a||0).toFixed(2)].filter(Boolean).join('\u0001')}
+/* 0.4.236: a box left empty finds the lines where that field is empty. A split is judged line by line, since the whole one shows no category of its own */
+const fixEmptyOk=k=>'cpmgn'.includes(k);
 function fixHit(r,k,op,v,v2){
+ if(!v&&fixEmptyOk(k))return !r._split&&(k==='c'?fixCatAlts(r)===FIXNOCAT:fixNr(r,k)==='');
  if(k==='k')return (r.ac||'')===v;
  if(FIXKIND[k]==='one')return (r.cl||'')===v;
  if(k==='a'){const x=Math.abs(+r.a||0),y=fixAmtQ(v);if(isNaN(y))return false;
@@ -4093,14 +4097,15 @@ function fixMoreSug(e,k){const q=e.value.trim().toLowerCase(),b=e.parentNode.que
  b.querySelectorAll('[data-sm]').forEach(x=>x.onmousedown=ev=>{ev.preventDefault();e.value=x.dataset.sm;b.hidden=true;fixMoreStale()});
  b.querySelector('.sgx').onmousedown=ev=>{ev.preventDefault();b.hidden=true}}
 /* one row in plain words, for the found line and the nothing-found message */
-function fixRowTxt(x){const one=v=>x.k==='d'?isoToUS(v):x.k==='a'?money(fixAmtQ(v)||0):v;
+const fixNone=k=>k==='c'?'no category':'no '+FIXNAME[k].toLowerCase();
+function fixRowTxt(x){if(!x.v&&fixEmptyOk(x.k))return fixNone(x.k);const one=v=>x.k==='d'?isoToUS(v):x.k==='a'?money(fixAmtQ(v)||0):v;
  if(x.k==='k')return x.v?acctName(x.v):'No account yet';
  if(x.k==='l')return {'':'Not cleared',c:'Cleared (c)',R:'Reconciled (R)'}[x.v];
  return one(x.v)+(x.op==='bt'&&x.v2?' and '+one(x.v2):'')}
 const fixRowSay=x=>esc(FIXNAME[x.k])+' '+esc(((FIXOPS[FIXKIND[x.k]].find(o=>o[0]===x.op)||['',''])[1]).toLowerCase())+' <b>'+esc(fixRowTxt(x))+'</b>';
 function fixRows(){const L=fixRows0();return RV&&RVA?L.filter(r=>RVA.includes(r.ac||'')):L}
 function fixRows0(){const Q=fixQNow(),k=Q.k,v=Q.v;FIXELSE=0;
- if(FIXKIND[k]!=='one'&&!v)return RV&&!Q.more.length?FIXALL.slice().sort((a,b)=>b.d.localeCompare(a.d)):[];
+ if(FIXKIND[k]!=='one'&&!v&&(RV&&!Q.more.length||!fixEmptyOk(k)))return RV&&!Q.more.length?FIXALL.slice().sort((a,b)=>b.d.localeCompare(a.d)):[];
  const one=$('fixOneAcc').checked,ac=FIX.acct;
  const hit=r=>fixTxnHit(r,Q);
  const all=FIXALL.filter(hit);
@@ -4111,6 +4116,7 @@ let FIXBADEL=null;
 function fixBad(){const Q=fixQNow(),els=fixMoreEls();FIXBADEL=null;
  const chk=Q=>{const k=Q.k;
   if(FIXKIND[k]==='one')return '';
+  if(!Q.v&&fixEmptyOk(k))return '';
   if(!Q.v)return 'Type what to look for first.';
   if(k==='a'){if(isNaN(fixAmtQ(Q.v)))return 'That is not an amount. Type it like 125.50';
    if(Q.op==='bt'&&isNaN(fixAmtQ(Q.v2)))return 'Type the second amount too, like 500.00';}
@@ -4197,7 +4203,7 @@ async function fixFindAll(){const k=$('fixLook').value;FIXCUR=-1;
  fixMode(false);drawFix()}
 function fixTermTxt(){const k=$('fixLook').value;
  if(FIXKIND[k]==='one'){const s=$(FIXIN[k]);return s&&s.selectedIndex>=0?s.options[s.selectedIndex].text:''}
- const v=fixVal(),two=$('fixOp').value==='bt';
+ const v=fixVal(),two=$('fixOp').value==='bt';if(!v&&fixEmptyOk(k)&&(!RV||fixMoreEls().length))return fixNone(k);
  const one=x=>k==='d'?isoToUS(x):k==='a'?money(Math.abs(parseFloat(x)||0)):String(x||'');
  if(two){const b2=k==='a'?$('fixQA2').value:$('fixQD2').value;if(b2)return one(v)+' and '+one(b2)}
  return one(v)}
