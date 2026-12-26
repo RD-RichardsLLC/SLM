@@ -197,7 +197,7 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 #ovFix .fixtab td{padding:6px 8px;border-bottom:1px solid #eef1f5;vertical-align:top;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ovFix .fixtab tr:hover td{background:#f7faff}
 #ovFix .fixtab tr.fxnow td{background:#dcebfa;font-weight:600}#ovFix .fixtab tr.fxon td{background:#e8f0fe}#ovFix .fixtab tr.fxon td:first-child{box-shadow:inset 3px 0 0 #1d4ed8}#ovFix .fixtab tr.fxon.fxsp td{background:#e3f4f1}#ovFix .fixtab tr.fxon:hover td{background:#dbe7fd}
-.fxfb{border:0;background:none;color:#4a5a6b;cursor:pointer;padding:3px 4px;margin-left:3px;border-radius:5px;vertical-align:middle;line-height:0}.fxfb:hover{background:#dde6f1;color:#1471b3}.fxfb.on{background:#1471b3;color:#fff}#ovFix .fixtab th[data-fxh]{cursor:pointer}#ovFix .fixtab th[data-fxh]:hover{color:var(--blue2,#1471b3)}
+.fxfb{border:0;background:none;color:#4a5a6b;cursor:pointer;padding:3px 4px;margin-left:3px;border-radius:5px;vertical-align:middle;line-height:0}.fxfb:hover{background:#dde6f1;color:#1471b3}.fxfb.on{background:#1471b3;color:#fff}
 .fxbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 6px;font-size:14px}.fxchip,.fxclr{font:inherit;font-size:13px;border-radius:7px;padding:4px 10px;cursor:pointer;border:1px solid #9dbfe0;background:#e8f1fa;color:#0f4c81;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fxclr{background:#fff}.fxchip:hover,.fxclr:hover{background:#d8e7f6}
 .fxpop{position:fixed;z-index:100000;width:320px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;background:#fff;color:#1c2733;border:1px solid #b9c6d6;border-radius:12px;box-shadow:0 12px 34px rgba(16,32,56,.28);padding:10px 12px 12px;font-size:14px;box-sizing:border-box}.fxph{display:flex;justify-content:space-between;align-items:center;font-size:16px}.fxpx{border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:#5b6b7d;padding:2px 8px}.fxrng{display:flex;gap:8px;margin:6px 0}.fxrng label,.fxfl{flex:1;min-width:0;font-size:12px;font-weight:600;color:#5b6b7d;display:block}.fxpop .inp{display:block;width:100%;box-sizing:border-box;margin:3px 0 0;font-size:14px;padding:7px 8px;height:auto}.fxtabs{display:flex;gap:4px;margin:6px 0;background:#edf2f7;border-radius:9px;padding:3px}.fxtabs button{flex:1;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#4a5a6b;border-radius:7px;padding:6px 4px;cursor:pointer}.fxtabs button[aria-selected=true]{background:#fff;color:#1471b3;box-shadow:0 1px 3px rgba(16,32,56,.2)}.fxpop [hidden]{display:none!important}
 .fxpa{display:flex;gap:14px;margin:8px 0 4px}.fxpa button,.fxpr button{border:0;background:none;color:#1471b3;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:3px 2px}.fxpl{overflow-y:auto;max-height:260px;min-height:40px;border:1px solid #dbe3ec;border-radius:8px;padding:4px 0}.fxpr{display:flex;align-items:center;gap:8px;padding:0 8px}.fxpr:hover{background:#f1f6fb}.fxpr label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer}.fxpr label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fxpr input{width:17px;height:17px;margin:0;flex:none}.fxpr i{font-style:normal;color:#6b7a8c;font-size:13px}.fxpn{padding:8px 10px;color:#6b7a8c}.fxpe{color:#b42318;font-size:13px;font-weight:600}.fxpe:not(:empty){margin-top:6px}.fxpf{display:flex;gap:8px;margin-top:10px}.fxpf button{width:auto!important;margin:0!important;padding:8px 14px!important;font-size:14px!important;flex:none}.fxpf #fxGo{flex:1}.fxpf button:disabled{opacity:.45;cursor:default}
@@ -978,7 +978,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.237';
+const VERSION='0.4.238';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -987,6 +987,7 @@ const VERSION='0.4.237';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.238',d:'Dec 25, 2026',items:[['Transaction results shows the total.','The dollar total of the lines you found is at the bottom, next to how many there are. It follows your filters, and when you tick just some lines it shows the total of those too.'],['Press any heading to sort by it.','Press Account, Payee, Amount or any other heading to put the list in that order, and press it again to flip it. The small arrow beside it still opens the filter.']]},
  {v:'0.4.237',d:'Dec 25, 2026',items:[['Every column has a filter.','In Transaction results, each heading has a small arrow at its right side: Date, Account, Ref, Payee, Category, Tag, Memo, Clr and Amount. Press it, check what you want to see, and press Show these. Only next to a name shows just that one.'],['Date goes three ways.','By year, by month, or custom dates with a From and a To. By year, one press shows just 2026. Amount takes a From and a To as well, and Clr is just cleared or not cleared.'],['A bar over the list says what is filtered.','It shows how many lines you are looking at out of the whole find. Press a filter there to take it off, or Clear filters for all of them. Replace only changes checked lines that are showing.']]},
  {v:'0.4.236',d:'Dec 25, 2026',items:[['Find with an empty box works.','In Find and change, pick Category, leave the box empty and press Find all, and it brings up every line that has no category, split lines too. Before, it only put up a small note and did nothing. Payee, Memo, Tag and Ref work the same way.']]},
  {v:'0.4.235',d:'Dec 25, 2026',items:[['You pick where the backup goes.','File, Back up my books opens a folder window first. Pick a folder, or make a new one there, and all three files go in it. It opens on the folder you used last time. If there is already a backup from the same day in that folder, the new one gets the time in its name, so nothing is written over. In a browser that cannot pick folders, they go to Downloads.']]},
@@ -4110,7 +4111,7 @@ function fixRowTxt(x){if(!x.v&&fixEmptyOk(x.k))return fixNone(x.k);const one=v=>
 const fixRowSay=x=>esc(FIXNAME[x.k])+' '+esc(((FIXOPS[FIXKIND[x.k]].find(o=>o[0]===x.op)||['',''])[1]).toLowerCase())+' <b>'+esc(fixRowTxt(x))+'</b>';
 function fixRows(){const L=fixRows0();if(RV)return RVA?L.filter(r=>RVA.includes(r.ac||'')):L;
  /* the same search run again keeps the column filters, a different one starts without them */
- const q=JSON.stringify(fixQNow());if(q!==FXFQ){FXF={};FXFQ=q}FXRAW=L.map(r=>r.id);return fxFil(L)}
+ const q=JSON.stringify(fixQNow());if(q!==FXFQ){FXF={};FXFQ=q}FXRAW=L.map(r=>r.id);return fxSort(fxFil(L))}
 /* ---------- 0.4.237: a filter on every column of Transaction results ----------
    FXRAW is everything the search found. FXF holds the filters: date and amount take a from and a to,
    every column takes a list of what to show. Only lines that are showing are ever ticked or changed. */
@@ -4128,16 +4129,24 @@ function fxOk(r,k,f){if(!f)return true;if(f.set&&!f.set.has(fxKey(fxVal(r,k,f.md
  return true}
 const fxKeys=()=>Object.keys(FXF);
 const fxFil=(L,not)=>{const K=fxKeys().filter(k=>k!==not);return K.length?L.filter(r=>K.every(k=>fxOk(r,k,FXF[k]))):L};
-function fxAll(){const by={};FIXALL.forEach(r=>by[r.id]=r);const L=FXRAW.map(i=>by[i]).filter(Boolean).sort((a,b)=>b.d.localeCompare(a.d));return DSORT.fix?L.reverse():L}
+function fxAll(){const by={};FIXALL.forEach(r=>by[r.id]=r);const L=FXRAW.map(i=>by[i]).filter(Boolean);return fxSort(L)}
+/* 0.4.238: press a heading to sort by it, press it again to flip it. Empty ones go last, and ties go newest first */
+let FXS={k:'d',up:true};
+function fxSort(L){const k=FXS.k,u=FXS.up?1:-1,nw=(a,b)=>(b.d||'').localeCompare(a.d||'');if(k==='d')return L.sort((a,b)=>DSORT.fix?-nw(a,b):nw(a,b));
+ if(k==='a')return L.sort((a,b)=>u*(+a.a-+b.a)||nw(a,b));
+ const V=new Map(L.map(r=>[r,k==='ac'?acctName(r.ac)||'':k==='c'?fixCatOf(r):String((k==='cl'?r.cl:r[k])||'').trim()]));
+ return L.sort((a,b)=>{const x=V.get(a),y=V.get(b);return !x!==!y?(x?-1:1):u*x.localeCompare(y,undefined,{numeric:true,sensitivity:'base'})||nw(a,b)})}
+function fxSortBy(k){if(k===FXS.k){if(k==='d')DSORT.fix=!DSORT.fix;else FXS.up=!FXS.up}else{FXS={k:k,up:true};if(k==='d')DSORT.fix=false}
+ FIXHIT=fxSort(FIXHIT);FIXCUR=-1;FIXLAST=-1;drawFix()}
 /* what was ticked and still shows stays ticked; a line that comes back into view comes back unticked */
 function fxApply(){const was=fixTicked();FIXHIT=fxFil(fxAll());fixKeep(was);FIXLAST=-1;FIXCUR=-1;$('fixErr').className='err';$('fixErr').textContent='';drawFix()}
 const FXICO='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 5.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function fxHead(){return '<thead><tr><th class="fxck"></th>'+FXCOL.map(([k,n])=>'<th class="'+(k==='cl'?'fxc':k==='a'?'fxr':'')+'"'+(k==='d'?'':' data-fxh="'+k+'"')+'><span'+(k==='d'?' class="dsk" data-dsk="fix" title="Click to flip the order"':'')+'>'+n+(k==='d'?'<span class="dsar">'+(DSORT.fix?'\u2191':'\u2193')+'</span>':'')+'</span><button type="button" class="fxfb'+(FXF[k]?' on':'')+'" data-fxf="'+k+'" title="Filter by '+FXNM[k].toLowerCase()+'" aria-label="Filter by '+FXNM[k].toLowerCase()+'">'+FXICO+'</button></th>').join('')+'</tr></thead>'}
+function fxHead(){const up=FXS.k==='d'?DSORT.fix:FXS.up;return '<thead><tr><th class="fxck"></th>'+FXCOL.map(([k,n])=>'<th class="'+(k==='cl'?'fxc':k==='a'?'fxr':'')+'"><span class="dsk"'+(k==='d'?' data-dsk="fix"':' data-fxs="'+k+'"')+' title="Sort by '+FXNM[k].toLowerCase()+'">'+n+(FXS.k===k?'<span class="dsar">'+(up?'\u2191':'\u2193')+'</span>':'')+'</span><button type="button" class="fxfb'+(FXF[k]?' on':'')+'" data-fxf="'+k+'" title="Filter by '+FXNM[k].toLowerCase()+'" aria-label="Filter by '+FXNM[k].toLowerCase()+'">'+FXICO+'</button></th>').join('')+'</tr></thead>'}
 function fxSay(k){const f=FXF[k],P=[],mny=x=>money(x);if(f.set)P.push(f.lab.length&&f.lab.length<=2?f.lab.join(' or '):f.lab.length+' picked');
  const w=k==='d'?isoToUS:mny,lo=f.lo!==''&&f.lo!=null,hi=f.hi!==''&&f.hi!=null;if(lo||hi)P.push(lo&&hi?w(f.lo)+' to '+w(f.hi):lo?'from '+w(f.lo):'up to '+w(f.hi));return FXNM[k]+': '+P.join(', ')}
 function fxBar(){const K=fxKeys();return K.length?'<div class="fxbar"><b>Showing '+FIXHIT.length.toLocaleString()+' of '+FXRAW.length.toLocaleString()+'</b> '+K.map(k=>'<button type="button" class="fxchip" data-fxoff="'+k+'" title="Take this filter off">'+esc(fxSay(k))+' <span aria-hidden="true">\u00d7</span></button>').join('')+'<button type="button" class="fxclr" id="fxClr">Clear filters</button></div>':''}
 function fxBind(){const B=$('fixBody');B.querySelectorAll('[data-fxf]').forEach(b=>b.onclick=e=>{e.stopPropagation();fxOpen(b.dataset.fxf,b)});
- B.querySelectorAll('[data-fxh]').forEach(h=>h.onclick=()=>fxOpen(h.dataset.fxh,h.querySelector('[data-fxf]')));
+ B.querySelectorAll('[data-fxs]').forEach(h=>h.onclick=()=>fxSortBy(h.dataset.fxs));
  B.querySelectorAll('[data-fxoff]').forEach(b=>b.onclick=()=>{delete FXF[b.dataset.fxoff];fxApply()});if($('fxClr'))$('fxClr').onclick=()=>{FXF={};fxApply()}}
 function fxClose(){if(FXPOP){FXPOP.remove();FXPOP=null}}
 function fxOpen(k,btn,md){if(FXPOP&&FXPOP._k===k&&!md){fxClose();return}fxClose();
@@ -4171,7 +4180,7 @@ function fxOpen(k,btn,md){if(FXPOP&&FXPOP._k===k&&!md){fxClose();return}fxClose(
  g('#fxGo').onclick=go;g('#fxOff').onclick=()=>{delete FXF[k];fxClose();fxApply()};g('#fxNo').onclick=g('.fxpx').onclick=fxClose;
  w.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.stopPropagation();if(!g('#fxGo').disabled)go()}});
  draw();const b=btn.getBoundingClientRect(),W=w.offsetWidth,H=w.offsetHeight;w.style.left=Math.max(8,Math.min(b.right-24,innerWidth-W-8))+'px';w.style.top=Math.max(8,Math.min(b.bottom+6,innerHeight-H-8))+'px';if(innerWidth>900)(fd||lo||g('#fxGo')).focus()}
-addEventListener('pointerdown',e=>{if(FXPOP&&!FXPOP.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-fxf],[data-fxh]')))fxClose()},true);
+addEventListener('pointerdown',e=>{if(FXPOP&&!FXPOP.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-fxf]')))fxClose()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&FXPOP){e.preventDefault();e.stopImmediatePropagation();fxClose()}},true);
 addEventListener('resize',fxClose);
 function fixRows0(){const Q=fixQNow(),k=Q.k,v=Q.v;FIXELSE=0;
@@ -4282,8 +4291,8 @@ function fixFoundTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,t=FIX
  const q=FIXTERM?'"'+FIXTERM+'" ':RV&&t?(RVA?'Waiting: ':'All waiting: '):'';
  $('fixFoundLab').textContent=!t?(q?q+'found nothing':'Found nothing')
   :q+(RV&&!FIXTERM?'':'found in ')+t.toLocaleString()+(RV?rvN(t):t===1?' transaction':' transactions')+(n&&n!==t?', '+n+' ticked':'');bvSums(n,t)}
-/* Bank review: what the lines in the window add up to, and what the ticked ones add up to */
-function bvSums(n,t){const L=$('fixFoundLab');if(!BV||!t)return;const add=a=>a.reduce((s,r)=>s+Math.round((+r.a||0)*100),0)/100,e=document.createElement('b');e.id='bvTot';
+/* Bank review, and 0.4.238 Transaction results: what the lines in the window add up to, and what the ticked ones add up to */
+function bvSums(n,t){const L=$('fixFoundLab');if((RV&&!BV)||!t)return;const add=a=>a.reduce((s,r)=>s+Math.round((+r.a||0)*100),0)/100,e=document.createElement('b');e.id='bvTot';
  e.textContent=' \u00b7 Total '+money(add(FIXHIT))+(n&&n!==t?' \u00b7 Ticked '+money(add(FIXHIT.filter(r=>!FIX.off.has(r.id)))):'');L.appendChild(e)}
 function fixDisp(){const sp=$('fixSplits').checked,q=FIXQ,out=[];
  FIXHIT.slice(0,3000).forEach((r,i)=>{out.push({r:r,i:i,s:0,pt:null});
@@ -4325,7 +4334,7 @@ function drawFix(){const L=FIXHIT;fxClose();
    const tr=x.closest('tr');if(tr)tr.classList.toggle('fxon',b.checked)}});
   fixFoundTxt();fixGoTxt()});
  if(RV){rvBind();rvTitle()}
- $('fixBody').querySelectorAll('[data-dsk]').forEach(x=>x.onclick=()=>{DSORT.fix=!DSORT.fix;FIXHIT.reverse();FIXCUR=-1;drawFix()});
+ $('fixBody').querySelectorAll('[data-dsk]').forEach(x=>x.onclick=()=>{if(!RV)return fxSortBy('d');DSORT.fix=!DSORT.fix;FIXHIT.reverse();FIXCUR=-1;drawFix()});
  fixFoundTxt();fixGoTxt()}
 function fixRepVal(k){k=k||$('fixRepF').value;
  if(k==='c')return FIX.fc||null;
