@@ -719,12 +719,13 @@ body.nobank #bankBtn,body.nobank #wBank,body.nocrypto [data-act="cw"],body.nocry
 <div id="gatePage"><div class="gtBox" id="gateBox"></div></div>
 
 <!-- sign in -->
-<div class="ov" id="ovLogin"><div class="sheet"><div class="sh"><h2>Sign in</h2></div><div class="sb">
+<div class="ov" id="ovLogin"><div class="sheet"><div class="sh"><h2>Sign in</h2><button class="x" id="lgX" type="button" aria-label="Close">×</button></div><div class="sb">
  <p style="margin-top:0;color:var(--sub)">Use the same email and password as your other apps.</p>
  <div class="fld"><label for="em">Email</label><input class="inp" id="em" type="email" autocomplete="username"></div>
  <div class="fld"><label for="pw">Password</label><input class="inp" id="pw" type="password" autocomplete="current-password"></div>
  <div class="err" id="loginErr"></div>
  <button class="btn" id="loginBtn">Sign in</button>
+ <button class="btn2" id="lgCan" type="button" style="color:#0e5a91;border-color:#8f9bad">Cancel</button>
 </div></div></div>
 
 <!-- category picker -->
@@ -1019,7 +1020,7 @@ body.nobank #bankBtn,body.nobank #wBank,body.nocrypto [data-act="cw"],body.nocry
 </div></div></div>
 
 <script>
-const VERSION='0.4.249';
+const VERSION='0.4.250';
 /* 0.4.247: Books moved to its own address. The old page hands over how the screen was set up (window sizes, last account and so on).
    Only these names are taken, never over something already here, and never the sign-in. */
 (function(){try{const m=/^#mv=(.+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
@@ -1035,6 +1036,7 @@ const VERSION='0.4.249';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.250',d:'Dec 26, 2026',items:[['Cancel on the sign-in window.','If you don’t want to sign in, press Cancel, the × or Escape. It takes you out of the sign-in window and tells you that you can close the tab.']]},
  {v:'0.4.249',d:'Dec 26, 2026',items:[['Books locks itself.','If Books sits unused for 30 minutes, it asks for your password again. That counts the time it was closed or the laptop was asleep. What you had on the screen is still there when you unlock it. To change the time, click the gear and pick 15 minutes, 30 minutes, 1 hour or 2 hours. The phone page does the same.'],['The Install button says what it does.','It now says Add desktop icon, or Add to home screen on a phone. You never have to press it to use Books.'],['The phone page checks the list too.','The phone page now asks whether you are allowed in, the same as Books on the laptop.']]},
  {v:'0.4.248',d:'Dec 26, 2026',items:[['Admin dashboard.','For the owner only. Click Tools, Admin dashboard, or open Settings on a phone. It lists everyone who may use Books and Receipt Box, with a switch for each one. Press a name to set Trial, Paid or Off, add days to a trial, turn bank downloads, crypto and tax forms on or off, see how many bank logins they have hooked up, and see their devices.'],['Add a user.','Type a name and email, pick what they get, and Books gives you a link to send them. They open it, pick a password, and they are in. The link works once and runs out in 7 days.'],['Two devices each.','A sign-in works on two devices. A third one stays blocked until the owner presses Allow. The owner’s own sign-in is never blocked.'],['Books is by invitation.','A sign-in that is not on the list cannot open any books.']]},
  {v:'0.4.246',d:'Dec 26, 2026',items:[['No limit on wallet history.','Check for new now reads a wallet all the way to the end, however many transactions it has. Before, it stopped at a set number and did not say so. On a big wallet the button counts up as it reads. If a network quits part way, Books tells you and brings in nothing from that wallet, so you never end up with half of it.'],['Books catches doubles before they go in.','If a wallet already has lines from a file or typed in, Check for new and Import file look for the same coin, amount and time. Anything that looks like a line you already have is unticked and marked Already in?, and you decide.'],['One address, one account.','If you put a wallet address on an account and it is already on another one, Books tells you and will not save it.'],['Older Stellar history.','The free Stellar lookup only keeps about a year. If a wallet is older than that, Books now says what date it starts from.']]},
@@ -1842,6 +1844,11 @@ $('loginBtn').onclick=async()=>{
  $('loginBtn').disabled=false;
 };
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+/* 0.4.250: a way out of the sign-in window. A web page can't close a tab you opened yourself, so when it can't, it says so. */
+function leaveBooks(){$('em').value='';$('pw').value='';$('loginErr').textContent='';$('ovLogin').classList.remove('show');$('main').innerHTML='';
+ $('gateBox').innerHTML='<h2>You\u2019re out of Books</h2><p style="margin:0 0 18px">You\u2019re not signed in. You can close this tab.</p><button class="adSec" id="lvIn" type="button">Go back to sign in</button>';
+ $('lvIn').onclick=()=>{$('gatePage').classList.remove('show');showLogin()};$('gatePage').classList.add('show');window.close()}
+$('lgX').onclick=$('lgCan').onclick=leaveBooks;
 
 /* ---------- state ---------- */
 let INL=null,INLDATE=null,INLFOCUS=null,INLCANCEL=null;
@@ -3316,7 +3323,7 @@ let ESCSNAP=null;
 document.addEventListener('keydown',e=>{ESCSNAP=e.key==='Escape'?OVSTACK.filter(o=>o.classList.contains('show')):null},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!ESCSNAP||!ESCSNAP.length)return;
  const snap=ESCSNAP;ESCSNAP=null;if(snap.some(o=>!o.classList.contains('show')))return;
- const top=snap[snap.length-1];if(top.id==='ovLogin')return;
+ const top=snap[snap.length-1];
  const ae=document.activeElement;if(ae&&ae.onkeydown&&top.contains(ae))return;
  const x=top.querySelector('.sh .x, .x, [data-close]');if(x){e.preventDefault();x.click()}});
 $('ovSplit').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();$('spSave').click()}});
