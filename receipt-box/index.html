@@ -376,8 +376,9 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.61';
+const VERSION='0.1.62';
 const NEWS=[
+ {v:'0.1.62',d:'Dec 26, 2026',items:[['Receipt Box has its own address.','It lives at receipts.br-apps.com now. The old address brings you here by itself, after any photos still waiting on the phone have gone up. You sign in once here, then you can put the new icon on your home screen and take the old one off. Your receipts are all here.']]},
  {v:'0.1.61',d:'Dec 26, 2026',items:[['Receipt Box is by invitation.','The owner now turns Receipt Box on or off for each person from the admin dashboard in Books. If it is off for you, it says so when you open it. Your receipts are kept.']]},
  {v:'0.1.60',d:'Dec 25, 2026',items:[['Black behind your receipts.','The strip of counter that was left along a slanted or curled edge is now solid black, right up to the paper. It only paints from the outside in, so it never puts holes in the receipt. Where it cannot tell the edge for sure, it leaves that bit of the picture alone.'],['The button says Show background now.','It used to say Whole photo, which sounded like it would make the picture bigger. Hide background puts the trimming back.']]},
  {v:'0.1.59',d:'Dec 25, 2026',items:[['Receipt pictures are trimmed, done a new way.','When you open a receipt picture, the counter or seat around it is trimmed off and the receipt is turned level, so it fills the window. It keeps every edge of the paper. If the edges are not clear, like white paper on a white counter, you get the whole photo. It no longer squeezes a curled receipt into a square, which is what cut the sides off last time.'],['Whole photo button.','It sits under the picture on an open receipt and shows it the way you took it. Trim it brings the trimming back. Your saved photos are never changed, and the reader still reads the whole photo.']]},
@@ -667,6 +668,12 @@ async function qdo(mode,fn){const db=await DB;return new Promise((ok,no)=>{const
 const qAll=()=>qdo('readonly',s=>s.getAll()).catch(()=>[]);
 const qPut=x=>qdo('readwrite',s=>s.put(x));
 const qDel=id=>qdo('readwrite',s=>s.delete(id));
+/* 0.1.62: Receipt Box moved to receipts.br-apps.com. Photos not sent yet live on this phone at this address only, so it goes over
+   only when none are left: not in the queue, not in the ready tray, not in a statement being put together. */
+let MVN=0;async function moved(){try{const db=await DB,cnt=n=>new Promise((ok,no)=>{const r=db.transaction(n).objectStore(n).count();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+ const n=await cnt('q')+await cnt('b')+await cnt('st');if(n){if(Date.now()-MVN>20000){MVN=Date.now();toast('Receipt Box has a new address. Finish the '+(n===1?'photo':n+' photos')+' waiting here first, then it takes you there.')}setTimeout(moved,4000);return}
+ const o={};['rb_batch','rb_fdf','rc_trim'].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)o[k]=v});location.replace('https://receipts.br-apps.com/'+(Object.keys(o).length?'#mv='+encodeURIComponent(JSON.stringify(o)):''))}catch(e){setTimeout(moved,8000)}}
+setTimeout(moved,0);
 async function ldo(mode,fn){const db=await DB;return new Promise((ok,no)=>{const t=db.transaction('last',mode),s=t.objectStore('last'),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
 const lastGet=()=>ldo('readonly',s=>s.get('l')).catch(()=>null);
 const lastPut=x=>ldo('readwrite',s=>s.put({k:'l',...x})).catch(()=>{});
