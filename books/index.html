@@ -778,7 +778,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
   <div id="fixReps"><div class="fixrep"><span class="fxlead">Replace</span><select class="inp fxsel" id="fixRepF" aria-label="Which field to replace"><option value="p">Payee</option><option value="c">Category</option><option value="m">Memo</option><option value="g">Tag</option><option value="n">Ref</option><option value="l">Cleared</option><option value="d">Date</option><option value="a">Amount</option></select><span class="fxwith">with</span><button type="button" class="fxpm" id="fixAdd" title="Change another field at the same time" aria-label="Add another field to change">+</button><div class="fxval"><div class="fxvin"><div class="fixrf" data-rf="p" style="position:relative"><input class="inp" id="fixNm" placeholder="New payee" autocomplete="off"><div class="impsug" id="fixNmSug" hidden></div></div><div class="fixrf" data-rf="d" hidden><input class="inp" id="fixRepD" type="date" aria-label="New date"></div><div class="fixrf" data-rf="c" hidden><div class="impqw"><input class="inp" id="fixCat" placeholder="New category" autocomplete="off"><div class="impsug" id="fixCatSug" hidden></div></div></div><div class="fixrf" data-rf="m" hidden style="position:relative"><input class="inp" id="fixMm" placeholder="New memo" autocomplete="off"><div class="impsug" id="fixMmSug" hidden></div></div><div class="fixrf" data-rf="g" hidden><input class="inp" id="fixTg" list="fixTags" placeholder="New tag" autocomplete="off"></div><div class="fixrf" data-rf="n" hidden><input class="inp" id="fixRn" placeholder="New ref" autocomplete="off"></div><div class="fixrf" data-rf="a" hidden><input class="inp" id="fixRepA" type="number" step="0.01" min="0" placeholder="New amount" autocomplete="off" aria-label="New amount"></div><div class="fixrf" data-rf="k" hidden><select class="inp" id="fixRk" aria-label="New account"></select></div><div class="fixrf" data-rf="l" hidden><select class="inp" id="fixRl" aria-label="New cleared"><option value="">Not cleared</option><option value="c">Cleared (c)</option><option value="R">Reconciled (R)</option></select></div></div></div></div></div>
  </div>
  <div class="fixfoot"><button class="btn" id="fixGo" type="button" hidden disabled>Replace</button><button class="btn" id="fixSend" type="button" hidden disabled>Send to register</button><div class="err" id="fixErr"></div><button class="fbbtn" id="fixCancel" type="button" hidden>Cancel</button><button class="fbbtn" id="fixReset" type="button" hidden>Reset</button><button class="fbbtn" id="fixClose" type="button">Done</button></div></div></div>
-<div class="ov" id="ovFixOk" style="z-index:70"><div class="sheet" id="fixOkSheet" style="max-width:430px"><div class="sh"><h2 id="fixOkTitle">Make these changes?</h2><button class="x" data-close="ovFixOk" aria-label="Close">×</button></div><div class="sb"><p id="fixOkMsg" style="font-size:16px;line-height:1.5;margin:4px 0 2px"></p><p id="fixOkSub" style="font-size:14px;color:var(--sub);margin:6px 0 0"></p></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="fixOkNo" type="button">Cancel</button><button class="btn" id="fixOkGo" type="button">Make changes</button></div></div></div><div class="ov" id="ov8949" style="z-index:75"><div class="sheet" style="max-width:860px"><div class="sh"><h2>Tax report — Form 8949</h2><button class="x" data-close="ov8949" aria-label="Close">&times;</button></div><div class="sb"><div class="cfilt" style="margin:0 0 10px"><label for="g8Y">Tax year</label><select id="g8Y"></select><button class="fbbtn" id="g8Csv" type="button">⇩ CSV</button><button class="fbbtn" id="g8Xls" type="button">⇩ Excel</button></div><div class="cfilt" style="margin:0 0 10px"><label for="g8Nm">Name on the return</label><input class="inp" id="g8Nm" style="max-width:220px" placeholder="Your name" autocomplete="off"><button class="fbbtn" id="g8SD" type="button" title="Schedule D with the crypto totals on lines 3 and 10">⇩ Schedule D</button><button class="fbbtn" id="g8Con" type="button" title="Form 8949 with the totals only — send the spreadsheet with it as the detail">⇩ 8949 consolidated</button><button class="fbbtn" id="g8Det" type="button" title="Form 8949 with every sale written in, as many sheets as it takes">⇩ 8949 detail</button></div><p class="showhint" id="g8Note"></p><div id="g8Body"></div></div><div class="closebar" style="justify-content:flex-end"><button class="fbbtn" data-close="ov8949" type="button">Close</button></div></div></div><div class="ov" id="ovNew" style="z-index:74"><div class="sheet" style="max-width:720px"><div class="sh"><h2 id="nwqTitle">New lines found</h2><button class="x" data-close="ovNew" aria-label="Close">&times;</button></div><div class="sb"><p class="showhint" id="nwqHint"></p><div style="margin:0 0 8px;display:flex;gap:8px"><button class="fbbtn" id="nwqAll" type="button">Tick all</button><button class="fbbtn" id="nwqNone" type="button">Untick all</button></div><div id="nwqList" class="nwqlist"></div></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="nwqNo" type="button">Close without adding</button><button class="btn" id="nwqGo" type="button" style="width:auto;padding:0 18px">Bring in</button></div></div></div><div class="ov" id="ovCln" style="z-index:73"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="clnTitle">Add a line</h2><button class="x" data-close="ovCln" aria-label="Close">&times;</button></div>
+<div class="ov" id="ovFixOk" style="z-index:70"><div class="sheet" id="fixOkSheet" style="max-width:430px"><div class="sh"><h2 id="fixOkTitle">Make these changes?</h2><button class="x" data-close="ovFixOk" aria-label="Close">×</button></div><div class="sb"><p id="fixOkMsg" style="font-size:16px;line-height:1.5;margin:4px 0 2px"></p><p id="fixOkSub" style="font-size:14px;color:var(--sub);margin:6px 0 0"></p></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="fixOkNo" type="button">Cancel</button><button class="btn" id="fixOkGo" type="button">Make changes</button></div></div></div><div class="ov" id="ov8949" style="z-index:75"><div class="sheet" style="max-width:860px"><div class="sh"><h2>Tax report — Form 8949</h2><button class="x" data-close="ov8949" aria-label="Close">&times;</button></div><div class="sb"><div class="cfilt" style="margin:0 0 10px"><label for="g8Y">Tax year</label><select id="g8Y"></select><button class="fbbtn" id="g8Csv" type="button">⇩ CSV</button><button class="fbbtn" id="g8Xls" type="button">⇩ Excel</button></div><div class="cfilt" style="margin:0 0 10px"><label for="g8Nm">Name on the return</label><input class="inp" id="g8Nm" style="max-width:220px" placeholder="Your name" autocomplete="off"><button class="fbbtn" id="g8SD" type="button" title="Schedule D with the crypto totals on lines 3 and 10">⇩ Schedule D</button><button class="fbbtn" id="g8Con" type="button" title="Form 8949 with the totals only — send the spreadsheet with it as the detail">⇩ 8949 consolidated</button><button class="fbbtn" id="g8Det" type="button" title="Form 8949 with every sale written in, as many sheets as it takes">⇩ 8949 detail</button></div><p id="g8Saved" role="status" hidden style="margin:0 0 10px;padding:9px 12px;border-radius:9px;background:#eaf6ee;color:#1d5a36;font-size:14px"></p><p class="showhint" id="g8Note"></p><div id="g8Body"></div></div><div class="closebar" style="justify-content:flex-end"><button class="fbbtn" data-close="ov8949" type="button">Close</button></div></div></div><div class="ov" id="ovNew" style="z-index:74"><div class="sheet" style="max-width:720px"><div class="sh"><h2 id="nwqTitle">New lines found</h2><button class="x" data-close="ovNew" aria-label="Close">&times;</button></div><div class="sb"><p class="showhint" id="nwqHint"></p><div style="margin:0 0 8px;display:flex;gap:8px"><button class="fbbtn" id="nwqAll" type="button">Tick all</button><button class="fbbtn" id="nwqNone" type="button">Untick all</button></div><div id="nwqList" class="nwqlist"></div></div><div class="closebar" style="justify-content:flex-end;gap:8px"><button class="fbbtn" id="nwqNo" type="button">Close without adding</button><button class="btn" id="nwqGo" type="button" style="width:auto;padding:0 18px">Bring in</button></div></div></div><div class="ov" id="ovCln" style="z-index:73"><div class="sheet" style="max-width:560px"><div class="sh"><h2 id="clnTitle">Add a line</h2><button class="x" data-close="ovCln" aria-label="Close">&times;</button></div>
  <div class="sb">
   <div class="fld"><label for="clnD">Date</label><input class="inp" id="clnD" type="date"></div>
   <div class="fld"><label for="clnK">What happened</label><select class="inp" id="clnK">
@@ -986,7 +986,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.243';
+const VERSION='0.4.244';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -995,6 +995,7 @@ const VERSION='0.4.243';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.244',d:'Dec 25, 2026',items:[['The crypto tax forms can be typed in.','Form 8949 now has live boxes for your name and Social Security number. Type them once and they fill in on every sheet. Schedule D is fillable all the way through. Books does not keep your number.'],['Books tells you where the form went.','After you press one of the form buttons, a line in the window says it is in your Downloads folder and what it is called.']]},
  {v:'0.4.243',d:'Dec 25, 2026',items:[['Undo takes back the payee rule too.','When you change a payee, Books remembers the new name for the next bank download. Undo now takes that back along with the lines, in the Find window and in Undo last change.'],['New payee names are remembered again.','Since December 22, changing a payee on a line fixed the line but Books did not remember the new name for the next download. Now it does.']]},
  {v:'0.4.242',d:'Dec 25, 2026',items:[['Undo right in the Find window.','After a Replace, an Undo button shows next to Cancel. It puts those lines back the way they were, and you can press it again for the Replace before that.'],['Business and Personal in the account filter.','Press the arrow on Account and pick Business or Personal to see just those accounts, instead of checking them one by one.'],['Double-click a line to go to it in its register.','The Find window shrinks to its tab at the bottom of the screen. Press the tab and it comes back with your filters and checks still on, and anything you changed is up to date.']]},
  {v:'0.4.241',d:'Dec 25, 2026',items:[['The plus on Replace knows what is missing.','It looks at the lines you ticked and opens the next field that is still empty: payee, category, tag, then memo. If they all have a tag already, it skips tag and goes to memo. You can still pick a different field from the drop-down. It works the same in Find and change, Receipt review and Bank review.']]},
@@ -5707,6 +5708,11 @@ function g8Map(PDFLib,F){
 async function g8Rows(PDFLib,bytes){
  try{const d=await PDFLib.PDFDocument.load(bytes);return g8Map(PDFLib,d.getForm()).rows.length||11}
  catch(e){return 11}}
+/* 0.4.244: where the name and Social Security boxes sit on a sheet, so the finished form can have live ones in the same spots.
+   On every year's 8949 they are the first two boxes that are not in the table */
+function g8Heads(PDFLib,F){const cell=/\.Row(\d+)\[0\]/;
+ return F.getFields().filter(f=>f instanceof PDFLib.PDFTextField&&!cell.test(f.getName())).map(f=>{const m=f.getName().match(/_(\d+)\[0\]$/);return {n:m?+m[1]:0,r:f.acroField.getWidgets()[0].getRectangle()}}).sort((a,b)=>a.n-b.n).slice(0,2).map(x=>x.r)}
+function g8Done(name){const e=$('g8Saved');e.innerHTML='\u2713 Saved in your Downloads folder as <b>'+esc(name)+'</b>. If one was already there, the newest has a number after the name. You can type in your name and Social Security number when you open it.';e.hidden=false}
 async function g8Sheet(PDFLib,bytes,part,rows,name,tot){
  const doc=await PDFLib.PDFDocument.load(bytes),F=doc.getForm();
  const HELV=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
@@ -5718,7 +5724,7 @@ async function g8Sheet(PDFLib,bytes,part,rows,name,tot){
   t.setText(v==null?'':String(v));
   try{t.setFontSize(sz||8)}catch(e3){}
   try{t.updateAppearances(HELV)}catch(e4){}}catch(e){}};
- set(M.name,name||'',9);
+ doc._heads=g8Heads(PDFLib,F);/* name and Social Security go on as live boxes in g8Make */
  try{if(M.box)F.getCheckBox(M.box).check()}catch(e){}
  rows.forEach((x,i)=>{const c=M.rows[i];if(!c||c.length<8)return;
   set(c[0],x.desc,String(x.desc||'').length>24?6:8);
@@ -5735,7 +5741,7 @@ async function g8Make(every){
  btn.disabled=true;btn.textContent='Filling\u2026';
  try{const PDFLib=await g8Lib();
   const [b1,b2]=await Promise.all([g8Tpl('f8949-'+y+'-partI.pdf'),g8Tpl('f8949-'+y+'-partII.pdf')]);
-  const out=await PDFLib.PDFDocument.create();
+  const out=await PDFLib.PDFDocument.create(),OF=out.getForm(),HV=await out.embedFont(PDFLib.StandardFonts.Helvetica),NM=OF.createTextField('Name on return'),SS=OF.createTextField('Social Security number');SS.setMaxLength(11);
   for(const pair of [['I',b1],['II',b2]]){
    const part=pair[0],bytes=pair[1],S=R.filter(x=>part==='I'?!x.lt:x.lt);
    if(!S.length)continue;
@@ -5749,10 +5755,13 @@ async function g8Make(every){
     chunks.push([{desc:'See attached statement',sum:true,code:'M',proceeds:t.p,cost:t.c,gain:t.g}])}
    for(let i=0;i<chunks.length;i++){
     const doc=await g8Sheet(PDFLib,bytes,part,chunks[i],nm,every?g8Tot(chunks[i]):g8Tot(S));
-    const pgs=await out.copyPages(doc,[0]);out.addPage(pgs[0])}}
+    const pgs=await out.copyPages(doc,[0]),pg=out.addPage(pgs[0]);
+    /* one box each, shown on every sheet: typed once, it fills them all */
+    [NM,SS].forEach((f,k)=>{const q=doc._heads[k];if(q)f.addToPage(pg,{x:q.x,y:q.y,width:q.width,height:q.height,borderWidth:0,font:HV})})}}
   if(!out.getPageCount()){toast('Nothing to report for '+y);return}
-  const n=out.getPageCount();
-  saveBlob(new Blob([await out.save()],{type:'application/pdf'}),'Form 8949 '+y+(every?' detail':' consolidated')+'.pdf');
+  NM.setFontSize(9);SS.setFontSize(9);/* the form has to name its own font, or a PDF program may not know what to type with */OF.acroForm.dict.set(PDFLib.PDFName.of('DR'),out.context.obj({Font:{[HV.name]:HV.ref,Helv:HV.ref}}));if(nm)NM.setText(nm);OF.updateFieldAppearances(HV);
+  const n=out.getPageCount(),fn='Form 8949 '+y+(every?' detail':' consolidated')+'.pdf';
+  saveBlob(new Blob([await out.save()],{type:'application/pdf'}),fn);g8Done(fn);
   toast(every?('Form 8949 detail filled in \u2014 '+R.length+(R.length===1?' sale':' sales')+' over '+n+(n===1?' sheet':' sheets')+', each sheet totalled at the bottom')
              :'Form 8949 consolidated filled in \u2014 it says \u201csee attached statement\u201d with code M, so send the spreadsheet along with it');
  }catch(e){toast(e.message)}
@@ -5791,8 +5800,8 @@ async function g8SchedD(){
      with no 1099-DA. Columns run proceeds, cost, adjustments, gain. */
   set(M.st[0],g8Money(st.p));set(M.st[1],g8Money(st.c));set(M.st[3]||M.st[2],g8Money(st.g));
   set(M.lt[0],g8Money(lt.p));set(M.lt[1],g8Money(lt.c));set(M.lt[3]||M.lt[2],g8Money(lt.g));
-  try{F.flatten()}catch(e){}
-  saveBlob(new Blob([await doc.save()],{type:'application/pdf'}),'Schedule D '+y+'.pdf');
+  /* 0.4.244: left fillable, since the other lines are for the rest of the return */
+  saveBlob(new Blob([await doc.save()],{type:'application/pdf'}),'Schedule D '+y+'.pdf');g8Done('Schedule D '+y+'.pdf');
   toast('Schedule D filled in on lines 3 and 10. The other lines are left blank for the rest of your return.');
  }catch(e){toast(e.message)}
  finally{btn.disabled=false;btn.textContent=was}}
@@ -5801,7 +5810,7 @@ function open8949(){const ys=g8Years();
  $('g8Y').innerHTML=ys.map(y=>'<option>'+y+'</option>').join('');
  $('g8Y').onchange=g8Draw;$('g8Csv').onclick=()=>g8Export('csv');$('g8Xls').onclick=()=>g8Export('xlsx');
  $('g8SD').onclick=g8SchedD;$('g8Con').onclick=()=>g8Make(false);$('g8Det').onclick=()=>g8Make(true);
- g8Draw();$('ov8949').classList.add('show')}
+ $('g8Saved').hidden=true;g8Draw();$('ov8949').classList.add('show')}
 function mstExport(kind){const an=id=>(ACCTS[id]||{}).name||'',R=mstShown();if(!R.length){toast('Nothing to export');return}
  const head=['Date (UTC)','Time (UTC)','Wallet','Type','From wallet','To wallet','Coin in','Amount in','Coin out','Amount out','Fee coin','Fee amount','Price (USD)','Dollars','Cost basis (USD)','Cost is an estimate','Gain or loss (USD)','Income (USD)','Note','Line ID'];
  const num=v=>v==null||v===''||!isFinite(+v)?'':Math.round(+v*1e8)/1e8;
