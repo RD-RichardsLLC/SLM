@@ -293,6 +293,7 @@ input[type=file]{display:none}
 </div>
 
 <!-- sign in -->
+<div id="gatePage" hidden style="position:fixed;inset:0;z-index:9000;background:#f3f5f8;color:#14181f;padding:12vh 16px 0;box-sizing:border-box"><div style="max-width:440px;margin:0 auto;background:#fff;border:1px solid #d9dfe8;border-radius:16px;padding:24px"><h2 id="gateT" style="margin:0 0 8px;font-size:22px"></h2><p id="gateM" style="margin:0 0 18px;font-size:16px;line-height:1.45"></p><button type="button" id="gateGo" style="min-height:46px;padding:0 18px;border:0;border-radius:10px;background:#1471b3;color:#fff;font:inherit;font-weight:700">Try again</button> <button type="button" id="gateOut" style="min-height:46px;padding:0 16px;border:1px solid #8f9bad;border-radius:10px;background:#fff;color:#0e5a91;font:inherit;font-weight:600">Sign out</button></div></div>
 <div class="ov" id="ovLogin">
  <div class="login">
   <img src="icons/icon-512.png" alt="">
@@ -375,8 +376,9 @@ input[type=file]{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const VERSION='0.1.60';
+const VERSION='0.1.61';
 const NEWS=[
+ {v:'0.1.61',d:'Dec 26, 2026',items:[['Receipt Box is by invitation.','The owner now turns Receipt Box on or off for each person from the admin dashboard in Books. If it is off for you, it says so when you open it. Your receipts are kept.']]},
  {v:'0.1.60',d:'Dec 25, 2026',items:[['Black behind your receipts.','The strip of counter that was left along a slanted or curled edge is now solid black, right up to the paper. It only paints from the outside in, so it never puts holes in the receipt. Where it cannot tell the edge for sure, it leaves that bit of the picture alone.'],['The button says Show background now.','It used to say Whole photo, which sounded like it would make the picture bigger. Hide background puts the trimming back.']]},
  {v:'0.1.59',d:'Dec 25, 2026',items:[['Receipt pictures are trimmed, done a new way.','When you open a receipt picture, the counter or seat around it is trimmed off and the receipt is turned level, so it fills the window. It keeps every edge of the paper. If the edges are not clear, like white paper on a white counter, you get the whole photo. It no longer squeezes a curled receipt into a square, which is what cut the sides off last time.'],['Whole photo button.','It sits under the picture on an open receipt and shows it the way you took it. Trim it brings the trimming back. Your saved photos are never changed, and the reader still reads the whole photo.']]},
  {v:'0.1.58',d:'Dec 25, 2026',items:[
@@ -1440,8 +1442,16 @@ async function signUrls(paths){
  }catch(e){}
 }
 let pollT=null;
+/* 0.1.61: asks the server whether this sign-in may use Receipt Box. With no signal it lets you carry on, so a photo is never lost. */
+let GATEP=null;
+async function gate(){let g=null;try{g=await rpc('rb_gate')}catch(e){if(e.message==='signed out')throw e;return true}
+ if(!g||g.ok!==false){$('gatePage').hidden=true;return true}
+ $('gateT').textContent={off:'This sign-in is turned off',ended:'Your trial has ended',box:'Receipt Box isn\u2019t turned on for you'}[g.why]||'Receipt Box is by invitation';
+ $('gateM').textContent=(g.why==='none'?'This sign-in isn\u2019t on the list. Ask Bob to add you.':'Your receipts are kept. Ask Bob to turn it on.')+' Signed in as '+((S&&S.email)||'')+'.';$('gatePage').hidden=false;return false}
+$('gateGo').onclick=()=>load();$('gateOut').onclick=()=>{saveS(null);location.reload()};
 async function load(quiet){
  if(!S){showLogin();return}
+ if(!quiet||!GATEP)GATEP=gate();if(!(await GATEP))return;
  try{
   REC=await rpc('rb_list')||[];
   await loadAccts();

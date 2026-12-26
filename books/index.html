@@ -676,16 +676,47 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 /* 0.4.42: room for the whole account name in the top row */.regbar{gap:8px!important}.regbar .impbtn{padding:0 10px!important;font-size:14px!important}.regbar .moncombo{width:150px!important;flex:none}.regbar .gpick{gap:6px;flex-wrap:nowrap!important;align-items:center}.regbar .gpick .dd:first-child{flex:0 0 164px}.regbar .gpick .dd:nth-child(2){flex:0 1 230px;min-width:160px}@media(max-width:1420px){.regbar{flex-wrap:wrap!important}.regbar .rpick{flex:1 1 100%;margin-top:0}}.regbar .ddb{padding:7px 10px;gap:4px}
 .kic{width:18px;height:18px;vertical-align:-4px;margin:0 4px 0 -2px}
 .ddh{gap:10px}.ddh>span{white-space:nowrap}.ddh .ddadd{margin-left:auto;margin-right:4px;border:1px solid #c9d6e6;background:#f1f6fc;color:var(--blue2,#1471b3);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.ddh .ddadd:hover{background:#e2eefa}
+/* 0.4.248 admin dashboard */
+body.nobank #bankBtn,body.nobank #wBank,body.nocrypto [data-act="cw"],body.nocrypto [data-act="pf"],body.nocrypto #nwBtn,body.nocrypto #mChk,body.notax [data-act="tax"],body.notax #mTax{display:none!important}
+#admPage,#gatePage{position:fixed;inset:0;background:#f3f5f8;color:#14181f;overflow:auto;font-size:16px;line-height:1.4;display:none}
+#admPage{z-index:19}#gatePage{z-index:95}#admPage.show,#gatePage.show{display:block}
+#admPage button,#gatePage button{font:inherit;cursor:pointer}
+#admPage button:focus-visible,#admPage input:focus-visible{outline:3px solid #9cc7ee;outline-offset:1px}
+.adTop{background:var(--blue2,#1471b3);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}.adTop b{font-size:21px;flex:1}
+.adTop button{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:9px;min-height:40px;padding:0 16px;font-weight:600}
+.adBody{padding:24px 28px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;max-width:1400px}
+.adL{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}.adH{display:flex;flex-wrap:wrap;align-items:center;gap:16px}.adH h2{margin:0;font-size:28px;flex:1}
+.adR{flex:1 1 380px;max-width:520px;min-width:0;box-sizing:border-box;background:#fff;border:1px solid #d9dfe8;border-radius:14px;padding:20px 22px 22px;display:flex;flex-direction:column;gap:18px}.adR{scroll-margin-top:76px}.adR h3{margin:0;font-size:21px}
+.adPri{min-height:46px;padding:0 20px;border:0;border-radius:11px;background:#1471b3;color:#fff;font-weight:700}.adPri:disabled{opacity:.6}
+.adSec{min-height:44px;padding:0 12px;border:1px solid #8f9bad;border-radius:9px;background:#fff;color:#0e5a91;font-weight:600}
+.adAsk{background:#fff4dc;border:1px solid #e5c173;border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}.adAsk>div:first-child{flex:1 1 260px}.adAsk small{display:block;font-size:15px;color:#4a4030}
+.adYes{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#13803d;color:#fff;font-weight:700;margin-right:10px}.adNo{min-height:44px;padding:0 18px;border:1px solid #b9a06a;border-radius:10px;background:#fff;color:#14181f;font-weight:600}
+.adT{border:1px solid #d9dfe8;border-radius:14px;background:#fff;overflow:hidden}
+.adRow{display:grid;grid-template-columns:minmax(0,1fr) 84px 130px 76px 100px;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid #e6eaf0}.adRow:last-child{border-bottom:0}.adRow.on{background:#e8f2fb}.adRow.hd{font-size:14px;font-weight:600;color:#4d5765;border-bottom-color:#c3ccda;padding:12px 14px}
+.adName{border:0;background:transparent;text-align:left;min-height:52px;padding:4px 6px;border-radius:8px;min-width:0;color:#14181f}.adName b{display:block;color:#0e5a91}.adName span{display:block;font-size:14px;color:#4d5765;overflow-wrap:anywhere}
+.adChip{display:inline-block;padding:4px 11px;border-radius:7px;font-size:14px;font-weight:700}
+.adSw{width:56px;height:44px;padding:7px 2px;border:0;background:transparent;flex:none}.adSw i{display:block;width:52px;height:30px;border-radius:15px;position:relative;background:#a9b3c1}.adSw i:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff}
+.adSw[aria-checked="true"] i{background:#13803d}.adSw[aria-checked="true"].dim i{background:#7b8796}.adSw[aria-checked="true"] i:after{left:25px}
+.adLb{display:block;font-size:14px;font-weight:600;margin-bottom:4px}.adIn{width:100%;box-sizing:border-box;height:44px;border:1px solid #8f9bad;border-radius:9px;padding:0 11px;color:#14181f;background:#fff;font:inherit}
+.adSeg{display:flex;gap:8px}.adSeg button{flex:1;min-height:44px;border-radius:9px;border:1px solid #8f9bad;background:#fff;color:#14181f;font-weight:700}.adSeg button[aria-pressed="true"]{background:#1471b3;border-color:#1471b3;color:#fff}
+.adLine{display:flex;align-items:center;gap:12px;border-bottom:1px solid #e6eaf0;padding:3px 0}.adLine>span{flex:1;min-width:0}.adLine.in{padding-left:22px}.adLine.main>span{font-weight:700}.adNote{font-size:15px;color:#4d5765;margin:10px 0 0}.adErr{color:#a02619;font-size:15px;margin:0}
+.adRm{min-height:44px;padding:0 12px;border:0;background:transparent;color:#a02619;font-weight:600}
+.adLink{background:#e9f6ee;border:1px solid #a9d6b9;border-radius:12px;padding:14px 16px}.adLink .adIn{margin:8px 0}
+.gtBox{max-width:460px;margin:9vh auto 0;background:#fff;border:1px solid #d9dfe8;border-radius:16px;padding:26px 26px 24px;box-sizing:border-box}.gtBox h2{margin:0 0 10px;font-size:24px}.gtBox .adIn{margin-bottom:12px}
+@media(max-width:700px){.adTop{padding:12px 16px}.adBody{padding:16px 12px 40px}.adRow{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;padding:10px 12px}.adRow.hd{display:none}.adRow .c1{grid-column:1/-1}.adRow .c2{grid-column:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.adRow .c3{display:none}.adRow .c2 em{display:inline!important}.adRow .c4,.adRow .c5{text-align:center;font-size:13px;color:#4d5765}.adRow .c4 u,.adRow .c5 u{display:block!important}.adR{flex-basis:100%;max-width:none;padding:18px 16px}.gtBox{margin:4vh 12px 0}}
+.adRow .c2 em{display:none;font-style:normal;font-size:14px;color:#4d5765}.adRow u{display:none;text-decoration:none}
 </style>
 </head>
 <body>
-<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="qif">Import from Quicken…</button><button data-act="acnew">New account…</button><button data-act="cw">Add a crypto wallet…</button><button data-act="bkup">Back up my books (3 files)…</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="frc">Find and replace category…</button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="rcv">Receipt review…</button><button data-act="bin">Deleted transactions…</button><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="crp">Create a report…</button><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="pf">Crypto portfolio…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button><button data-act="inst">Install Books on this computer…</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button><button class="topout" id="instBtn" type="button" hidden title="Puts Books on this computer with its own icon">⬇ Install Books</button><button class="topout" id="topOut" type="button">Sign out</button></div>
+<div class="top"><h1>Books<span class="ver" id="ver"></span></h1><nav class="menubar" id="menubar"><div class="mnu"><button class="mt">File</button><div class="md"><button data-act="new">New transaction<span>Ctrl+Alt+N</span></button><button data-act="import">Import statement…</button><button data-act="qif">Import from Quicken…</button><button data-act="acnew">New account…</button><button data-act="cw">Add a crypto wallet…</button><button data-act="bkup">Back up my books (3 files)…</button><button data-act="rest">Restore from a backup…</button><hr><button data-act="logout">Sign out</button></div></div><div class="mnu"><button class="mt">Edit</button><div class="md"><button data-act="undo">Undo last change<span class="kb">Ctrl+Z</span></button><button data-act="find">Find…<span>Ctrl+F</span></button><button data-act="frc">Find and replace category…</button><button data-act="goto">Go to date…<span>Ctrl+G</span></button><hr><button data-act="docs">Attach a file to the open line…</button><button data-act="sched">Schedule the open line…</button><button data-act="split">Split the open line<span>Ctrl+S</span></button><button data-act="cat">Category list<span>Ctrl+C</span></button><button data-act="mem">Memorize payee<span>Ctrl+M</span></button><button data-act="del">Delete the open line<span>Ctrl+D</span></button><button data-act="void">Void the open line<span>Ctrl+V</span></button><button data-act="xfer">Go to the other side of a transfer<span>Ctrl+X</span></button><hr><button data-act="move">Move selected lines to account…</button><button data-act="rbm">Mark as reimbursable…</button></div></div><div class="mnu"><button class="mt">Tools</button><div class="md"><button data-act="rec">Reconcile this account…<span>Ctrl+R</span></button><hr><button data-act="rbl">Reimbursables…</button><button data-act="fb">Form builder…</button><hr><button data-act="rcv">Receipt review…</button><button data-act="bin">Deleted transactions…</button><button data-act="acct">Manage accounts<span>Ctrl+A</span></button><button data-act="hide">Category list (show or hide)…<span>Ctrl+Shift+C</span></button><button data-act="tags">Tag list<span>Ctrl+L</span></button><button data-act="bills">Bills and income…</button><button data-act="inv">Invoices…</button><button data-act="loan">Loans…</button><button data-act="rules">Renaming rules…</button><button data-act="memo">Memorized payees<span>Ctrl+Alt+T</span></button><hr><button data-act="crev">Category review (Quicken list)…</button><hr><button data-act="badge" id="mBadge">Company badge (show)</button><button data-act="adm" id="mAdm" hidden>Admin dashboard…</button></div></div><div class="mnu"><button class="mt">Reports</button><div class="md"><button data-act="crp">Create a report…</button><button data-act="rpt">Profit and loss…</button><button data-act="dt">Downtime claim…</button><button data-act="rbl">Reimbursables owed…</button><button data-act="nw">Net worth…</button><button data-act="pf">Crypto portfolio…</button><button data-act="bot">Balance over time…</button><button data-act="tax">Tax summary…</button><button data-act="bud">Budget…</button><button data-act="proj">Projected balance…</button><button data-act="pdy">Per diem…</button><button data-act="mpg">Miles per gallon…</button><button data-act="gph">Hours per gallon…</button><div id="rpMenu"></div></div></div><div class="mnu"><button class="mt">Planning</button><div class="md"><button data-act="ptax">Tax estimate…</button><button data-act="pdebt">Debt reduction planner…</button><button data-act="psave">Savings goals…</button><button data-act="ppd" id="mPd">Days away and odometer…</button><button data-act="ptaxap" id="mTaxAp" style="display:none">IRS numbers to approve…</button></div></div><div class="mnu"><button class="mt">Help</button><div class="md"><button data-act="keys">Keyboard shortcuts<span>F1</span></button><button data-act="hist">What's new</button><button data-act="inst">Install Books on this computer…</button></div></div></nav><button class="iconbtn" id="bell" aria-label="Notices" title="Notices: what's waiting for you"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bc" id="bellN"></span></button><div id="bellBox"></div><button class="iconbtn" id="gear" aria-label="Settings">⚙</button><button class="topout" id="instBtn" type="button" hidden title="Puts Books on this computer with its own icon">⬇ Install Books</button><button class="topout" id="topOut" type="button">Sign out</button></div>
 <div id="dueBar" style="display:none"></div>
 <div id="undoBar" hidden><span id="undoT"></span><button id="undoGo" type="button">Undo</button><button id="undoX" type="button" aria-label="Close" title="Close">×</button></div>
 <div class="ov" id="ovUndo" style="z-index:60"><div class="sheet" style="max-width:420px"><div class="sh"><h2>Undo</h2><button class="x" data-close="ovUndo" aria-label="Close">×</button></div><div class="sb" id="undoAskB"></div></div></div>
 <main id="main"><div class="loading">Loading…</div></main>
 <nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
 <div class="toast" id="toast"></div>
+<div id="admPage" role="dialog" aria-label="Books admin"><div class="adTop"><b>Books admin</b><button type="button" id="admX">Close</button></div><div class="adBody" id="admBody"></div></div>
+<div id="gatePage"><div class="gtBox" id="gateBox"></div></div>
 
 <!-- sign in -->
 <div class="ov" id="ovLogin"><div class="sheet"><div class="sh"><h2>Sign in</h2></div><div class="sb">
@@ -978,6 +1009,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
    <button class="btn2" id="trkAdd" style="margin:0;width:auto;flex:none;padding:8px 20px">Add</button>
   </div><p class="err" id="trkErr" style="margin:6px 0 0"></p>
  </div>
+ <button class="btn2" id="gAdm" style="margin:0 0 14px" hidden>Admin dashboard</button>
  <button class="btn2" id="crOpen" style="margin:0 0 14px">Category review (Quicken list)</button>
  <button class="btn2" id="hcOpen" style="margin:0 0 14px">Show or hide categories</button>
  <button class="btn2" id="keysOpen" style="margin:0 0 14px">Keyboard shortcuts (F1)</button>
@@ -986,7 +1018,14 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.246';
+const VERSION='0.4.248';
+/* 0.4.247: Books moved to its own address. The old page hands over how the screen was set up (window sizes, last account and so on).
+   Only these names are taken, never over something already here, and never the sign-in. */
+(function(){try{const m=/^#mv=(.+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
+ const o=JSON.parse(decodeURIComponent(m[1]));
+ ['books_ui','books_winh','books_hide2','books_grp','books_fcsz','books_rvsz','books_imph','books_lastform','bkFixSplits','bkFixOneAcc','bkFixAnyDef','rc_trim','bk_cmpno','books_seen','books_dev'].forEach(k=>{
+  if(typeof o[k]==='string'&&o[k].length<20000&&localStorage.getItem(k)===null)localStorage.setItem(k,o[k])});
+}catch(_){}})();
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -995,6 +1034,7 @@ const VERSION='0.4.246';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.248',d:'Dec 26, 2026',items:[['Admin dashboard.','For the owner only. Click Tools, Admin dashboard, or open Settings on a phone. It lists everyone who may use Books and Receipt Box, with a switch for each one. Press a name to set Trial, Paid or Off, add days to a trial, turn bank downloads, crypto and tax forms on or off, see how many bank logins they have hooked up, and see their devices.'],['Add a user.','Type a name and email, pick what they get, and Books gives you a link to send them. They open it, pick a password, and they are in. The link works once and runs out in 7 days.'],['Two devices each.','A sign-in works on two devices. A third one stays blocked until the owner presses Allow. The owner’s own sign-in is never blocked.'],['Books is by invitation.','A sign-in that is not on the list cannot open any books.']]},
  {v:'0.4.246',d:'Dec 26, 2026',items:[['No limit on wallet history.','Check for new now reads a wallet all the way to the end, however many transactions it has. Before, it stopped at a set number and did not say so. On a big wallet the button counts up as it reads. If a network quits part way, Books tells you and brings in nothing from that wallet, so you never end up with half of it.'],['Books catches doubles before they go in.','If a wallet already has lines from a file or typed in, Check for new and Import file look for the same coin, amount and time. Anything that looks like a line you already have is unticked and marked Already in?, and you decide.'],['One address, one account.','If you put a wallet address on an account and it is already on another one, Books tells you and will not save it.'],['Older Stellar history.','The free Stellar lookup only keeps about a year. If a wallet is older than that, Books now says what date it starts from.']]},
  {v:'0.4.245',d:'Dec 26, 2026',items:[['The 2026 Schedule D is in.','Pick 2026 in the crypto tax forms window and press Schedule D. It is the final 2026 form from the IRS. The 2026 Form 8949 is not out yet, so those two buttons will not fill in for 2026 until the IRS releases it.']]},
  {v:'0.4.244',d:'Dec 25, 2026',items:[['The crypto tax forms can be typed in.','Form 8949 now has live boxes for your name and Social Security number. Type them once and they fill in on every sheet. Schedule D is fillable all the way through. Books does not keep your number.'],['Books tells you where the form went.','After you press one of the form buttons, a line in the window says it is in your Downloads folder and what it is called.']]},
@@ -1916,6 +1956,7 @@ async function catSetUp(typed){const parts=typed.split(':').map(x=>x.trim()).fil
 async function load(){
  $('main').innerHTML='<div class="loading">Loading…</div>';
  try{
+  if(!(await gate()))return;
   try{await rpc('books_setup')}catch(e){}
   /* v0.1.81: scheduled lines set to enter themselves are entered first */
   let ran=0;try{ran=await rpc('books_sched_run')||0}catch(_){}
@@ -6409,7 +6450,7 @@ let BK=null;
 const bkBtns=(h)=>'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">'+h+'<button class="fbbtn" data-close="ovBank">Close</button></div>';
 function bkClose(){$('ovBank').classList.remove('show')}
 async function openBank(){
- const a=ACCTS[REGACCT];if(!a)return;BK={acct:a.id};
+ const a=ACCTS[REGACCT];if(!a||(GATE&&GATE.bank===false))return;BK={acct:a.id};
  $('bkTitle').textContent='Bank for '+a.name;$('bkBody').innerHTML='<div class="loading">Checking…</div>';$('ovBank').classList.add('show');
  try{const r=await fnCall('books-bank',{action:'status',account_id:a.id});if(!r.ok)throw new Error(r.error||'Couldn\'t check the bank connection');BK.st=r;bkDraw()}
  catch(e){$('bkBody').innerHTML='<div class="err">'+esc(e.message)+'</div>'+bkBtns('')}
@@ -6509,7 +6550,7 @@ async function bkBal(){if(BKBAL.busy||!S||!META)return;if(BKBAL.day===today()&&D
  try{const r=await fnCall('books-bank',{action:'balances'});if(r&&r.ok){BKBAL.t=Date.now();BKBAL.day=today();bkBalPut(r.bals)}}catch(_){}finally{BKBAL.busy=false}}
 {const w=setInterval(()=>{if(S&&META&&Object.keys(ACCTS).length){clearInterval(w);bkBal()}},500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)bkBal()});addEventListener('focus',()=>bkBal());
-async function bkDaily(){const a=REGACCT;if(!a||!$('bankBtn'))return;bkBadge();const c=bkCache()[a];if(c&&c.day===today())return;if(bkDaily._busy===a)return;bkDaily._busy=a;
+async function bkDaily(){const a=REGACCT;if(!a||!$('bankBtn')||(GATE&&GATE.bank===false))return;bkBadge();const c=bkCache()[a];if(c&&c.day===today())return;if(bkDaily._busy===a)return;bkDaily._busy=a;
  try{const st=await fnCall('books-bank',{action:'status',account_id:a});if(!st||!st.ok||!st.link){bkSet(a,0);return}
   const r=await fnCall('books-bank',{action:'pull',account_id:a});if(!r||!r.ok)return;if(r.bal)bkBalPut({[a]:r.bal});const n=await bkRows(r.rows||[],r.pending,a);if(n!=null)bkSet(a,n)}catch(_){}finally{bkDaily._busy=null}}
 async function bkPull(){
@@ -6982,7 +7023,7 @@ document.querySelectorAll('#menubar [data-act]').forEach(b=>b.onclick=e=>{e.stop
   case 'new':$('fab').click();break;
   case 'import':openImport();break;
   case 'acnew':openAcNew();break;
-  case 'cw':openCw();break;
+  case 'cw':openCw();break;case 'adm':openAdm();break;
   case 'rules':openRules();break;
   case 'bills':openBills();break;
   case 'proj':openBills('proj');break;
@@ -8107,7 +8148,107 @@ $('ovImp').querySelector('.sh .x').onclick=async()=>{const left=IMP&&IMP.rows?IM
  if(left&&$('impFoot').style.display!=='none'&&!(await ask('Close without entering?','The '+left+(left===1?' line':' lines')+' here and anything you changed on them will be lost. Nothing has gone into the register yet.','Close anyway')))return;
  $('ovImp').classList.remove('show')};
 
-if(S)load();else showLogin();
+/* ---------- 0.4.248: who may come in. Books asks the server when it opens, and again every so often while it stays open.
+   The owner is always let in. Everyone else needs to be on the list, in date, switched on, and on one of their devices.
+   The server also hides every account and line from anyone who gets a no, so this page is only the polite part. ---------- */
+let GATE=null,GATEAT=0,DEVID=null;
+function devId(){if(DEVID)return DEVID;try{DEVID=localStorage.getItem('books_dev')}catch(_){}
+ if(!DEVID){DEVID=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''));try{localStorage.setItem('books_dev',DEVID)}catch(_){}}return DEVID}
+function devLabel(){const u=navigator.userAgent||'',ipad=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+ const d=ipad?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?(/Mobile/.test(u)?'Android phone':'Android tablet'):/Windows/.test(u)?'Windows computer':/Macintosh/.test(u)?'Mac':/CrOS/.test(u)?'Chromebook':'Computer';
+ const b=/Edg/.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung browser':/Firefox|FxiOS/.test(u)?'Firefox':/Chrome|CriOS/.test(u)?'Chrome':/Safari/.test(u)?'Safari':'';return d+(b?', '+b:'')}
+const dayWord=s=>{if(!s)return '';const p=String(s).slice(0,10).split('-');return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+(+p[2])+', '+p[0]};
+const GWHY={none:['Books is by invitation','This sign-in isn\u2019t on the list for Books. Ask Bob to add you.'],off:['This sign-in is turned off','Your books are kept. Ask Bob to turn it back on.'],
+ ended:['Your trial has ended','Your books are kept just as you left them. Ask Bob to keep it going.'],books:['Books isn\u2019t turned on for you','Ask Bob to turn it on.'],
+ wait:['Waiting for an okay','You\u2019re already signed in on as many devices as you\u2019re allowed. Bob has been asked to allow this one. Try again after he says yes.'],
+ removed:['This device was removed','Ask to use it again, and Bob will get the request.'],device:['Books can\u2019t tell which device this is','Turn off private browsing and try again.']};
+async function gate(ask){const g=await rpc('books_gate',{p_dev:devId(),p_label:devLabel(),p_ask:!!ask});GATEAT=Date.now();
+ if(g&&g.ok===false){GATE=g;gateNo(g);return false}
+ GATE=g||null;$('gatePage').classList.remove('show');
+ document.body.classList.toggle('nobank',!!g&&g.bank===false);document.body.classList.toggle('nocrypto',!!g&&g.crypto===false);document.body.classList.toggle('notax',!!g&&g.tax===false);
+ const own=!!(g&&g.owner);$('mAdm').hidden=!own;$('gAdm').hidden=!own;
+ if(own&&g.waiting>0&&!$('admPage').classList.contains('show'))notice(g.waiting===1?'Someone is waiting to use Books on another device.':g.waiting+' devices are waiting for your okay.',openAdm,'Look');
+ return true}
+function gateNo(g){const w=GWHY[g.why]||GWHY.none;$('main').innerHTML='';$('ovLogin').classList.remove('show');
+ $('gateBox').innerHTML='<h2>'+esc(w[0])+'</h2><p style="margin:0 0 18px">'+esc(w[1])+'</p><p class="adNote" style="margin:0 0 16px">Signed in as '+esc((S&&S.email)||'')+'</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="adPri" id="gtGo" type="button">'+(g.why==='removed'?'Ask to use it again':'Try again')+'</button><button class="adSec" id="gtOut" type="button">Sign out</button></div>';
+ $('gtOut').onclick=()=>$('logout').click();
+ $('gtGo').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{if(await gate(g.why==='removed'))load()}catch(x){if(x.message!=='signed out')toast(x.message);b.disabled=false}};
+ $('gatePage').classList.add('show')}
+async function gateAgain(){if(!S||document.hidden||Date.now()-GATEAT<300000||$('gatePage').classList.contains('show'))return;GATEAT=Date.now();try{await gate()}catch(_){}}
+setInterval(gateAgain,60000);document.addEventListener('visibilitychange',gateAgain);
+
+/* the link a new user gets: books address + #start= + a one-time code */
+function startLink(){const m=/^#start=([A-Za-z0-9_-]{40,60})$/.exec(location.hash);if(!m)return false;const t=m[1];history.replaceState(null,'',location.pathname+location.search);
+ const call=async b=>{const r=await fetch(SB+'/functions/v1/books-start',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({t},b))});const j=await r.json().catch(()=>null);if(!j)throw new Error('Could not reach Books. Try again.');return j};
+ const box=$('gateBox'),no=x=>{box.innerHTML='<h2>That link won\u2019t work</h2><p>'+esc(x)+'</p><button class="adSec" id="stIn" type="button">Go to sign in</button>';$('stIn').onclick=()=>location.reload()};
+ box.innerHTML='<div class="loading">Opening\u2026</div>';$('gatePage').classList.add('show');$('main').innerHTML='';
+ call({action:'check'}).then(j=>{if(!j.ok)return no(j.error);
+  box.innerHTML='<h2>Welcome to Books, '+esc(j.name)+'</h2><p style="margin:0 0 14px">Pick a password. You\u2019ll sign in with <b>'+esc(j.email)+'</b> and this password from now on.</p>'+
+   '<form id="stF"><input type="email" autocomplete="username" value="'+esc(j.email)+'" readonly hidden><label class="adLb" for="st1">New password, at least 8 characters</label><input class="adIn" id="st1" type="password" autocomplete="new-password"><label class="adLb" for="st2">Type it again</label><input class="adIn" id="st2" type="password" autocomplete="new-password">'+
+   '<label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="stSee"> Show what I typed</label><p class="adErr" id="stE" role="alert"></p><button class="adPri" id="stGo" type="submit" style="width:100%;margin-top:8px">Save it and open Books</button></form>';
+  $('stSee').onchange=e=>{$('st1').type=$('st2').type=e.target.checked?'text':'password'};
+  $('stF').onsubmit=async e=>{e.preventDefault();const p=$('st1').value;$('stE').textContent='';if(p.length<8){$('stE').textContent='Use at least 8 characters.';return}if(p!==$('st2').value){$('stE').textContent='The two don\u2019t match.';return}
+   $('stGo').disabled=true;try{const x=await call({action:'set',password:p});if(!x.ok)throw new Error(x.error);await auth({email:x.email,password:p},'password');location.reload()}catch(er){$('stE').textContent=er.message;$('stGo').disabled=false}}
+ }).catch(e=>no(e.message));return true}
+
+/* the dashboard itself */
+let ADM=null,ADSEL=null,ADNEW=null,ADLINK=null;
+const adMoney=n=>'$'+(n*.30).toFixed(2);
+function openAdm(){if(!(GATE&&GATE.owner))return;$('ovGear').classList.remove('show');$('admPage').classList.add('show');$('admBody').innerHTML='<div class="loading">Loading\u2026</div>';ADNEW=null;ADLINK=null;admLoad()}
+$('admX').onclick=()=>$('admPage').classList.remove('show');$('gAdm').onclick=openAdm;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('admPage').classList.contains('show')&&!document.querySelector('.ov.show')&&!/INPUT/.test((document.activeElement||{}).tagName||'')){e.stopPropagation();$('admPage').classList.remove('show')}},true);
+async function admLoad(){try{ADM=await rpc('books_admin_list');if(ADM&&ADM.users&&!ADM.users.some(u=>u.id===ADSEL))ADSEL=ADM.users[0]?ADM.users[0].id:null;admDraw()}
+ catch(e){$('admBody').innerHTML='<div class="empty">Couldn\u2019t load the users.<br><small>'+esc(e.message)+'</small><br><br><button class="adPri" id="adRe" type="button">Try again</button></div>';$('adRe').onclick=openAdm}}
+const adOver=u=>u.status==='trial'&&(!u.until||u.until<ADM.today);
+const adWord=u=>u.status==='off'?'Off':u.status==='paid'?'Paid':adOver(u)?'Ended':'Trial';
+const adUntil=u=>u.status==='off'?'Turned off':u.status==='paid'?'No end date':dayWord(u.until);
+const adChip=u=>{const w=adWord(u),c={Trial:['#fdeccb','#7a4300'],Paid:['#d9f0e0','#0c5a2a'],Off:['#e4e8ee','#434d5a'],Ended:['#f9dcd8','#8c1d12']}[w];return '<span class="adChip" style="background:'+c[0]+';color:'+c[1]+'">'+w+'</span>'};
+const adSw=(k,on,lab,dim,at)=>'<button type="button" role="switch" class="adSw'+(dim?' dim':'')+'" data-sw="'+k+'" '+(at||'')+' aria-checked="'+!!on+'" aria-label="'+esc(lab)+'"><i></i></button>';
+const adPerks=(u,live)=>[['books','Books',0],['bank','Bank downloads',1],['crypto','Crypto',1],['tax','Tax forms',1],['box','Receipt Box',0]].filter(p=>!(ADNEW&&p[0]==='books')).map(p=>'<div class="adLine '+(p[2]?'in':'main')+'"><span>'+p[1]+'</span>'+adSw(p[0],u[p[0]],p[1],!live||(p[2]&&!u.books))+'</div>').join('');
+function admDraw(){const L=ADM.users,u=L.find(x=>x.id===ADSEL),waits=L.flatMap(x=>x.devices.filter(d=>d.state==='wait').map(d=>[x,d]));
+ let h='<div class="adL"><div class="adH"><h2>Users</h2><button class="adPri" id="adAdd" type="button">Add a user</button></div>';
+ waits.forEach(([x,d])=>{h+='<div class="adAsk"><div><b>'+esc(x.name)+' wants to use another device</b><small>'+esc(d.label)+', '+esc(new Date(d.last).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+'. It stays blocked until you say yes.</small></div><div><button type="button" class="adYes" data-dv="'+d.id+'" data-do="allow">Allow</button><button type="button" class="adNo" data-dv="'+d.id+'" data-do="refuse">Refuse</button></div></div>'});
+ h+=L.length?'<div class="adT"><div class="adRow hd"><div>User</div><div>Status</div><div>Good until</div><div>Books</div><div>Receipt Box</div></div>'+L.map(x=>{const live=x.status!=='off'&&!adOver(x);return '<div class="adRow'+(x.id===ADSEL&&!ADNEW?' on':'')+'"><div class="c1"><button type="button" class="adName" style="width:100%" data-u="'+x.id+'"><b>'+esc(x.name)+'</b><span>'+esc(x.email)+'</span></button></div><div class="c2">'+adChip(x)+'<em>'+esc(adUntil(x))+'</em></div><div class="c3">'+esc(adUntil(x))+'</div><div class="c4"><u>Books</u>'+adSw('books',x.books,'Books for '+x.name,!live,'data-of="'+x.id+'"')+'</div><div class="c5"><u>Receipt Box</u>'+adSw('box',x.box,'Receipt Box for '+x.name,!live,'data-of="'+x.id+'"')+'</div></div>'}).join('')+'</div><p class="adNote" style="margin:0">Press a name to see everything for that user.</p>':'<div class="adT" style="padding:22px">Nobody yet. Press Add a user.</div>';
+ h+='<p class="adNote" style="margin:0">Bank logins hooked up in Books: <b>'+ADM.total+'</b>, and '+ADM.mine+' of those are yours. At 30 cents each that would be '+adMoney(ADM.total)+' a month on Plaid\u2019s paid plan. Plaid also counts ones that were removed, so its own page can say more.</p></div>';
+ h+='<div class="adR" id="adPanel">'+(ADNEW?admNewHtml():u?admUserHtml(u):'<p style="margin:0">Pick a user.</p>')+'</div>';
+ const y=$('admPage').scrollTop;$('admBody').innerHTML=h;$('admPage').scrollTop=y;admWire(u)}
+const adLinkBox=()=>'<div class="adLink"><b>'+(ADLINK.t?'Send this link to '+esc(ADLINK.name):esc(ADLINK.name)+' is all set')+'</b>'+(ADLINK.t?'<div>They open it, pick a password, and they\u2019re in. It works once and runs out in 7 days. Don\u2019t open it yourself.</div><input class="adIn" id="adUrl" readonly aria-label="Link to send" value="'+esc(ADLINK.t)+'"><button type="button" class="adPri" id="adCopy">Copy the link</button>':'<div>They already have a password from one of your other apps, so there\u2019s no link to send. They sign in with that one.</div>')+'</div>';
+function admUserHtml(u){const live=u.status!=='off'&&!adOver(u),dv=u.devices.filter(d=>d.state!=='off');
+ return '<h3>'+esc(u.name)+'</h3>'+(ADLINK&&ADLINK.id===u.id?adLinkBox():'')+
+ '<div><label class="adLb" for="adN">Name</label><input class="adIn" id="adN" maxlength="80" autocomplete="off" value="'+esc(u.name)+'"></div><div><label class="adLb" for="adE">Email they sign in with</label><input class="adIn" id="adE" type="email" autocomplete="off" value="'+esc(u.email)+'"></div>'+
+ '<div><div class="adLb">Status</div><div class="adSeg">'+[['trial','Trial'],['paid','Paid'],['off','Off']].map(x=>'<button type="button" data-st="'+x[0]+'" aria-pressed="'+(u.status===x[0])+'">'+x[1]+'</button>').join('')+'</div>'+
+ (u.status==='trial'?'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px"><div style="flex:1 1 150px">'+(adOver(u)?'Ended ':'Free until ')+'<b>'+esc(dayWord(u.until))+'</b></div><button type="button" class="adSec" data-plus="7">Add 7 days</button><button type="button" class="adSec" data-plus="30">Add 30 days</button></div>':u.status==='off'?'<p class="adErr" style="margin-top:10px">Can\u2019t open Books or Receipt Box. Their books are kept.</p>':'<p class="adNote">No end date.</p>')+'</div>'+
+ '<div><div class="adLb">What they get</div>'+adPerks(u,live)+'<p class="adNote">Bank logins hooked up: <b>'+u.banks+'</b>'+(u.banks?', '+adMoney(u.banks)+' a month on Plaid\u2019s paid plan':'')+'. You pay for these.</p></div>'+
+ '<div><div class="adLb">Devices for Books, '+(u.max===2?'two':u.max)+' allowed</div>'+(dv.length?dv.map(d=>'<div class="adLine"><span>'+esc(d.label)+(d.state==='wait'?' <b style="color:#7a4300">waiting</b>':'')+'<small style="display:block;color:#4d5765">Last used '+esc(dayWord(new Date(d.last).toLocaleDateString('en-CA')))+'</small></span>'+(d.state==='wait'?'<button type="button" class="adSec" data-dv="'+d.id+'" data-do="allow">Allow</button>':'')+'<button type="button" class="adRm" data-dv="'+d.id+'" data-do="remove">Remove</button></div>').join(''):'<p class="adNote" style="margin:4px 0 0">None yet. The first one they sign in on gets remembered.</p>')+'</div>'+
+ '<div><button type="button" class="adSec" id="adLk">'+(u.pw?'Make a new password link':'Make a sign-in link')+'</button><p class="adNote" style="margin-top:6px">'+(u.pw?'For when they forget their password. The new password works in all your apps.':u.link?'A link is out, good until '+esc(dayWord(new Date(u.link).toLocaleDateString('en-CA')))+'. Making a new one cancels it.':'They haven\u2019t signed in yet.')+'</p></div><p class="adErr" id="adErr" role="alert"></p>'}
+function admNewHtml(){const n=ADNEW;return '<h3>Add a user</h3><div><label class="adLb" for="adN">Name</label><input class="adIn" id="adN" maxlength="80" autocomplete="off" value="'+esc(n.name)+'"></div><div><label class="adLb" for="adE">Email they will sign in with</label><input class="adIn" id="adE" type="email" autocomplete="off" value="'+esc(n.email)+'"></div>'+
+ '<div><div class="adLb">Status</div><div class="adSeg">'+[['trial','Trial, 30 days'],['paid','Paid, no end date']].map(x=>'<button type="button" data-st="'+x[0]+'" aria-pressed="'+(n.status===x[0])+'">'+x[1]+'</button>').join('')+'</div></div><div><div class="adLb">What they get besides Books</div>'+adPerks(n,true)+'</div><p class="adErr" id="adErr" role="alert"></p><div style="display:flex;gap:10px"><button type="button" class="adPri" id="adSave" style="flex:1">Add them</button><button type="button" class="adSec" id="adCan">Cancel</button></div>'}
+function admWire(u){const B=$('admBody'),err=m=>{const e=$('adErr');if(e)e.textContent=m;else toast(m)};
+ const save=async(id,p)=>{const x=ADM.users.find(z=>z.id===id),old=Object.assign({},x);Object.assign(x,p);admDraw();try{await rpc('books_admin_save',{p_uid:id,p})}catch(e){Object.assign(x,old);admDraw();toast('Not saved. '+e.message)}};
+ const show=()=>{if(matchMedia('(max-width:1050px)').matches)setTimeout(()=>$('adPanel').scrollIntoView({behavior:'smooth',block:'start'}),30)};
+ $('adAdd').onclick=()=>{ADNEW={name:'',email:'',status:'trial',books:true,bank:true,crypto:false,tax:false,box:true};ADLINK=null;admDraw();show();$('adN').focus({preventScroll:true})};
+ B.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ADSEL=b.dataset.u;ADNEW=null;admDraw();show()});
+ const keep=()=>{if(ADNEW){ADNEW.name=$('adN').value;ADNEW.email=$('adE').value}};
+ B.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw,of=b.dataset.of;if(!of&&ADNEW){keep();ADNEW[k]=!ADNEW[k];admDraw();return}keep();const x=ADM.users.find(z=>z.id===(of||u.id));save(x.id,{[k]:!x[k]})});
+ B.querySelectorAll('[data-dv]').forEach(b=>b.onclick=async()=>{b.disabled=true;keep();try{await rpc('books_admin_device',{p_id:b.dataset.dv,p_do:b.dataset.do});toast({allow:'Allowed',refuse:'Refused',remove:'Removed'}[b.dataset.do]);await admLoad()}catch(e){toast(e.message);b.disabled=false}});
+ B.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(ADNEW){keep();ADNEW.status=b.dataset.st;admDraw();return}const p={status:b.dataset.st};if(p.status==='trial'&&!u.until)p.until=admPlus(ADM.today,30);save(u.id,p)});
+ B.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>save(u.id,{until:admPlus(adOver(u)?ADM.today:u.until,+b.dataset.plus)}));
+ const cp=$('adCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText($('adUrl').value);cp.textContent='Copied'}catch(_){$('adUrl').focus();$('adUrl').select();toast('Press Ctrl+C to copy it.')}};
+ if(ADNEW){$('adCan').onclick=()=>{ADNEW=null;admDraw()};
+  const go=async()=>{keep();if(!ADNEW.name.trim()){err('Type a name.');$('adN').focus();return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADNEW.email.trim())){err('That email doesn\u2019t look right.');$('adE').focus();return}
+   $('adSave').disabled=true;err('');try{const n=ADNEW,j=await fnCall('books-admin',Object.assign({action:'add'},n));if(!j.ok)throw new Error(j.error);ADLINK={id:j.id,name:n.name.trim(),t:j.t?admUrl(j.t):''};ADNEW=null;ADSEL=j.id;await admLoad();show()}catch(e){err(e.message);const b=$('adSave');if(b)b.disabled=false}};
+  $('adSave').onclick=go;[$('adN'),$('adE')].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});return}
+ if(!u)return;
+ const nm=$('adN'),em=$('adE');[nm,em].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')i.blur()});
+ nm.onchange=()=>{const v=nm.value.trim();if(!v){nm.value=u.name;return}if(v!==u.name)save(u.id,{name:v})};
+ em.onchange=async()=>{const v=em.value.trim().toLowerCase();if(v===u.email.toLowerCase())return;if(!(await ask('Change '+u.name+'\u2019s email?','They will sign in with '+v+' from now on, in all your apps.','Change it'))){em.value=u.email;return}
+  try{const j=await fnCall('books-admin',{action:'email',id:u.id,email:v});if(!j.ok)throw new Error(j.error);toast('Email changed');await admLoad()}catch(e){em.value=u.email;err(e.message)}};
+ $('adLk').onclick=async e=>{if(u.pw&&!(await ask('Make a new password link for '+u.name+'?','Whoever opens the link picks a new password for this sign-in. Their old one stops working in all your apps once they do.','Make the link')))return;
+  const b=$('adLk');b.disabled=true;try{const j=await fnCall('books-admin',{action:'link',id:u.id});if(!j.ok)throw new Error(j.error);ADLINK={id:u.id,name:u.name,t:admUrl(j.t)};await admLoad();show()}catch(x){err(x.message);b.disabled=false}}}
+const admUrl=t=>location.origin+location.pathname.replace(/index\.html$/,'')+'#start='+t;
+function admPlus(d,n){const p=d.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]+n)).toISOString().slice(0,10)}
+
+if(!startLink()){if(S)load();else showLogin()}
 </script>
 </body>
 </html>
