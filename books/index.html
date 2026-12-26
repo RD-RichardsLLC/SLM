@@ -473,10 +473,10 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 120px}
 .recr{border-bottom:1px solid #eef0f4;cursor:pointer;user-select:none}.recr:hover{background:#f6faff}.recr.on{background:#e8f6ec}.recr.cur{outline:2px solid #2f6fdb;outline-offset:-2px}
 .recr .o{color:#b42318;text-align:right}.recr .i{color:#15803d;text-align:right}.rech .r{text-align:right}
 .recr input{width:18px;height:18px}
-#recFoot{border-top:1px solid var(--line);padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+#recFoot{border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 #recFoot .nums{display:grid;grid-template-columns:repeat(4,auto);gap:4px 22px;font-size:14px}#recFoot .nums b{font-size:16px}
 #recFoot .diff b{color:#b42318}#recFoot .diff.zero b{color:#15803d}
-#recFoot .btns{display:flex;gap:8px}#recFoot .btns .btn,#recFoot .btns .btn2{width:auto;margin:0;padding:10px 16px}
+#recFoot .nums>*{white-space:nowrap}#recFoot .nums>[style*="1 / -1"]{white-space:normal}#recFoot .btns{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}#recFoot .btns .btn,#recFoot .btns .btn2{width:auto;height:44px;margin:0;padding:0 16px;white-space:nowrap;flex:none}
 #ovAsk{z-index:320}#ovMem{z-index:190}
 .mrow{display:grid;grid-template-columns:28px 90px minmax(0,1fr);gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}.mrow input{width:18px;height:18px}.mrow .l{color:var(--sub);font-size:13px}.mrow .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow.payee{cursor:default}
 .ks h3{margin:16px 0 6px;font-size:15px}.ks h3:first-child{margin-top:0}
@@ -972,7 +972,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.230';
+const VERSION='0.4.231';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -981,6 +981,7 @@ const VERSION='0.4.230';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.231',d:'Dec 25, 2026',items:[['Your own lines get marked cleared when the bank has them.','When Books checks the bank and a bank line matches one you put in yourself, or a transfer or receipt, your line now gets its c. Before, the bank line just dropped off the list and yours stayed not cleared. Lines already marked c or R are left alone.'],['The Reconcile buttons fit.','Mark all and Finish later stay on one line inside their buttons.']]},
  {v:'0.4.230',d:'Dec 25, 2026',items:[['Replace and Send to register moved over and traded places.','In Bank review and Receipt review, Replace is now right under the start of the long box you type in, with Send to register to the right of it. Replace is in the same spot in Find and change. Cancel, Reset and Done stay on the right.']]},
  {v:'0.4.229',d:'Dec 25, 2026',items:[['The minus is next to the plus now.','On rows you add in Bank review, Receipt review and Find and change, the minus that takes a row out sits right beside the plus, left of the box. Nothing is on the far right anymore.']]},
  {v:'0.4.228',d:'Dec 25, 2026',items:[['The plus buttons are closer.','In Bank review, Receipt review and Find and change, the plus now sits just to the left of the box you type in, on the Find row and on the Replace row, and on any rows you add. No more going all the way across the screen for it. The minus that takes a row out is still at the right end.']]},
@@ -6163,7 +6164,9 @@ async function impTwins(out,A){
   /* 0.4.168: a bank line with no single line of its own amount is checked against the parts of one split that came
      over from another account (pay split two ways lands here as two lines). When those parts add up to the bank's
      amount, within 3 days, the bank line is already in. One bank line for one split, never two. */
-  impGroupTwins(out,T,used,dd);impSumTwins(out,T,used,dd)}}}
+  impGroupTwins(out,T,used,dd);impSumTwins(out,T,used,dd);
+  /* 0.4.231: a line of his own that the bank has too has cleared, so it gets its c. Blank ones only. The register redraws by itself (0.4.0), and waits if he is typing */
+  if(used.size)try{await rpc('books_clear_matched',{p_acct:A,p_ids:[...used]})}catch(_){}}}}
 /* 0.4.222: receipts sent to the register while this window sat at the bottom: look again when it comes back, so a line that is in now
    comes off the list. What he typed, checked and changed on the other lines stays. */
 async function impRecheck(){const I=IMP;if(!I||!I.bank||!I.rows.length||I.rchk)return;I.rchk=true;
