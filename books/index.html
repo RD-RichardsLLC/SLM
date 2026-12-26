@@ -986,7 +986,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.240';
+const VERSION='0.4.241';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -995,6 +995,7 @@ const VERSION='0.4.240';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.241',d:'Dec 25, 2026',items:[['The plus on Replace knows what is missing.','It looks at the lines you ticked and opens the next field that is still empty: payee, category, tag, then memo. If they all have a tag already, it skips tag and goes to memo. You can still pick a different field from the drop-down. It works the same in Find and change, Receipt review and Bank review.']]},
  {v:'0.4.240',d:'Dec 25, 2026',items:[['Bring in a Quicken file.','File, Import from Quicken takes the QIF file that Quicken for Windows saves. It shows every account with its lines and its ending balance, and you pick which ones to bring in, what to call them, and whether each is business or personal. Payees, categories, tags, splits, transfers and reconciled marks come with them. Nothing goes in until you press Bring them in, and it only finishes if every account ends on the same balance as the file.'],['You can take a Quicken file back out.','Open Import from Quicken again and press Take it back out. The rest of your books stays the way it is. Investment accounts are listed but not brought in.']]},
  {v:'0.4.239',d:'Dec 25, 2026',items:[['The filter buttons stay in sight.','In Transaction results, the buttons that show what is filtered, and Clear filters, now stay put above the list. So does the count, like Showing 9 of 269. They used to scroll away with it. Putting a filter on or taking one off also brings the list back to the top.']]},
  {v:'0.4.238',d:'Dec 25, 2026',items:[['Transaction results shows the total.','The dollar total of the lines you found is at the bottom, next to how many there are. It follows your filters, and when you tick just some lines it shows the total of those too.'],['Press any heading to sort by it.','Press Account, Payee, Amount or any other heading to put the list in that order, and press it again to flip it. The small arrow beside it still opens the filter.']]},
@@ -4392,8 +4393,12 @@ function fixRowOut(w,keep){const s=w.querySelector('select[data-xf]'),home=$('fi
  w.querySelectorAll('.fixrf').forEach(d=>{d.hidden=true;home.appendChild(d)});
  if(!keep)fixDropVal(s.value);w.remove()}
 function fixOneRow(){document.querySelectorAll('#fixReps .fxmore').forEach(w=>fixRowOut(w))}
-function fixAddRow(after){const used=fixKeys();
- const k=(RV?['k','c','p','m','g','n','d','a']:['c','p','m','g','n','l','d','a']).find(x=>!used.includes(x)&&FIXREPIN[x]);if(!k)return;
+/* 0.4.241: the plus looks at the ticked lines and opens the next field that is still empty on any of them: payee, category, tag, memo.
+   One that is already filled in on every line is passed over. With nothing empty, or nothing ticked, it goes category, tag, memo, payee, ref */
+function fixNextF(used){const P=fixPicked(),L=P.txns.concat(P.parts.map(x=>x.pt)),can=x=>!used.includes(x)&&FIXREPIN[x]&&[...$('fixRepF').options].some(o=>o.value===x&&!o.disabled&&!o.hidden);
+ const none=(r,k)=>{if(k==='k')return !r.ac;if(k==='c')return !fixCatOf(r);const e=x=>String(x[k]==null?'':x[k]).trim()==='';return r._split&&k!=='p'&&FIXBY[r.id]?FIXBY[r.id].some(e):e(r)};
+ return (RV&&!BV?['k']:[]).concat(['p','c','g','m']).find(k=>can(k)&&L.some(r=>none(r,k)))||['c','g','m','p','n','l','d','a','k'].find(can)}
+function fixAddRow(after){const used=fixKeys(),k=fixNextF(used);if(!k)return;
  const id='fixRepX'+(++FIXN),w=document.createElement('div');w.className='fixrep fxmore';
  w.innerHTML='<span class="fxlead">and</span><select class="inp fxsel" id="'+id+'" data-xf="1" aria-label="Another field to replace">'
   +[...$('fixRepF').options].map(o=>'<option value="'+o.value+'">'+esc(o.text)+'</option>').join('')
