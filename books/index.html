@@ -986,7 +986,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.242';
+const VERSION='0.4.243';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -995,6 +995,7 @@ const VERSION='0.4.242';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.243',d:'Dec 25, 2026',items:[['Undo takes back the payee rule too.','When you change a payee, Books remembers the new name for the next bank download. Undo now takes that back along with the lines, in the Find window and in Undo last change.'],['New payee names are remembered again.','Since December 22, changing a payee on a line fixed the line but Books did not remember the new name for the next download. Now it does.']]},
  {v:'0.4.242',d:'Dec 25, 2026',items:[['Undo right in the Find window.','After a Replace, an Undo button shows next to Cancel. It puts those lines back the way they were, and you can press it again for the Replace before that.'],['Business and Personal in the account filter.','Press the arrow on Account and pick Business or Personal to see just those accounts, instead of checking them one by one.'],['Double-click a line to go to it in its register.','The Find window shrinks to its tab at the bottom of the screen. Press the tab and it comes back with your filters and checks still on, and anything you changed is up to date.']]},
  {v:'0.4.241',d:'Dec 25, 2026',items:[['The plus on Replace knows what is missing.','It looks at the lines you ticked and opens the next field that is still empty: payee, category, tag, then memo. If they all have a tag already, it skips tag and goes to memo. You can still pick a different field from the drop-down. It works the same in Find and change, Receipt review and Bank review.']]},
  {v:'0.4.240',d:'Dec 25, 2026',items:[['Bring in a Quicken file.','File, Import from Quicken takes the QIF file that Quicken for Windows saves. It shows every account with its lines and its ending balance, and you pick which ones to bring in, what to call them, and whether each is business or personal. Payees, categories, tags, splits, transfers and reconciled marks come with them. Nothing goes in until you press Bring them in, and it only finishes if every account ends on the same balance as the file.'],['You can take a Quicken file back out.','Open Import from Quicken again and press Take it back out. The rest of your books stays the way it is. Investment accounts are listed but not brought in.']]},
@@ -4993,8 +4994,8 @@ $('fixOkGo').onclick=async()=>{
  $('fixErr').textContent='';
  try{let n=0,kept=0;
   if(k==='p'){const bs=[...new Set(L.map(r=>(r.p||'').trim()).filter(x=>x&&x.toLowerCase()!==v.toLowerCase()))];
-   for(const x of bs){try{await rpc('books_rule_add',{p_bank:x,p_name:v})}catch(_){}}
-   n=await rpc('books_set_payee',{p_ids:ids,p_payee:v})}
+   /* 0.4.243: the naming rules and the lines go in as one step, so Undo takes back both */
+   await rpc('books_replace_many',{p_steps:bs.map(x=>({f:'rule',a:x,v:v})).concat([{f:'p',ids:ids,v:v}])});n=ids.length}
   else if(k==='m')n=await rpc('books_set_memo_tag',{p_ids:ids,p_memo:v,p_tag:null});
   else if(k==='g')n=await rpc('books_set_memo_tag',{p_ids:ids,p_memo:null,p_tag:v});
   else if(k==='n')n=await rpc('books_set_ref',{p_ids:ids,p_ref:v});
@@ -5055,7 +5056,7 @@ function fixUnSync(){const b=$('fixUndo');if(b)b.hidden=RV||!FIXUN.length||$('fi
 async function fixAgain(){const was=fixTicked(),st=await rpc('books_stamp').catch(()=>null);fixLoadRows(await rpc('books_report_lines',{p_from:'1990-01-01',p_to:'2099-12-31'}));FIXSTAMP=st;
  const by={};FIXALL.forEach(r=>{by[r.id]=r});FIXHIT=FIXHIT.map(r=>by[r.id]).filter(Boolean);fixKeep(was);FIXLAST=-1;drawFix()}
 async function fixUndo(){const u=FIXUN[FIXUN.length-1];if(!u)return;const L=u.n+(u.n===1?' line':' lines');
- if(!(await ask('Undo the last Replace?','It changed the '+u.t+' on '+L+'. '+(u.n===1?'It goes':'They go')+' back the way '+(u.n===1?'it was':'they were')+'.'+(u.p?' Books still uses the new payee name for new bank downloads.':''),'Undo it')))return;
+ if(!(await ask('Undo the last Replace?','It changed the '+u.t+' on '+L+'. '+(u.n===1?'It goes':'They go')+' back the way '+(u.n===1?'it was':'they were')+'.'+(u.p?' Books forgets the new payee name for bank downloads too.':''),'Undo it')))return;
  const b=$('fixUndo'),say=(t,ok)=>{clearTimeout(FIXOKT);$('fixErr').className='err'+(ok?' ok':'');$('fixErr').textContent=t};b.disabled=true;
  try{let x=await fixMax();if(x===null)throw new Error('Books could not reach the server. Try Undo again.');
   if(x!==u.b){FIXUN=[];say('Something else was changed after that Replace, so it was left alone. Undo last change in the Edit menu goes back one step at a time.');return}
