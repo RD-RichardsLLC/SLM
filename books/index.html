@@ -713,7 +713,7 @@ body.nobank #bankBtn,body.nobank #wBank,body.nocrypto [data-act="cw"],body.nocry
 <div id="undoBar" hidden><span id="undoT"></span><button id="undoGo" type="button">Undo</button><button id="undoX" type="button" aria-label="Close" title="Close">×</button></div>
 <div class="ov" id="ovUndo" style="z-index:60"><div class="sheet" style="max-width:420px"><div class="sh"><h2>Undo</h2><button class="x" data-close="ovUndo" aria-label="Close">×</button></div><div class="sb" id="undoAskB"></div></div></div>
 <main id="main"><div class="loading">Loading…</div></main>
-<nav class="tabs"><button id="tReview" class="on">Review</button><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg">Register</button></nav>
+<nav class="tabs"><button class="fab" id="fab" aria-label="Add entry" title="New transaction (Ctrl+Alt+N or Alt+N)"><span class="pl">+</span><span class="nt"> New entry</span></button><button id="tReg" class="on">Register</button></nav>
 <div class="toast" id="toast"></div>
 <div id="admPage" role="dialog" aria-label="Books admin"><div class="adTop"><b>Books admin</b><button type="button" id="admX">Close</button></div><div class="adBody" id="admBody"></div></div>
 <div id="gatePage"><div class="gtBox" id="gateBox"></div></div>
@@ -1020,13 +1020,13 @@ body.nobank #bankBtn,body.nobank #wBank,body.nocrypto [data-act="cw"],body.nocry
 </div></div></div>
 
 <script>
-const VERSION='0.4.250';
+const VERSION='0.4.251';
 /* 0.4.247: Books moved to its own address. The old page hands over how the screen was set up (window sizes, last account and so on).
-   Only these names are taken, never over something already here, and never the sign-in. */
+   Only these names are taken, and never the sign-in. */
 (function(){try{const m=/^#mv=(.+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
- const o=JSON.parse(decodeURIComponent(m[1]));
- ['books_ui','books_winh','books_hide2','books_grp','books_fcsz','books_rvsz','books_imph','books_lastform','bkFixSplits','bkFixOneAcc','bkFixAnyDef','rc_trim','bk_cmpno','books_seen','books_dev','books_idle'].forEach(k=>{
-  if(typeof o[k]==='string'&&o[k].length<20000&&localStorage.getItem(k)===null)localStorage.setItem(k,o[k])});
+ const o=JSON.parse(decodeURIComponent(m[1]));const first=!localStorage.getItem('books_mvdone');/* 0.4.251: the first hand-over wins over a plain look already started here */
+ ['books_ui','books_winh','books_hide2','books_grp','books_fcsz','books_rvsz','books_imph','books_lastform','bkFixSplits','bkFixOneAcc','bkFixAnyDef','rc_trim','bk_cmpno','books_seen','books_dev','books_idle','books_regmon','books_cfilt'].forEach(k=>{
+  if(typeof o[k]==='string'&&o[k].length<20000&&(localStorage.getItem(k)===null||(first&&k!=='books_dev'&&k!=='books_idle')))localStorage.setItem(k,o[k])});localStorage.setItem('books_mvdone','1');
 }catch(_){}})();
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
@@ -1036,6 +1036,7 @@ const VERSION='0.4.250';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.251',d:'Dec 26, 2026',items:[['The Review tab is gone.','It listed lines that were already in your register and asked you to OK them again. Bank lines, statements and receipts are all checked in the bank window and Find and change now, so it was one more thing to look at. Nothing in your books changed. Books now opens on the register.']]},
  {v:'0.4.250',d:'Dec 26, 2026',items:[['Cancel on the sign-in window.','If you don’t want to sign in, press Cancel, the × or Escape. It takes you out of the sign-in window and tells you that you can close the tab.']]},
  {v:'0.4.249',d:'Dec 26, 2026',items:[['Books locks itself.','If Books sits unused for 30 minutes, it asks for your password again. That counts the time it was closed or the laptop was asleep. What you had on the screen is still there when you unlock it. To change the time, click the gear and pick 15 minutes, 30 minutes, 1 hour or 2 hours. The phone page does the same.'],['The Install button says what it does.','It now says Add desktop icon, or Add to home screen on a phone. You never have to press it to use Books.'],['The phone page checks the list too.','The phone page now asks whether you are allowed in, the same as Books on the laptop.']]},
  {v:'0.4.248',d:'Dec 26, 2026',items:[['Admin dashboard.','For the owner only. Click Tools, Admin dashboard, or open Settings on a phone. It lists everyone who may use Books and Receipt Box, with a switch for each one. Press a name to set Trial, Paid or Off, add days to a trial, turn bank downloads, crypto and tax forms on or off, see how many bank logins they have hooked up, and see their devices.'],['Add a user.','Type a name and email, pick what they get, and Books gives you a link to send them. They open it, pick a password, and they are in. The link works once and runs out in 7 days.'],['Two devices each.','A sign-in works on two devices. A third one stays blocked until the owner presses Allow. The owner’s own sign-in is never blocked.'],['Books is by invitation.','A sign-in that is not on the list cannot open any books.']]},
@@ -1895,8 +1896,8 @@ document.addEventListener('keydown',e=>{
 });
 let REGSORT={k:'d',up:false},REGFILT='';
 const OWEACCT=()=>{const a=ACCTS[REGACCT];return !!a&&(a.kind==='card'||a.kind==='loan')};
-let JUST=-1,META=null,CATS={},CATN={},SEL=new Set(),SELA=null,ACCTS={},REVIEW=[],PAYEES=[],TAB='review',REGACCT=null,REGROWS=[],REGMON=null,OPEN={};
-try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null;TAB=p.tab||'review'}catch(e){}
+let META=null,CATS={},CATN={},SEL=new Set(),SELA=null,ACCTS={},PAYEES=[],TAB='reg',REGACCT=null,REGROWS=[],REGMON=null;
+try{const p=JSON.parse(localStorage.getItem('books_ui')||'{}');REGACCT=p.acct||null}catch(e){}
 function saveUI(){try{localStorage.setItem('books_ui',JSON.stringify({acct:REGACCT,tab:TAB}))}catch(e){}}
 const longName=n=>String(n||'').replace(/^NFCU\b/,'Navy Federal Credit Union').replace(/^PenFed\b/i,'PenFed Credit Union');
 /* 0.4.12: a split line can be a transfer to an account (id 'acct:<uuid>'), shown as [Account] */
@@ -1969,9 +1970,9 @@ async function load(){
   try{await rpc('books_setup')}catch(e){}
   /* v0.1.81: scheduled lines set to enter themselves are entered first */
   let ran=0;try{ran=await rpc('books_sched_run')||0}catch(_){}
-  const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
+  const [m,p]=await Promise.all([rpc('books_meta'),rpc('books_payees')]);
   META=m;ACCTS={};setCats(m.cats);(m.accounts||[]).forEach(a=>ACCTS[a.id]=a);await loadTracked();
-  REVIEW=r||[];PAYEES=p||[];loadReceipts();taxPendCheck();pdNudge();stHoldCheck();if(ran)toast(ran+(ran===1?' scheduled line was':' scheduled lines were')+' entered for you');dueCheck();
+  PAYEES=p||[];loadReceipts();taxPendCheck();pdNudge();stHoldCheck();if(ran)toast(ran+(ran===1?' scheduled line was':' scheduled lines were')+' entered for you');dueCheck();
   {const b=m.book||{},who=(S&&S.email)||'',fresh=!BADGE||BADGEFOR!==who;
    if(fresh){BADGEFOR=who;BADGE={name:b.bn||'',on:b.bon!==false,photo:null};
     if(b.bp)rpc('books_badge').then(x=>{if(x&&x.photo){BADGE.photo=x.photo;drawBadge()}}).catch(()=>{})}
@@ -1983,39 +1984,11 @@ async function load(){
 async function render(){ setTab(TAB,true) }
 function setTab(t,force){
  if(!force)INL=null;
- TAB=t;document.body.classList.toggle('onreg',t==='reg');saveUI();$('tReview').classList.toggle('on',t==='review');$('tReg').classList.toggle('on',t==='reg');
- if(t==='review')drawReview();else drawReg(force);
+ TAB=t;document.body.classList.toggle('onreg',t==='reg');saveUI();$('tReg').classList.toggle('on',t==='reg');
+ drawReg(force);
 }
-$('tReview').onclick=()=>setTab('review');$('tReg').onclick=()=>setTab('reg',true);
+$('tReg').onclick=()=>setTab('reg',true);
 
-/* ---------- review ---------- */
-function drawReview(){
- const n=REVIEW.reduce((s,g)=>s+g.n,0);
- let h='<div class="card sum"><div style="flex:1"><div class="big">'+n.toLocaleString()+'</div><div class="lbl">'+(n?'to look over, in '+REVIEW.length+' groups':'All caught up')+'</div></div></div>';
- if(!n){h+='<div class="empty">Nothing new to look over.<br>New bank lines will show up here.</div>'}
- REVIEW.forEach((g,i)=>{
-  const c=g.xa?'':catName(g.cat),xfer=!g.xa&&!c&&g.items.some(x=>x.m&&/^Transfer/.test(x.m));
-  const lbl=g.xa?'Transfer: '+acctName(g.xa):c||(xfer?g.items[0].m:'Pick a category');
-  const acct=ACCTS[g.acct]?ACCTS[g.acct].name:'';
-  h+='<div class="card grp'+(i===JUST?' just':'')+'"><div class="row1">'+(RN===i?'<input class="rn" id="rnIn" value="'+esc(g.payee||'')+'" aria-label="New payee name"><button class="ok rnsave" id="rnSave">✓ Save</button>':'<div class="payee" data-rn="'+i+'" title="Click to rename"><span class="pn">'+esc(g.payee||'(no payee)')+'</span><span class="pen">✎<i>Rename</i></span></div>')+'<div class="amt'+(g.total>0?' pos':'')+'">'+money(g.total)+'</div></div>'+
-   '<div class="meta">'+(g.n>1?g.n+' charges · '+fd(g.first)+' – '+fd(g.last):fd(g.last))+(acct?' · '+esc(acct):'')+'</div>'+
-   '<div class="row2"><button class="chip'+(g.xa?' link':c?'':xfer?' xfer':' none')+'" data-cat="'+i+'">'+esc(lbl)+' ▾</button><button class="ok" data-ok="'+i+'">✓ OK'+(g.n>1?' all':'')+'</button></div>'+
-   (g.n===1?'<button class="ssplit1" data-sp="'+i+':0">⊕ Split this charge</button>':'')+
-   (g.n>1?'<button class="more" data-open="'+i+'">'+(OPEN[i]?'Hide':'Show')+' the '+g.n+'</button>':'')+
-   (OPEN[i]?'<div class="items">'+g.items.map((x,k)=>'<div><span>'+fd(x.d)+(x.m?' · '+esc(x.m):'')+'</span><span>'+money(x.a)+'<button class="ssplit" data-sp="'+i+':'+k+'">Split</button></span></div>').join('')+'</div>':'')+
-  '</div>';
- });
- h=rbBanner()+h;
- $('main').innerHTML=h;JUST=-1;if($('rbBan'))$('rbBan').onclick=()=>goReceipts();
- $('main').querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{RN=+b.dataset.rn;drawReview();const r=$('rnIn');r.focus();const L=r.value.length;r.setSelectionRange(L,L)});
- if($('rnIn')){const r=$('rnIn');r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renameGroup(RN,r.value)}else if(e.key==='Escape'){RN=-1;drawReview()}};r.onblur=()=>setTimeout(()=>{if(RN>=0&&$('rnIn')===r)renameGroup(RN,r.value)},120);$('rnSave').onmousedown=e=>{e.preventDefault();renameGroup(RN,r.value)}}
- $('main').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>okGroup(+b.dataset.ok));
- $('main').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{const g=REVIEW[+b.dataset.cat];pickCat(g.payee,async id=>{await applyGroup(+b.dataset.cat,id)},g.acct)});
- $('main').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const [gi,k]=b.dataset.sp.split(':').map(Number),g=REVIEW[gi],x=g.items[k];
-  if(WIDE()){openSplit({id:x.id,acct:g.acct,d:x.d,p:g.payee||'',a:+x.a,m:x.m||'',s:null,first:g.cat,from:'review'});return}
-  openEntry({id:x.id,p:g.payee||'',a:x.a,d:x.d,m:x.m,c:g.cat,acct:g.acct,s:null});$('eSplitOn').click()});
- $('main').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{OPEN[b.dataset.open]=!OPEN[b.dataset.open];drawReview()});
-}
 /* key word matching for payee names */
 function payKey(s){
  s=String(s||'').toLowerCase();
@@ -2035,20 +2008,6 @@ async function pnLoadLikes(){try{PLIKE=await rpc('books_payee_likes')||[]}catch(
 function pnLike(s){const t=String(s||'').toLowerCase();
  for(let i=0;i<PLIKE.length;i++){if(PLIKE[i].b&&t.indexOf(PLIKE[i].b)>=0)return PLIKE[i].n}
  return null}
-let RN=-1;
-async function renameGroup(i,nm){
- if(i<0||!REVIEW[i])return;
- const g=REVIEW[i];nm=nm.replace(/\s+/g,' ').trim();RN=-1;
- if(!nm||nm===g.payee){drawReview();return}
- const k=payKey(g.payee),also=k?[...new Set(PAYEES.map(x=>x.p).filter(x=>x&&x!==g.payee&&x!==nm&&sameKey(payKey(x),k)))]:[];
- try{const n=await rpc('books_rename',{p_ids:g.items.map(x=>x.id),p_old:g.payee||'',p_new:nm,p_also:also});
-  await reloadQuiet();const j=REVIEW.findIndex(x=>x.payee===nm&&x.acct===g.acct&&x.cat===g.cat);if(j>=0){JUST=j;drawReview()}
-  toast('Renamed '+n+(n===1?' line':' lines')+' to '+nm+'. New imports will use this name.')}catch(e){toast(e.message);drawReview()}
-}
-async function okGroup(i){
- const g=REVIEW[i];JUST=-1;
- try{await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:null,p_set_cat:false,p_reviewed:true});REVIEW.splice(i,1);OPEN={};drawReview();toast('OK’d '+g.n+(g.n>1?' lines':' line'))}catch(e){toast(e.message)}
-}
 async function reloadMetaQuiet(){try{const m=await rpc('books_meta');META.accounts=m.accounts;ACCTS={};m.accounts.forEach(a=>ACCTS[a.id]=a)}catch(e){}}
 /* 0.3.99/0.4.0: keep the register up to date by itself. The database marks the moment any line changes (books_stamp);
    Books checks that mark every few seconds and redraws the register you're on only when something actually moved. If a line changed anywhere (another account's side of a transfer,
@@ -2069,13 +2028,6 @@ async function liveTick(){if(document.hidden)return;try{const st=await rpc('book
  if(LIVE_PEND){const r0=REGROWS;await liveRefresh();if(!LIVE_BUSY&&(REGROWS!==r0||liveIdle()))LIVE_PEND=false}}
 function liveIdle(){const ae=document.activeElement;return !(INL||document.querySelector('.ov.show')||document.querySelector('.ddp:not([hidden])')||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))}
 window.addEventListener('focus',()=>liveTick());document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});setInterval(liveTick,4000);
-async function applyGroup(i,cat){
- const g=REVIEW[i];
- try{
-  if(String(cat).startsWith('acct:')){const a=cat.slice(5);await rpc('books_link_many',{p_ids:g.items.map(x=>x.id),p_to:a,p_reviewed:null});g.xa=a;g.cat=null;JUST=i;drawReview();toast('Changed to a transfer with '+acctName(a)+'. Tap ✓ OK when it looks right.');reloadMetaQuiet();return}
-  await rpc('books_set',{p_ids:g.items.map(x=>x.id),p_cat:cat,p_set_cat:true,p_reviewed:null});const wasX=g.xa;g.cat=cat;g.xa=null;JUST=i;drawReview();toast('Changed to '+catName(cat)+'. Tap ✓ OK when it looks right.');if(wasX)reloadMetaQuiet()}catch(e){toast(e.message)}
-}
-
 /* ---------- category picker ---------- */
 let catCb=null;
 let catOwn=null;
@@ -2151,7 +2103,7 @@ const RBCAT={'Fuel':'Fuel: Diesel','DEF':'Fuel: DEF','Meals':'Meals','Truck repa
 async function loadReceipts(){
  try{RCPTS=await rpc('books_receipts')||[]}catch(e){RCPTS=[]}
  /* 0.4.204: nothing pops up by itself any more. Receipts that line up with a register line wait in Receipt review, marked Already in */
- bellDraw();if(TAB==='review'&&$('main')&&!$('rbBan')&&RCPTS.length)drawReview();
+ bellDraw();
  if($('ovRcpt').classList.contains('show'))drawReceipts();
 }
 /* 0.4.186: nothing from Receipt Box goes into the register by itself any more. Every receipt waits in Receipts to review.
@@ -2170,7 +2122,7 @@ async function autoReceipts(){
  picUrls(RCPTS.filter(r=>CMPQ.includes(r.id)).map(x=>x.thumb||x.photo).filter(p=>p&&!/\.pdf$/i.test(p))).then(()=>{if($('ovCmp').classList.contains('show'))drawCmp()});
 }
 function cmpCur(){while(CMPI<CMPQ.length){const x=RCPTS.find(r=>r.id===CMPQ[CMPI]);if(x&&x.m&&x.m.length)return x;CMPI++;CMPMI=0}return null}
-function cmpClose(){$('ovCmp').classList.remove('show','rvtop');if(RV&&$('ovFix').classList.contains('show')){rvLoad();rvAll()}bellDraw();if(TAB==='review')drawReview();else if(TAB==='reg')drawReg(true);if($('ovRcpt').classList.contains('show'))drawReceipts()}
+function cmpClose(){$('ovCmp').classList.remove('show','rvtop');if(RV&&$('ovFix').classList.contains('show')){rvLoad();rvAll()}bellDraw();if(TAB==='reg')drawReg(true);if($('ovRcpt').classList.contains('show'))drawReceipts()}
 function drawCmp(){
  const x=cmpCur();if(!x){cmpClose();return}
  if(CMPMI>=x.m.length)CMPMI=0;const m=x.m[CMPMI],g=rcGuess(x),left=CMPQ.length-CMPI;
@@ -2216,10 +2168,6 @@ function cmpNo(){
 }
 $('cwX').onclick=$('cwNo').onclick=()=>$('ovCw').classList.remove('show');$('cwGoB').onclick=cwGo;$('cwList').onkeydown=cwKey;$('cwName').oninput=()=>{$('cwName').dataset.own='1'};
 $('cmpYes').onclick=cmpYes;$('cmpNo').onclick=cmpNo;$('cmpDrop').onclick=cmpDrop;$('cmpX').onclick=$('cmpLater').onclick=cmpClose;
-function rbBanner(){
- if(!RCPTS.length)return '';
- return '<button class="rbban" id="rbBan"><img src="../receipt-box/icons/icon-192.png" alt=""><div><b>'+RCPTS.length+(RCPTS.length===1?' receipt':' receipts')+' to review</b><small>From Receipt Box</small></div><span class="go">Review ›</span></button>';
-}
 /* v0.1.79: files live in three buckets: receipt-box (Receipt Box pictures), statements (settlement PDFs), books-files (files added in Books).
    A key is "bucket|path"; a bare path means receipt-box. */
 const docKey=(b,p)=>b==='receipt-box'?p:b+'|'+p;
@@ -2420,7 +2368,7 @@ function rcGuess(x){
 }
 const rcMemo=x=>x.rv&&x.rv.m!=null?x.rv.m:'';/* 0.4.204: the memo stays blank unless he types one */
 /* 0.4.201: on a computer the receipts come up in Receipt review; a phone keeps the card list */
-/* 0.4.202: the bell, the Review page and Tools list the accounts first; the left panel goes straight to the open account */
+/* 0.4.202: the bell, and Tools list the accounts first; the left panel goes straight to the open account */
 const rvAcctOf=x=>{const m=rvMatch(x);return m?m.acct:(rcGuess(x).acct||'')};
 const rvCount=a=>(RCPTS||[]).filter(x=>rvAcctOf(x)===a).length;
 function goReceipts(a){if(!WIDE()){openReceipts();return}
@@ -2515,10 +2463,10 @@ async function rcSendPage(pg){const b=$('rcSend');b.disabled=true;let ok=0;const
   }catch(e){left.push(x.id)}}
  drawReceipts();$('rcBody').scrollTop=0;
  toast(ok+(ok===1?' receipt':' receipts')+' went in'+(left.length?'. '+left.length+' still need'+(left.length===1?'s':'')+' an account or a total, so '+(left.length===1?'it stayed':'they stayed')+' here.':'.'));
- if(TAB==='review')drawReview();else drawReg(true);reloadMetaQuiet()}
+ drawReg(true);reloadMetaQuiet()}
 function doneReceipt(id,msg){
  RCPTS=RCPTS.filter(r=>r.id!==id);delete RCX[id];drawReceipts();toast(msg);
- if(TAB==='review')drawReview();else drawReg(true);reloadMetaQuiet();
+ drawReg(true);reloadMetaQuiet();
 }
 
 /* ---------- company badge ---------- */
@@ -3154,7 +3102,7 @@ async function qifGo(){const Q=QIF;if(!Q||QIFBUSY||$('qfGo').disabled)return;con
 /* ---------- Renaming rules (Tools menu): how bank download names turn into your payee names ---------- */
 async function openRules(){$('ovRules').classList.add('show');$('rulesBody').innerHTML='<div class="loading">Loading…</div>';
  let L=[];try{L=await rpc('books_rules')||[]}catch(e){$('rulesBody').innerHTML='<p class="err">'+esc(e.message)+'</p>';return}
- $('rulesBody').innerHTML='<p style="color:var(--sub);font-size:14px;margin-top:0">When a bank download\'s payee looks like the left side, it comes in as the right side. Rules are made when you rename a payee on a line or on the Review tab. Rules only change future downloads, never lines already in your books.</p>'+
+ $('rulesBody').innerHTML='<p style="color:var(--sub);font-size:14px;margin-top:0">When a bank download\'s payee looks like the left side, it comes in as the right side. Rules are made when you rename a payee on a line. Rules only change future downloads, never lines already in your books.</p>'+
   '<div class="rlrow" style="border-bottom:2px solid var(--line)"><input id="rlNewB" placeholder="Bank name, like duke energy"><span>→</span><input id="rlNewN" placeholder="Your name, like Duke Energy"><button id="rlAdd" style="color:var(--blue2)">Add</button></div>'+
   (L.length?L.map(x=>'<div class="rlrow"><span class="bk">'+esc(x.bank)+(x.how==='contains'?'<em class="rlhow">anything with this in it</em>':'<em class="rlhow">this exact wording</em>')+'</span><span>→</span><input data-rl="'+x.id+'" value="'+esc(x.name)+'"><button data-rld="'+x.id+'">Delete</button></div>').join(''):'<p style="color:var(--sub)">No rules yet.</p>')+'<p class="err" id="rlErr"></p>';
  $('rlAdd').onclick=async()=>{try{await rpc('books_rule_add',{p_bank:$('rlNewB').value,p_name:$('rlNewN').value});toast('Rule added');openRules()}catch(e){$('rlErr').textContent=e.message}};
@@ -3832,8 +3780,8 @@ $('eDel').onclick=async()=>{
  try{await rpc('books_delete',{p_id:E.id});$('ovEntry').classList.remove('show');toast('Deleted');await reloadQuiet()}catch(e){$('eErr').textContent=e.message}
 };
 async function reloadQuiet(){
- const [m,r,p]=await Promise.all([rpc('books_meta'),rpc('books_review'),rpc('books_payees')]);
- META=m;ACCTS={};setCats(m.cats);m.accounts.forEach(a=>ACCTS[a.id]=a);await loadTracked();REVIEW=r||[];PAYEES=p||[];OPEN={};bellRefresh();
+ const [m,p]=await Promise.all([rpc('books_meta'),rpc('books_payees')]);
+ META=m;ACCTS={};setCats(m.cats);m.accounts.forEach(a=>ACCTS[a.id]=a);await loadTracked();PAYEES=p||[];bellRefresh();
  setTab(TAB,true);
 }
 $('fab').onclick=()=>{
@@ -4900,7 +4848,7 @@ async function rvSend(L,stay){const b=$('fixOkGo');b.disabled=true;let ok=0;cons
  b.disabled=false;$('ovFixOk').classList.remove('show');
  try{await rvFetch()}catch(e){rvLoad()}rvAll();
  rvOk(ok+(ok===1?' receipt':' receipts')+' went in'+(ok?': '+Object.keys(into).sort().map(k=>into[k]+' to '+k).join(', '):'')+(stay?'. '+stay+' stayed here':'')+(bad.length?'. '+bad.length+' did not go: '+bad[0]:''),!bad.length);
- if(TAB==='review')drawReview();else if(TAB==='reg')drawReg(true);reloadMetaQuiet()}
+ if(TAB==='reg')drawReg(true);reloadMetaQuiet()}
 /* 0.4.211: a receipt he doesn't need goes to Receipt Box's Deleted list. Nothing in the register is touched */
 $('fixDel').onclick=()=>{if(BV){bvDel();return}const L=fixPicked().txns;if(!L.length)return;const one=L.length===1;
  $('fixOkTitle').textContent=one?'Delete this receipt?':'Delete '+L.length+' receipts?';$('fixOkMsg').textContent='You can bring '+(one?'it':'them')+' back for 90 days, from Deleted in Receipt Box. Nothing in your register changes.';
@@ -7968,7 +7916,7 @@ $('askOk').onclick=()=>askDone(true);$('askNo').onclick=()=>askDone(false);$('as
 $('ovAsk').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();askDone(false)}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();askDone(document.activeElement!==$('askNo'))}},true);
 function goToTxn(acct,id){const go=async()=>{const r=REGROWS.find(x=>x.id===id);if(!r){toast('Couldn\'t find that line.');return}REGMON=r.d.slice(0,7);INL=null;REGFILT='';drawReg(false);
   setTimeout(()=>{const el=$('iRow')||document.querySelector('[data-r="'+id+'"]');if(el){el.scrollIntoView({block:'center'});el.classList.add('flash','here')}},40)};
- if(acct!==REGACCT){REGACCT=acct;REGMON=null;INL=null;saveUI();if(TAB!=='reg'){TAB='reg';document.body.classList.add('onreg');$('tReview').classList.remove('on');$('tReg').classList.add('on')}
+ if(acct!==REGACCT){REGACCT=acct;REGMON=null;INL=null;saveUI();if(TAB!=='reg'){TAB='reg';document.body.classList.add('onreg');$('tReg').classList.add('on')}
   rpc('books_register',{p_acct:acct}).then(rows=>{REGROWS=rows||[];go()}).catch(e=>toast(e.message))}else go()}
 /* 0.4.214: opens on fresh lines, so a memo just put on by a receipt is there; and when this account has nothing, it says which account does */
 let FOTH=null;
