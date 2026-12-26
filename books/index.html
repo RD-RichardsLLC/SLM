@@ -986,7 +986,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.244';
+const VERSION='0.4.245';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -995,6 +995,7 @@ const VERSION='0.4.244';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.245',d:'Dec 26, 2026',items:[['The 2026 Schedule D is in.','Pick 2026 in the crypto tax forms window and press Schedule D. It is the final 2026 form from the IRS. The 2026 Form 8949 is not out yet, so those two buttons will not fill in for 2026 until the IRS releases it.']]},
  {v:'0.4.244',d:'Dec 25, 2026',items:[['The crypto tax forms can be typed in.','Form 8949 now has live boxes for your name and Social Security number. Type them once and they fill in on every sheet. Schedule D is fillable all the way through. Books does not keep your number.'],['Books tells you where the form went.','After you press one of the form buttons, a line in the window says it is in your Downloads folder and what it is called.']]},
  {v:'0.4.243',d:'Dec 25, 2026',items:[['Undo takes back the payee rule too.','When you change a payee, Books remembers the new name for the next bank download. Undo now takes that back along with the lines, in the Find window and in Undo last change.'],['New payee names are remembered again.','Since December 22, changing a payee on a line fixed the line but Books did not remember the new name for the next download. Now it does.']]},
  {v:'0.4.242',d:'Dec 25, 2026',items:[['Undo right in the Find window.','After a Replace, an Undo button shows next to Cancel. It puts those lines back the way they were, and you can press it again for the Replace before that.'],['Business and Personal in the account filter.','Press the arrow on Account and pick Business or Personal to see just those accounts, instead of checking them one by one.'],['Double-click a line to go to it in its register.','The Find window shrinks to its tab at the bottom of the screen. Press the tab and it comes back with your filters and checks still on, and anything you changed is up to date.']]},
