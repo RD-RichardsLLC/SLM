@@ -971,7 +971,7 @@ table.fft{border-collapse:collapse;width:100%;min-width:760px;margin-bottom:14px
 </div></div></div>
 
 <script>
-const VERSION='0.4.226';
+const VERSION='0.4.227';
 (function(){try{
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
   if(!j||!j.version||j.version===VERSION)return;
@@ -980,6 +980,7 @@ const VERSION='0.4.226';
  }).catch(function(){});
 }catch(_){}})();
 const HISTORY=[
+ {v:'0.4.227',d:'Dec 25, 2026',items:[['Bank review shows what the lines add up to.','The dollar total of the lines in the window is at the bottom, next to how many there are. Tick just some of them and the total of the ticked ones shows too. Both change as you tick, find, send or delete.']]},
  {v:'0.4.226',d:'Dec 25, 2026',items:[['Black behind your receipts.','The strip of counter that was left along a slanted or curled edge is now solid black, right up to the paper. It only paints from the outside in, so it never puts holes in the receipt. Where it cannot tell the edge for sure, it leaves that bit of the picture alone.'],['The button says Show background now.','It used to say Whole photo, which sounded like it would make the picture bigger. Hide background puts the trimming back.']]},
  {v:'0.4.225',d:'Dec 25, 2026',items:[['Receipt pictures are trimmed.','When you open a receipt picture, the counter or seat around it is trimmed off and the receipt is turned level, so it fills the window. It keeps every edge of the paper. If the edges are not clear, like white paper on a white counter, you get the whole photo.'],['One button switches it back.','Whole photo, at the top of the picture, shows it the way you took it, and Trim it brings the trimming back. Books remembers which one you picked. Your saved photos are never changed.'],['A fourth button when a receipt matches a line.','Don\'t attach, discard receipt leaves the line in Books exactly as it is and throws the receipt away. It goes to Deleted in Receipt Box, so you can bring it back for 90 days.']]},
  {v:'0.4.224',d:'Dec 25, 2026',items:[['Bank lines open in the same kind of window as your receipts.','Get new lines now brings them up in Bank review, with the same Find, Replace and Send to register as Receipt review. Payees Books knows come in with their usual category, tag and memo. Lines already in the register stay out, the same as before.'],['Nothing blows away.','After Replace the new category shows on the line and the line stays checked, ready to send. What you change on a line is remembered on this computer until you send or delete it, even if you close the window.'],['Send shows you what is going in.','It lists each line with its category first, tells you how many have no category, and warns you if you typed something in Replace and have not pressed Replace yet.'],['Delete, Split, Undo and Bring back are there too.','Undo shows after you send. A Receipt review button takes you to the receipts, and closing those brings the bank lines back.'],['A little picture shows where the lines came from.','The bank and the laptop for bank lines, a phone and the laptop for receipts.']]},
@@ -4122,7 +4123,10 @@ function fixTermAll(Q){return fixTermTxt()+(Q.more||[]).map(x=>'" '+x.j+' "'+fix
 function fixFoundTxt(){const n=FIXHIT.filter(r=>!FIX.off.has(r.id)).length,t=FIXHIT.length;
  const q=FIXTERM?'"'+FIXTERM+'" ':RV&&t?(RVA?'Waiting: ':'All waiting: '):'';
  $('fixFoundLab').textContent=!t?(q?q+'found nothing':'Found nothing')
-  :q+(RV&&!FIXTERM?'':'found in ')+t.toLocaleString()+(RV?rvN(t):t===1?' transaction':' transactions')+(n&&n!==t?', '+n+' ticked':'')}
+  :q+(RV&&!FIXTERM?'':'found in ')+t.toLocaleString()+(RV?rvN(t):t===1?' transaction':' transactions')+(n&&n!==t?', '+n+' ticked':'');bvSums(n,t)}
+/* Bank review: what the lines in the window add up to, and what the ticked ones add up to */
+function bvSums(n,t){const L=$('fixFoundLab');if(!BV||!t)return;const add=a=>a.reduce((s,r)=>s+Math.round((+r.a||0)*100),0)/100,e=document.createElement('b');e.id='bvTot';
+ e.textContent=' \u00b7 Total '+money(add(FIXHIT))+(n&&n!==t?' \u00b7 Ticked '+money(add(FIXHIT.filter(r=>!FIX.off.has(r.id)))):'');L.appendChild(e)}
 function fixDisp(){const sp=$('fixSplits').checked,q=FIXQ,out=[];
  FIXHIT.slice(0,3000).forEach((r,i)=>{out.push({r:r,i:i,s:0,pt:null});
   if(!sp||!r._split||!q)return;
